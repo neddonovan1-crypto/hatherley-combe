@@ -46,11 +46,9 @@ let STEP = '', LEAFUP = true;
 function render(){
   const stage = $('stage');
   if (S && S.phase === 'event' && typeof pendingStands === 'function' && !pendingStands()) { S.pending = null; S.phase = 'undertake'; save(); }
-  document.body.classList.toggle('intro', !S);
   if (typeof planSync === 'function') planSync();
   if (!S) { LEAF = -1; stage.classList.remove('turn'); stage.innerHTML = ''; $('verso').innerHTML = ''; $('tabs').innerHTML = ''; if (typeof drawPlan === 'function') drawPlan(); drawOpening(); window.scrollTo({top:0}); return; }
   drawOpening();
-  { const d = document.querySelector('.desk'); d.style.zoom = ''; d.style.maxWidth = ''; }
   if (S.t !== LEAF) { if (LEAF >= 0 && S.phase === 'ledger') { stage.classList.remove('turn'); void stage.offsetWidth; stage.classList.add('turn'); } LEAF = S.t; }
   { const k = S.t + ':' + S.phase + ':' + S.pending; if (k !== STEP) { STEP = k; LEAFUP = true; if (innerWidth <= 1080) window.scrollTo({top:0}); } }
   stage.innerHTML = S.phase === 'end' ? endHTML() : ledgerHTML();
@@ -204,7 +202,7 @@ const DRAFT_VENTURES = [
   {name: 'The Hatherley Spa', where: 'The estate', cost: 1800, well: 'If the waters take, £300 a year rising to £750.'}];
 let LOT = '', LEASING = '';
 function redraw(){ if (typeof VIEW !== 'undefined' && VIEW === 'plan') drawPlan(); else drawBook(); }
-function leaseOn(id){ LEASING = id; LOT = id; redraw(); }
+function leaseOn(id){ if (typeof letUp === 'function' && typeof VIEW !== 'undefined' && VIEW === 'plan') { LOT = id; letUp(id); return; } LEASING = id; LOT = id; redraw(); }
 function leaseOff(){ LEASING = ''; redraw(); }
 function signLease(id, i){ LEASING = ''; LOT = id; if (typeof grantLease === 'function') grantLease(id, i); }
 function farmsHTML(only){ const live = typeof farmsList === 'function', list = live ? farmsList() : DRAFT_FARMS, sale = live && typeof farmsForSale === 'function' ? farmsForSale() : [];

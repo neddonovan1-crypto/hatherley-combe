@@ -48,8 +48,21 @@ function toDoAt(){ const w = new Set(), v = new Set(), shut = S.phase === 'end' 
   if (typeof worksList === 'function') for (const x of worksList()) if (x.state === 'open' && !x.off) w.add(workAt(x.id));
   if (typeof venturesList === 'function') for (const x of venturesList()) if (x.state === 'open' && !x.off && !x.notYet) v.add(ventAt(x.id));
   return {w, v}; }
-function goLease(id){ const open = SHEET === id && !WHO; WHO = ''; if (open && LEASING === PLACES[id].farm) { LEASING = ''; SHEET = ''; drawPlan(); return; }
-  SHEET = id; SEC = 'farm'; LEASING = LOT = PLACES[id].farm; drawPlan(); showOnPlan(id); }
+function goLease(id){ letUp(PLACES[id].farm); }
+/* The letting paper, held up over the plan when a lease is asked for: the tenant's paper and its woodcut, the terms as its answers, and what was said when one is signed. */
+let LETUP = null;
+function letUp(id){ if (!leaseTerms(id).length) return; LETUP = {id}; LEASING = ''; WHO = ''; drawPlan(); }
+function letDown(){ LETUP = null; drawPlan(); }
+function letSign(i){ const x = LETUP; if (!x || x.said) return; LETUP = null; const said = grantLease(x.id, i); LETUP = said ? {id:x.id, said} : null; drawPlan(); }
+function letHTML(){ const f = farm(LETUP.id), title = 'The Letting of ' + f.name, src = 'events/leaseFalls';
+  if (LETUP.said) return `${printHTML(S.plates.length + 1, src, title, quarterDay(), '')}
+    <div class="pside"><article class="sheet came"><p class="kicker">${esc(stamp())}</p><div class="prose lead">${paras(LETUP.said)}</div></article>
+    <div class="answer"><div class="row"><button class="go" onclick="letDown()"><span>Carry on</span></button></div></div></div>`;
+  const terms = leaseTerms(LETUP.id), text = asLetting(LETUP.id, e => e.text());
+  return `${printHTML(S.plates.length + 1, src, title, quarterDay(), sayOf(text))}
+    <div class="pside"><article class="sheet"><p class="kicker">${esc(stamp())}</p><div class="prose">${paras(text)}</div></article>
+    <div class="answer"><p class="inhand"><span>Your purse <b class="${S.money < 0 ? 'neg' : ''}">${fmt(S.money)}</b></span><span>Outstanding mortgage <b class="neg">${fmt(S.mortgage)}</b></span></p>
+    <div class="choices">${terms.map(c => `<button class="choice" onclick="letSign(${c.i})"><span>${esc(c.label)}</span>${noteOf(c)}</button>`).join('')}<button class="choice" onclick="letDown()"><span>Leave things as they are.</span></button></div></div></div>`; }
 const forSale = id => typeof farmsForSale === 'function' && farmsForSale().some(f => f.id === id);
 /* Whether a place has any paper to show. A place with none is only lettering on the sheet. */
 function placeHas(id){ const p = PLACES[id]; if (id === 'hall' || id === 'wyvern' || id === 'london') return true; if (p.farm && farmAt(p.farm)) return true;
@@ -210,11 +223,12 @@ function progressHTML(){ const P = S.plates, i = Math.max(0, Math.min(P.length -
       <div class="thumbs">${P.slice(from, from + per).map((q, k) => `<button aria-pressed="${from + k === i}" onclick="showProgress(${from + k})">${pic(q.src, q.title)}<span>${from + k + 1}</span></button>`).join('')}</div>
       <p class="leafs">${leaves > 1 ? `<button class="quiet" onclick="showProgress(${Math.max(0, from - per)})" ${leaf ? '' : 'disabled'}>Earlier</button><span>${from + 1} to ${Math.min(P.length, from + per)} of ${P.length}</span><button class="quiet" onclick="showProgress(${Math.min(P.length - 1, from + per)})" ${leaf < leaves - 1 ? '' : 'disabled'}>Later</button>` : `<span>${P.length} of 84</span>`}</p>
       <button class="inkbtn" onclick="shutProgress()">Put them away</button></div></div>`; }
-function drawPlate(){ const el = $('plate'), up = S && (PROGRESS >= 0 || (VIEW === 'plan' && PLATEUP && S.phase !== 'undertake'));
+function drawPlate(){ if (LETUP && (!S || VIEW !== 'plan' || PROGRESS >= 0 || !farm(LETUP.id) || !(LETUP.said || leaseTerms(LETUP.id).length))) LETUP = null;
+  const el = $('plate'), up = S && (PROGRESS >= 0 || LETUP || (VIEW === 'plan' && PLATEUP && S.phase !== 'undertake'));
   el.hidden = !up; document.body.classList.toggle('plateup', !!up); if (!up) { el.innerHTML = ''; return; }
-  const key = PROGRESS >= 0 ? 'p' : PSTEP;
-  el.className = PROGRESS >= 0 ? 'gallery' : S.phase === 'event' ? 'asks' : 'tells';
-  el.innerHTML = `<div class="pcard">${PROGRESS >= 0 ? progressHTML() : plateViewHTML()}</div>`; fitBalloons();
+  const key = PROGRESS >= 0 ? 'p' : LETUP ? 'let' + LETUP.id + (LETUP.said ? 1 : 0) : PSTEP;
+  el.className = PROGRESS >= 0 ? 'gallery' : LETUP ? (LETUP.said ? 'tells' : 'asks') : S.phase === 'event' ? 'asks' : 'tells';
+  el.innerHTML = `<div class="pcard">${PROGRESS >= 0 ? progressHTML() : LETUP ? letHTML() : plateViewHTML()}</div>`; fitBalloons();
   if (el.dataset.key !== key) { el.dataset.key = key; el.scrollTop = 0; const s = el.querySelector('.pside'); if (s) s.scrollTop = 0; const b = el.querySelector('.choice, .go'); if (b) b.focus({preventScroll:true}); } }
 
 /* ---------- the sheet of the plan ---------- */
@@ -364,7 +378,7 @@ function patchKids(el, h, fade){ const d = document.createElement('div'); d.inne
   for (const o of old.values()) { if (fade && !CALM()) { o._out = true; o.classList.add('out'); setTimeout(() => o.remove(), LAYSECS * 1000); } else o.remove(); } }
 /* A part of the page is written again only when its words have changed. */
 function setHTML(el, h){ if (el._h === h && el.firstChild) return false; el._h = h; el.innerHTML = h; return true; }
-function drawPlan(){ const on = !!S && VIEW === 'plan'; document.body.classList.toggle('planview', on); $('plan').hidden = !on; drawPlate(); if (!on) { LANDKEY = ''; return; }
+function drawPlan(){ const on = !!S && VIEW === 'plan'; document.body.classList.toggle('planview', on); $('plan').hidden = !on; document.querySelector('.desk').hidden = on || !S; drawPlate(); if (!on) { LANDKEY = ''; return; }
   const land = $('land'), sheet = $('sheet'), p = PLACES[SHEET];
   /* the sheet itself is redrawn only when what is on it changes, so the moving picture does not start again at every touch */
   const key = JSON.stringify([S.season, piecesOn(), armsOf(), S.phase, S.pending, PLATEUP, SHEET, Object.keys(PLACES).filter(placeOn)]);

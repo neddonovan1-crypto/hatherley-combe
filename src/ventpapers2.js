@@ -101,16 +101,7 @@ ${steward()}, who had cast up the clip at the Bradford price, stands by with his
       return `The clip goes to Trowbridge in the yolk, and comes back in November as six-and-twenty yards of blue broadcloth, with the clothier’s bill for scouring, spinning, weaving, milling and dyeing it, of fifteen pounds. A coat is cut from it for yourself, and another for ${steward()}. Upon the first day of the next Sessions Mr Winterbourne, who is of the grand jury, takes your cuff between his finger and thumb in the yard of the George, holds it so for some time, and gives it as his opinion that there is nothing, after all, to come up to the real Spanish.`; }}
   ]});
 
-VENT_PAPERS.gaslight = { title:'Light without a Wick',
-  text:() => `The ten shares come down from London upon a single sheet of stout paper; in which, under the arms of the Company, and a seal of the bigness of a crown piece, the Governor and Court of Directors certify that ${S.name}, Esquire, is proprietor of ten shares, of fifty pounds each, in the Gas Light and Coke Company, incorporated by Royal Charter. Of a dividend the paper says nothing.
-
-Hartopp, who has ten of his own, rides over the same morning with a clay pipe in his hat-band and a piece of Newcastle coal in his pocket; for he has it from a chymist in London, that any gentleman may make the gas for himself at his own fire. He breaks the coal small upon your hearth with the poker; fills the bowl of the pipe; stops it with a lump of wet clay, which he has brought in a paper; and lays it in the red of the library fire, with the stem standing out between the bars.
-
-For some minutes there is nothing but a smell. A yellow smoke then comes from the end of the stem, to which Hartopp puts a lighted spill; and there stands upon it a flame of the length of a finger, very white, which has no wick, wants no snuffing, and is bright enough for him to hold the certificate to.
-
-“There, sir! That is your property burning; and you may read your own name by it.”
-
-The flame lasts eleven minutes. Mrs Bunce, who was not sent for, is reported to have had every window upon that side of the house thrown up before the twelfth, and the pipe carried out to the ash-pit with the tongs.` };
+/* The gas shares open their first paper in london.js. */
 VENT_AFTER.gaslight = {ev:'ventGas', wait:4};
 ev({ id:'ventGas', follow:true, at:'london', who:() => null, cond:() => live('gaslight'), title:'A General Court',
   text:() => `The proprietors are summoned to a General Court at the Company’s house in Westminster, where Hartopp has kept you a chair. There are some sixty present: three aldermen, two physicians, a row of gentlemen from the Stock Exchange with their hats on; and at the end of the directors’ table, in a white waistcoat, Mr Winsor, who first lit Pall Mall, and who has of the Company six hundred pounds a year for having thought of it.
