@@ -178,6 +178,10 @@ details:not([open]) > :not(summary){display:none}
 /* A gain is green and a loss red wherever it is printed; tinted() in ui.js sets the class. */
 .pos{color:var(--good)} .neg{color:var(--bad)}
 .amt{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lots .hold{margin:2px 0 4px;max-width:30em;border-top:1px solid var(--rule);font-family:var(--display)} .hold > div{display:flex;gap:12px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--rule)}
+.hold dt{flex:0 0 8.6em;white-space:nowrap;font-family:var(--caps);font-size:.78rem;letter-spacing:.1em;color:var(--muted)} .hold dd{margin:0;flex:1;font-size:1.05rem;line-height:1.3;font-variant-numeric:tabular-nums}
+.hold dd span{font-size:.95rem} .hold small{display:block;font-size:.84rem;font-style:italic;color:var(--muted)} .hold small i.pos{color:var(--good)} .hold small i.neg{color:var(--bad)}
+.hold .sum{border-bottom:3px double var(--ink)} .hold .sum dt{flex-basis:auto;flex-grow:1} .hold .sum dd{flex:0 0 auto;font-size:1.3rem} .hold .sum.pos dd, .hold .sum.pos dt{color:var(--good)} .hold .sum.neg dd, .hold .sum.neg dt{color:var(--bad)}
 .lots .fx{list-style:none;margin:0;padding:0;font-family:var(--display);font-size:.98rem;line-height:1.35} .lots .fx .pos{color:var(--good)} .lots .fx .neg{color:var(--bad)}
 .lots .hazard{display:flex;align-items:center;gap:5px;font-family:var(--caps);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)} .lots .hazard > span:first-child{margin-right:3px}
 .lots .needs{list-style:none;margin:2px 0 6px;padding:0;font-size:.9rem;line-height:1.35} .lots .needs li{display:grid;grid-template-columns:4.6em 1fr;gap:8px;margin:3px 0} .lots .needs i{font-family:var(--caps);font-style:normal;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;padding-top:.2em}
