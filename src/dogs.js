@@ -1,4 +1,5 @@
-/* The dogs. Three may be had at the Hall: a pointer for the gun, a pug for Henrietta, and a couple of the Craven puppies to walk.
+/* The dogs. One comes with the Hall: Tippoo, the uncle's pug, whom the will binds the heir to keep (opening.js), and who is in S.soc from the first day
+   with `left` set. Two may be had: a pointer for the gun, and a couple of the Craven puppies to walk.
    Each holds up a paper and a plate upon the day it comes, as the honours do (honours.js); and each sends papers to the Hall afterwards:
    the duty of 1796, the first of September, a lurcher taken in the copse, a bill upon the gate-posts, a painter, a mad dog at Wyvern,
    the puppies' reckoning, and a morning when the dog does not get up.
@@ -25,13 +26,23 @@ SOCIETY.pointer = { house:true, name:'A pointer', where:'The stables', cost:26, 
   well:'He finds the covey, and waits for you.', ill:'Five-and-twenty guineas; five shillings a year to Mr Pitt; and every gentleman who sees him stand will want him.',
   effects:`Standing settles one higher. £4 a year in meal and duty. Sells for £15.`,
   endLabel:'Sell him', sell:15, end:() => { S.soc.pointer.fate = 'Sold at Hungerford'; return `Don goes back to Pibworth at Hungerford for fifteen pounds; and is sold by him within the month, to a clergyman in Wiltshire, for thirty guineas.`; } };
-SOCIETY.pug = { house:true, name:'A pug for Henrietta', where:'The drawing-room', cost:5, mark:0, held:'Tippoo, in your chair', verb:'Send for him',
+/* Tippoo is not bought. A new estate has him from the will; and an estate begun before that was so, which never sent for him, is not offered him now.
+   One that did send to Holborn keeps the dog it bought, and the words it bought him under (PUG_BOUGHT). */
+const pugLeft = () => !!(S && soc('pug') && soc('pug').left);
+const PUG_BOUGHT = { name:'A pug for Henrietta', held:'Tippoo, in your chair', endLabel:'Give him to Mrs Tamworth', fate:'Given to Mrs Tamworth',
   line:'A Dutch pug, fawn, with a black mask, from a person in Holborn who advertises in the Morning Post. Henrietta has the advertisement.',
   well:'Henrietta has wanted one since Mrs Tamworth had hers.', ill:'He will have a chair of his own, and it will be yours.',
   effects:`Henrietta and the household pleased. £4 a year in cream and duty.`,
-  if:() => !F('henriettaAway'), ifWhy:'Henrietta is at Bath, and a pug sent for in her absence would be a pug kept by you.',
-  begin:() => { add({family:3}); reg('henrietta', 1, 'You sent to Holborn for a pug'); },
-  endLabel:'Give him to Mrs Tamworth', sell:0, end:() => { S.soc.pug.fate = 'Given to Mrs Tamworth'; add({family:-3}); reg('henrietta', -2, 'You gave Tippoo away'); return `Tippoo is carried over to Marsh Court in his own chair, the chair being sent with him; and Mrs Tamworth writes that he has bitten her spaniel, and is quite at home.`; } };
+  end:`Tippoo is carried over to Marsh Court in his own chair, the chair being sent with him; and Mrs Tamworth writes that he has bitten her spaniel, and is quite at home.` };
+SOCIETY.pug = { house:true, name:'Your uncle’s pug', where:'The drawing-room', mark:0, held:'Tippoo, in your uncle’s chair',
+  line:'A Dutch pug, fawn, with a black mask, whom your uncle named in the year ’92 for the Sultan of Mysore. By the will he goes with the Hall, and the Hall with him.',
+  well:'He knows the hours of the house better than the footman.', ill:'Henrietta did not ask for him; and each of the four cousins has heard the clause read.',
+  effects:`Kept: £4 a year in cream and duty. Sent away: the household takes it hard, and Henrietta with them.`,
+  endLabel:'Send him upon a visit to Mrs Tamworth', sell:0, end:() => { const left = pugLeft(); S.soc.pug.fate = left ? 'Gone upon a visit to Marsh Court' : PUG_BOUGHT.fate; add({family:-3}); reg('henrietta', -2, 'You gave Tippoo away');
+    return !left ? PUG_BOUGHT.end : `Mr Spurling, being asked, is of opinion that a dog who pays a visit has not been put out of the house, so long as his chair is kept for him. Tippoo accordingly goes over to Marsh Court in the gig, upon the footman’s knees, for a visit of which the length is not named; and Mrs Tamworth writes that he has bitten her spaniel, and is perfectly at home.
+
+${hh('Henrietta, who desired, the day she came, that he might be carried to the stable, has read the letter twice. ', '')}The chair stands where it stood, upon the left of the fire, with his cushion in it; and the housemaids dust round the cushion.`; } };
+for (const k of ['name', 'held', 'line', 'well', 'ill', 'effects', 'endLabel']) { const left = SOCIETY.pug[k]; Object.defineProperty(SOCIETY.pug, k, {enumerable:true, get:() => S && soc('pug') && !pugLeft() ? PUG_BOUGHT[k] : left}); }
 SOCIETY.puppies = { house:true, name:'A couple of the Craven puppies, to walk', where:'The stable yard', cost:0, held:'Rioter and Ransack, at large', verb:'Offer a walk',
   get mark(){ return S && T('hunt') ? 3 : 2; },
   line:'The hunt puts out its young hounds for a year among the gentlemen and farmers of its country. They are to run loose, and are never to be tied up.',
@@ -41,11 +52,11 @@ SOCIETY.puppies = { house:true, name:'A couple of the Craven puppies, to walk', 
   endLabel:'Send them back to the kennels', sell:0, end:() => { S.soc.puppies.fate = 'Sent back to the kennels'; return `Rioter and Ransack are led back to the kennels by a stable boy, upon one cord; and ${master}’s huntsman, who takes them in, asks the boy what they have done.`; } };
 
 /* What the page says of them: the yearly charge, the figures, and how each one went. */
-const DOG_FX = { pointer:() => ['+1 Standing', '+£15 if sold'], pug:() => ['+3 Household', '+1 Henrietta'], puppies:() => ['+' + SOCIETY.puppies.mark + ' Standing, for the year', MINUS + '1 Household'] };
+const DOG_FX = { pointer:() => ['+1 Standing', '+£15 if sold'], pug:() => pugLeft() ? [MINUS + ' Household, if sent away', MINUS + ' Henrietta, if sent away'] : ['+3 Household', '+1 Henrietta'], puppies:() => ['+' + SOCIETY.puppies.mark + ' Standing, for the year', MINUS + '1 Household'] };
 const societyFxPlain = societyFx;
 societyFx = function(id){ return DOG_FX[id] ? DOG_FX[id]().concat([MINUS + fmt(DOG[id].keep) + ' a year to keep']) : societyFxPlain(id); };
 const societyListPlain = societyList;
-societyList = function(){ return societyListPlain().map(r => { if (!DOG[r.id]) return r; const s = soc(r.id);
+societyList = function(){ return societyListPlain().filter(r => r.id !== 'pug' || !!soc('pug')).map(r => { if (!DOG[r.id]) return r; const s = soc(r.id);
   if (r.state === 'ended' && s && s.fate) r.note = s.fate + ', ' + s.ended; else if (r.state !== 'ended') { r.keep = DOG[r.id].keep; r.note = fmt(DOG[r.id].keep) + ' a year to keep'; }
   return r; }); };
 const societyQuarterPlain = societyQuarter;
@@ -65,19 +76,6 @@ Pibworth fills it, lights it at the third trial of his tinder-box, and smokes it
 The price is five-and-twenty guineas, and Pibworth will not hear of pounds. Mudge, being asked upon the road home what he thinks of the purchase, replies that your uncle never gave above three guineas for a dog in his life; and, having ridden a furlong farther, that your uncle never had one which would stand while a man found his flint.
 
 The dog’s name is Don. He is given the stall next the cob, and a truss of wheat straw.` },
-
-  pug:{ title:'A Hat-Box by the Wyvern Coach',
-    text:() => `A person in Holborn, who deals in singing-birds, in Dutch pugs, and in a wash for the complexion, has advertised in the Morning Post that he has a dog of the true breed to dispose of, with a black mask, and a tail in the double curl; and as Henrietta has had the paper folded open at that place, upon the breakfast table, for nine mornings together, you write to Holborn upon the tenth, and enclose a draft for five guineas.
-
-He comes down by the Wyvern coach in a hat-box, with holes punched in the lid, and is charged as a parcel, two shillings and fourpence. The guard, in handing the box down, shows the footman a thumb tied up in a handkerchief.
-
-Henrietta has the lid off upon the hall table. There is first to be seen a quantity of hay; and then, rising out of it, a black face, exceedingly wrinkled, with two round eyes, which look at her, at you, and at the footman, and do not appear to think much of any of the three.
-
-“He shall be called Tippoo; for I never saw anything so like the Sultan in the print-shop.”
-
-Tippoo is lifted out. He weighs eleven pounds; he has a collar of red morocco; and when he has walked once round the hall, breathing as an old gentleman breathes upon a staircase, he goes into the drawing-room, gets up into the chair upon the left of the fire, which was your uncle’s and has been yours, and is asleep in it before the box is carried away.
-
-Henrietta rings for a saucer of cream.` },
 
   puppies:{ title:'Rioter and Ransack',
     text:() => `You send word to ${master}, who has the Craven country, that there is a walk at Hatherley for a couple of his young hounds, if he has a couple to put out; and upon the Thursday his huntsman, Ben Foote, rides into the stable yard upon a pony, with a pannier at either side of it.
@@ -251,24 +249,24 @@ Pryor takes the bitch up in his arms, though she is very well able to walk. Upon
 /* ---------- the pug ---------- */
 
 ev({ id:'dogLost', follow:true, at:'hall', who:() => null, cond:() => dogHas('pug') && !F('henriettaAway'), title:'Five Guineas, and No Questions',
-  text:() => `There is at the kitchen door a man in a hairy cap, who gives his name as Elias Loveridge, and his trade as the mending of kettles. He has Tippoo under one arm; and in his other hand, folded small, a printed bill.
+  text:() => !pugLeft() ? PUG_BOUGHT.lost() : `The cook has opened the kitchen door, shut it again, and sent for you. There waits upon the step a person in a hairy cap, by his own account Elias Loveridge, and a mender of kettles; who has in one hand a printed paper, folded small, and under the other arm, hanging as a coat hangs, Tippoo.
 
-“I found un a-wandering by the turnpike, your honour, and knowed un by the paper.”
+“He were sat by the turnpike, your honour, like a gentleman that waits on the coach; and I had the paper by me.”
 
-The paper is your own. Tippoo having been missed upon Thursday from the yard of the George, while Henrietta was choosing a ribbon, the Wyvern printer had a hundred of them struck off by Friday noon, at four shillings; and they are upon every gate-post from Hungerford to Theale:
+The paper came out of this house. Tippoo was missed upon Thursday from the yard of the George, where he had been set down while Henrietta matched a ribbon; and Henrietta, who has called him nothing but your uncle’s dog since she came to Hatherley, and who has read the clause that concerns him oftener than Mr Spurling, was at the Wyvern printer’s before she would have the horses put to. A hundred were struck off by Friday noon, at four shillings; and by Saturday there was not a turnpike gate between Hungerford and Theale without one:
 
-“LOST, on Thursday last, at Wyvern, a small DOG of the Dutch Pug Kind, fawn, with a black Mask; answers to the Name of TIPPOO; had on a red Morocco Collar. Whoever will bring him to Hatherley Hall shall receive FIVE GUINEAS Reward, and no Questions asked. N.B. He is of no Use to any Person but the Owner.”
+“STRAYED or STOLEN, on Thursday last, out of the Yard of the George Inn at Wyvern, a DOG of the Dutch Pug Kind, fawn, with a black Mask, and a red Morocco Collar; answers to the Name of TIPPOO. Whoever will bring him to Hatherley Hall shall have FIVE GUINEAS Reward, and no Questions asked. N.B. He was the Dog of a Gentleman deceased, and is of no Use to any other Person.”
 
-Tippoo is fatter than he was upon Thursday, and has no collar. The ostler of the George, who is sent for, remembers a hairy cap in the yard that morning; but he cannot swear to what was under it.
+Tippoo has no collar, and is a pound heavier than he was upon Thursday. The ostler of the George, being sent for, recollects a hairy cap in the yard that morning, and will swear to nothing that was under it.
 
-Five guineas is what the dog cost.`,
+${steward()} has in the mean time looked back in the rent book as far as the year ’92; where there stands, under Sundries: “Pd. a Dutchman at Reading Fair, for a Pug Dog for the Squire, 1. 11. 6.”`,
   choices:[
     {t:'Pay the five guineas, and ask no questions.', note:'£5 5s.', go:() => { add({money:-5, family:2}); reg('henrietta', 1, 'You paid the reward for Tippoo');
-      return `Loveridge counts the five guineas into the hairy cap, puts the cap on, and wishes the dog a long life.
+      return !pugLeft() ? PUG_BOUGHT.paid : `Loveridge tells the five guineas into the hairy cap, puts the cap upon his head with the guineas in it, and hopes that the dog may live to be lost again.
 
-Henrietta carries Tippoo up to her dressing-room, and does not come down to dinner. A new collar is had from Reading, with a lock to it, at nine shillings.
+Henrietta, who has not been known to touch him since she came into the house, carries Tippoo up to her dressing-room in her own arms; and she is not heard, from that evening, to call him your uncle’s dog. A collar with a lock to it is had from Reading, at nine shillings.
 
-In the month following, Mrs Tamworth’s spaniel is lost at Newbury, the Archdeacon’s terrier at Speen, and a greyhound of Lord Cullerne’s out of his own park; and each of them is found wandering, within the week, by a person who mends kettles.`; }},
+Before the month is out Mrs Tamworth has lost a spaniel at Newbury, the Archdeacon a terrier at Speen, and Lord Cullerne a greyhound out of his own park; and every one of the three is found upon the road, within the week, by a person who mends kettles.`; }},
     {t:'Ask one question: where is the collar?', note:'£4 4s.', go:() => { add({money:-4, family:1});
       return `“There was to be no questions, your honour. ’Tis printed.”
 
@@ -284,6 +282,33 @@ There is nothing with which to charge him. Nobody saw the dog taken; the collar 
 
 Dogs continue to be lost at Wyvern upon market days, and to be found. But when the Hall, at Christmas, cries a silver spoon, with a reward of half a guinea, the spoon is not brought.`; }}
   ]});
+
+/* The papers of a pug that was sent for from Holborn, as they stood; read only by an estate that bought him before he was made the uncle's. */
+PUG_BOUGHT.lost = () => `There is at the kitchen door a man in a hairy cap, who gives his name as Elias Loveridge, and his trade as the mending of kettles. He has Tippoo under one arm; and in his other hand, folded small, a printed bill.
+
+“I found un a-wandering by the turnpike, your honour, and knowed un by the paper.”
+
+The paper is your own. Tippoo having been missed upon Thursday from the yard of the George, while Henrietta was choosing a ribbon, the Wyvern printer had a hundred of them struck off by Friday noon, at four shillings; and they are upon every gate-post from Hungerford to Theale:
+
+“LOST, on Thursday last, at Wyvern, a small DOG of the Dutch Pug Kind, fawn, with a black Mask; answers to the Name of TIPPOO; had on a red Morocco Collar. Whoever will bring him to Hatherley Hall shall receive FIVE GUINEAS Reward, and no Questions asked. N.B. He is of no Use to any Person but the Owner.”
+
+Tippoo is fatter than he was upon Thursday, and has no collar. The ostler of the George, who is sent for, remembers a hairy cap in the yard that morning; but he cannot swear to what was under it.
+
+Five guineas is what the dog cost.`;
+PUG_BOUGHT.paid = `Loveridge counts the five guineas into the hairy cap, puts the cap on, and wishes the dog a long life.
+
+Henrietta carries Tippoo up to her dressing-room, and does not come down to dinner. A new collar is had from Reading, with a lock to it, at nine shillings.
+
+In the month following, Mrs Tamworth’s spaniel is lost at Newbury, the Archdeacon’s terrier at Speen, and a greyhound of Lord Cullerne’s out of his own park; and each of them is found wandering, within the week, by a person who mends kettles.`;
+PUG_BOUGHT.death = () => `The footman comes to the breakfast-room door without the urn, and stands in it.
+
+“It is Tippoo, sir. He would not get down for his cream.”
+
+He was ${dogYears()} at Hatherley. He had grown in that time from eleven pounds to nineteen; he had bitten two footmen, a bishop’s chaplain, and the guard of the Wyvern coach; and he had not for one evening been out of the chair upon the left of the fire.
+
+He is in it now, upon his cushion, with his face between his paws.${hh(' Henrietta has gone up to her room, and has turned the key.', '')}
+
+The footman asks what is to be done.`;
 
 /* ---------- the favourite: his picture, the dog-days, and the end ---------- */
 
@@ -301,7 +326,7 @@ The sketch, which is in red chalk, is the dog to the life. Mr Orpwood holds it u
     {t:'The dog alone, at eight guineas.', note:'£8 8s.', go:() => { add({money:-8, family:2}); if (isPug() && !F('henriettaAway')) reg('henrietta', 1, 'You had Tippoo painted');
       return `Mr Orpwood has four sittings, and dines upon each of the four days in the steward’s room. The picture comes home at the month’s end, in its frame: ${isPug() ? 'Tippoo, upon a crimson cushion, before a curtain and a column.' : 'Don, at his point, in a field of turnips which every body knows for Hartopp’s.'}
 
-It is hung in the library, over the chimney-piece. ${isPug() ? 'The housemaids, who are brought in to see it, stand before it in a row; and the youngest is heard to ask whether the gentleman can paint the snoring.' : 'Mudge, who is brought in to see it in his stockings, looks at it for some minutes, and asks who had the birds.'}`; }},
+It is hung in the library, over the chimney-piece. ${isPug() ? (pugLeft() ? 'It hangs there under the Gainsborough of your uncle, the frames touching; and Mrs Bunce, who is brought in to see the two together, is understood to hold that Mr Orpwood’s is the better likeness.' : 'The housemaids, who are brought in to see it, stand before it in a row; and the youngest is heard to ask whether the gentleman can paint the snoring.') : 'Mudge, who is brought in to see it in his stockings, looks at it for some minutes, and asks who had the birds.'}`; }},
     {t:'Yourself in the distance, at nine.', note:'£9 9s.', go:() => { add({money:-9, family:1, standing:1});
       return `You are painted in one morning, from the drawing-room window, standing upon the lawn in your brown coat, with your hand upon a gate that was carried there for the purpose.
 
@@ -350,15 +375,15 @@ The pig is killed at Michaelmas, and is eaten. The beadle comes home from Southa
   ]});
 
 ev({ id:'dogDeath', follow:true, at:'hall', who:() => null, cond:() => !!dogFav(), cut:() => 'dogDeath-' + dogNow(), get title(){ return S && isPug() ? 'The Chair upon the Left' : 'The Stall next the Cob'; },
-  text:() => isPug() ? `The footman comes to the breakfast-room door without the urn, and stands in it.
+  text:() => isPug() ? !pugLeft() ? PUG_BOUGHT.death() : `The footman comes to the door of the breakfast-room with nothing in his hands, and does not come farther.
 
-“It is Tippoo, sir. He would not get down for his cream.”
+“It is Tippoo, sir. His cream is not touched.”
 
-He was ${dogYears()} at Hatherley. He had grown in that time from eleven pounds to nineteen; he had bitten two footmen, a bishop’s chaplain, and the guard of the Wyvern coach; and he had not for one evening been out of the chair upon the left of the fire.
+He outlived your uncle by ${dogYears()}. He was bought a whelp in the year ’92, when the news from Seringapatam was in every paper, and had his name out of the Mercury; he sat from that day in the chair upon the left of the fire, at first behind your uncle, and after the Michaelmas of ’94 alone; and he was put out of it once in all that time, by a bishop’s chaplain, whom he bit.
 
-He is in it now, upon his cushion, with his face between his paws.${hh(' Henrietta has gone up to her room, and has turned the key.', '')}
+He is in it now, upon his cushion, with his face between his paws.${hh(' Henrietta, who gave orders upon her first day at Hatherley that he was to live in the stable, has gone up to her room, and turned the key.', '')}
 
-The footman asks what is to be done.` : `Mudge comes to the breakfast-room door, which he has not done before in his life, and stands in it with his hat in both hands.
+The saucer was carried in at eight, as it was carried in your uncle’s time; and the cook will not have it taken away. The footman asks what is to be done.` : `Mudge comes to the breakfast-room door, which he has not done before in his life, and stands in it with his hat in both hands.
 
 “’Tis Don, sir. In the night. He never made no noise about it.”
 
@@ -434,7 +459,7 @@ ventureTick = function(line){ ventureTickBeasts(line);
 
 /* ---------- the ape ---------- */
 
-ev({ id:'apeComes', from:1804, to:1808, weight:40, hen:false, at:'hall', who:() => 'edmund', cond:() => at('navy') && !F('ape'), title:'By the Portsmouth Wagon',
+ev({ id:'apeComes', from:1804, to:1808, weight:40, hen:false, at:'hall', who:() => 'edmund', cond:() => at('navy') && !F('edmundDead') && !F('ape'), title:'By the Portsmouth Wagon',
   text:() => `Russell’s wagon, which is nine days upon the road from Portsmouth, sets down at the stable gate a hen-coop, corded; and the wagoner, who has carried it the whole way upon the tail-board, with his own dinner in his hat for safety, will not put a hand to the cord again.
 
 “He’ve had my bacon, sir, and my comforter; and he’ve had the linch-pin out twice.”
@@ -540,7 +565,7 @@ Edmund writes in March. Muley is come aboard, he says, and is quite recovered. T
 
 /* ---------- the parrot ---------- */
 
-ev({ id:'parrotComes', from:1808, to:1810, weight:40, hen:false, at:'hall', who:() => 'edmund', cond:() => at('army') && !F('parrot') && (S.year > 1808 || S.season >= 2), title:'Corporal Dacey’s Cage',
+ev({ id:'parrotComes', from:1808, to:1810, weight:40, hen:false, at:'hall', who:() => 'edmund', cond:() => at('army') && !F('edmundDead') && !F('parrot') && (S.year > 1808 || S.season >= 2), title:'Corporal Dacey’s Cage',
   text:() => `A soldier of the 52nd, discharged at Hilsea with one sleeve pinned across his breast, has walked from Portsmouth in four days with a wicker cage upon his back, and a letter in his cap; and he sets the cage down upon the hall table before he will give up either.
 
 “Mr Edmund’s duty, sir; and I was to say that he bites.”

@@ -135,7 +135,9 @@ function newGame(first, sur, traits){
     money:1500, mortgage:4000, standing:40, goodwill:50, family:60,
     improve:0, rentPolicy:1, rentAdj:1, poorMult:1, game:3, canal:0, yearIncome:0,
     farms:startFarms(), letQueue:[], payQueue:[], flags:{}, chars:{}, queue:[], seen:{}, journal:[], works:[], projectsDone:{}, dead:null,
-    ledger:[], notes:[], pending:null, vignette:null, outcome:null, priceSeen:[] };
+    ledger:[], notes:[], pending:null, vignette:null, outcome:null, priceSeen:[],
+    /* Tippoo, the uncle's pug, goes with the Hall by the will (opening.js, dogs.js). Nothing is paid for him, and no meter moves. */
+    soc:{pug:{year:FIRST_YEAR, t:0, left:true}} };
   for (const id in PEOPLE) S.chars[id] = {r:PEOPLE[id].r, met:PEOPLE[id].met, notes:[]};
   S.traits = (traits || []).filter(id => traitById(id));
   for (const id of S.traits) traitById(id).apply();
@@ -213,22 +215,28 @@ function beginSeason(){
 }
 
 const FIXED = {};
-function indexEvents(){ for (const e of EVENTS){ if (e.fixed) for (const k of [].concat(e.fixed)) (FIXED[k] = FIXED[k] || []).push(e); bankWrap(e); } }
+function indexEvents(){ for (const e of EVENTS){ if (e.fixed) for (const k of [].concat(e.fixed)) (FIXED[k] = FIXED[k] || []).push(e); atHall(e); bankWrap(e); } }   // atHall reads the paper's own words, so it must look before they are wrapped
 /* When the bank at Wyvern breaks, another man opens it again, and everything written after that quarter names him. What was written before keeps the old name. */
 const BANKER_OLD = /Tidmarsh/g, BANKER_NEW = 'Slocock';
 const bankIsNew = () => !!S && S.bankNew !== undefined && S.t > S.bankNew;
-const bankSay = s => typeof s !== 'string' ? s : titleSay(bankIsNew() ? s.replace(BANKER_OLD, BANKER_NEW) : s);
+/* A tenant's heir is kept as "young Mr Harris", and takes a capital where he opens a sentence. */
+const capYoung = s => s.replace(/(^|[.!?]”?\s+|\n\s*)young Mr(?= )/g, '$1Young Mr');
+const aSur = () => (/^[AEIOU]/i.test(S.sur) ? 'an ' : 'a ') + S.sur;
+const bankSay = s => typeof s !== 'string' ? s : capYoung(titleSay(bankIsNew() ? s.replace(BANKER_OLD, BANKER_NEW) : s));
 /* A knight or a baronet is Sir Thomas to everybody, his wife is Lady, and the prints give him Knt. or Bart. for Esquire: everything written after the honour says so.
    His father and his uncle keep their Mr ("old", "late"); and the papers of the honour itself, which turn upon the old style, are left as they were written (PLAIN). */
 let PLAIN = false;
 const titled = () => PLAIN || !S || typeof held !== 'function' || typeof SOCIETY !== 'object' ? '' : SOCIETY.baronet && held('baronet') ? 'Bart.' : SOCIETY.knight && held('knight') ? 'Knt.' : '';
 function titleSay(s){ const t = typeof s === 'string' && S && S.sur && titled(); if (!t) return s; const rx = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), sur = rx(S.sur), first = S.name.split(' ')[0];
   return s.replace(new RegExp('(' + rx(S.name) + '), (?:Esquire|Esq\\.)', 'g'), 'Sir $1, ' + t)
+    .replace(new RegExp('\\bMr and Mrs ' + sur + '(?![A-Za-z])', 'g'), 'Sir ' + first + ' and Lady ' + S.sur)
     .replace(new RegExp('(old |late |young )?\\bMr ' + sur + '(?![A-Za-z])', 'g'), (m, kin) => kin ? m : 'Sir ' + first)
     .replace(new RegExp('\\bMrs ' + sur + '(?![A-Za-z])', 'g'), 'Lady ' + S.sur); }
 function bankDeep(o){ if (!bankIsNew() && !titled()) return o; if (typeof o === 'string') return bankSay(o); if (Array.isArray(o)) return o.map(bankDeep);
   if (o && typeof o === 'object') { for (const k of Object.keys(o)) { const d = Object.getOwnPropertyDescriptor(o, k); if (d && 'value' in d && d.writable) o[k] = bankDeep(o[k]); } } return o; }
-function bankWrap(e){ if (e.banked) return; e.banked = true; const plain = /^hon/.test(e.id); const w = v => typeof v === 'function' ? function(){ const was = PLAIN; PLAIN = PLAIN || plain; try { return bankSay(v.apply(this, arguments)); } finally { PLAIN = was; } } : typeof v === 'string' && /Tidmarsh/.test(v) ? () => bankSay(v) : v;
+/* The petition of 1807 is carried by the woman of Long Barrow, whoever holds it by then. */
+const RENAMED = {abolition:s => typeof s !== 'string' || thorneHolds() ? s : s.replace(/Mrs Thorne/g, wifeAt('longbarrow', 'Mrs Thorne'))};
+function bankWrap(e){ if (e.banked) return; e.banked = true; const plain = /^hon/.test(e.id), ren = RENAMED[e.id] || (s => s); const w = v => typeof v === 'function' ? function(){ const was = PLAIN; PLAIN = PLAIN || plain; try { return ren(bankSay(v.apply(this, arguments))); } finally { PLAIN = was; } } : typeof v === 'string' && /Tidmarsh/.test(v) ? () => bankSay(v) : v;
   if (typeof e.text === 'function') e.text = w(e.text);
   for (const c of e.choices || []) { c.t = w(c.t); if (c.note !== undefined) c.note = w(c.note); c.go = w(c.go); } }
 function bankSeason(){ const broke = F('bankFailed') || (typeof vent === 'function' && vent('bank') && vent('bank').how === 'The bank broke');
@@ -243,9 +251,15 @@ const HEN = /Henrietta/;
 function atHall(e){ if (e.hen === undefined) e.hen = e.id !== 'gayStreet' && (e.id === 'henrietta' || e.id === 'bath' || HEN.test(String(Object.getOwnPropertyDescriptor(e, 'text').value || '') + e.choices.map(c => String(c.go)).join('')));
   return e.hen; }
 function pieceAtHall(p){ if (p.hen === undefined) p.hen = HEN.test(String(p.x) + ['a', 'b', 'c'].map(k => String(p[k] || '')).join('') + (p.o || []).map(c => String(c.go)).join('')); return p.hen; }
+/* Papers that bring money in. If one is due in the quarter the writs are out, it is read first, and may save the sale. */
+const WINDFALLS = ['kingLetter', 'ventPrize', 'bubbleEnd'];
 function pickEvent(){
   // A dated event keeps its date. Anything queued for the same season waits one.
   const dated = (FIXED[S.year + '-' + S.season] || []).find(e => !e.cond || e.cond());
+  // The sale by order waits for nothing but a windfall: a dated paper that falls in the same quarter is read the quarter after.
+  { const stands = x => { const e = byId(x.id); return x.at <= S.t && !!e && (!e.cond || e.cond()); }, ham = S.queue.find(x => x.id === 'hammer' && stands(x));
+    if (ham) { const take = S.queue.find(x => WINDFALLS.includes(x.id) && stands(x) && (x.id !== 'bubbleEnd' || S.bub.fate === 'made')) || ham;
+      S.queue.splice(S.queue.indexOf(take), 1); if (dated) S.queue.push({id:dated.id, at:S.t + 1}); S.queue.forEach(x => { if (x.at <= S.t) x.at = S.t + 1; }); return take.id; } }
   if (dated) { S.queue.forEach(x => { if (x.at <= S.t) x.at = S.t + 1; }); return dated.id; }
   const due = S.queue.filter(x => x.at <= S.t);
   for (const d of due){ S.queue.splice(S.queue.indexOf(d), 1); const e = byId(d.id); if (e && (!e.cond || e.cond())) { S.queue.forEach(x => { if (x.at <= S.t) x.at = S.t + 1; }); return e.id; } }
@@ -270,7 +284,7 @@ function deltas(b){ const out = [];
 
 function stamp(){ return SEASONS[S.season] + ' ' + S.year; }
 
-function choose(i){
+function choose(i){ if (!S || S.phase !== 'event') return;
   const e = byId(S.pending); const ch = e.choices.filter(c => !c.if || c.if())[i]; const b = snapshot(); const did = lab(ch);
   S.seen[e.id] = S.t;
   const text = ch.go();
@@ -286,6 +300,12 @@ const called = f => /^Widow/.test(f.tenant) ? 'the ' + f.tenant : f.tenant;
 const Called = f => /^Widow/.test(f.tenant) ? 'The ' + f.tenant : f.tenant;
 const sheHe = f => f.she ? 'She' : 'He';
 // The Thornes hold Long Barrow of the squire: not sold, not let over their heads, not broken.
+/* A paper that names a tenant names whoever holds the farm now; and if it is in hand, a neighbour. */
+const holder = (id, was) => tenantOf(id) || (S.farms || []).find(x => !x.void && x.tenant !== 'Edmund') || {tenant:was};
+const holderName = (id, was) => called(holder(id, was));
+const holderSur = (id, was) => { const f = holder(id, was); return /^(Widow|Mrs)/.test(f.tenant) ? called(f) : f.tenant.split(' ').pop(); };
+const HolderSur = (id, was) => { const s = holderSur(id, was); return s.charAt(0).toUpperCase() + s.slice(1); };
+const wifeAt = (id, was) => 'Mrs ' + holder(id, was).tenant.split(' ').pop();
 const thorneHolds = () => { const f = tenantOf('longbarrow'); return !!f && /Thorne$/.test(f.tenant); };
 // Where the parish gathers: the common while it lies open, the green once it is inclosed.
 const ground = () => F('enclosed') ? 'the green' : 'the common';
@@ -986,6 +1006,8 @@ function save(){ if (NOSAVE || !S) return; S.v = SAVE_VERSION;
 function freshState(){ const keep = S, was = NOSAVE; let f = null; NOSAVE = true; try { newGame('Thomas', 'Merridew', []); f = S; } catch (err) {} S = keep; NOSAVE = was; return f; }
 function mend(s){ const from = s.v || 1;
   for (let v = from; v < SAVE_VERSION; v++) if (MENDS[v]) MENDS[v](s);
+  /* A new estate begins with the uncle's pug in S.soc. One begun before that was so, and which never held anything there, is not to find him in the drawing-room mid-life. */
+  if (s.soc === undefined) s.soc = {};
   const f = freshState(); if (!f) return s;
   for (const k in f) if (s[k] === undefined) s[k] = f[k];
   for (const id in f.chars) { if (!s.chars[id]) s.chars[id] = f.chars[id]; else for (const k in f.chars[id]) if (s.chars[id][k] === undefined) s.chars[id][k] = f.chars[id][k]; }

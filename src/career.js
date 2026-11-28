@@ -53,7 +53,7 @@ By the time you are home the whole of Wyvern knows where you have been three tim
 
 Edmund writes that he has laid the certificate at the bottom of his chest, under the shirts, where the damp will not come at it.`; }},
     {t:'Write to Lord St Vincent yourself, and ask him nothing.', if:() => T('captain'), go:() => { fl('navLtAt', S.year); add({standing:1}); reg('edmund',2,'You wrote to the First Lord as one sea officer to another');
-      return `You write to the First Lord upon one side of a sheet. You state that Mr ${S.sur}, master’s mate of the Thetis, has passed; that he has been ${inWords(S.year - 1796)} years at sea under a Captain who does not praise; and that the writer, having commanded a frigate for six years, and sat upon some forty young gentlemen for their certificates, would have passed him likewise. You ask for nothing, and sign with your rank.
+      return `You write to the First Lord upon one side of a sheet. You state that Mr\u00a0${S.sur}, master’s mate of the Thetis, has passed; that he has been ${inWords(S.year - 1796)} years at sea under a Captain who does not praise; and that the writer, having commanded a frigate for six years, and sat upon some forty young gentlemen for their certificates, would have passed him likewise. You ask for nothing, and sign with your rank.
 
 The answer is in his lordship’s own hand.
 
@@ -533,7 +533,7 @@ ${steward()} bears it for six weeks. He then lays before you the threshing accou
       if (chance(Math.min(0.8, 0.15 + 0.12 * interest()))) { fl('navPeaceShip'); reg('edmund',2,'You got him a ship in the peace'); add({family:-2});
         return `${head}
 
-On the twelfth day a clerk comes out with a list in his hand, and reads from it. ${r === 3 ? `Captain ${S.sur} is to have the Hyperion, of thirty-two guns` : r === 2 ? `Commander ${S.sur} is to have the Cygnet brig` : `Mr ${S.sur} is to be ${r ? 'First' : 'mate'} of the Hyperion, thirty-two`}, fitting at Chatham for the Cape.
+On the twelfth day a clerk comes out with a list in his hand, and reads from it. ${r === 3 ? `Captain ${S.sur} is to have the Hyperion, of thirty-two guns` : r === 2 ? `Commander ${S.sur} is to have the Cygnet brig` : `Mr\u00a0${S.sur} is to be ${r ? 'First' : 'mate'} of the Hyperion, thirty-two`}, fitting at Chatham for the Cape.
 
 He is gone from Hatherley within the week. The tin box goes with him; and the estate map is rolled up by ${steward()}, and put back behind the clock.`; }
       comeHome('navy', 'peace'); reg('edmund',1);
@@ -550,7 +550,7 @@ For a month he does nothing that can be given a name. He winds the clocks. He ri
 On the Monday he asks ${steward()} for the key of the wood-yard, and for the name of the man who has been buying your oak at ninepence the foot.`; }}
   ]});
 
-ev({ id:'armPeace', weight:150, hen:false, at:'hall', who:() => 'edmund', from:1814, to:1814, cond:() => edmServes('army') && !S.peril && S.season >= 1, title:'The Peace Establishment',
+ev({ id:'armPeace', fixed:'1814-3', hen:false, at:'hall', who:() => 'edmund', cond:() => edmServes('army') && !S.peril && S.season >= 1, title:'The Peace Establishment',
   text:() => `Edmund has six weeks’ leave from Hythe, and has been three of them at the Hall before he lays a letter beside your plate.
 
 “This is from Craig’s Court, sir, and every Captain in the regiment has had the same.”
@@ -919,7 +919,7 @@ His answer is seven months in coming.
 
 “I read her your letter, sir, putting it into French as I went. She said that it was the letter of a man who has kept accounts; and that she has waited for a clock to be paid for before now.”`; }},
     {t:'Forbid it.', go:() => { fl('edmJilt', 'Mademoiselle Clémence Houzelle'); add({family:-3}); reg('edmund',-3,'You forbade the clock-maker’s daughter'); reg('henrietta',-1);
-      return `You write that a prisoner has no business to marry, nor a ${S.sur} to marry a shop in an enemy’s town.
+      return `You write that a prisoner has no business to marry, nor ${aSur()} to marry a shop in an enemy’s town.
 
 Five months go by; and then there is half a sheet.
 
@@ -1135,11 +1135,11 @@ His answer is a fortnight in coming, there being so much to tell. He has bought 
       if (chance(0.5)) { add({standing:1}); reg('edmund',2,'The Bishop ordered him seventy-five pounds');
         return `He writes to Farnham Castle; and the Bishop’s secretary answers within the month, that his Lordship has been pleased to assign the Curate a stipend of seventy-five pounds, to be paid by the Rector quarterly.
 
-The Rector pays it. He writes from Bath, besides, to hope that Mr ${S.sur} finds the air of the parish agree with him; and Edmund, who has read the letter four times over for the notice in it, can find none.`; }
+The Rector pays it. He writes from Bath, besides, to hope that Mr\u00a0${S.sur} finds the air of the parish agree with him; and Edmund, who has read the letter four times over for the notice in it, can find none.`; }
       reg('edmund',-1,'Turned out of his curacy for complaining to the Bishop');
       return `He writes to Farnham Castle; and the Bishop’s secretary answers within the month, that his Lordship has been pleased to assign the Curate a stipend of seventy-five pounds.
 
-The Rector’s answer comes by the same post. It thanks Mr ${S.sur} for his zeal, and gives him six weeks.
+The Rector’s answer comes by the same post. It thanks Mr\u00a0${S.sur} for his zeal, and gives him six weeks.
 
 He finds another cure before the six weeks are out, eleven miles off, at fifty pounds; with two churches to it, as before, and a longer ride between them.`; }},
     {t:'Tell him to take the boys.', go:() => { reg('edmund',-1,'You made a schoolmaster of him');
@@ -1184,7 +1184,7 @@ The presentation is sold within the month to a gentleman in the City, for his ne
   ]});
 
 const uptonAge = () => inWords(76 + S.year - flag('chBoughtAt', S.year - 3));
-ev({ id:'chInduction', follow:true, hen:false, at:'hall', who:() => 'edmund', cond:() => edmServes('church') && F('chBought') && !F('edmRector'), title:'The Rector of Upton Is Dead',
+ev({ id:'chInduction', follow:true, hen:false, at:'hall', who:() => 'edmund', cond:() => edmServes('church') && F('chBought'), title:'The Rector of Upton Is Dead',
   text:() => { fl('edmRector');
     return `Spurling’s clerk comes by express from Salisbury: the Rector of Upton Monachorum died on Tuesday, aged ${uptonAge()}, having taken the whole duty upon the Sunday before, and afterwards walked his glebe.
 
@@ -1298,7 +1298,7 @@ Captain Holloway was a Midshipman in the Pegasus when His Royal Highness the Duk
 
 The Duke talked from the soup until the candles. He has been ${inWords(S.year - 1790)} years ashore, and has asked the Board for a ship in every one of them. He told us how he gave away the bride when Lord Nelson was married at Nevis; and with the port he told us again. He damned the Admiralty, Mr Wilberforce, and a footman, in that order.
 
-${k === 'captain' ? `Upon hearing my name he struck the table. ‘${S.sur}! There was a ${S.sur} upon the Leeward Islands station in the year ’87, who would not lend me his barge.’ I said that I believed it was the same; and he drank your health, and said that you were in the right of it, for he would have stove her.` : k === 'saint' ? `Upon hearing that I came out of Berkshire, he asked whether my father were one of the saints who have ruined the West Indies with a petition. I said that you had signed one. He looked at me for as long as it takes to reef a topsail; and then he desired that I would take wine with him, for I had not lied to him, which was more than the Board could say in ${inWords(S.year - 1790)} years.` : k === 'bond' ? `Upon hearing my name he laid down his knife. ‘${S.sur}? My brother Wales has had money of a ${S.sur}. I wish to God that I knew how he does it.’ Mrs Jordan said, ‘William’; and he took up his knife again.` : k === 'bread' ? `Upon hearing my name he said that the King had spoken at Windsor of a Berkshire squire, who told him to his face what a loaf costs; and that he supposed there could not be two such in one county.` : `He asked my name, and my ship, and how long I had been a Lieutenant; and he wrote down the answers with a pencil upon his wristband.`}
+${k === 'captain' ? `Upon hearing my name he struck the table. ‘${S.sur}! There was ${aSur()} upon the Leeward Islands station in the year ’87, who would not lend me his barge.’ I said that I believed it was the same; and he drank your health, and said that you were in the right of it, for he would have stove her.` : k === 'saint' ? `Upon hearing that I came out of Berkshire, he asked whether my father were one of the saints who have ruined the West Indies with a petition. I said that you had signed one. He looked at me for as long as it takes to reef a topsail; and then he desired that I would take wine with him, for I had not lied to him, which was more than the Board could say in ${inWords(S.year - 1790)} years.` : k === 'bond' ? `Upon hearing my name he laid down his knife. ‘${S.sur}? My brother Wales has had money of ${aSur()}. I wish to God that I knew how he does it.’ Mrs Jordan said, ‘William’; and he took up his knife again.` : k === 'bread' ? `Upon hearing my name he said that the King had spoken at Windsor of a Berkshire squire, who told him to his face what a loaf costs; and that he supposed there could not be two such in one county.` : `He asked my name, and my ship, and how long I had been a Lieutenant; and he wrote down the answers with a pencil upon his wristband.`}
 
 When we took leave he held me by a button. He is to have his flag afloat before he dies, he says, and will want young men about him who have smelt powder; and if my father would write him a line, he should know that I was in earnest.
 
@@ -1330,7 +1330,7 @@ He will not convince you, he says, nor you him; and your boy is upon his list.`;
 “Captain Holloway said the same, sir, in seven words. I shall keep my button.”`; }}
   ]});
 
-ev({ id:'navReview', weight:150, hen:false, at:'hall', who:() => 'edmund', from:1814, to:1814, cond:() => edmServes('navy') && F('clarenceMan') && !S.peril && S.season <= 1 && !F('navPeaceShip'), title:'The Union at the Main',
+ev({ id:'navReview', fixed:'1814-0', hen:false, at:'hall', who:() => 'edmund', cond:() => edmServes('navy') && F('clarenceMan') && !S.peril && S.season <= 1 && !F('navPeaceShip'), title:'The Union at the Main',
   text:() => { const r = navRank();
     return `Edmund writes from Portsmouth, upon the back of a printed order.
 
@@ -1401,7 +1401,7 @@ byId('navPeace').choices.splice(2, 0, {t:'Write to the Duke of Clarence for a sh
 
 They are none of them to you. They are to Lord Melville, at the rate of two in the week; and with the ninth there goes a plan of his own for the manning of the Navy in time of peace, upon thirty sheets.
 
-On the day after the eleventh, ${r === 3 ? `Captain ${S.sur} is appointed to the Hyperion, of thirty-two guns` : r === 2 ? `Commander ${S.sur} is appointed to the Cygnet brig` : `Mr ${S.sur} is appointed ${r ? 'First' : 'mate'} of the Hyperion, thirty-two`}, fitting at Chatham for the Cape. The Secretary, who signs the letter, has added a line in his own hand: that their Lordships would esteem it a favour if Mr ${S.sur}’s father would say so at Bushy.`; }});
+On the day after the eleventh, ${r === 3 ? `Captain ${S.sur} is appointed to the Hyperion, of thirty-two guns` : r === 2 ? `Commander ${S.sur} is appointed to the Cygnet brig` : `Mr\u00a0${S.sur} is appointed ${r ? 'First' : 'mate'} of the Hyperion, thirty-two`}, fitting at Chatham for the Cape. The Secretary, who signs the letter, has added a line in his own hand: that their Lordships would esteem it a favour if Mr\u00a0${S.sur}’s father would say so at Bushy.`; }});
 
 ev({ id:'armYork', weight:30, hen:false, at:'hall', who:() => 'edmund', from:1805, to:1808, cond:() => edmServes('army') && armRank() >= 1 && !S.peril && !F('yorkSeen'), title:'A Tuesday at the Horse Guards',
   text:() => `Edmund is in town upon a fortnight’s leave, at the Old Slaughter’s; and he writes upon the Wednesday.
@@ -1410,7 +1410,7 @@ ev({ id:'armYork', weight:30, hen:false, at:'hall', who:() => 'edmund', from:180
 
 We go in one at a time. It is a small room. The Duke stands with his back to the fire, a very large man, with Colonel Gordon beside him at a desk; and each of us has about a minute.
 
-He knew the regiment by my facings before I had spoke, and asked how we liked Sir John Moore’s drill at Shorncliffe. ${T('soldier') ? `Then he asked whether I were son to the Captain ${S.sur} who sold out at New York; and upon my owning it, he hoped that I should stay longer in the service than my father did.` : F('mp') ? `Then he asked whether I were son to the Member; and Colonel Gordon, who had not looked up for the nine men before me, looked up.` : F('royalPlain') ? `Then he said that the King had named a ${S.sur} to him, a Berkshire man, who knew the price of a loaf; and that he wished every Colonel knew as much of what his men eat.` : F('princeLoan') ? `Then he said that he knew the name; that his brother had some paper with it upon the back; and that he hoped I was a better hand at keeping money than either of them.` : `Then he asked how long I had been ${ARMY_RANK[armRank()] === 'Ensign' ? 'an Ensign' : 'a ' + ARMY_RANK[armRank()]}, and whether my men had their greatcoats.`}
+He knew the regiment by my facings before I had spoke, and asked how we liked Sir John Moore’s drill at Shorncliffe. ${T('soldier') ? `Then he asked whether I were son to the Captain ${S.sur} who sold out at New York; and upon my owning it, he hoped that I should stay longer in the service than my father did.` : F('mp') ? `Then he asked whether I were son to the Member; and Colonel Gordon, who had not looked up for the nine men before me, looked up.` : F('royalPlain') ? `Then he said that the King had named ${aSur()} to him, a Berkshire man, who knew the price of a loaf; and that he wished every Colonel knew as much of what his men eat.` : F('princeLoan') ? `Then he said that he knew the name; that his brother had some paper with it upon the back; and that he hoped I was a better hand at keeping money than either of them.` : `Then he asked how long I had been ${ARMY_RANK[armRank()] === 'Ensign' ? 'an Ensign' : 'a ' + ARMY_RANK[armRank()]}, and whether my men had their greatcoats.`}
 
 And then he asked what I wanted. I had it by heart, sir; every officer in London had told me what to ask for. I found that I wanted nothing, and I said so. He laughed until the Colonel laid his pen down; said that I was the first that day; and bade me come back upon the Tuesday when I did.
 
@@ -1419,7 +1419,7 @@ There is a book in the ante-room for the Military Asylum at Chelsea, where he ha
     {t:'Put down fifty pounds for the orphans, in Edmund’s name.', note:'£50', go:() => { fl('yorkSeen'); fl('yorkMan'); fl('yorkPug'); add({money:-50, goodwill:1}); reg('edmund',2,'You gave fifty pounds to the Duke’s orphans in his name');
       return `Mr Cox pays it in upon the Monday.
 
-“He stopped me in the doorway, sir, before I had got my hat off. ‘Fifty pounds, Mr ${S.sur}! There are Generals in that book for five.’ I am bidden to Oatlands for the Sunday.
+“He stopped me in the doorway, sir, before I had got my hat off. ‘Fifty pounds, Mr\u00a0${S.sur}! There are Generals in that book for five.’ I am bidden to Oatlands for the Sunday.
 
 P.S. I have been. The Duchess keeps forty dogs, and a kangaroo. I carried a pug from the house to the grotto, and back; and the Duke said that he had not seen it suffer anybody but her to do so, and that he should remember me by that, if he forgot the fifty pounds.”`; }},
     {t:'Write to the Duke yourself, as an old Captain of the American war.', if:() => T('soldier'), go:() => { fl('yorkSeen'); fl('yorkMan'); add({standing:1}); reg('edmund',1);

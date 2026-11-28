@@ -731,5 +731,349 @@
     36
    ]
   ]
+ },
+ "events/aghaKeys": {
+  "m": [
+   79.1,
+   40.4
+  ]
+ },
+ "events/captainAfter": {
+  "m": [
+   40.7,
+   42.8
+  ]
+ },
+ "events/captainHalfPay": {
+  "m": [
+   65.9,
+   29.5
+  ],
+  "p": [
+   [
+    "c",
+    45.9,
+    25.1,
+    54.1,
+    31.2
+   ]
+  ]
+ },
+ "events/captainTakes": {
+  "m": [
+   40.0,
+   35.4
+  ]
+ },
+ "events/castleMortgage": {
+  "m": [
+   27.1,
+   46.5
+  ]
+ },
+ "events/county-furze": {
+  "m": [
+   40.5,
+   38.5
+  ]
+ },
+ "events/edmund-skaw": {
+  "m": [
+   43.0,
+   52.5
+  ]
+ },
+ "events/kingGone": {
+  "m": [
+   48.4,
+   54.0
+  ]
+ },
+ "events/mirzaComes": {
+  "m": [
+   53.6,
+   51.6
+  ]
+ },
+ "events/rajahGoes": {
+  "m": [
+   37.5,
+   34.1
+  ]
+ },
+ "events/raneeWidow": {
+  "m": [
+   44.8,
+   49.0
+  ]
+ },
+ "events/tBrother": {
+  "m": [
+   21.5,
+   47.4
+  ]
+ },
+ "events/tJointure": {
+  "m": [
+   39.1,
+   34.1
+  ]
+ },
+ "events/tMarquess": {
+  "m": [
+   53.4,
+   45.9
+  ]
+ },
+ "events/tPlayLuck": {
+  "m": [
+   34.2,
+   41.6
+  ],
+  "p": [
+   [
+    "c",
+    20.9,
+    6.3,
+    29.1,
+    18.7
+   ],
+   [
+    "c",
+    29.3,
+    25.1,
+    33.2,
+    31.2
+   ],
+   [
+    "c",
+    33.4,
+    18.8,
+    37.4,
+    24.9
+   ],
+   [
+    "c",
+    29.3,
+    31.3,
+    33.2,
+    37.4
+   ]
+  ]
+ },
+ "events/tenantGone-dead": {
+  "m": [
+   81.1,
+   44.4
+  ],
+  "p": [
+   [
+    "b",
+    42.5,
+    32,
+    46,
+    40
+   ],
+   [
+    "b",
+    64,
+    25.5,
+    68.5,
+    34
+   ],
+   [
+    "c",
+    71,
+    6.3,
+    97,
+    31
+   ]
+  ]
+ },
+ "events/tenantGone-fled": {
+  "m": [
+   59.0,
+   54.0
+  ]
+ },
+ "undertakings/ride-neglect": {
+  "m": [
+   59.8,
+   43.6
+  ]
+ },
+ "events/kitty-shalbourne": {
+  "m": [
+   23.1,
+   37.8
+  ]
+ },
+ "events/kitty-stanmere": {
+  "m": [
+   35.2,
+   52.5
+  ]
+ },
+ "events/kitty-ludlow": {
+  "m": [
+   70.5,
+   56.5
+  ]
+ },
+ "events/kitty-verdun": {
+  "m": [
+   36.9,
+   54.8
+  ]
+ },
+ "events/kitty-verdun-home": {
+  "m": [
+   77.0,
+   49.3
+  ]
+ },
+ "events/kitty-gosport": {
+  "m": [
+   25.0,
+   37.1
+  ]
+ },
+ "events/kitty-doolghur-rains": {
+  "m": [
+   24,
+   43
+  ]
+ },
+ "events/kitty-doolghur-resident": {
+  "m": [
+   61,
+   44
+  ]
+ },
+ "events/leaseFalls": {
+  "m": [
+   49.3,
+   36.5
+  ]
+ },
+ "events/cannotPay": {
+  "m": [
+   38.8,
+   33.4
+  ]
+ },
+ "events/bubbleEnd": {
+  "m": [
+   59,
+   36
+  ]
+ },
+ "undertakings/fishing-attorney": {
+  "m": [
+   59.2,
+   30.8
+  ]
+ },
+ "undertakings/grazing-bullocks": {
+  "m": [
+   49.4,
+   48.0
+  ]
+ },
+ "undertakings/shooting-deputation": {
+  "m": [
+   49.6,
+   39.0
+  ]
+ },
+ "events/suitWray": {
+  "m": [
+   49.2,
+   49.3
+  ]
+ },
+ "events/suitLyde": {
+  "m": [
+   38.0,
+   41.6
+  ]
+ },
+ "events/suitPurefoy": {
+  "m": [
+   55.0,
+   47.4
+  ]
+ },
+ "events/suitPeverell": {
+  "m": [
+   28.3,
+   28.4
+  ]
+ },
+ "events/apeSpy": {
+  "m": [
+   25,
+   32.7
+  ]
+ },
+ "events/edmWidow-alone": {
+  "m": [
+   26.9,
+   27.7
+  ]
+ },
+ "events/edmund-busaco": {
+  "m": [
+   24.8,
+   38.9
+  ]
+ },
+ "events/edmund-miss-halifax": {
+  "m": [
+   68.8,
+   75.2
+  ]
+ },
+ "events/parrotWill": {
+  "m": [
+   55.8,
+   40.4
+  ]
+ },
+ "events/edmund-normancross": {
+  "m": [
+   65.4,
+   50.7
+  ]
+ },
+ "events/prCastle-dinner": {
+  "m": [
+   44.2,
+   55.7
+  ]
+ },
+ "events/parrotComes": {
+  "m": [
+   54.4,
+   29.3
+  ]
+ },
+ "events/cannotPay-note": {
+  "m": [
+   35.0,
+   39.0
+  ]
+ },
+ "events/edmWidow": {
+  "m": [
+   26.4,
+   26.7
+  ]
+ },
+ "events/edmund-vimeiro": {
+  "m": [
+   8.5,
+   20.3
+  ]
  }
 }

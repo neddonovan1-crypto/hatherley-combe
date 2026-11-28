@@ -24,7 +24,7 @@ const prBondYear = () => S.seen.royalBond === undefined ? 1806 : FIRST_YEAR + Ma
 
 /* The papers are sent for by the calendar, so that the luck of the draw cannot lose them. One that is put off by a dated paper, and has missed its season, is sent for again the next year. */
 const PR_WHEN = {prCastle:() => S.season === 2 && [1799, 1801, 1802].includes(S.year), prBrighton:() => S.season === 1 && S.year >= 1807 && S.year <= 1809,
-  prIn:() => S.year === 1811 && S.season === 0, prAdonis:() => S.year === 1812 && S.season === 0, prPurse:() => (S.year === 1812 && S.season >= 2) || S.year === 1813, prSwans:() => S.year === 1811 && S.season >= 2, prLots:() => S.year === 1814 && S.season === 3, prCottage:() => S.year === 1815 && S.season >= 2, prGuelph:() => S.year === 1815 && S.season === 3};
+  prIn:() => S.year === 1811 && S.season === 0, prAdonis:() => S.year === 1812 && S.season === 0, prPurse:() => (S.year === 1812 && S.season >= 2) || S.year === 1813, prSwans:() => S.year === 1811 && S.season >= 2, prLots:() => S.year === 1814 && S.season === 3, prCottage:() => S.year === 1815 && S.season >= 2};
 const ventureTickPrince = ventureTick;
 ventureTick = function(line){ ventureTickPrince(line);
   for (const id in PR_WHEN) { const e = byId(id); if (PR_WHEN[id]() && S.seen[id] === undefined && !S.queue.some(x => x.id === id) && (!e.cond || e.cond())) later(id, 0); } };
@@ -245,7 +245,7 @@ ${steward()} folds it into the bond, and the bond into the deed chest. He has en
 
 /* ---------- October 1814: the Jubilee, in lots ---------- */
 
-ev({ id:'prLots', follow:true, hen:false, at:'hall', who:() => null, cond:() => S.year === 1814, title:'The Temple of Concord, in Lots',
+ev({ id:'prLots', follow:true, hen:false, at:'hall', who:() => null, cond:() => S.year === 1814 || (S.year === 1815 && S.season === 0), title:'The Temple of Concord, in Lots',
   text:() => `The Jubilee of the first of August, at which the Regent gave the people of London a Chinese bridge, a sea-fight upon the Serpentine, and a Gothic castle in the Green Park that turned at midnight into a Temple of Concord and went round, has been over these ten weeks; the pagoda upon the bridge is burnt, and a man with it; and the Temple is to be sold where it stands.
 
 ${hh('Henrietta has the catalogue from Mrs Tamworth, who had it from the auctioneer.', 'Henrietta has sent the catalogue from Gay Street, with three lots marked in ink.')}
@@ -374,7 +374,7 @@ The Captain goes down to Windsor with the barge the July following. He is the fi
 
 const prGuelphWhy = () => F('prCottage') ? 'services rendered to the Royal Person in the matter of a roof' : F('prSwans') === 'kept' ? 'the faithful keeping of His Majesty’s swans upon the Thames'
   : F('princeLoan') ? `pecuniary services rendered to the Royal Family in the year ${prBondYear()}` : F('prHost') ? 'the hospitality shown to His Royal Highness in the county of Berks' : 'your known attachment to the Royal Person';
-ev({ id:'prGuelph', follow:true, at:'hall', who:() => null, cond:() => S.year === 1815 && (F('prMet') || F('princeLoan') || F('prPaid')), title:'A Cross from Hanover',
+ev({ id:'prGuelph', fixed:'1815-3', at:'hall', who:() => null, cond:() => S.year === 1815 && (F('prMet') || F('princeLoan') || F('prPaid')), title:'A Cross from Hanover',
   text:() => `A packet is brought down from London by a clerk of the Hanoverian Chancery, who has eleven like it in his bag, and a list. The seal is black, and has a horse upon it.
 
 There is in the packet a cross of gold, with a white horse galloping in the middle of it, and three words of Latin round the horse; a yard and a half of sky-blue riband, watered; and a sheet in French, to which an English one is pinned.
