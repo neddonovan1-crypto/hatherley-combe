@@ -2,10 +2,10 @@
    Works    kitchen 1804, engine 1807, monitors 1808 (wants the dame school), almshouses 1809, stables 1810, telescope 1811, shop 1812, savings 1815.
    Ventures tanyard 1803, sailcloth 1804, powderwood 1805, colt 1807, cress 1808, coalbore 1809, bull 1810, cottage 1813, troopers 1815.
    Of record: Count Rumford's essays upon kitchen fire-places and his roaster (1796 to 1800); Hadley and Simpkin, engine makers, of Long Acre; Navy canvas in bolts of thirty-eight yards,
-   No. 1 at forty-four pounds, stamped with the maker's name, and Abingdon's trade in sacking and sail-cloth, which died with the war; powder made of seventy-five parts saltpetre,
+   No. 1 at forty-four pounds, stamped with the maker's name, and Abingdon's trade in sacking and sail-cloth, which dwindled when the Government contract ceased; powder made of seventy-five parts saltpetre,
    fifteen charcoal and ten sulphur, the charcoal of alder or dogwood; the first Gold Cup at Ascot, June 1807; Mr Lancaster's school in the Borough Road, his sand trays, monitors,
    tickets, log and basket, and the Royal Lancasterian Institution of 1808; Mr Bradbery's water-cress beds at Springhead, 1808; the Jubilee of 25 October 1809;
-   the trial for coal at Bexhill, 1805 to 1811, and Mr William Smith's opinion of such trials; Mr Charles Colling's sale at Ketton, 11 October 1810, and Comet at a thousand guineas,
+   the trial for coal at Bexhill, 1805 to 1810 (the opinion given here to Mr William Smith is invented: the printed critic of Bexhill was his pupil Mr Farey); Mr Charles Colling's sale at Ketton, 11 October 1810, and Comet at a thousand guineas,
    who was got by Favourite upon Favourite's own daughter; the comet of 1811, and Dr Herschel's seven-foot reflectors at a hundred guineas; wheat at 126s. in 1812;
    the Provident Institution of Bath, January 1815.
    Invented: every person not named above, every sum, the colt, the black stuff in the well, the cottage and its tenant, and the sale of troop horses in the Forbury. */
@@ -15,17 +15,17 @@ Object.assign(GATE, {
 });
 Object.assign(LATE, {
   tanyard:{ when:() => S.year >= 1803,
-    news:() => `The Board of Ordnance, upon the war being renewed, has advertised for forty thousand pair of shoes; and old Mr Slocock, who has the tan-yard below Wyvern bridge, and no son to leave it to, lets it be known that he would take a partner.` },
+    news:() => `The army contractors, upon the war being renewed, have advertised for forty thousand pair of shoes; and old Mr Slocock, who has the tan-yard below Wyvern bridge, and no son to leave it to, lets it be known that he would take a partner.` },
   kitchen:{ work:true, when:() => S.year >= 1804,
     news:() => `The Tamworths have had their kitchen done over upon Count Rumford’s plan, by a bricklayer from Reading who has the Count’s Essays by heart; and they burn, by Mrs Tamworth’s account, a third of the coals.` },
   sailcloth:{ when:() => sinceQ(1804, 2),
-    news:() => `The Navy Board, having a hundred and twenty sail of the line in commission, will buy canvas of whoever can weave it; and a maker of sacking at Abingdon, who wants looms, has written round to the gentlemen of the county.` },
+    news:() => `The Navy Board, having every ship in commission that it can find men for, will buy canvas of whoever can weave it; and a maker of sacking at Abingdon, who wants looms, has written round to the gentlemen of the county.` },
   powderwood:{ when:() => S.year >= 1805,
-    news:() => `A person from the King’s powder mills at Waltham Abbey has been through the county, asking in every parish for alder and dogwood, which make the only charcoal that will serve for gunpowder; and Mudge has met him twice in the wet bottom of Hanger Wood.` },
+    news:() => `A person from the King’s powder mills at Waltham Abbey has been through the county, asking in every parish for alder and dogwood, of which the charcoal for gunpowder is made; and Mudge has met him twice in the wet bottom of Hanger Wood.` },
   engine:{ work:true, when:() => S.year >= 1807,
-    news:() => `Three ricks and a barn were burnt at Inkpen upon Tuesday night, while the parish stood round with its buckets; the nearest engine being at Newbury, which is nine miles, and was sent for at eleven.` },
+    news:() => `Three ricks and a barn were burnt at Inkpen upon Tuesday night, while the parish stood round with its buckets; the nearest engine being at Hungerford, which is three miles, and was not sent for until eleven.` },
   colt:{ when:() => sinceQ(1807, 2),
-    news:() => `A Gold Cup was run for at Ascot Heath this June for the first time, before the Queen and the Princesses; and a training groom at East Ilsley has a colt in his string, three years old, of which he would sell the half.` },
+    news:() => `A Gold Cup was run for at Ascot Heath this June for the first time, before the King and Queen; and a training groom at East Ilsley has a colt in his string, three years old, of which he would sell the half.` },
   monitors:{ work:true, when:() => S.year >= 1808,
     news:() => `Mr Lancaster, the Quaker, who teaches a thousand boys in the Borough Road with one master, and whom the King has received, will send a young man into any parish for three weeks, to put its school upon his plan.` },
   cress:{ when:() => sinceQ(1808, 1),
@@ -33,7 +33,7 @@ Object.assign(LATE, {
   almshouses:{ work:true, when:() => S.year >= 1809,
     news:() => `Widow Hazell, who was christened at Hatherley in the year ’31, and has not slept a night out of the parish since, was carried upon Monday to the poor-house at Wyvern, in the overseer’s cart.` },
   coalbore:{ when:() => sinceQ(1809, 1),
-    news:() => `A company of gentlemen at Bexhill in Sussex have been four years boring for coal, and are by the last account four hundred feet down; and a well-sinker in Kintbury Lane has this week brought up something black upon his spade.` },
+    news:() => `A company of gentlemen at Bexhill in Sussex have been three years boring for coal, and are by the last account four hundred feet down; and a well-sinker in Kintbury Lane has this week brought up something black upon his spade.` },
   stables:{ work:true, when:() => S.year >= 1810,
     news:() => `Lord Cullerne has built stables for forty horses round a court, with a riding-house; and the coachman at the Hall, where there are seven stalls, has been over to the Castle upon his Sunday to see them.` },
   bull:{ when:() => sinceQ(1810, 3),
@@ -45,9 +45,9 @@ Object.assign(LATE, {
   cottage:{ when:() => S.year >= 1813,
     news:() => `A cottage is now the fashion, provided that it have eight bedrooms; and a builder at Reading, who has put up three upon the Thames for London families at a hundred guineas the summer, has been seen pacing the river bank below the mill.` },
   savings:{ work:true, when:() => S.year >= 1815,
-    news:() => `A Provident Institution is opened at Bath, where a servant or a labourer may put by a shilling at a time, and have four per cent. upon it; and ${vicarNow()} has left the printed rules at the Hall.` },
+    news:() => `A Provident Institution is opened at Bath, where a servant or a labourer may put by what he can spare, and have the interest of the Funds upon it; and ${vicarNow()} has left the printed rules at the Hall.` },
   troopers:{ when:() => sinceQ(1815, 2),
-    news:() => `Three regiments of light dragoons being ordered to be reduced, their horses are to be sold by the Commissary in the Forbury at Reading, upon Tuesday se’nnight, without reserve; and they are four hundred.` }
+    news:() => `Three regiments of light dragoons being ordered to be reduced by two troops apiece, their horses are to be sold by the Commissary in the Forbury at Reading, upon Tuesday se’nnight, without reserve; and they are four hundred.` }
 });
 
 /* ---------- eight works ---------- */
@@ -58,7 +58,7 @@ PROJECTS.kitchen = { fx:['+£14 a year saved in coals', '+2 Household'], effects
   done:() => { fl('kitchen'); add({family:2});
     return `The range in the Hall kitchen, which was ten feet wide, and before which a sirloin has turned upon a spit every Sunday since Queen Anne’s time, is bricked up to the height of a man’s chest. In the face of the brickwork there is now an iron door, of the bigness of an oven’s, with two small pipes beneath it; and along the wall beside it stand six stewing stoves, each with its own grate, and no one of them larger than a hat.
 
-“The Count has it in print, sir, that an open fire roasts the cook and warms the chimney.”
+“The Count says, sir, that an open fire roasts the cook and warms the chimney.”
 
 So says the bricklayer from Reading, who has done three kitchens upon the same plan, and who lights the first fire himself, with a peck of coals. The sirloin goes in at one o’clock, and the door is shut upon it. Mrs Bunce, there being nothing to baste, and nothing to turn, is reported to have stood before that door for the whole two hours with the ladle in her hand; and the boy who has been warmed upon one side at the old range since he was nine years old is found a place in the stables.
 
@@ -80,7 +80,7 @@ PROJECTS.monitors = { fx:() => ['+3 Goodwill'].concat(F('gallDead') ? [] : [MINU
   seasons:1, cost:() => 140, ...gated('monitors'),
   blurb:`The dame has thirty children upon two benches, and hears them one at a time.`, gain:'Goodwill',
   done:() => { fl('monitors'); add({goodwill:3}); if (!F('gallDead')) reg('gall', -1, 'You put the school under a Quaker’s plan');
-    return `A young man in a brown coat, who was himself taught in the Borough Road, and has since taught four hundred there, is three weeks at Hatherley. He has the tithe barn cleared to the walls. Benches are set across it in ranks, ten children to a bench; before the lowest bench there is fixed a long tray of dry sand, with a flat-iron to smooth it; and at the end of every bench stands a monitor, being a child of ten or eleven, with a pointer in his hand, and a leather ticket round his neck upon which is printed the number of his class.
+    return `A young man in a brown coat, who was himself taught in the Borough Road, and has since taught four hundred there, is three weeks at Hatherley. He has the tithe barn cleared to the walls. Benches are set across it in ranks, ten children to a bench; before the lowest bench there is fixed a long tray of dry sand, with a flat-iron to smooth it; and at the end of every bench stands a monitor, being a child of ten or eleven, with a pointer in his hand, and a ticket of pasteboard at his button upon which is printed the number of his class.
 
 There are ninety-one children, where the dame had thirty. She is kept on at her old wages, to mind the fire.
 
@@ -88,11 +88,11 @@ Each monitor teaches his bench what he was himself taught the hour before. The m
 
 “That’s A. Two sticks and one acrost. Now rub un out.”
 
-For a lesson said perfect there is a ticket, and eight tickets may be changed for a halfpenny. For talking there is a log of four pounds, to be worn upon the shoulders. The basket, in which Mr Lancaster hoists an idle boy to the roof by a rope, has not been sent for; ${vicarNow()} having observed that the roof of the tithe barn is his.`; }};
+For a lesson said perfect there is a ticket, and six tickets may be changed for a halfpenny. For talking there is a log of four pounds, to be worn upon the shoulders. The basket, in which Mr Lancaster hoists an idle boy to the roof by a rope, has not been sent for; ${vicarNow()} having observed that the roof of the tithe barn is his.`; }};
 PROJECTS.almshouses = { fx:['+5 Goodwill', '+2 Standing'], effects:`Goodwill rises, and settles two higher. Standing rises, and settles one higher.`, name:'Six almshouses beside the churchyard',
   line:'Six rooms in a row, of brick, each with its own door, a hearth and a strip of garden. Six old persons of the parish live in them rent free, with coals, and a shilling a week.',
   seasons:2, cost:() => 520, if:() => lotOpen('almshouses'),
-  blurb:`The old of Hatherley are sent to the poor-house at Wyvern, which is eleven miles from where they were christened.`, gain:'Goodwill and standing',
+  blurb:`The old of Hatherley are sent to the poor-house at Wyvern, which is nine miles from where they were christened.`, gain:'Goodwill and standing',
   done:() => { fl('almshouses'); add({goodwill:5, standing:2});
     return `The six almshouses stand finished along the churchyard wall, under one roof of tiles, with six doors, six chimneys, and a stone over the middle door upon which the mason has cut the year, and your name, and that they are for ever. Each has a room of twelve feet, a bed-place, a hearth with an iron crane, and a rod of garden behind. The vestry is to choose the six, who must be of sixty years and upward, born in the parish, and of sober life; and it sits upon the question from seven o’clock until after ten.
 
@@ -119,11 +119,11 @@ PROJECTS.telescope = { fx:['+3 Household', '+2 Standing'], effects:`The househol
   line:'A reflecting telescope in a mahogany tube of seven feet, upon a stand with wheels. It is set upon the leads of the Hall, and shows the mountains in the moon.',
   seasons:1, cost:() => 105, if:() => lotOpen('telescope'),
   blurb:`The Doctor found a planet with one of the same length, from a back garden at Bath.`, gain:'The household; standing',
-  done:() => { fl('telescope'); add({family:3, standing:2}); const comet = S.year === 1811 || (S.year === 1812 && S.season === 0);
+  done:() => { fl('telescope'); add({family:3, standing:2}); const comet = S.year === 1811;
     return `The telescope is fetched from Slough in the spring cart, between two feather beds, with a workman of Dr Herschel’s sitting upon the tail-board to see that nobody drives faster than a walk. It is seven feet long, of mahogany, and of the thickness of a drain-pipe; and it takes four men, and the gardener’s ladder, to get it up through the trap to the leads, where it stands upon a frame with wheels, pointing over the stable roof.
 
-${comet ? `The comet is found at a little after eight. It has a head like a lamp seen through a fog, and a tail which the workman, having put his eye to the glass and taken it away again, gives as fifteen degrees and growing. The whole household is brought up the garret stair to look, two at a time, in the order in which they sit at the hall table; and Mrs Bunce, who is sent for the first, returns word that she has seen it from the yard.`
-      : `The moon is found at a little after eight. There are mountains upon it, and round pits with a shadow lying in each; and Saturn, which rises at ten, is shown by the workman to have a ring, standing clear of him upon either side like the handles of a cup. The whole household is brought up the garret stair to look, two at a time, in the order in which they sit at the hall table; and Mrs Bunce, who is sent for the first, returns word that she can see the moon from the yard.`}
+${comet ? `The comet is found at a little after eight. It has a head like a lamp seen through a fog, and a tail which the workman, having put his eye to the glass and taken it away again, gives as five degrees, and not the half of what it was in October. The whole household is brought up the garret stair to look, two at a time, in the order in which they sit at the hall table; and Mrs Bunce, who is sent for the first, returns word that she has seen it from the yard.`
+      : `The moon is found at a little after eight. There are mountains upon it, and round pits with a shadow lying in each; and Saturn is shown by the workman to have a ring, standing clear of him upon either side like the handles of a cup. The whole household is brought up the garret stair to look, two at a time, in the order in which they sit at the hall table; and Mrs Bunce, who is sent for the first, returns word that she can see the moon from the yard.`}
 
 By day it is found to carry as far as Cullerne Castle, which is four miles. Mudge, who was let to try it upon the Wednesday forenoon, and who had it turned for some time upon the south front, comes down the ladder with his hat off.
 
@@ -147,7 +147,7 @@ PROJECTS.savings = { fx:['+3 Goodwill'], effects:`Goodwill rises, and settles on
   seasons:1, cost:() => 60, if:() => lotOpen('savings'),
   blurb:`What a Hatherley servant saves is kept in a stocking, or lent to a brother.`, gain:'Goodwill',
   done:() => { fl('savings'); add({goodwill:3});
-    return `The Hatherley Savings Bank is opened in the vestry upon the first Monday of the month, at six in the evening, under rules copied from those of Bath; by which any person may put in a shilling, or as many shillings as he has, and receive upon every complete pound four per cent. by the year. You are the treasurer. You have found the sixty pounds that make it safe; and whatever is paid across the table is to be sent up to London every quarter, and laid out in the Three per Cents.
+    return `The Hatherley Savings Bank is opened in the vestry upon the first Monday of the month, at six in the evening, under rules taken from the printed ones of Bath and of Edinburgh; by which any person may put in a shilling, or as many shillings as he has, and receive upon every complete pound four per cent. by the year. You are the treasurer. You have found the sixty pounds that make it safe; and whatever is paid across the table is to be sent up to London every quarter, and laid out in the Three per Cents.
 
 Eleven persons come. The dairymaid from the Home Farm puts in seven shillings, and the Bell’s ostler four; and last of all, when the candle has been snuffed twice, old Hannah Buckeridge, who has gone out washing in this parish since the year ’72, lays upon the table the foot of a worsted stocking, tied with a bootlace.
 
@@ -161,21 +161,21 @@ It is explained to her that she will have notes, with interest. She hears it out
 Object.assign(VENTURES, {
   tanyard:{ fx:['+£70 a year while the war lasts', '+£40 a year in peace', MINUS + '£30 when a pit of hides is spoiled', '+£380 if sold'], risk:1, odds:{"well": 0.8, "dull": 0.1, "ill": 0.1}, effects:`About £70 a year while the army is buying shoes, and £40 in peace. £30 lost in a year when a pit is spoiled. The share sells for £380.`,
     name:'A half share in the tan-yard at Wyvern', line:'Forty pits below Wyvern bridge, in which hides lie between layers of oak bark for a twelvemonth. The leather goes to the contractors who shoe the army.', where:'Wyvern', cost:650,
-    well:'A soldier wears out two pair of shoes in the year, and the King has three hundred thousand soldiers.', ill:'A hide is a year in the pit before it is worth a shilling.', state:v => 'A partner since ' + v.year,
+    well:'A soldier wears out two pair of shoes in the year, and the King has a hundred and twenty thousand foot.', ill:'A hide is a year in the pit before it is worth a shilling.', state:v => 'A partner since ' + v.year,
     endLabel:'Sell the share', end:() => { S.money += 380; return `Your half of the tan-yard is sold to a currier from Reading for £380, with the hides that lie in the pits.`; }},
   sailcloth:{ fx:['+£120 a year while the Navy is buying', MINUS + ' Nothing in a year when the canvas is refused', MINUS + ' Ended by a peace', '+£450 if sold'], risk:2, odds:{"well": 0.7, "dull": 0.15, "ill": 0.15}, effects:`About £120 a year while the Navy Board buys. Nothing in a year when the surveyor at Deptford refuses the canvas. A peace ends it, and the looms sell for £200. The share sells for £450.`,
-    name:'A share in a sail-cloth manufactory at Abingdon', line:'Hemp is dressed, spun and woven into canvas in a long shed beside the Ock. The Navy Board buys it by the bolt, and every bolt bears the maker’s stamp.', where:'Abingdon', cost:800,
+    name:'A share in a sail-cloth manufactory at Abingdon', line:'Flax is dressed, spun and woven into canvas in a long shed beside the Ock. The Navy Board buys it by the bolt, and every bolt bears the maker’s stamp.', where:'Abingdon', cost:800,
     no:() => S.year >= 1815 ? 'The Navy Board has bought no canvas since the peace.' : '',
-    well:'A ship of seventy-four guns carries above an acre and a half of canvas, and splits it.', ill:'The King’s surveyor has only to find one thin place in a bolt.', state:v => 'Weaving for the Navy since ' + v.year,
+    well:'A ship of seventy-four guns carries above an acre of canvas, and splits it.', ill:'The King’s surveyor has only to find one thin place in a bolt.', state:v => 'Weaving for the Navy since ' + v.year,
     endLabel:'Sell the share', end:() => { S.money += 450; return `Your share in the Abingdon manufactory is sold to the other partners for £450.`; }},
   powderwood:{ fx:['+£38 a year while the war lasts', MINUS + ' Ended by a peace'], risk:0, odds:{"well": 0.9, "dull": 0.1, "ill": 0}, effects:`About £38 a year at Midsummer, while the powder mills are buying. A peace ends it.`,
-    name:'Alder and dogwood for the King’s powder mills', line:'The wet bottom of Hanger Wood is cut over every spring. The rods are peeled white, tied in bundles, and sent to Waltham Abbey to be burnt into charcoal for gunpowder.', where:'Hanger Wood', cost:160,
+    name:'Alder and dogwood for the King’s powder mills', line:'The wet bottom of Hanger Wood is cut over every spring. The rods are peeled white, tied in bundles, and sent to the King’s cylinders to be burnt into charcoal for gunpowder.', where:'Hanger Wood', cost:160,
     no:() => S.year >= 1815 ? 'The powder mills have bought no wood since the peace.' : '',
-    well:'Fifteen parts in every hundred of the King’s powder are charcoal, and no other wood will make it.', ill:'The mills buy while the guns are firing.', state:v => 'Cut for the mills since ' + v.year,
+    well:'Fifteen parts in every hundred of the King’s powder are charcoal, and the best of it is dogwood.', ill:'The mills buy while the guns are firing.', state:v => 'Cut for the mills since ' + v.year,
     endLabel:'Leave off cutting', end:() => `The alders in the bottom of Hanger Wood are left to grow, and the peelers are paid off.` },
   colt:{ fx:['+£900 if he wins, and is sold', '+£240 if he is placed, and is sold', '+£30 if he breaks down'], risk:4, odds:{"well": 0.2, "dull": 0.35, "ill": 0.45}, effects:`He runs next summer. £900 to your half if he wins and is sold, £240 if he is placed, and £30 if he breaks down.`,
     name:'Half a colt in training at Ilsley', line:'A bay colt, rising four, by Sorcerer. He is to be tried upon the downs this winter, and to run next summer at Abingdon, at Reading, and for the Cup at Ascot.', where:'East Ilsley', cost:350,
-    well:'His sire got the winners of two Oaks; and nobody has yet seen this one beaten.', ill:'Nobody has yet seen him run.', state:() => 'In training at Ilsley' },
+    well:'He is by Sorcerer, whose stock the Prince runs; and nobody has yet seen this one beaten.', ill:'Nobody has yet seen him run.', state:() => 'In training at Ilsley' },
   cress:{ fx:['+£28 a year', '+£60 if sold'], risk:0, odds:{"well": 0.9, "dull": 0.1, "ill": 0}, effects:`About £28 a year at Lady Day. Little after a hard frost. The beds sell for £60.`,
     name:'Water-cress beds below the Mill', line:'The spring ditch below Hatherley Mill is widened into four beds of gravel, with an inch of clear water running over them. The cress is cut, bunched, and sent to London by the night coach.', where:'The Mill', cost:90,
     well:'It grows in winter, when there is nothing else green in Covent Garden.', ill:'It grew in every ditch in the parish before, for whoever would stoop.', state:v => 'Cutting since ' + v.year,
@@ -209,7 +209,7 @@ Your six hundred and fifty pounds buy the half of everything in the yard. As to 
 VENT_PAPERS.sailcloth = { title:'Number One Canvas',
   text:() => `The manufactory is a shed of two hundred feet, standing along the bank of the Ock at Abingdon, with a window to every loom and forty looms in it; and the noise that the forty make together is such that Mr Fletcher, the master, who has passed nine-and-twenty years under that roof, does his business in it by signs, and keeps his speech for the yard.
 
-Hemp comes up the Thames from London by the barge, in bales of the Riga mark. It is beaten, hackled and spun upon the premises; and it is woven by men, there being no woman in Abingdon with the arm to drive the lay home upon a web of that weight. A bolt is thirty-eight yards in length and two feet in breadth. Of the first number, which goes to the courses and topsails of a ship of the line, it must weigh four-and-forty pounds, neither more nor less; and upon the end of every bolt, before it leaves the shed, there is struck in black the name of FLETCHER, ABINGDON, as the Act of Parliament directs.
+Flax comes up the Thames from London by the barge, in bales of the Riga mark. It is beaten, hackled and spun upon the premises; and it is woven by men, there being no woman in Abingdon with the arm to drive the lay home upon a web of that weight. A bolt is thirty-eight yards in length and two feet in breadth. Of the first number, which goes to the courses and topsails of a ship of the line, it must weigh four-and-forty pounds, neither more nor less; and upon the end of every bolt, before it leaves the shed, there is struck in black the name of FLETCHER, ABINGDON, as the Act of Parliament directs.
 
 He has a bolt drawn out along the grass for you, and walks upon it in his shoes.
 
@@ -225,7 +225,7 @@ The person from Waltham Abbey is a short man in a drab coat, by name Mr Garrod, 
 
 “That’s powder, sir. I could not ask for better if I grew it.”
 
-He will take every rod that the bottom sends him, alder and dogwood alike, cut at four years’ growth, peeled white while the sap is up, and tied in bundles of six feet. At the mills it is burnt in iron cylinders, and ground; and of every hundred pounds of the King’s powder, by the receipt, seventy-five are saltpetre from Bengal, ten are brimstone from Sicily, and fifteen are such charcoal as this.
+He will take every rod that the bottom sends him, alder and dogwood alike, cut at four years’ growth, peeled white while the sap is up, and tied in bundles of six feet. It is burnt in iron cylinders at the King’s works in Sussex, and ground at the mills; and of every hundred pounds of the King’s powder, by the receipt, seventy-five are saltpetre from Bengal, ten are brimstone from Sicily, and fifteen are such charcoal as this.
 
 Mudge has stood by throughout with his gun under his arm. When the price is agreed, and Mr Garrod has gone to his horse, he looks for some time at the eleven acres.
 
@@ -243,7 +243,7 @@ Three hundred and fifty pounds are paid for the half of him, at the Swan, over a
 VENT_PAPERS.cress = { title:'By the Hand',
   text:() => `Below the tail of Hatherley Mill there is a ditch, fed by a spring out of the chalk, which has never been known either to freeze or to run thick; and in it, for as long as there has been a mill, the water-cress has grown of itself, to be pulled by whoever came down with a basket. The ditch is now four beds, each of them thirty yards in length, and floored with gravel; and the spring is turned through them, one after another, an inch deep, and as clear as when it left the hill.
 
-It is cut from October to May. Three women of the parish stand in the beds in pattens, with their gowns pinned up, and cut with a knife; they tie it with a rush in bunches, a bunch being as much as will fill the hand; and it is packed wet in flat hampers, twelve dozen to the hamper, to go up from the George by the night coach. It is in Covent Garden by five. By seven it is being cried in St Giles’s, at a halfpenny the bunch, to people who have seen nothing green since Michaelmas.
+It is cut from October to May. Three women of the parish stand in the beds in pattens, with their gowns pinned up, and cut with a knife; they tie it with a rush in bunches, a bunch being as much as will fill the hand; and it is packed wet in flat hampers, eight dozen to the hamper, to go up from the George by the night coach. It is in Covent Garden by five. By seven it is being cried in St Giles’s, at a halfpenny the bunch, to people who have seen nothing green since Michaelmas.
 
 Pocock comes out upon his hatch to watch the first hamper carried up the bank.
 
@@ -257,7 +257,7 @@ Mr William Smith, the surveyor, who cut the coal canal in Somersetshire, and is 
 
 “That is wood, sir, and it lies upon chalk. I should bore for water.”
 
-The borer comes upon the Monday from Radstock, where they have gone down for coal these fifty years; a spare man, by name Tucker, with a tripod of three fir poles, a windlass, and a cart-load of iron rods that screw one into another. He is to have four shillings a foot for the first hundred feet, and six for every foot beyond. He hears Mr Smith’s opinion repeated to him with great respect, and observes that he has never yet been sent for, by any gentleman, to find chalk.
+The borer comes upon the Monday from Radstock, where they have gone down for coal these five-and-forty years; a spare man, by name Tucker, with a tripod of three fir poles, a windlass, and a cart-load of iron rods that screw one into another. He is to have four shillings a foot for the first hundred feet, and six for every foot beyond. He hears Mr Smith’s opinion repeated to him with great respect, and observes that he has never yet been sent for, by any gentleman, to find chalk.
 
 Four men walk round at the windlass. The chisel is let fall, and drawn, and let fall; and at every sixth foot the rods come up, to have another screwed on. By Saturday night he is at forty-one feet, in a blue clay, and has a row of little heaps laid out upon a board beside the hole, each with its depth chalked against it.` };
 VENT_PAPERS.bull = { title:'A Son of Comet',
@@ -289,7 +289,7 @@ A serjeant, with one sleeve pinned across his coat, is at the gate as they are l
 
 “Mind the trumpet, sir. That’s all I say.”
 
-They go home by the Bath road in a string, tied head to tail, with four of your carters to lead them; and they go as quietly as sheep for eleven miles. At Thatcham the up mail comes through behind them, and the guard, according to his orders, sounds his horn for the turnpike. The thirty halt. They then wheel to the left out of the string, upon the centre, taking the four carters with them; and they are found formed in two ranks across the turnpike road, dressed by the right, with their ears forward, when the mail comes up.` };
+They go home by the Bath road in a string, tied head to tail, with four of your carters to lead them; and they go as quietly as sheep for fourteen miles. At Thatcham the Bath coach comes up behind them, and the guard sounds his horn for the turnpike. The thirty halt. They then wheel to the left out of the string, upon the centre, taking the four carters with them; and they are found formed in two ranks across the turnpike road, dressed by the right, with their ears forward, when the coach comes up.` };
 
 /* ---------- what each pays, and when ---------- */
 { const tick = ventureTick;
@@ -299,7 +299,7 @@ They go home by the Bath road in a string, tied head to tail, with four of your 
     if (live('tanyard') && q === 2 && y > vent('tanyard').year) { if (chance(0.1)) { line('The tan-yard: a pit of hides spoiled', -30); S.notes.push('The brook at Wyvern came over its bank in the night, and stood two days in the lower pits of the tan-yard; and sixty hides, which had lain there ten months, have been sold to the glue-maker.'); }
       else earn('Half the tan-yard at Wyvern', y >= 1815 ? 40 : 70); }
     if (live('sailcloth') && q === 3 && y > vent('sailcloth').year) {
-      if (y >= 1815) { earn('The looms at Abingdon, sold', 200); stopVenture('sailcloth', 'Ended by the peace'); S.notes.push('The Navy Board has paid off ninety sail of the line since Midsummer, and wants no canvas; the forty looms at Abingdon have been sold to a maker of sacks, and Mr Fletcher remits you two hundred pounds.'); }
+      if (y >= 1815) { earn('The looms at Abingdon, sold', 200); stopVenture('sailcloth', 'Ended by the peace'); S.notes.push('The Navy Board has its ships laid up in ordinary by the score, and wants no canvas; the forty looms at Abingdon have been sold to a maker of sacks, and Mr Fletcher remits you two hundred pounds.'); }
       else if (chance(0.15)) { line('Canvas refused at Deptford', 0); S.notes.push('The surveyor at Deptford has held the Abingdon canvas against his window, and refused the whole delivery for three thin bolts; and it has been sold at Reading wharf, to cover barges.'); }
       else earn('Canvas for the Navy Board', 120); }
     if (live('powderwood') && q === 1 && y > vent('powderwood').year) {

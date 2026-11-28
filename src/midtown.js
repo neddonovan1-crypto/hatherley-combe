@@ -5,23 +5,24 @@
    Of record: Mr Davy's lectures at the Royal Institution, 1801 to 1812, the carriages in Albemarle Street, and the lady's remark upon his eyes; Mr Nollekens's busts of Mr Pitt from the death mask,
    at a hundred and twenty guineas, his habit of wetting the clay from his mouth, and his economy in coals; Covent Garden burnt September 1808 and opened 18 September 1809 with Macbeth,
    the private boxes at three hundred pounds, and the O.P. riots of sixty-seven nights; Mr Lawrence's four hundred guineas for a whole length from 1810, and the canvases he never finished;
-   Almack's in King Street, its Patronesses, its ten guineas, its bread and butter, and its door shut at eleven; the entry of the Sovereigns, 7 June 1814, when the Emperor came in by a
-   private carriage to the Pulteney Hotel and Marshal Blücher was drawn by the people; premiums to labourers who had reared most children without parish relief;
+   Almack's in King Street, its Patronesses, its bread and butter, and its door shut at eleven (a rule attested by 1819, and kept here for 1813); the entry of the Sovereigns, 7 June 1814, when the Emperor came in
+   unknown in Count Lieven’s carriage and four to the Pulteney Hotel, and Marshal Blücher was taken by the Horse Guards to Carlton House, where the people burst the gates; premiums to labourers who had reared most children without parish relief;
    the Local Militia Act of 1808, and its twenty-eight days; the Jubilee of 25 October 1809, its oxen and its debtors.
-   Invented: the Wyvern Agricultural Society, the Wyvern battalion and its adjutant, the Assembly Rooms in the Butts, the hatter, and every sum but those above. */
+   Checked against the sources 28 Nov 2026: Bence Jones on the Institution, J. T. Smith on Nollekens, the Covent Garden Journal, Williams on Lawrence, Gronow, the Annual Register for 1814, Mavor’s Berkshire, Fortescue’s County Lieutenancies, and the Birmingham Account of the Jubilee.
+   Invented: the Wyvern Agricultural Society, the Wyvern battalion and its adjutant, the Assembly Rooms in the Butts, the hatter, and the subscription to the Institution at a hundred guineas, the price of a window, and every sum but those above. */
 
 const townGone = { sovereigns:() => S.year > 1814, jubilee:() => S.year > 1809 };
 Object.assign(LATE, {
   institution:{ soc:true, when:() => S.year >= 1803,
-    news:() => `Mr Davy, who is four-and-twenty, lectures upon chemistry at the Royal Institution to nine hundred persons at a time, of whom the half are ladies; and the Tamworths have come home from town able to say what water is made of.` },
+    news:() => `Mr Davy, who is four-and-twenty, lectures upon chemistry at the Royal Institution to five hundred persons at a time, of whom the half are ladies; and the Tamworths have come home from town able to say what water is made of.` },
   premiums:{ soc:true, when:() => S.year >= 1805,
     news:() => `The Wyvern Agricultural Society, which has dined every October these eleven years, and has done nothing else, is resolved to hold a ploughing match; and it wants premiums.` },
   bust:{ soc:true, when:() => sinceQ(1806, 1),
     news:() => `Mr Pitt is buried in the Abbey; and Mr Nollekens, who took a mask of the face, is cutting him in marble at a hundred and twenty guineas, for as many noblemen and gentlemen as put down their names.` },
   colonel:{ soc:true, when:() => sinceQ(1808, 2),
-    news:() => `The Volunteers are to be done away, and a Local Militia raised in their room by ballot, of four battalions for the county of Berks; and the Lord Lieutenant has four Lieutenant-Colonels to find.` },
+    news:() => `There is to be a Local Militia, of three regiments for the county of Berks, into which the Volunteers are invited to go over in a body, and the rest to be found by ballot; and the Lord Lieutenant has three Lieutenant-Colonels to find.` },
   jubilee:{ soc:true, when:() => sinceQ(1809, 1),
-    news:() => `The King enters upon the fiftieth year of his reign on the twenty-fifth of October. Reading has voted two oxen and an illumination; and Wyvern has called a meeting, to learn which of its gentlemen will find one.` },
+    news:() => `The King enters upon the fiftieth year of his reign on the twenty-fifth of October. Windsor is to roast an ox whole in Bachelors’ Acre, and Maidenhead another; and Wyvern has called a meeting, to learn which of its gentlemen will find one.` },
   cgbox:{ soc:true, when:() => sinceQ(1809, 2),
     news:() => `The new theatre in Covent Garden opens this month, with Mr Kemble and Mrs Siddons in Macbeth; the pit is raised to four shillings; and the whole third tier is made into private boxes, at three hundred pounds.` },
   lawrence:{ soc:true, when:() => S.year >= 1811,
@@ -29,40 +30,40 @@ Object.assign(LATE, {
   almacks:{ soc:true, when:() => S.year >= 1813,
     news:() => `Mrs Tamworth’s sister, who has twelve thousand pounds, and was presented, has been refused a voucher for Almack’s by the Lady Patronesses; and the Tamworths have not dined out since.` },
   rooms:{ soc:true, when:() => S.year >= 1813,
-    news:() => `Reading has new Assembly Rooms, and Newbury is building; and a meeting at the George has resolved, with one voice against, that Wyvern can dance no longer over a stable.` },
+    news:() => `Reading dances in its Town Hall, and Newbury in its Mansion House; and a meeting at the George has resolved, with one voice against, that Wyvern can dance no longer over a stable.` },
   sovereigns:{ soc:true, when:() => sinceQ(1814, 1),
     news:() => `The Emperor of Russia and the King of Prussia are to land at Dover, with Marshal Blücher, and to enter London by the Kent road; and every window between Westminster Bridge and St James’s is advertised to be let.` }
 });
 
 const henHome = () => !F('henriettaAway');
 Object.assign(SOCIETY, {
-  institution:{ effects:`Standing settles two higher. Henrietta and the household pleased. Nothing to keep.`, name:'A proprietor’s share in the Royal Institution', line:'The Royal Institution in Albemarle Street has a theatre for nine hundred, and a laboratory under it. A proprietor has tickets to every lecture of the season.', where:'Albemarle Street', cost:105, mark:2, held:'A proprietor', verb:'Subscribe',
-    well:'A ticket for yourself, and two that may be lent.', ill:'A hundred guineas, to be told what air is made of.',
+  institution:{ effects:`Standing settles two higher. Henrietta and the household pleased. Nothing to keep.`, name:'A subscription to the Royal Institution', line:'The Royal Institution in Albemarle Street has a theatre for nine hundred, and a laboratory under it. A subscriber for life has tickets to every lecture of the season.', where:'Albemarle Street', cost:105, mark:2, held:'A subscriber for life', verb:'Subscribe',
+    well:'A ticket for yourself, and one that may be lent.', ill:'A hundred guineas, to be told what air is made of.',
     begin:() => { add({family:2}); if (henHome()) reg('henrietta', 1, 'You took her to the lectures in Albemarle Street'); }},
   bust:{ effects:`Standing settles two higher. The household pleased. Nothing to keep.`, name:'Your bust in marble, by Mr Nollekens', line:'Mr Nollekens of Mortimer Street is the first maker of busts in England. He models the head in clay at four sittings, and his men cut it in marble.', where:'The library', cost:126, mark:2, held:'Upon a pedestal', verb:'Sit to him',
     well:'A hundred and twenty guineas; which is what was given for Mr Pitt.', ill:'His men have cut nothing but Mr Pitt since January.',
     begin:() => { add({family:2}); }},
-  cgbox:{ effects:`Standing settles two higher. Henrietta and the household pleased. Nothing to keep.`, name:'A private box at Covent Garden', line:'The theatre was burnt last year, and is built up again in stone, with a tier of private boxes, each having a room behind it and a door that locks.', where:'Bow Street', cost:300, mark:2, held:'Upon the third tier', verb:'Take it',
-    well:'Six-and-twenty boxes in the whole house, and a key to each.', ill:'The pit paid three and sixpence at the old house, and has not forgotten it.',
+  cgbox:{ effects:`Standing settles two higher. Henrietta and the household pleased. Nothing to keep.`, name:'A private box at Covent Garden', line:'The theatre was burnt in the year ’8, and is built up again behind a portico of stone, with a tier of private boxes, each having a room behind it and a door that locks.', where:'Bow Street', cost:300, mark:2, held:'Upon the third tier', verb:'Take it',
+    well:'Six-and-twenty boxes upon the tier, and a key to each.', ill:'The pit paid three and sixpence at the old house, and has not forgotten it.',
     begin:() => { add({family:2}); if (henHome()) reg('henrietta', 1, 'You took the box at Covent Garden'); }},
-  lawrence:{ effects:`Standing settles three higher. The household pleased. Nothing to keep.`, name:'A whole length by Mr Lawrence', line:'Mr Lawrence of Russell Square paints the Regent’s friends at four hundred guineas the whole length. He takes the head at two sittings, and puts in the figure at his leisure.', where:'Russell Square', cost:420, mark:3, held:'Sat for, and paid for', verb:'Sit to him',
+  lawrence:{ effects:`Standing settles three higher. The household pleased. Nothing to keep.`, name:'A whole length by Mr Lawrence', line:'Mr Lawrence paints the Regent’s friends at four hundred guineas the whole length. He wants the head for eight or nine sittings, and puts in the figure at his leisure.', where:'Mr Lawrence’s painting-room', cost:420, mark:3, held:'Sat for, and paid for', verb:'Sit to him',
     well:'Yourself, seven feet high, with a column, a curtain, and a thunderstorm.', ill:'He has canvases in his passage that were begun in the year ’94.',
     begin:() => { add({family:3}); }},
-  almacks:{ effects:`Standing settles three higher. Henrietta much pleased. £40 every season.`, name:'Vouchers for Almack’s', line:'Almack’s Rooms in King Street hold a ball upon every Wednesday of the season. No ticket is sold without a voucher, and seven ladies of rank decide who shall have one.', where:'King Street, St James’s', cost:42, keep:40, mark:3, held:'Upon the list', verb:'Apply to the Patronesses',
+  almacks:{ effects:`Standing settles three higher. Henrietta much pleased. £40 every season.`, name:'Vouchers for Almack’s', line:'Almack’s Rooms in King Street hold a ball upon every Wednesday of the season. No ticket is sold without a voucher, and a committee of ladies of rank decides who shall have one.', where:'King Street, St James’s', cost:42, keep:40, mark:3, held:'Upon the list', verb:'Apply to the Patronesses',
     if:() => held('townhouse'), ifWhy:'The Patronesses give no voucher to a family that has not a door in town. Take the house in Upper Brook Street first.',
     needs:() => [standNeed(62, 'The Lady Patronesses strike out three names in four, and keep such as they have heard of')],
-    well:'Ten guineas a head, for the twelve Wednesdays.', ill:'Tea, lemonade, and bread and butter; and the door is shut at eleven.',
+    well:'A ball every Wednesday, and nobody in the room who was not chosen.', ill:'Tea, lemonade, and bread and butter; and the door is shut at eleven.',
     begin:() => { add({family:3}); if (henHome()) reg('henrietta', 2, 'You got her upon the list at Almack’s'); },
     endLabel:'Give up the subscription', sell:0, end:() => `The subscription is not renewed. The vouchers go, within the week, to the wife of a general who has been two years upon the list for them.` },
   sovereigns:{ effects:`Standing settles one higher. The household pleased.`, name:'A window in St James’s Street, for the Sovereigns', line:'The Emperor of Russia, the King of Prussia and Marshal Blücher come up from Dover in June. A first-floor window upon their road is let for the day, with four chairs.', where:'St James’s Street', cost:52, mark:1, held:'Taken for the seventh of June', verb:'Take it',
     if:() => S.year === 1814, ifWhy:'The Sovereigns have gone home.',
-    well:'Two Emperors’ worth, as the hatter says, for fifty guineas.', ill:'They may come by another street.',
+    well:'An Emperor, a King and a Marshal, as the hatter says, for fifty guineas.', ill:'They may come by another street.',
     begin:() => { add({family:3}); }},
   premiums:{ effects:`Standing settles two higher. Goodwill rises. £30 every year until you stop.`, name:'Premiums at the Wyvern ploughing match', line:'The Agricultural Society meets in October upon somebody’s stubble. Gentlemen find its prizes: for the straightest furrow, the best ram, and the labourer who has reared most children without the parish.', where:'The county', cost:30, keep:30, mark:2, held:'Given yearly', verb:'Give them',
     well:'Your name read out by the secretary, before nineteen ploughs and four hundred people.', ill:'A premium once given is looked for every October.',
     begin:() => { add({goodwill:2}); },
     endLabel:'Give no premiums this year', sell:0, end:() => `The secretary is told that there will be no Hatherley premiums. The match is held, and the winners have a dinner ticket.` },
-  colonel:{ effects:`Standing settles three higher. £40 a year, in dinners and lace.`, name:'The command of the Wyvern Local Militia', line:'A battalion of seven hundred men, drawn by ballot from the division, who train twenty-eight days in the year and cannot be marched out of the county. The Lord Lieutenant names a gentleman to command it.', where:'The county', cost:220, keep:40, mark:3, held:'Lieutenant-Colonel Commandant', verb:'Accept it',
+  colonel:{ effects:`Standing settles three higher. £40 a year, in dinners and lace.`, name:'The command of the Wyvern Local Militia', line:'A battalion of seven hundred men, Volunteers who have gone over and men drawn by ballot, who train twenty-eight days in the year and are marched no farther than the next county. The Lord Lieutenant names a gentleman to command it.', where:'The county', cost:220, keep:40, mark:3, held:'Lieutenant-Colonel Commandant', verb:'Accept it',
     needs:() => [standNeed(52, 'The Lord Lieutenant gives a battalion to a gentleman whom the division will follow')],
     well:'A scarlet coat with two epaulettes, and seven hundred men who must stand still when you say so.', ill:'The coat, the horse, the band, and the dinner to the officers are at the Colonel’s charge.',
     begin:() => { reg('cullerne', 1); }},
@@ -84,30 +85,30 @@ Object.assign(SOCIETY_FX, {
 
 Object.assign(TOWN_PAPERS, {
   institution:{ title:'Albemarle Street, at Two',
-    text:() => { const davy = S.year <= 1812, who = S.year <= 1811 ? 'Mr Davy' : S.year === 1812 ? 'Sir Humphry Davy' : 'Mr Brande';
+    text:() => { const davy = S.year <= 1811, who = davy ? 'Mr Davy' : 'Mr Brande';
       return `There are so many carriages in Albemarle Street upon a lecture day that the coachmen are ordered, by a printed paper, to set down with their horses’ heads towards Grafton Street, and to go off the other way; and you are twenty minutes in the line. The theatre is a half circle, with benches rising to a gallery, lit from the roof, and holding nine hundred. It is full at a quarter before two. ${hh('Henrietta has brought a pocket-book and a pencil; and the lady upon her other hand has brought an opera-glass.', 'You have a pocket-book and a pencil, that Henrietta may have the heads of it at Bath; and the lady upon your left hand has brought an opera-glass.')}
 
 ${who} comes in at the hour, behind a table covered with glasses, bladders and a trough of quicksilver. ${davy ? 'He is a slight young man, with a Cornish tongue, who speaks without a note; and what he says of the gases is taken down upon three hundred knees.' : 'He is a careful young man, who reads from a paper, and names Sir Humphry in every third sentence; and what he says of the gases is taken down upon three hundred knees.'}
 
-“${davy ? 'Those eyes were never made for poring over crucibles.' : 'It is not what it was in Sir Humphry’s time.'}”
+“${davy ? 'Those eyes were made for something besides poring over crucibles.' : 'It is not what it was in Sir Humphry’s time.'}”
 
-It is the lady with the opera-glass, to her daughter. Upon the table, in the mean time, water is taken to pieces by a wire, and found to be two airs; a bladder of a third air is given to a gentleman out of the front row to breathe, who laughs for four minutes, and tries to embrace the assistant; and a piece of potash, touched with the same wire, runs into bright beads, which take fire of themselves.
+It is the lady with the opera-glass, to her daughter. Upon the table, in the mean time, water is taken to pieces by a wire, and found to be two airs; a bladder of a third air is given to a gentleman out of the front row to breathe, who laughs for four minutes, and tries to embrace the assistant; ${S.year >= 1808 ? 'and a piece of potash, touched with the same wire, runs into bright beads, which take fire of themselves.' : 'and two points of charcoal, brought together at the ends of the same wire, give a light at which nobody in the theatre is able to look.'}
 
-${hh('Henrietta has written down, under the day of the month, the word Oxygen, with the spelling of which she is not satisfied, and beneath it the name of the lady’s milliner.', 'You have written down, under the day of the month, the word Oxygen, with the spelling of which you are not satisfied, and the price of the share; which was a hundred guineas.')}`; } },
+${hh('Henrietta has written down, under the day of the month, the word Oxygen, with the spelling of which she is not satisfied, and beneath it the name of the lady’s milliner.', 'You have written down, under the day of the month, the word Oxygen, with the spelling of which you are not satisfied, and the price of the subscription; which was a hundred guineas.')}`; } },
   bust:{ title:'Mortimer Street',
-    text:() => `Mr Nollekens’s yard is entered by a gate from Mortimer Street; and there stand in it this morning, under a shed, one-and-thirty Mr Pitts, in marble, in every stage between the block and the bust, of whom nine have as yet no nose. Four men are at work upon them with points and mallets. They do not look up.
+    text:() => `Mr Nollekens’s yard is entered by a gate from Titchfield Street; and there stand in it this morning, under a shed, one-and-thirty Mr Pitts, in marble, in every stage between the block and the bust, of whom nine have as yet no nose. Four men are at work upon them with points and mallets. They do not look up.
 
 The sculptor is a very little old man, in a coat that was made for somebody else, with a head too large for him, and a face which he never keeps still. He sits you in a chair upon a box, near a grate with two coals in it, and builds up before you a lump of wet clay upon a stick. He measures your nose with a pair of callipers; he measures it again; and whenever the clay wants wetting, he fills his mouth from a basin, and wets it.
 
 “Hold your chin up, sir. Mr Pitt held his up, and he was dead.”
 
-He has done the King in the same manner, and tells you so. He talks, through four sittings, of the price of coals, of a nutmeg which was charged to him at the Academy dinner, and of what the Duke of Bedford’s head weighed in the clay; and at the end of the fourth he steps down from his stool, and throws a wet cloth over you.
+He has done the King in the same manner, and tells you so. He talks, through four sittings, of the price of coals, of the nutmegs at the Academy Club, of which he has two about him, and of what the Duke of Bedford’s head weighed in the clay; and at the end of the fourth he steps down from his stool, and throws a wet cloth over you.
 
 The marble comes down in March, by the Bath wagon, in a case of sawdust. The carrier, who has delivered eleven of the like size along that road since Christmas, enquires at the door which of the two gentlemen it is.` },
   cgbox:{ title:'Old Prices',
     text:() => S.year === 1809 ? `The box is upon the third tier, and has behind it a small room with a sofa, a looking-glass, and a fire; for all which, with the key, you have paid Mr Kemble’s treasurer three hundred pounds. ${hh('Henrietta takes the front chair.', 'You take the front chair.')} The curtain rises upon a heath in Scotland, and upon three witches, who are seen to open their mouths.
 
-Not one word is heard from that moment until the end. The pit is standing upon its benches with its back to the stage. It has brought watchmen’s rattles, post-horns, a dustman’s bell and a live pig; it has the letters O.P. in its hats; and it holds up to the private boxes, upon poles, a number of painted boards, of which the plainest says NO PIGEON HOLES. A gentleman in the front row of the pit, having looked for some time along the third tier, finds your door, and points you out to his friends with an umbrella.
+Not one word is heard from that moment until the end. The pit is standing upon its benches with its back to the stage. It has brought watchmen’s rattles, post-horns and a dustman’s bell; it has the letters O.P. in its hats; and it holds up to the private boxes, upon poles, a number of painted boards, of which the plainest says NO PRIVATE BOXES. A gentleman in the front row of the pit, having looked for some time along the third tier, finds your door, and points you out to his friends with an umbrella.
 
 “Three hundred pound a year, to sit in a cupboard!”
 
@@ -120,19 +121,19 @@ At ten minutes before eleven Mrs Siddons walks in her sleep, with a candle; and 
 
 It is said by a man in the two-shilling gallery, to nobody in particular, at the falling of the curtain upon the first act. ${hh('Henrietta, who had sat forward, sits back.', 'You had sat forward, and you sit back.')}
 
-The play is Macbeth. Mr Kemble is in a bonnet with one feather, and is a quarter of an hour in dying. Mrs Siddons walks in her sleep at ten minutes before eleven, with a candle, during which the whole house is so still that the snuffing of the lamps is heard; and a lady in the next box, who has seen her do it nineteen times, is carried out.` },
-  lawrence:{ title:'Russell Square',
-    text:() => `Mr Lawrence lives at number sixty-five, upon the east side of the square, and paints in a room hung with green cloth, where there is one chair upon a platform, and a glass so placed that the sitter may look at himself. He is a handsome man of forty, with a very soft voice. He has the chalk in his hand before you are seated; and he draws the whole head upon the bare canvas, of the size of life, while he asks after your county.
+${S.year <= 1812 ? 'The play is Macbeth. Mr Kemble is in a bonnet with one feather, and is a quarter of an hour in dying. Mrs Siddons walks in her sleep at ten minutes before eleven, with a candle, during which the whole house is so still that the snuffing of the lamps is heard; and a lady in the next box, who has seen her do it nineteen times, is carried out.' : 'The play is Macbeth. Mrs Siddons took her leave of the stage in that part, in the summer of the year ’12; and a lady in the next box, who saw her walk in her sleep nineteen times, shows her daughter during the whole of the fifth act, with a candle from the sconce, how it was done.'}` },
+  lawrence:{ title:'A Whole Length',
+    text:() => `Mr Lawrence lives ${S.year >= 1813 ? 'at number sixty-five, upon the east side of Russell Square' : 'in Greek Street, Soho'}, and paints in a room hung with green cloth, where there is one chair upon a platform, and a glass so placed that the sitter may look at himself. He is a handsome man of forty, with a very soft voice. He has the chalk in his hand before you are seated; and he draws the whole head upon the bare canvas, of the size of life, while he asks after your county.
 
 “I never had a head, sir, that gave me so little trouble.”
 
-He says it at the end of the first sitting, with his own head a little upon one side. At the second he paints in the face, as far as the cravat; and he then lays down the palette, and explains that for the figure, the column, the curtain, and the sky, which is to have weather in it, he need not bring a gentleman up from Berkshire. A coat may be sent. His man will put the coat upon a frame.
+He says it at the end of the first sitting, with his own head a little upon one side. There are eight sittings more, of three hours, in which he paints the face as far as the cravat; and he then lays down the palette, and explains that for the figure, the column, the curtain, and the sky, which is to have weather in it, he need not bring a gentleman up from Berkshire. A coat may be sent. His man will put the coat upon a frame.
 
-The four hundred guineas are paid at the first sitting, by a draft. It is the custom of the house, as his man mentions to you upon the stairs, to take the half then, and the rest when the picture goes home.
+It is the custom of the house to take the half of the price at the first sitting, and the rest when the picture goes home. His man mentions upon the stairs that gentlemen from the country very commonly prefer to pay the whole; and you give him a draft for the four hundred guineas.
 
 His man shows you out by the passage, where the canvases stand six deep along both walls with their faces turned in. He moves one of them to let you by. It is a lady in the hoop and feathers of the year ’94, finished as far as the chin; and her chair-men, the man tells you, called for her that summer every Tuesday.` },
   almacks:{ title:'Eleven o’Clock',
-    text:() => `The vouchers come from Lady Jersey, by a footman, upon the Monday: two cards of pasteboard, three inches by two, with the name written in, and her ladyship’s initials in the corner. ${hh('Henrietta reads them standing; sits down; and reads them again.', 'You send them down to Bath by that night’s post, under a frank, and have them back by Wednesday with a letter of four sheets.')} The subscription is ten guineas a head. You are measured the same day for knee-breeches, there being no gentleman admitted in anything longer, whatever his rank; and it is mentioned to you by the tailor, by the hairdresser, and by the man who brings the cards, that the door is shut at eleven.
+    text:() => `The vouchers come from Lady Jersey, by a footman, upon the Monday: two cards of strong pasteboard, with the name written in, and her ladyship’s initials in the corner. ${hh('Henrietta reads them standing; sits down; and reads them again.', 'You send them down to Bath by that night’s post, under a frank, and have them back by Wednesday with a letter of four sheets.')} You are measured the same day for knee-breeches, there being no gentleman admitted in anything longer, whatever his rank; and it is mentioned to you by the tailor, by the hairdresser, and by the man who brings the cards, that the door is shut at eleven.
 
 You are in King Street at seven minutes before the hour. The ball-room is a hundred feet long, with gilt columns, a great many looking-glasses, and a rope across it; behind the rope the Patronesses sit upon a sofa, raised a step; and for supper there are tea, lemonade, and bread and butter, cut thin, upon a table in the next room.
 
@@ -146,17 +147,17 @@ ${hh('Lady Jersey, in passing to the tea-room, is distinctly seen by four person
   sovereigns:{ title:'The Seventh of June',
     text:() => `The window is upon the first floor, over a hatter’s, upon the west side of St James’s Street, and is had for the day at fifty guineas, with four chairs, a cold fowl, and the hatter’s wife to say who everybody is. You are in it by nine. The street below has been full since six: there are people upon the lamp-irons, and upon the roof of White’s; and a scaffold of three stages, put up before the grocer’s opposite, is let by the foot.
 
-Nothing comes until half past two, when a yellow chariot and pair, with the blinds half down, and one footman behind in a plain livery, goes up the street towards Piccadilly at a trot. Nobody upon the pavement turns his head. A baker’s boy is nearly run over by it.
+Nothing comes until half past two, when a plain carriage and four, without one servant behind it, goes up the street towards Piccadilly at a trot. Nobody upon the pavement turns his head. A baker’s boy is nearly run over by it.
 
-At six there is a roar from the Pall Mall end. It is Marshal Blücher. The horses have been taken out of his carriage at the bottom of the street, and he is drawn up it by as many of the people as can get a hand to the pole, the rest running beside; and you see, for the space of perhaps a minute, the roof of the carriage, a postilion’s cap going from hand to hand, and at the window a white moustache.
+At six there is a roar from the Pall Mall end, which grows, and comes no nearer. It is Marshal Blücher. He has been brought in by the Horse Guards in the Regent’s open carriage, with a party of light horse, and driven straight to Carlton House, where the people have burst the stable gates and gone up the yard with him. There arrives in St James’s Street, some minutes after, a man without a hat, who has seen the moustache.
 
 The hatter comes up when it is over, to ask how the fowl was.
 
-“That was him, sir, in the yellow chariot. The Emperor. At half past two.”
+“That was him, sir, in the carriage and four. The Emperor. At half past two.”
 
-The Emperor, it appears, was brought in by the Russian ambassador in his own carriage, to avoid the crowd, and has been at the Pulteney Hotel these four hours. The King of Prussia came by the Park. The hatter has the window let again for Thursday, when the three go to the Opera; and he can do the same four chairs, if it is taken to-night, at forty.` },
+The Emperor, it appears, was brought in by the Russian ambassador’s carriage, to avoid the crowd, and has been at the Pulteney Hotel ever since. The King of Prussia came by the Park. The hatter has the window let again for Saturday, when the three go to the Opera; and he can do the same four chairs, if it is taken to-night, at forty.` },
   premiums:{ title:'A Furrow of Two Hundred Yards',
-    text:() => `The match is held upon forty acres of Mr Hartopp’s barley stubble, staked out in lands of half an acre, with nineteen ploughs entered, and the whole of the Wyvern division standing along the hedge. By a rule of the Society, which Hartopp moved, every plough is to be drawn by two horses abreast, and guided by the ploughman with reins, as they do it in Norfolk; whereas a Berkshire plough has gone, since ploughs were made, behind four horses in a line, with a boy to walk at the head of the first.
+    text:() => `The match is held upon forty acres of Mr Hartopp’s barley stubble, staked out in lands of half an acre, with nineteen ploughs entered, and the whole of the Wyvern division standing along the hedge. By a rule of the Society, which Hartopp moved, every plough is to be drawn by two horses abreast, and guided by the ploughman with reins, as they do it in Norfolk; whereas a Berkshire plough wants four horses, and upon wet land has them in a line, with a boy to walk at the head of the first.
 
 The nineteen start by a pistol. Eleven of the teams, finding no boy before them, go straight to the hedge where the boys are standing. The judges follow the rest with a rod marked in inches, which they thrust into every furrow; and the first premium, of five guineas, is awarded to a man of Hartopp’s, with a Norfolk plough, and a pair that Hartopp bred.
 
@@ -168,7 +169,7 @@ You give him the three guineas into his hat, there being no purse provided. He l
   colonel:{ title:'Twenty-eight Days',
     text:() => `The coat is made at Reading: scarlet, faced with blue, with two epaulettes of gold bullion, and a sash; and it comes, with the hat and the feather, to forty-one pounds. A charger is found, that has heard a drum. The commission is under the Lord Lieutenant’s hand; and with it there comes down an Adjutant, by name Mr Quelch, who was nineteen years serjeant-major of a regiment of the Line, and has a voice that is heard from the market cross to the bridge.
 
-The battalion assembles in Wyvern market place upon the second Monday in May, seven hundred and four men, drawn by ballot out of thirty parishes, of whom some few are your own carters. Mr Quelch has them in three ranks by nine o’clock. He rides at your left knee; and every word of command that the regiment hears from you in the course of twenty-eight days, it has heard half a second sooner, and a good deal lower, from him.
+The battalion assembles in Wyvern market place upon the second Monday in May, seven hundred and four men out of thirty parishes, the old Volunteers and the balloted men together, of whom some few are your own carters. Mr Quelch has them in two ranks by nine o’clock. He rides at your left knee; and every word of command that the regiment hears from you in the course of twenty-eight days, it has heard half a second sooner, and a good deal lower, from him.
 
 Upon the nineteenth day it marches out by the Newbury road in column, with the band before it, to be exercised in a meadow. You ride at the head. The meadow is entered by a gate; it is crossed, at the quick step, in very tolerable order; and upon the farther side of it there is the Kennet.
 
@@ -190,7 +191,7 @@ Your health is drunk next after the King’s, with three times three. Two debtor
 
 A hundred and forty tickets are taken, at seven shillings. There is a Master of the Ceremonies, who is a captain upon half-pay, with a wand; and there are printed rules, by which no gentleman is admitted in boots, no lady may stand up above her place, and the waltz is forbidden, having been put to the committee, and lost by six voices to four.
 
-The first dance is called at eight. It is to be a quadrille, as at Bath; and the top couples being formed, it is discovered that nobody in the room knows the figures but the Captain, who cannot dance, having left a leg at Talavera. They have Sir Roger de Coverley, twice.
+The first dance is called at eight. It is to be a cotillion, which the committee has from Bath in a printed book; and the top couples being formed, it is discovered that nobody in the room knows the figures but the Captain, who cannot dance, having left a leg at Talavera. They have Sir Roger de Coverley, twice.
 
 The landlord of the George, who was the one voice against, has taken a ticket. He stands in the doorway from eight o’clock until supper, with his hands behind him, and looks for some time at the floor, the lustres, and the ceiling.
 
