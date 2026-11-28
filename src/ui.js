@@ -202,7 +202,7 @@ const DRAFT_VENTURES = [
   {name: 'The Hatherley Spa', where: 'The estate', cost: 1800, well: 'If the waters take, £300 a year rising to £750.'}];
 let LOT = '', LEASING = '';
 function redraw(){ if (typeof VIEW !== 'undefined' && VIEW === 'plan') drawPlan(); else drawBook(); }
-function leaseOn(id){ LEASING = id; LOT = id; redraw(); }
+function leaseOn(id){ if (typeof letUp === 'function' && typeof VIEW !== 'undefined' && VIEW === 'plan') { LOT = id; letUp(id); return; } LEASING = id; LOT = id; redraw(); }
 function leaseOff(){ LEASING = ''; redraw(); }
 function signLease(id, i){ LEASING = ''; LOT = id; if (typeof grantLease === 'function') grantLease(id, i); }
 function farmsHTML(only){ const live = typeof farmsList === 'function', list = live ? farmsList() : DRAFT_FARMS, sale = live && typeof farmsForSale === 'function' ? farmsForSale() : [];
