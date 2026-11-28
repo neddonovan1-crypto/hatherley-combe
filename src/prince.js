@@ -40,7 +40,7 @@ ventureTick = function(line){ ventureTickPrince(line);
 
 /* ---------- 1799 to 1802: the Castle ---------- */
 
-ev({ id:'prCastle', from:1799, to:1802, weight:30, hen:false, who:() => 'cullerne', cond:() => S.season === 2, title:'The Prince at the Castle',
+ev({ id:'prCastle', from:1799, to:1802, weight:30, hen:false, who:() => 'cullerne', cond:() => S.season === 2 && !ended('plate'), title:'The Prince at the Castle',
   text:() => `It is the second week of September, when a Prince may shoot partridges as lawfully as another man; and Lord Cullerne, who has not been seen to hurry since the Westminster election of ’84, comes up your avenue at a hand-gallop, and does not get down.
 
 “I’ve the Prince on Thursday, ${S.sur}. Three nights. He brings two-and-twenty, and I dine eighteen.”
@@ -64,7 +64,7 @@ The plate comes home upon the Monday. ${steward()} counts it twice into the ches
     {t:'Keep your forks, and ask him to breakfast at Hatherley.', note:'£180', go:() => { fl('prMet'); fl('prHost'); add({money:-180, standing:5, family:5}); reg('henrietta', 2, 'The Prince of Wales breakfasted at Hatherley'); reg('cullerne', -2, 'You kept your plate, and had his Prince to breakfast'); prCut('prCastle-breakfast');
       return `His lordship borrows of the Tamworths, who have two dozen; and upon the Friday a groom in the royal livery rides to your door, to say that His Royal Highness will breakfast at Hatherley on Saturday, at eleven.
 
-He comes at ten minutes past three. There are fourteen with him, in five carriages; and a breakfast of forty covers has stood since eleven, with a turtle sent express from Bristol at thirty guineas, four pine-apples, and ices which Mrs Bunce has twice carried back to the ice-house with her own hands. ${hh('Henrietta has been in feathers for four hours, and has not sat down, for fear of them.', 'Henrietta, who came from Bath by the night coach, has been in feathers since seven.')}
+He comes at ten minutes past three. There are fourteen with him, in five carriages; and a breakfast of forty covers has stood since eleven, with a turtle sent express from Bristol at thirty guineas, four pine-apples, and ices which Mrs Bunce has twice carried back to ${F('icehouse') ? 'the ice-house' : 'the cellar'} with her own hands. ${hh('Henrietta has been in feathers for four hours, and has not sat down, for fear of them.', 'Henrietta, who came from Bath by the night coach, has been in feathers since seven.')}
 
 The Prince, who was never yet punctual, and never yet uncivil, begs nobody’s pardon, and has the whole house at its ease in a quarter of an hour. He hands Henrietta in; he praises the turtle to her, and the ices to you; and stopping in the hall upon his way out, before the Dutch picture which your uncle bought for a Cuyp, he looks at it through his glass for a full minute, pronounces it a very pretty thing, and by no means a Cuyp, and names the man who painted it.
 
@@ -132,7 +132,7 @@ His lordship does not sit. He has in one hand a list, in Lord Grey’s writing a
 
 “Six-and-twenty years I’ve dined with him, ${S.sur}. Sat up with him. Lent him money. It’s Grey and Grenville by Thursday, and I’ve the Buckhounds.”${F('prMet') ? `
 
-He looks you over. “You’ve dined with him yourself.”` : ''}${F('mp') ? `
+He looks you over. “You’ve ${F('prPlate') ? 'dined with him' : 'had him to breakfast'} yourself.”` : ''}${F('mp') ? `
 
 “And you’ve a vote. He’ll want every vote.”` : ''}${swans() ? `
 
@@ -209,7 +209,7 @@ The Lord Chamberlain’s office, which has the Wyvern news from somebody, writes
 
 /* ---------- 1812 or 1813: the bond ---------- */
 
-ev({ id:'prPurse', from:1812, to:1813, weight:25, at:'hall', who:() => null, cond:() => F('princeLoan') && !F('privyChamber') && (S.year > 1812 || S.season >= 2), title:'The Privy Purse',
+ev({ id:'prPurse', from:1812, to:1813, weight:25, at:'hall', who:() => null, cond:() => F('princeLoan') && S.flags.privyChamber === undefined && (S.year > 1812 || S.season >= 2), title:'The Privy Purse',
   text:() => { const y = prBondYear(), n = Math.max(1, S.year - y);
     return `${steward()} brings in a letter under the Carlton House seal; for which the post-boy has asked nothing, it being franked “J. McMahon”.
 
@@ -263,7 +263,7 @@ ${F('chineseRoom') ? 'The dragons in the drawing-room have been up some years, a
     {t:'Bid for the six columns.', note:'£34', go:() => { fl('prTemple'); add({money:-34, standing:1, family:4}); reg('henrietta', 1, 'You bought her six columns of the Temple of Concord');
       return `The six columns are knocked down to your agent at four guineas, there being no other bidder but a builder of Pimlico; and they come down the Bath road upon a timber-carriage, at a cost, in carriage and turnpikes, of thirty pounds.
 
-They are set up in a ring upon the lawn, with a seat. At ten yards they are porphyry; and Henrietta gives tea among them to the Tamworths, upon the last fine day of October.
+They are set up in a ring upon the lawn, with a seat. At ten yards they are porphyry; and ${hh('Henrietta gives tea among them to the Tamworths', 'the Tamworths are given tea among them')}, upon the last fine day of October.
 
 It rains in November. By Christmas the porphyry has come away in sheets as high as a man can reach; and beneath it there is deal, with the carpenter’s pencil upon it, and upon the third column from the house, in red chalk, “This side up.”`; }},
     {t:'Bid for the Transparency, and hang it in the barn for the audit dinner.', note:'£12', go:() => { add({money:-12, goodwill:2});
@@ -401,7 +401,7 @@ ${held('knight') || held('baronet') ? `As you are Sir ${S.name.split(' ')[0]} al
       return `The fees go up with the clerk, and the cross into the drawer of the book-room table, under the Christmas accounts.
 
 It does not stay there. Mrs Bunce, who dusts the drawer, has shown it by Twelfth Night to the cook, the dairymaid and the Wyvern carrier; and upon the Sunday old Dewey takes off his hat to you a second time in the churchyard, having been told that the squire is made a German.`; }},
-    {t:'Ask Colonel McMahon whether it is sent in place of the thousand pounds.', if:() => F('princeLoan'), go:() => { fl('guelph', 'kept'); add({standing:1});
+    {t:'Ask Colonel McMahon whether it is sent in place of the thousand pounds.', if:() => F('princeLoan') && F('prList'), go:() => { fl('guelph', 'kept'); add({standing:1});
       return `Colonel McMahon answers within the week, upon a whole sheet.
 
 “The Privy Purse of His Royal Highness, and the Chancery of His Majesty’s German dominions, are distinct establishments, and neither is answerable for the engagements of the other. Your bond remains upon the List. I am to add that the cross is of gold.”

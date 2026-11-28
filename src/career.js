@@ -19,7 +19,7 @@ const UNITS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight
 const inWords = n => n < 20 ? UNITS[n] : ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'][Math.floor(n / 10) - 2] + (n % 10 ? '-' + UNITS[n % 10] : '');
 const edmServes = k => E() === k && !F('edmundDead');
 /* He leaves the service and comes back to the land. What he was is kept for the reckoning: edmWas, edmWasRank, edmWasHow (early, wound, peace). */
-const comeHome = (was, how) => { fl('edmWas', was); fl('edmWasRank', was === 'navy' ? NAVY_RANK[navRank()] : F('major') ? 'Major' : ARMY_RANK[armRank()]); fl('edmWasHow', how); fl('edmund', 'home'); };
+const comeHome = (was, how) => { fl('edmWas', was); fl('edmWasRank', was === 'navy' ? NAVY_RANK[navRank()] : F('major') ? 'Major' : ARMY_RANK[armRank()]); fl('edmWasHow', how); fl('edmHomeAt', S.year); fl('edmund', 'home'); };
 const edmYears = () => { const n = 19 + S.year - 1795, t = ['twenty', 'thirty', 'forty'][Math.floor(n / 10) - 2]; return n % 10 ? UNITS[n % 10] + '-and-' + t : t; };
 
 /* ================= The Navy ================= */
@@ -115,7 +115,7 @@ At Christmas there are ${big ? 'sixty' : 'nine'} pounds left of it. But the secr
 ev({ id:'navWound', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1806, to:1809, cond:() => edmServes('navy') && navRank() === 1, title:'A Chaise from Portsmouth',
   text:() => `A yellow chaise from Portsmouth sets down at the door a little after dark; and out of it there gets first a seaman with a pigtail, who looks up at the front of the house as he would at a strange sail, and after him, backwards, with an arm about the seaman’s neck, Edmund.
 
-“Lott will carry me up, sir. I had rather my mother did not see me take the stairs.”
+“Lott will carry me up, sir. I had rather ${hh('my mother', 'Mrs Bunce')} did not see me take the stairs.”
 
 His left leg is in splints from the hip to the ankle. The boats of the Thetis, it appears, cut a privateer brig out of the road at the Isle of Bas, under the battery; Edmund had the launch; and a twelve-pound shot, coming in upon her quarter, drove a piece of her own gunwale through his thigh. He has brought the piece home in his hat-box.${T('captain') ? `
 
@@ -134,7 +134,7 @@ By May he can walk to the lodge with the stick, and by June without it.
 
 The same post that brings the sword from Lloyd’s, in a mahogany case lined with blue velvet, brings word that the Thetis has a new First Lieutenant; a Mr Trounce, who is two-and-twenty.`; }},
     {t:'Carry him to the Admiralty while the wound is fresh.', note:'£60', go:() => { fl('navWound'); befriend(); add({money:-60, family:-3}); reg('henrietta',-2,'You took Edmund to the Admiralty on a crutch'); reg('edmund',1);
-      return `You post to town with him, his leg laid along the opposite seat upon your portmanteau, and take a first floor in Spring Gardens at four guineas a week.
+      return `You post to town with him, his leg laid along the opposite seat upon your portmanteau${inTown() ? '; and from Upper Brook Street he goes down to Whitehall every morning in a hackney coach, with the crutch out at the window' : ', and take a first floor in Spring Gardens at four guineas a week'}.
 
 For nine mornings he sits in the waiting-room at the Admiralty with the crutch between his knees, among forty officers on half-pay, who have each a memorial in his hat. On the tenth the First Lord, crossing the hall to his carriage, stops before the crutch, and asks what did that.
 
@@ -142,7 +142,7 @@ For nine mornings he sits in the waiting-room at the Admiralty with the crutch b
 
 His lordship desires the secretary to take the name.
 
-The leg, which had begun to knit, opens again upon the stairs in Spring Gardens, and he goes back to Haslar for six weeks; ${hh(`whence the surgeon writes to Henrietta, and Henrietta, upon one side of a sheet, to you.`, `whence the surgeon writes to Gay Street, and Gay Street, upon one side of a sheet, to you.`)}`; }},
+The leg, which had begun to knit, opens again upon the stairs ${inTown() ? 'of the Admiralty' : 'in Spring Gardens'}, and he goes back to Haslar for six weeks; ${hh(`whence the surgeon writes to Henrietta, and Henrietta, upon one side of a sheet, to you.`, `whence the surgeon writes to Gay Street, and Gay Street, upon one side of a sheet, to you.`)}`; }},
     {t:'Carry him back to Haslar, and lodge at Gosport, where his Captain may see him.', note:'£35', if:() => T('captain'), go:() => { fl('navWound'); befriend(); add({money:-35, family:-1}); reg('edmund',2,'You kept him under his Captain’s eye at Haslar'); reg('henrietta',-1);
       return `A wounded officer who lies in Berkshire is forgotten at Spithead within the week, and you have in your time forgotten several. You carry him down again in the same chaise, see him into the officers’ ward at Haslar, take two rooms over a chandler’s at Gosport, and are pulled across the harbour every morning at nine.
 
@@ -453,7 +453,9 @@ It gives him no more pay, and not a man more to command. But Tamworth rides over
 const BREVET_NO = () => `The Gazette is of nine columns, “To be Majors in the Army”; and you read it twice downward, and once from the foot.
 
 Tamworth rides over with the paper in his pocket; and finding that you have it already, he puts his own away again, and asks after the pheasants.`;
-ev({ id:'armBrevet', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1813, to:1814, cond:() => edmServes('army') && !F('major') && !S.peril && (S.year === 1814 || S.season === 3), title:'The Brevet',
+/* A soldier who was at Verdun saw no more of Spain unless he was got out and sent back by the year given (edmFreeAt; edmFreed in 1814 sets none). */
+const sawSpain = y => S.flags.edmHeld !== 'army' || (!!S.flags.edmFreeAt && S.flags.edmFreeAt <= y);
+ev({ id:'armBrevet', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1813, to:1814, cond:() => edmServes('army') && sawSpain(S.flags.edmOut === 'parole' ? 1812 : 1813) && !F('major') && !S.peril && (S.year === 1814 || S.season === 3), title:'The Brevet',
   text:() => `Harry Tamworth, who left a foot at San Sebastian, dines at the Hall upon the one that has been made for him at Chelsea; and when the cloth is drawn he tells you what Edmund has not.
 
 “He took the redoubt at Vera, sir, with two companies, the Major being down. Colonel Colborne saw it done, and sent his name home for the brevet. So have forty other Colonels sent home forty other names. It is all at the Horse Guards, sir, in one heap; and Colonel Torrens takes from the top.”
@@ -550,7 +552,7 @@ For a month he does nothing that can be given a name. He winds the clocks. He ri
 On the Monday he asks ${steward()} for the key of the wood-yard, and for the name of the man who has been buying your oak at ninepence the foot.`; }}
   ]});
 
-ev({ id:'armPeace', fixed:'1814-3', hen:false, at:'hall', who:() => 'edmund', cond:() => edmServes('army') && !S.peril && S.season >= 1, title:'The Peace Establishment',
+ev({ id:'armPeace', fixed:'1814-3', hen:false, at:'hall', who:() => 'edmund', cond:() => edmServes('army') && sawSpain(1813) && !S.peril && S.season >= 1, title:'The Peace Establishment',
   text:() => `Edmund has six weeks’ leave from Hythe, and has been three of them at the Hall before he lays a letter beside your plate.
 
 “This is from Craig’s Court, sir, and every Captain in the regiment has had the same.”
@@ -729,9 +731,9 @@ ev({ id:'edmOut', follow:true, hen:false, at:'hall', who:() => 'edmund', cond:()
     {t:() => `Let him go back to ${hisCorps()}.`, if:() => S.flags.edmOut === 'free', go:() => { backToIt(); befriend(); add({family:-1, standing:2}); reg('edmund',2,'You let him go back, after Verdun');
       return `He is at home for five weeks, in which he eats, and sleeps, and is measured for a coat.
 
-${wasIn() === 'navy' ? `Their Lordships, who have had four officers out of France in as many years, desire to see this one; and he is an hour at the Admiralty, drawing the citadel upon the back of a chart. He is appointed to the Thetis again within the month.` : `The Horse Guards, who have had four officers out of France in as many years, desire to see this one; and he is an hour with the Quartermaster-General’s people, drawing the citadel upon the back of a map. He sails for Lisbon with the next draft.`}
+${wasIn() === 'navy' ? `Their Lordships, who have had four officers out of France in as many years, desire to see this one; and he is an hour at the Admiralty, drawing the citadel upon the back of a chart. He is appointed to the Thetis again within the month.` : `The Horse Guards, who have had four officers out of France in as many years, desire to see this one; and he is an hour with the Quartermaster-General’s people, drawing the citadel upon the back of a map. He sails for Lisbon with the next draft.`}${/jenner|exchange/.test(S.flags.edmPlan) ? '' : `
 
-The wooden shoes he leaves behind him. ${hh(`Henrietta has them upon the chimney-piece in her dressing-room.`, `They go to Gay Street by the carrier, by desire.`)}`; }},
+The wooden shoes he leaves behind him. ${hh(`Henrietta has them upon the chimney-piece in her dressing-room.`, `They go to Gay Street by the carrier, by desire.`)}`}`; }},
     {t:'He has done enough. Keep him.', if:() => S.flags.edmOut === 'free', go:() => { comeHome(wasIn(), 'prisoner'); add({family:4}); reg('henrietta',2); reg('edmund',-1);
       return `“You have been ${inWords(Math.max(1, S.year - S.flags.edmHeldAt))} ${S.year - S.flags.edmHeldAt > 1 ? 'years' : 'year'} out of the world, Edmund, and the world has got on. Stay, and look at the farms.”
 
@@ -876,7 +878,7 @@ const richBride = () => /Tremain|Harbord|Tamworth|Finnis/.test(S.flags.edmWife |
 { const el = byId('edmundLetter');
   el.choices.forEach(c => { if (!/edmKind\('girl'\)/.test(String(c.if))) return; const g0 = c.go, forbid = /Forbid/.test(c.t);
     c.go = () => { const pc = edmNow(), was = F('edmundMarried'), t = g0();
-      if (!was && F('edmundMarried')) wed(pc.lady, !at('navy', 'army')); else if (!F('edmundMarried')) { fl('edmJilt', pc.lady); if (forbid && !S.flags.edmAsked) { fl('edmAsked'); later('edmAsksAgain', 8); } }
+      if (!was && F('edmundMarried')) wed(pc.lady, !at('navy', 'army')); else if (!F('edmundMarried')) { fl('edmJilt', pc.lady); if (forbid && !S.flags.edmAsked) { fl('edmAsked'); fl('edmForbade', pc.lady); later('edmAsksAgain', 8); } }
       return t; };
     c.go.toString = () => String(g0); });
   const eh = byId('edmundHome'), ch = eh && eh.choices.find(c => /Miss Loveday/.test(c.t));
@@ -959,9 +961,12 @@ She thanks you for your letter, in three lines, and troubles you with no other.
 Edmund’s next is to his mother. He says nothing of the matter in it, and it is from that that you know he has been told.`; }}
   ]});
 
+/* Where the child is born: under your roof, or out of England (Verdun in the war, Halifax, Lisbon), where the Hatherley font cannot come at him. */
+const heirHere = () => S.flags.edmWifeAt === 'hall' || !edmAway() || (frenchWife() && S.year >= 1814);
+const heirAbroad = () => !heirHere() && (frenchWife() || /Tremain|Harbord/.test(S.flags.edmWife || ''));
 const sonNames = () => { const f = S.name.split(' ')[0]; return [f, at('navy') || S.flags.edmWas === 'navy' ? 'Horatio' : at('army') || S.flags.edmWas === 'army' ? 'Arthur' : 'Edmund', brideSur()]; };
 ev({ id:'edmHeir', follow:true, at:'hall', who:() => null, cond:() => F('edmundMarried') && !!S.flags.edmWife && !F('edmundDead') && !at('farmer') && E() !== 'prisoner' && !S.flags.edmSon, title:'The Name of the Child',
-  text:() => { const away = at('navy', 'army') && S.flags.edmWifeAt !== 'hall', here = S.flags.edmWifeAt === 'hall' || !edmAway();
+  text:() => { const away = at('navy', 'army') && S.flags.edmWifeAt !== 'hall', here = heirHere();
     return `${here ? `Mr Ferris is in the house from Tuesday night; and at four upon the Wednesday morning Mrs Edmund is brought to bed of a boy, who is carried down to you in a flannel, and observed to have the ${S.sur} nose.` : `An express comes in from ${frenchWife() ? 'Verdun, by the cartel' : at('navy', 'army') ? BRIDE_AT() : 'the parsonage'}: Mrs Edmund was brought to bed of a boy upon the Wednesday, at four in the morning, and both are well.`}
 
 Hatherley is settled upon heirs male. There was Edmund, and after Edmund a button-maker of Birmingham; and there is now between the button-maker and the land a person of eight pounds’ weight.
@@ -971,11 +976,11 @@ ${at('navy', 'army') ? `His father, who is ${at('navy') ? 'at sea' : 'with the r
 “${at('navy', 'army') ? 'Edmund said before he went that it was to be as his father pleased. I had rather it were not ' + sonNames()[2] + ', sir, though my own father has asked it.' : 'What is he to be called, sir? ' + brideFirst() + ' says that it is for you to say. Her father has asked for ' + sonNames()[2] + ', and I had rather it were not.'}”`; },
   choices:[
     {t:() => `Let him be ${sonNames()[0]}, and stand godfather yourself.`, note:'£100', go:() => { fl('edmSon', sonNames()[0]); add({money:-100, family:6, standing:1}); reg('edmund',2,'You stood godfather to his son'); reg('henrietta',1);
-      return `He is christened ${sonNames()[0]} ${S.sur}, in the font where you were christened yourself${F('gallDead') ? '' : ', by Dr Gall, who holds him as a man holds a ferret'}.
+      return `He is christened ${sonNames()[0]} ${S.sur}${heirAbroad() ? (frenchWife() ? ' at Verdun, by the Reverend Mr Lee' : BRIDE_AT() === 'Lisbon' ? ' at Lisbon, by the chaplain to the Factory' : ' at Halifax, in St Paul’s church') : `, in the font where you were christened yourself${F('gallDead') ? '' : ', by Dr Gall, who holds him as a man holds a ferret'}`}.
 
-You give a silver mug, with the arms upon it, and lay a hundred pounds in the Funds in his name. The ringers have a barrel; and the tenants, who have for some years been making their own reckoning of the button-maker, drink the child’s health with more meaning than is usual.
+You give a silver mug, with the arms upon it, and lay a hundred pounds in the Funds in his name. The ringers have a barrel; and the tenants, who have for some years been making their own reckoning of the button-maker, drink the child’s health with more meaning than is usual.${heirAbroad() ? '' : `
 
-${hh(`Henrietta has had the cradle down from the attic, in which Edmund lay, and Kitty after him. It wants one rocker.`, `Henrietta comes over from Bath for the day, and stays nine.`)}`; }},
+${hh(`Henrietta has had the cradle down from the attic, in which Edmund lay, and Kitty after him. It wants one rocker.`, `Henrietta comes over from Bath for the day, and stays nine.`)}`}`; }},
     {t:() => `${sonNames()[1]}, as the times are.`, if:() => sonNames()[1] !== sonNames()[0], go:() => { fl('edmSon', sonNames()[1]); add({family:4}); reg('edmund',2);
       return `He is christened ${sonNames()[1]}${sonNames()[1] === 'Horatio' ? `; as were, by the clerk’s register, four other boys in this parish since the year ’98, of whom one is the blacksmith’s` : sonNames()[1] === 'Arthur' ? `; as were, by the clerk’s register, three other boys in this parish since Talavera, of whom one is the blacksmith’s` : `, after his father, there having been an Edmund at Hatherley in every generation since the Restoration but one`}.
 
@@ -983,7 +988,7 @@ ${at('navy', 'army') ? `Edmund’s letter upon it is seven weeks in coming. “I
     {t:() => `Let her father have his ${sonNames()[2]}.`, go:() => { fl('edmSon', sonNames()[2]); add({family:2}); reg('edmund',-1);
       return `You say that a grandfather who has asked ought not to be refused, and that the child will have ${S.sur} to come after it, whatever goes before.
 
-He is christened ${sonNames()[2]} ${S.sur}. ${brideSur() === 'Pott' ? 'Major Pott has it put into the regimental orders.' : brideSur() === 'Houzelle' ? 'Monsieur Houzelle, upon being written to, sends a clock.' : sonNames()[2] === 'Tamworth' ? 'Colonel Tamworth gives a dinner, and tells Guilford himself, having heard it often enough.' : 'Her father, upon being written to, sends a silver spoon, and asks to be told the weight of the child.'}
+He is christened ${sonNames()[2]} ${S.sur}. ${brideSur() === 'Pott' ? 'Major Pott has it put into the regimental orders.' : brideSur() === 'Houzelle' ? 'Monsieur Houzelle, upon being written to, sends a clock.' : sonNames()[2] === 'Tamworth' && T('soldier') ? 'Colonel Tamworth gives a dinner, and tells Guilford himself, having heard it often enough.' : 'Her father, upon being written to, sends a silver spoon, and asks to be told the weight of the child.'}
 
 The steward enters the name in the estate book, under the heirs of the settlement; and having written it, he looks at it for some time with his head upon one side.`; }}
   ]});
@@ -1037,28 +1042,30 @@ They are back before Lady Day${hall ? '. Mrs Edmund' : '; and it is to Hatherley
 There is a farmer’s wife at Manorbier who has twelve pounds a year from Tidmarsh’s, paid upon the 25th of March, and entered in your account under “Sundries.” Edmund’s letters ask after his wife’s health, which he hears has been indifferent; and she answers them herself.`; }}
   ]});
 
+/* The lady who was forbidden, kept apart (edmForbade) from the last lady written of (edmJilt); an old save has only the second. */
+const jilted = () => S.flags.edmForbade || S.flags.edmJilt;
 ev({ id:'edmAsksAgain', follow:true, at:'hall', who:() => 'edmund', cond:() => !F('edmundMarried') && !F('edmundDead') && E() !== 'prisoner' && !!S.flags.edmJilt && !/Houzelle/.test(S.flags.edmJilt), title:'He Asks a Second Time',
   text:() => `${edmAway() ? 'Edmund writes; and it is a letter with no news in it.' : 'Edmund does not come to the book-room. He writes, from his own room, and sends it down by the footman.'}
 
 “My dear Father, It is two years since you told me that it would not do, and I have obeyed you for the whole of them.
 
-${S.flags.edmJilt} has had in that time two offers, of which one was from a man with a carriage; and she has refused them both, and has never told me so. I had it from her ${/Tamworth|Loveday/.test(S.flags.edmJilt) ? 'brother' : 'father'}.
+${jilted()} has had in that time two offers, of which one was from a man with a carriage; and she has refused them both, and has never told me so. I had it from her ${/Tamworth|Loveday/.test(jilted()) ? 'brother' : 'father'}.
 
 I am ${edmYears()}. I do not want your consent, sir, and I have never pretended to her that I did. I ask for it a second time, because I should like my wife to come into Hatherley by the front door.”`,
   choices:[
-    {t:'Give it, and three hundred pounds with it.', note:'£300', go:() => { wed(S.flags.edmJilt, !at('navy', 'army')); add({money:-300, family:6}); reg('edmund',3,'You gave your consent the second time of asking'); reg('henrietta',1);
+    {t:'Give it, and three hundred pounds with it.', note:'£300', go:() => { wed(jilted(),!at('navy', 'army')); add({money:-300, family:6}); reg('edmund',3,'You gave your consent the second time of asking'); reg('henrietta',1);
       return `You write that two years are a longer courtship than your own was, and that she has earned the front door.
 
 They are married within the month. She comes to Hatherley upon her wedding journey, for three days; walks through the hall without once looking up at the ceiling; and at dinner asks Henrietta, across you, whether it is true that Edmund would eat nothing but crusts until he was seven.
 
 ${hh('Henrietta tells her that it was nine.', 'Henrietta, who has come from Bath to look at her, says that it was nine.')}`; }},
-    {t:'Give it, and nothing else.', go:() => { wed(S.flags.edmJilt, !at('navy', 'army')); add({family:2}); reg('edmund',1);
+    {t:'Give it, and nothing else.', go:() => { wed(jilted(),!at('navy', 'army')); add({family:2}); reg('edmund',1);
       return `You write six lines. He has your consent; and upon the subject of money you say nothing, in a manner that cannot be mistaken.
 
 They are married within the month, upon his pay, and what she has.
 
 She writes to Henrietta as “My dear Madam”, and to you not at all; and it is some time before either of them asks you for anything.`; }},
-    {t:'Refuse it again.', go:() => { wed(S.flags.edmJilt, !at('navy', 'army')); add({family:-7}); reg('edmund',-4,'He married without your consent'); reg('henrietta',-2,'You refused Edmund’s wife twice');
+    {t:'Refuse it again.', go:() => { wed(jilted(),!at('navy', 'army')); add({family:-7}); reg('edmund',-4,'He married without your consent'); reg('henrietta',-2,'You refused Edmund’s wife twice');
       return `You write that what would not do two years ago will not do now.
 
 His answer comes within the week, and is five lines long.
@@ -1082,7 +1089,7 @@ It is said that he is for St Helena, and that the Northumberland is fitting to c
 
 ${hh(`Henrietta asks what one wears.`, `By the same post Henrietta writes from Gay Street, that she has taken four places in the Exeter coach, and is that enough.`)}` : `Edmund comes in to breakfast with the Courier in his hand, and does not sit down.
 
-“He is in Plymouth Sound, sir, in the Bellerophon. Maitland took him off Rochefort on the 15th. I was ${inWords(Math.max(2, (S.flags.edmHeldAt || 1814) - 1796))} years looking for that man’s ships, and I never saw him.”
+“He is in Plymouth Sound, sir, in the Bellerophon. Maitland took him off Rochefort on the 15th. I was ${inWords(Math.max(2, (S.flags.edmHeldAt || S.flags.edmHomeAt || 1814) - 1796))} years looking for that man’s ships, and I never saw him.”
 
 By the newspaper there are a thousand boats about the Bellerophon every afternoon. The watermen of Plymouth ask what they please; the guard-boats keep the crowd off with boat-hooks; and at six o’clock the General shows himself at the gangway.
 
@@ -1250,7 +1257,7 @@ const widowHere = () => S.flags.edmWifeAt === 'hall' || !/Pott|Hallett|Tremain|H
 ev({ id:'edmWidow', weight:300, at:'hall', who:() => null, cut:() => S.flags.edmSon ? 'edmWidow' : 'edmWidow-alone', title:'Mrs Edmund in Black',
   cond:() => F('edmundDead') && !!S.flags.edmWife && !S.flags.edmWidow && S.flags.edmCuckoo !== 'apart',
   text:() => { const son = S.flags.edmSon, navy = E() === 'navy', served = navy || E() === 'army';
-    return `${widowHere() ? `Mrs Edmund has not come down to breakfast since the news. Upon the ninth morning she comes, in black that was made at Reading in two days; and she lays a paper beside your plate.` : `A hack chaise from ${BRIDE_AT()} sets down at the door a small person in black, with one trunk${son ? ', and a nurse who carries the boy' : ''}. She is shown in to you at breakfast; and before she has sat down, she lays a paper beside your plate.`}
+    return `${widowHere() ? `Mrs Edmund has not come down to breakfast since the news. Upon the ninth morning she comes, in black that was made at Reading in two days; and she lays a paper beside your plate.` : `A hack chaise from ${/Halifax|Lisbon/.test(BRIDE_AT()) ? 'Falmouth' : BRIDE_AT()} sets down at the door a small person in black, with one trunk${son ? ', and a nurse who carries the boy' : ''}. She is shown in to you at breakfast; and before she has sat down, she lays a paper beside your plate.`}
 
 It is an account, in the small upright hand.
 
@@ -1494,7 +1501,7 @@ The warrant follows it within the week; and you pay for the gown.`; }},
 
 Dr Ives recovers of his quinsy, and preaches upon the Sunday following for one-and-forty minutes. The Queen is said to have emptied the snuff-box.
 
-Edmund gives the harvest sermon to his own people, with the turnips in it; and Farmer Twitchen, finding himself in the second head, stands up in his pew to hear it the better.`; }}
+Edmund gives the harvest sermon to his own people, with the turnips in it; and ${F('edmundVicar') || F('edmRector') ? 'one of the farmers' : 'Farmer Twitchen'}, finding himself in the second head, stands up in his pew to hear it the better.`; }}
   ]});
 
 /* ================= The Navy, between the rungs =================
