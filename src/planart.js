@@ -33,7 +33,7 @@ const PLAN_BOX = {
   'cottages':[2.583, 43.312, 15.5, 6.562],
   'school':[21.542, 41.875, 7.417, 8.312],
   'clock':[17.583, 39.812, 3.708, 7.187],
-  'pinery':[53.083, 40.875, 6.125, 5.0],
+  'pinery':[54.25, 40.25, 8.062, 6.344],
   'thresher':[58.958, 46.25, 11.667, 11.125],
   'barns':[25.625, 63.625, 14.333, 13.688],
   'homeyards':[55.375, 51.938, 5.583, 8.0],
@@ -79,16 +79,18 @@ const PLAN_BOX = {
      The old brick house and the new stone front each have their own coach and parterre, the ground before the two doors being different. */
   'hall-old':[39.229, 42.75, 20.312, 19.844],
   'hall-front':[39.229, 42.75, 20.312, 19.844],
+  /* the house enlarged: each is the whole Hall drawn again with its new wing, or with the wing and the conservatory at its end */
+  'hall-old-wing':[39.229, 42.75, 22.917, 19.844],
+  'hall-old-cons':[39.229, 42.75, 22.917, 19.844],
+  'hall-front-wing':[39.229, 42.75, 22.917, 19.844],
+  'hall-front-cons':[39.229, 42.75, 22.917, 19.844],
   'icehouse':[39.479, 49.531, 3.771, 4.875],
   'parterre':[45.208, 56.875, 4.188, 3.312],
   'carriage-old':[43.75, 53.594, 6.896, 5.969],
   'carriage':[44.792, 55.0, 4.5, 3.312],
   'parterre-old':[44.167, 56.094, 7.938, 4.406],
-  /* the wing and its conservatory, for the brick house and for the stone front (tools/hall/cut.py) */
-  'wing-old':[51.458, 48.75, 10.021, 10.969],
-  'wing':[51.458, 48.75, 10.021, 10.969],
-  'conservatory-old':[56.25, 50.313, 5.229, 9.406],
-  'conservatory':[56.25, 50.313, 5.229, 9.406],
+  /* no drawing: the ground under the wing, which the beasts keep off (stock.js) */
+  'wingground':[51.458, 48.75, 10.021, 10.969],
   'lodge':[48.333, 57.188, 6.042, 6.562],
   'rooks':[37.346, 39.352, 11.111, 10.185],
   'smoke':[46.0, 39.3, 9.63, 11.111]
