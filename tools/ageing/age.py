@@ -4,7 +4,7 @@
                                        rung 0 writes art/events/<cut>.jpg; 1-5 write <cut>@<rung>.jpg
   age.py base <cut> <rung>             make <cut>@<rung>.jpg the plain <cut>.jpg as well
   age.py sheet <out.jpg> <cut> ...     old cut and every new one side by side, a row to a cut
-The old cut is always read from the commit before the ladder (602c196), so a second go is matched to the same greys."""
+The old cut is always read from the commit before the ladder (9dab875, main on the evening of 28 Nov), so a second go is matched to the same greys."""
 import sys, io, os, subprocess, urllib.request, shutil
 import numpy as np
 from PIL import Image, ImageDraw
@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 DIR = os.environ.get('AGEDIR', 'events')  # AGEDIR=undertakings for the other folder
 EV = os.path.join(ROOT, 'art', DIR)
 def old(cut):
-    b = subprocess.run(['git', '-C', ROOT, 'show', '602c196:art/%s/%s.jpg' % (DIR, cut)], capture_output=True, check=True).stdout
+    b = subprocess.run(['git', '-C', ROOT, 'show', '9dab875:art/%s/%s.jpg' % (DIR, cut)], capture_output=True, check=True).stdout
     return Image.open(io.BytesIO(b)).convert('L')
 def match(src, ref):
     s, r = np.asarray(src), np.asarray(ref)
