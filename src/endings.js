@@ -13,6 +13,7 @@ const endSir = () => 'Sir ' + endFirst();
 const endVicar = () => F('edmundVicar') ? 'Edmund' : F('oakesVicar') ? 'Mr Oakes' : F('gallDead') ? 'The vicar' : 'Dr Gall';
 const endCount = n => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n);
 const endAway = () => !!F('henriettaAway');
+const endTable = () => 1 + (K() === 'free' ? 1 : 0) + (edmundAt() === 'home' ? 1 : 0);
 
 const ENDINGS = [
   /* ---------- by a pistol ball ---------- */
@@ -61,7 +62,7 @@ The lodging is fourteen shillings a week with fish, and has a window from which 
 
   /* ---------- the close of 1815 ---------- */
   { id:'hollow', title:'Splendour on Credit', did:'Kept a great figure on borrowed money.', if:() => endGrand() && endNet() < -2500,
-    text:() => `Forty sit down at the Hall upon Twelfth Night to two courses and a dessert, the pineapple in the midst of it being hired from a fruiterer in Reading at half a guinea, and to go back on Thursday.
+    text:() => `Forty sit down at the Hall upon Twelfth Night to two courses and a dessert, ${F('pinery') ? 'the epergne in the midst of it being hired from a silversmith in Reading' : 'the pineapple in the midst of it being hired from a fruiterer in Reading'} at half a guinea, and to go back on Thursday.
 
 Lord Cullerne has the chair upon your right, and the footmen are in new liveries; but the tailor who made them is in the servants’ hall with his bill, and the wine merchant beside him, and Mrs Bunce has given them both cold beef.
 
@@ -78,7 +79,7 @@ Mrs Bunce has the servants out upon the steps in a row.
 “Good morning, ${endSir()}.”
 
 The boot boy, saying it wrong, is sent to the end of the row.` },
-  { id:'rackrent', title:'The Rack-Renter', did:'Grew rich, and was not thanked for it.', if:() => endNet() > 8000 && S.goodwill < 40,
+  { id:'rackrent', title:'The Rack-Renter', did:'Grew rich, and was not thanked for it.', if:() => endNet() > 8000 && S.goodwill < 40 && S.farms.length >= 2,
     text:() => `Rent day. ${steward()} has the table set across the door of the estate office, and the tenants come up to it one at a time.
 
 Every farm upon the roll pays to the day, and the sum is entered and ruled off before noon; and there being no audit dinner this year, each man has a glass of beer in the yard, and drinks it standing.
@@ -91,7 +92,7 @@ The purse stands at ${fmt(S.money)}.` },
 
 Eleven men stand at the back door with spades, to whom Mrs Bunce gives beer; but they will not take the shilling.
 
-The ringers have had the bells up since seven, and ring one-and-twenty rounds, being a round for every year you have had the place. The treble is cracked, and you paid for the rope.
+The ringers have had the bells up since seven, and ring one-and-twenty rounds, being a round for every year you have had the place. ${F('bells') ? 'The tenor has your name round her shoulder, and you paid for the rope.' : 'The tenor is cracked, and you paid for the rope.'}
 
 ${endAway() ? 'You stand at the window and count them.' : 'Henrietta counts on her fingers and makes it twenty-two.'}` },
   { id:'knight', title:'The Loyal Address', did:'Rose a Sir.', if:() => endTitled(),
@@ -113,7 +114,7 @@ There are ${endCount(S.farms.length)} farms upon it, each in its own colour, whe
 
 You set out at eight to ride the boundary, and at four, when the light goes, are at the far hedge, with the Hall six miles off. The tenant’s wife gives you a bed, having had it aired since Tuesday.` },
   { id:'empty', title:'Master of an Empty House', did:'Kept the house and lost the household.', if:() => S.family < 30 || endAway(),
-    text:() => `Dinner is laid for one at the end of the long table, the other eleven chairs standing against the wall in holland covers.
+    text:() => `Dinner is laid for ${endCount(endTable())} at the end of the long table, the other ${endTable() === 1 ? 'eleven' : endCount(12 - endTable())} chairs standing against the wall in holland covers.
 
 ${endAway() ? 'Henrietta is in Gay Street, and writes upon the first of the month; and the letter is about the linen.' : 'Henrietta dines upstairs upon a tray, and sends down to ask whether the fire in the blue room may be lit.'}
 
@@ -136,14 +137,14 @@ At the lodge gate you find you are humming it.` },
 No card comes back; and the silver tray in the hall has one letter upon it, from a hatter at Reading.
 
 The Wyvern assembly is held upon the nineteenth, and you read of it in the Mercury upon the twenty-second.` },
-  { id:'debts', title:'Mr Tidmarsh’s Tin Box', did:'Kept the land, and owed for all of it.', if:() => endNet() < -1500,
+  { id:'debts', title:'Mr Tidmarsh’s Tin Box', get did(){ return S.farms.length ? 'Kept the land, and owed for all of it.' : 'Kept the house, and owed for all of it.'; }, if:() => endNet() < -1500,
     text:() => `Mr Tidmarsh comes out from Wyvern upon the first Monday of the quarter, not sending his clerk; and having walked through the house with his hands behind him, he stops at the damp in the east passage.
 
-The interest is ${fmt(Math.round(S.mortgage / 20))} a year, and leaves upon quarter day before the butcher is paid.
+The interest is ${fmt(Math.round(S.mortgage > 0 ? S.mortgage / 20 : -S.money * 0.12))} a year, and leaves upon quarter day before the butcher is paid.
 
 “A fine property,” says Mr Tidmarsh upon the steps; but he says it to the roof.
 
-You have kept the land. The deeds are at the Bank, in a tin box with your name upon the lid.` },
+You have kept the ${S.farms.length ? 'land' : 'house'}. The deeds are at the Bank, in a tin box with your name upon the lid.` },
   { id:'warm', title:'A Warm Man', did:'Left the estate richer than he found it.', if:() => endNet() > 9000,
     text:() => `Three gentlemen call in one week, of whom each admires the dogs, each stays to dinner, and each, over the port, asks for the loan of five hundred pounds until harvest.
 
@@ -153,14 +154,14 @@ ${steward()} casts the year, and finds that, clear of every charge, there is ${f
   { id:'improver', title:'The Improver', did:'Drained, built and mended.', if:() => endWorks() >= 5,
     text:() => `Mr Hartopp brings nine gentlemen of the Bath and West Society in two chaises, who walk the estate from ten until three, Mr Hartopp going before them backwards, and talking.
 
-One gentleman measures a turnip with a tape, and another puts a stone from the mended road in his pocket.
+One gentleman measures a turnip with a tape, and another puts a ${F('road') ? 'stone from the mended road' : 'flint from the fallow'} in his pocket.
 
 At dinner they vote you the Society’s silver medal, that may be had of the secretary upon payment of the engraver.
 
 The old carter watches the chaises go down the drive.
 
 “They never asked what un cost,” he says.` },
-  { id:'dynasty', title:'Three Generations at Table', did:'Saw his grandchildren at the Hall.', if:() => !F('edmundDead') && (S.flags.edmund === 'farmer' || F('edmundMarried')) && S.family >= 55,
+  { id:'dynasty', title:'Three Generations at Table', did:'Saw his grandchildren at the Hall.', if:() => !F('edmundDead') && (S.flags.edmund === 'farmer' || (F('edmundMarried') && !!S.flags.edmSon)) && S.flags.edmund !== 'prisoner' && !F('navPeaceShip') && S.family >= 55,
     text:() => `Fourteen sit down upon Twelfth Night, of whom five are under ten years old.
 
 Edmund carves, where last year you carved; and nobody has remarked upon it.

@@ -16,12 +16,12 @@ const LATE = {
     news:() => `A paper-maker from Thatcham has walked the Kennet below the mill with a level in his hand; and he says there is fall enough for a vat mill, if a gentleman will find the building.` },
   gaslight:{ when:() => S.year >= 1812,
     news:() => `The Gas Light and Coke Company has its charter; and Hartopp has the prospectus in his hat, having marked upon it the names of such proprietors as he has dined with.` },
-  indiaman:{ when:() => S.year >= 1814,
+  indiaman:{ when:() => S.year >= 1814 && !(vent('privateer') && vent('privateer').how === 'Taken'),
     news:() => `The India trade being thrown open by the late Act, the owners of the Hetty have taken out her guns, and advertise her for Bombay in sixteenths.` },
   vaccine:{ work:true, when:() => S.year >= 1803,
     news:() => `The small-pox is at Newbury. The surgeon there has cow-pox matter of Dr Jenner’s own stock, and will come out to any parish that sends for him.` },
   lodge:{ work:true, when:() => S.year >= 1806,
-    news:() => `Lord Cullerne has built a lodge at his east gate, in the Gothic taste, and put a man into it to open; the Hall drive being shut, as it was in your uncle’s time, by a hurdle.` },
+    news:() => `Lord Cullerne has built a lodge at his east gate, in the Gothic taste, and put a man into it to open; the Hall having but the one lodge, upon the village side, and its drive to the London road being shut, as it was in your uncle’s time, by a hurdle.` },
   park:{ work:true, when:() => S.year >= 1803,
     news:() => `Mr Repton has been a week at Cullerne Castle with his theodolite, at five guineas a day; and he lets it be known in Wyvern that he has two days disengaged before he goes into Wiltshire.` },
   wing:{ work:true, when:() => S.year >= 1805,
@@ -43,7 +43,7 @@ function lateTick(){ if (S.dead || S.phase === 'end') return; S.newLots = S.newL
 /* ---------- three works ---------- */
 PROJECTS.vaccine = { fx:['+4 Goodwill'], effects:`Goodwill rises, and settles two higher.`, name:'Have the parish vaccinated for the cow-pox',
   line:'A surgeon scratches the arm with a lancet dipped in matter from the cow-pox. Dr Jenner has shown that a person so treated does not take the small-pox.',
-  seasons:1, cost:() => 40, if:() => lotOpen('vaccine'),
+  seasons:1, cost:() => 40, if:() => lotOpen('vaccine') && !F('vaccinated'),
   blurb:`A shilling an arm, for every child in the parish and as many grown persons as will come.`, gain:'Goodwill',
   done:() => { fl('vaccine'); add({goodwill:4});
     return `The surgeon from Newbury sets up in the vestry, with the cow-pox matter dried upon ivory points in a tin box; and between ten and four he does a hundred and thirty-one children, and nine grown persons, at a shilling an arm.
@@ -52,9 +52,9 @@ Old Dewey, who had the small-pox in ’61 and carries the marks of it, stands in
 
 At Michaelmas the small-pox is at Kintbury and at Inkpen, where it buries eleven; and it does not come up the lane.`; }};
 PROJECTS.lodge = { fx:['+4 Standing'], effects:`Standing rises, and settles two higher.`, name:'Build a lodge and iron gates on the London road',
-  line:'A keeper’s lodge of flint and brick where the drive meets the road. The gates are cast at Reading and hung between stone piers.',
+  line:'A second lodge, of flint and brick, where the drive meets the London road. The gates are cast at Reading and hung between stone piers.',
   seasons:2, cost:() => 280, if:() => lotOpen('lodge'),
-  blurb:`The drive is shut at present by a hurdle, which callers lift for themselves.`, gain:'Standing',
+  blurb:`The drive is shut at that end by a hurdle, which callers lift for themselves; and the old lodge is at the village gate.`, gain:'Standing',
   done:() => { fl('lodge'); add({standing:4});
     return `The lodge stands finished where the drive meets the London road, eight-sided, of flint with brick at the corners, and one chimney rising out of the middle of the roof; and the gates, which came from the Reading foundry upon two wagons, are hung between stone piers, with your crest in iron at the top of each.
 
@@ -64,7 +64,7 @@ PROJECTS.clock = { fx:['+3 Goodwill', '+2 Standing'], effects:`Goodwill and stan
   seasons:1, cost:() => 150, if:() => lotOpen('clock'),
   blurb:`The old clock stopped in your uncle’s time. The parish tells the hour by the sun, and by Mr Hartopp.`, gain:'Goodwill and standing',
   done:() => { fl('clock'); add({goodwill:3, standing:2});
-    return `The clock is up in the church tower, by Thwaites of Clerkenwell, with one face to the street, a gilt hand, and a stroke upon the tenor bell that is heard at Long Barrow when the wind is south.
+    return `The clock is up in the church tower, by Thwaites of Clerkenwell, with one face to the street, a gilt hand, and a stroke upon the ${F('bells') ? 'tenor' : 'treble'} bell that is heard at Long Barrow when the wind is south.
 
 Until this week the men in the fields have left off when the farmer told them it was six; and Hartopp has been over to you about it twice.
 
@@ -87,7 +87,7 @@ PROJECTS.wing = { fx:['+8 Standing', '+4 Household', '+2 Henrietta'], effects:`S
   seasons:4, cost:() => 2400, if:() => lotOpen('wing'),
   blurb:`The Hall has eleven bedrooms. The Tamworths have nineteen.`, gain:'Standing; Henrietta',
   done:() => { fl('wing'); add({standing:8, family:4}); reg('henrietta',2,'You built her the new wing');
-    return `The new wing is roofed, glazed and papered: a library of forty feet below, with a bow to the park, and four bedrooms over it, so that the Hall has now fifteen. The books out of the old book-room, being set up in the new, fill one wall of it and a part of another; and the joiner desires to know what is to stand upon the rest.
+    return `The new wing is roofed, glazed and papered: a library of forty feet below, with a bow to the park, and four bedrooms over it, so that the Hall has now fifteen. ${ended('library') ? 'The sermons out of the old book-room, being set up in the new, fill one shelf of it and a part of another' : 'The books out of the old book-room, being set up in the new, fill one wall of it and a part of another'}; and the joiner desires to know what is to stand upon the rest.
 
 A London bookseller supplies two hundred and ten feet of divinity and county history, in calf, at fourteen shillings the foot.`; }};
 PROJECTS.modelfarm = { fx:['+ Home farm wheat an eighth more', '+ Every farm worth a twentieth more to let', '+3 Standing'], effects:`The home farm grows about an eighth more wheat, and every farm is worth a twentieth more to let. Standing rises, and settles one higher.`, name:'Rebuild the home farm as a model farmyard',
@@ -311,7 +311,7 @@ PROJECTS.steam = { fx:['+£45 a year saved in threshing', MINUS + '3 Goodwill'],
   done:() => { fl('steam'); add({goodwill:-3});
     return `The engine came from Cornwall to Bristol by sea, and from Bristol by the canal, in nine pieces; and a man of Mr Trevithick’s, who came with it, had it standing in the boiler-house within the fortnight, with an iron chimney through the roof.
 
-Upon its first day it threshes as much barley between breakfast and dusk as the flails get through in a week; and the eleven men who have threshed at Hatherley every winter since they were boys stand in the yard the whole of that day, to see it done.`; }};
+Upon its first day it threshes as much barley between breakfast and dusk as the ${live('thresher') || (F('thresher') && !vent('thresher')) ? 'horses in the ring get through in a week; and the men who threshed at Hatherley every winter until the horses came' : 'flails get through in a week; and the eleven men who have threshed at Hatherley every winter since they were boys'} stand in the yard the whole of that day, to see it done.`; }};
 PROJECTS.conservatory = { fx:['+4 Standing', '+3 Household', '+2 Henrietta'], effects:`Standing rises, and settles two higher. Henrietta and the household pleased.`, name:'A conservatory of iron and glass',
   line:'A glass house against the south wall of the new wing, upon cast-iron pillars, with a stove under the floor. Orange trees stand in it in tubs.',
   seasons:2, cost:() => 900, ...gated('conservatory'),
@@ -319,7 +319,7 @@ PROJECTS.conservatory = { fx:['+4 Standing', '+3 Household', '+2 Henrietta'], ef
   done:() => { fl('conservatory'); add({standing:4, family:3}); reg('henrietta', 2, 'You built her the conservatory');
     return `The conservatory is glazed, and opens out of the library by a glass door: sixty feet of it, upon eleven iron pillars cast at Reading in the form of palm trees, with a stove under the flags, and four orange trees in tubs, which came from a nurseryman at Hammersmith at six guineas the tree.
 
-Henrietta has her chair carried in after breakfast, and receives there; and upon the first Sunday the Tamworths, who had driven over to see it, were kept among the orange trees until the stove, which the gardener had lit at six, drove the whole party out upon the lawn at a quarter past one.`; }};
+${hh('Henrietta has her chair carried in after breakfast, and receives there', 'You have a chair carried in after breakfast, and receive there')}; and upon the first Sunday the Tamworths, who had driven over to see it, were kept among the orange trees until the stove, which the gardener had lit at six, drove the whole party out upon the lawn at a quarter past one.`; }};
 PROJECTS.obelisk = { fx:['+5 Standing', '+2 Goodwill'], effects:`Standing rises, and settles two higher. The parish has a hogshead at the foot of it.`, name:'An obelisk to the Peace',
   line:'Forty feet of Portland stone upon the rise in the park, with the year and one word of Latin cut upon the base. It is seen from the London road.',
   seasons:2, cost:() => 520, ...gated('obelisk'),
