@@ -1,7 +1,7 @@
 # Map pieces of the later years (PR 61)
 
 How the toll bridge, paper mill, wharf, barges, the Bell, lodge, model farm, steam engine, park, obelisk, tower, hermitage and church
-clock were put on the plan. The wing and conservatory are cut by `tools/hall/cut.py`.
+clock were put on the plan. The wing and conservatory are part of the Hall, which `tools/hall/cut.py` files as one whole drawing for each state of the house.
 
 1. `comp.py <season> <ids>` lays the pieces already built on a season's sheet (`ground-<season>.png`), so the new things are drawn
    among what will stand beside them.

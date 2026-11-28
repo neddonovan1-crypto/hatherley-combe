@@ -27,4 +27,15 @@ for(const c of COMMITS){ const dir=oldDir(c); for(let run=0;run<60;run++){
   while(step(nw.A)&&g++<3000){ if(g%7===0){ const o=nw.A.all(); if(/NaN/.test(o)) throw new Error('NaN in lists'); } }
   if(nw.A.S.phase!=='end') throw new Error('never ended'); ok++; }
  catch(e){ bad++; if(bad<12) console.log(c,stop,was.phase,was.pending,(e.stack||'').split('\n').slice(0,3).join(' | ').slice(0,400)); } } }
+/* A son left at sea by a build that had no rail: the save is taken in 1813, before the papers of the service were sent for, and must have one of them within two years of being opened here. */
+{ const dir=oldDir('2d6606e'); let picked=0,lives=0,tries=0;
+ while(lives<25&&tries++<400){ const old=world(dir); old.A.newGame('Thomas','Merridew',[]); let g=0;
+  try{ while(old.A.S.phase!=='end'&&old.A.S.year<1813&&g++<3000){ const S=old.A.S;
+    if(S.phase==='event'&&S.pending==='edmundFuture'){ const cs=old.A.byId('edmundFuture').choices.filter(c=>!c.if||c.if()); old.A.choose(cs.findIndex(c=>/Holloway/.test(String(typeof c.t==='function'?c.t():c.t)))); }
+    else step(old.A); } }catch(e){ continue; }
+  const was=JSON.parse(old.store()['hatherley-combe-save-v1']); if(was.year!==1813||was.flags.edmund!=='navy'||was.flags.edmundDead||was.dead) continue; lives++;
+  const nw=world(ROOT); nw.put('hatherley-combe-save-v1',JSON.stringify(was)); const s=nw.A.load(); nw.A.setS(s); let seen=false; g=0;
+  try{ do{ const S=nw.A.S; if(S.phase==='event'&&/^nav/.test(S.pending)) seen=true; }while(step(nw.A)&&g++<3000); }catch(e){ bad++; console.log('navy save of 1813 broke:',(e.stack||'').split('\n').slice(0,2).join(' | ')); continue; }
+  if(seen||nw.A.S.flags.edmund!=='navy') picked++; else { bad++; console.log('navy save of 1813: no paper of the service to the end'); } }
+ console.log('navy saves of 1813 that took up the line', picked, 'of', lives); if(!lives){ bad++; console.log('no navy save could be made'); } }
 console.log('old saves mended and played out', ok, '| failed', bad); process.exit(bad ? 1 : 0);
