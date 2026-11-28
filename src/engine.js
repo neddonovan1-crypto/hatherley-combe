@@ -165,10 +165,12 @@ function beginSeason(){
   if (q === 0 || q === 2) rentDay(line);
   ventureTick(line);
   if (q === 1) { const w = 100 + (F('merino') ? (y < 1811 ? 110 : 15) : 0) + (F('merinoRam') ? 15 : 0); line('The wool clip', w); S.yearIncome += w;
-    line('Oak bark sold to the tanner at Wyvern', sundry(90)); S.yearIncome += sundry(90);
+    for (const [what, n] of [['Oak bark sold to the tanner at Wyvern', 110], ['Keep of the cattle taken in to graze the park', 60]]) { line(what, sundry(n)); S.yearIncome += sundry(n); }
+    if (y <= 1801) line('Debts owing to your late uncle, got in by Mr Spurling', 130);
     if (F('merino') && y === 1811) S.notes.push('The merino mania has burst. Rams bought at forty guineas go to the butcher at forty shillings.'); }
   if (q === 2) { const qtrs = Math.round(140 * WEATHER[y] * (1 + 0.06 * S.improve) * (1 + houseOf('labour').wheat)); const v = qtrs * P / 20; line('Home farm wheat, ' + qtrs + ' qrs at ' + P + 's.', v); S.yearIncome += v;
-    line('Cottage rents and garden grounds, the year', sundry(80)); S.yearIncome += sundry(80); }
+    line('Cottage rents and garden grounds, the year', sundry(80)); S.yearIncome += sundry(80);
+    if (S.standing >= 62) { const fee = Math.round((S.standing - 55) * 8 / 5) * 5; line('Fees of the county offices you hold', fee, 'They follow your standing.'); S.yearIncome += fee; } }
   if (S.canal && y >= 1810) { line('Kennet & Avon dividend', 7 * S.canal); }
   householdQuarter(line); homeFarmCosts(line);
   if (typeof castleQuarter === 'function') castleQuarter(line);
@@ -182,8 +184,10 @@ function beginSeason(){
   if (F('edmAllowance') && q === 0 && S.flags.edmund === 'church' && !F('edmundDead') && !F('edmundVicar') && !F('edmRector')) line('Edmund, his allowance', -50);
   for (const w of S.works.slice()) { line(PROJECTS[w.id].name, -w.per); w.left--;
     if (w.left <= 0) { S.works.splice(S.works.indexOf(w), 1); S.projectsDone[w.id] = 'done'; S.notes.push(PROJECTS[w.id].done()); S.journal.unshift({when:stamp(), title:'Works', did:'Finished: ' + PROJECTS[w.id].name}); } }
-  if (q === 3) { line('Fat beasts sold at Newbury, the Christmas market', sundry(70)); S.yearIncome += sundry(70);
-    { const [why, mark] = poorWhy(P); line('Poor rate', -130 * S.poorMult * pi * (F('speen') ? 1.6 : 1), why, mark); }
+  if (q === 3) { for (const [what, n] of [['Fat beasts sold at Newbury, the Christmas market', 110], ['Faggots and cordwood sold at the wood yard', 60]]) { line(what, sundry(n)); S.yearIncome += sundry(n); }
+    if (y <= 1801) line('Debts owing to your late uncle, got in by Mr Spurling', 130);
+    if ((S.est || 'plain') === 'retrenched' && S.t >= 8) line('The roof over the shut rooms, where the wet has come in', -110);
+    { const [why, mark] = poorWhy(P); const quiet = S.goodwill >= 62; line('Poor rate', -130 * S.poorMult * pi * (F('speen') ? 1.6 : 1) * (quiet ? 0.82 : 1), quiet ? 'Few come upon the parish this year who can get work of you.' : why, mark); }
     line('Land tax', -110, 'For the year.');
     if (T('court') && !F('courtLost') && !F('courtSold')) line('Salary as Deputy Keeper of the Swans', 90);
     if (T('play')) line('Losses at whist and hazard', -(70 + Math.floor(Math.random() * 12) * 10));
@@ -972,8 +976,8 @@ function reckoning(){
 let NOSAVE = false, SAVE_FAILED = false, ASKED_KEEP = false;
 const MENDS = {
   1: s => { if (!s.works) { s.works = s.project ? [s.project] : []; delete s.project; } },
-  // Rents went up a fifth on 28 Nov 2026. An estate already in hand has its farms lifted to match, lease or no lease; and the clock of what was last laid out upon it starts from today.
-  2: s => { for (const f of s.farms || []) for (const k of ['base', 'rent', 'K']) if (f[k]) f[k] = Math.round(f[k] * 1.2 / 5) * 5; s.laid = s.t || 0; }
+  // 28 Nov 2026: an estate with nothing laid out upon it goes back. For one already in hand, that clock starts from today.
+  2: s => { s.laid = s.t || 0; }
 };
 function save(){ if (NOSAVE || !S) return; S.v = SAVE_VERSION;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); SAVE_FAILED = false; } catch (err) { SAVE_FAILED = true; }

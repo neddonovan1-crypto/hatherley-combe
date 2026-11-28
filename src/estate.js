@@ -21,20 +21,17 @@ function means(y){ const pe = 0.55 * wheatOf(y) + 0.45 * trail(y, 3), wf = 1 - (
 const COND = [0.70, 0.85, 1.0, 1.15, 1.30];
 const ORDER_W = ['Ruinous', 'Neglected', 'In fair order', 'In good order', 'In high order'];
 const MEANS_W = ['Nothing laid by', 'Pinched', 'Getting by', 'Easy', 'Warm'];
-const LEVEL = {easy:0.88, fair:1.0, rack:1.13};
+const LEVEL = {easy:0.88, fair:1.0, rack:1.16};
 const MAX_FARMS = 8;
 const INCOMERS = [['Mr Lanfear', 'Lambourn'], ['Mr Wicks', 'Hungerford'], ['Mr Goddard', 'Aldbourne'], ['Mr Ilsley', 'Speen'], ['Mr Nalder', 'Chieveley'], ['Mr Chivers', 'Shefford'], ['Mr Tubb', 'Inkpen'], ['Mr Hazell', 'Boxford']];
 const five = n => Math.round(n / 5) * 5;
 
-/* Every farm lets a fifth higher than the first survey had it (Ned, 28 Nov 2026: the squire was ending too poor). RENT_RISE lifts the 1795 figures below, and those of farms bought later. */
-const RENT_RISE = 1.2;
-const risen = f => { for (const k of ['base', 'rent', 'K']) if (f[k]) f[k] = five(f[k] * RENT_RISE); return f; };
 function startFarms(){ return [
   // base: the 1795 rent the farm would bear in fair order.
   {id:'longbarrow', name:'Long Barrow', acres:600, base:590, cond:2, rent:540, lease:{type:'term', ends:1802, years:14}, level:'fair', K:700, arrears:0, tenant:'Mr Thorne'},
   {id:'kennet', name:'Kennet Bottom', acres:500, base:560, cond:1, rent:470, lease:{type:'will'}, level:'fair', K:200, arrears:0, tenant:'Widow Harris', she:true},
   {id:'church', name:'Church Farm', acres:550, base:610, cond:2, rent:610, lease:{type:'will'}, level:'fair', K:500, arrears:0, tenant:'Mr Froome', common:true}
-].map(risen); }
+]; }
 const NEW_FARMS = {
   coldharbour:{name:'Coldharbour', acres:400, base:420, cond:2, tenant:'Mr Buckeridge'},
   starveall:{name:'Starveall', acres:180, base:105, cond:1, tenant:'Mr Dewey'},
@@ -43,7 +40,6 @@ const NEW_FARMS = {
   withymead:{name:'Withy Mead', acres:220, base:300, cond:2, tenant:'Mr Puzey'},
   maddle:{name:'Maddle Farm', acres:700, base:480, cond:1, tenant:'Mr Spanswick'}
 };
-for (const id in NEW_FARMS) risen(NEW_FARMS[id]);
 const farm = id => S.farms.find(f => f.id === id);
 function incomer(){ const used = S.farms.map(f => f.tenant), free = INCOMERS.filter(n => !used.includes(n[0])); return pick(free.length ? free : INCOMERS); }
 function addFarm(id, o){ if (farm(id) || S.farms.length >= MAX_FARMS) return null;
@@ -85,10 +81,10 @@ function ladyDay(){ const y = S.year, st = steward(), up = [];
   for (const f of S.farms){ if (f.void) continue; const p = pro(f);
     if (f.rebate && y >= f.rebate) delete f.rebate;
     if (f.lease.type !== 'will' && y >= f.lease.ends) { f.lease = {type:'will'}; f.level = 'fair'; askLet(f.id, 'out'); continue; }
-    if (f.lease.type === 'will' && !S.letQueue.some(x => x.id === f.id)) { const target = LEVEL[f.level] * lettingValue(f, y), was = f.rent;
+    if (f.lease.type === 'will' && !S.letQueue.some(x => x.id === f.id)) { const target = LEVEL[f.level] * lettingValue(f, y) * (F('cut') ? 0.93 : 1), was = f.rent;   // no man of substance bids for a farm under a landlord the county has dropped
       f.rent = five(target > f.rent ? Math.min(target, f.rent * 1.12) : Math.max(target, f.rent * 0.9));
       if (f.rent !== was) up.push(f.name + ' to ' + fmt(f.rent));
-      if (f.level === 'rack' && f.cond > 0 && chance(0.12)) { f.cond--; S.notes.push(`${f.name} is going back: ${st} has counted three fields there in wheat after wheat.`); }
+      if (f.level === 'rack' && f.cond > 0 && chance(0.1)) { f.cond--; S.notes.push(`${f.name} is going back: ${st} has counted three fields there in wheat after wheat.`); }
       else if (f.level !== 'rack' && f.cond < 2 && f.id !== 'kennet' && chance(0.2)) f.cond++; }
     const secure = f.lease.type !== 'will' && f.lease.ends - y >= 5 && f.lease.years >= 14;
     const bound = !!f.lease.drain && f.cond < 4;   // an easy lease carries a covenant to drain and fence, and it is kept the first year
@@ -120,7 +116,7 @@ function rentDay(line){
   if (q === 0 && unspent() && chance(0.6)) { const f = pick(S.farms.filter(x => !x.void && x.cond > 0)); if (f) { f.cond--;
     S.notes.push(`${f.name} is entered as ${ORDER_W[f.cond].toLowerCase()}. Not a shilling has been laid out upon the estate since ${S.laid ? FIRST_YEAR + Math.floor(S.laid / 4) : 'your uncle died'}.`); } }
   for (const f of S.farms){
-    const able = means(hy) * farmF(f) * f.base * (0.86 + S.goodwill / 350);
+    const able = means(hy) * farmF(f) * f.base * (0.86 + S.goodwill / 350) * (f.level === 'rack' && f.lease.type === 'will' ? 1.07 : 1);   // a racked man sells the straw off the farm and skimps the dung, and so finds the rent: it is the land that pays
     if (f.flush) f.K = Math.max(f.K, 2 * f.rent);   // a post-captain with a prize in the agent's hands pays reliably until the peace (src/events4.js)
     if (f.void) { const v = Math.max(-0.075 * f.base, 0.175 * (able - 0.4 * f.base)); line(f.name + ', in hand', v); S.yearIncome += Math.round(v); f.void--; if (!f.void) relet(f); continue; }
     if (f.lease.type === 'corn') f.rent = five(LEVEL[f.lease.level] * 0.86 * f.base * farmF(f) * (0.5 * means(hy) + 0.5 * market(y)));
@@ -137,7 +133,7 @@ function rentDay(line){
   }
   if (kept >= 1) S.notes.push(`${steward()} brings the half-year in ${fmt(kept)} short. The farms have not been ridden since ${riddenLast()}.`);
   if (S.trust) { const d = S.trust * (CONSOL_YIELD[y] || 5) / 200; line('Dividends from the trustees of the settlement', d); S.yearIncome += Math.round(d); }
-  if (n) add({goodwill: Math.round(-4 * racked / n + 2 * easy / n)});
+  if (n) add({goodwill: Math.round(-3 * racked / n + 2 * easy / n)});
 }
 
 /* ---------- what the book shows, and what the squire may do from it ---------- */
@@ -195,7 +191,7 @@ function grantLease(id, i){ if (!leaseTerms(id)[i]) return false; const f = farm
    he is behind already, and no lease holds him; a death comes the sooner to a tenant of twenty years' standing. One at a time, and never to the people the story needs. */
 function tenantHazard(f, lean){ if (S.gone || S.t < 4 || !f.tenant || f.flush || TENANT_IS(f) || (f.id === 'longbarrow' && !f.thorneDone) || S.letQueue.some(x => x.id === f.id) || S.payQueue.includes(f.id)) return '';
   const y = S.year, racked = rentDue(f) > 1.06 * lettingValue(f, y), held = f.lease.type !== 'will' && f.lease.ends - y >= 2;
-  const dies = 0.004 + (y - (f.since || 1788) >= 20 ? 0.004 : 0), flits = 0.002 * (racked ? 3 : 1) * (lean ? 2.5 : 1) * (f.arrears >= 1 ? 2 : 1) * (held ? 0.4 : 1), r = Math.random();
+  const dies = 0.004 + (y - (f.since || 1788) >= 20 ? 0.004 : 0), flits = 0.002 * (racked ? 2 : 1) * (lean ? 2.5 : 1) * (f.arrears >= 1 ? 2 : 1) * (held ? 0.4 : 1), r = Math.random();
   const kind = r < dies ? 'dead' : r < dies + flits ? 'fled' : ''; if (!kind) return '';
   S.gone = {id:f.id, kind, who:f.tenant, owed:kind === 'fled' ? Math.round(rentDue(f) / 2) : 0}; later('tenantGone', 0); return kind; }
 const goneAt = () => { const g = S.gone, f = g && farm(g.id); return f ? Object.assign({f}, g) : null; };

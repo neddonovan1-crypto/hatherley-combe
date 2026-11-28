@@ -1201,10 +1201,12 @@ function beginSeason(){
   if (q === 0 || q === 2) rentDay(line);
   ventureTick(line);
   if (q === 1) { const w = 100 + (F('merino') ? (y < 1811 ? 110 : 15) : 0) + (F('merinoRam') ? 15 : 0); line('The wool clip', w); S.yearIncome += w;
-    line('Oak bark sold to the tanner at Wyvern', sundry(90)); S.yearIncome += sundry(90);
+    for (const [what, n] of [['Oak bark sold to the tanner at Wyvern', 110], ['Keep of the cattle taken in to graze the park', 60]]) { line(what, sundry(n)); S.yearIncome += sundry(n); }
+    if (y <= 1801) line('Debts owing to your late uncle, got in by Mr Spurling', 130);
     if (F('merino') && y === 1811) S.notes.push('The merino mania has burst. Rams bought at forty guineas go to the butcher at forty shillings.'); }
   if (q === 2) { const qtrs = Math.round(140 * WEATHER[y] * (1 + 0.06 * S.improve) * (1 + houseOf('labour').wheat)); const v = qtrs * P / 20; line('Home farm wheat, ' + qtrs + ' qrs at ' + P + 's.', v); S.yearIncome += v;
-    line('Cottage rents and garden grounds, the year', sundry(80)); S.yearIncome += sundry(80); }
+    line('Cottage rents and garden grounds, the year', sundry(80)); S.yearIncome += sundry(80);
+    if (S.standing >= 62) { const fee = Math.round((S.standing - 55) * 8 / 5) * 5; line('Fees of the county offices you hold', fee, 'They follow your standing.'); S.yearIncome += fee; } }
   if (S.canal && y >= 1810) { line('Kennet & Avon dividend', 7 * S.canal); }
   householdQuarter(line); homeFarmCosts(line);
   if (typeof castleQuarter === 'function') castleQuarter(line);
@@ -1218,8 +1220,10 @@ function beginSeason(){
   if (F('edmAllowance') && q === 0 && S.flags.edmund === 'church' && !F('edmundDead') && !F('edmundVicar') && !F('edmRector')) line('Edmund, his allowance', -50);
   for (const w of S.works.slice()) { line(PROJECTS[w.id].name, -w.per); w.left--;
     if (w.left <= 0) { S.works.splice(S.works.indexOf(w), 1); S.projectsDone[w.id] = 'done'; S.notes.push(PROJECTS[w.id].done()); S.journal.unshift({when:stamp(), title:'Works', did:'Finished: ' + PROJECTS[w.id].name}); } }
-  if (q === 3) { line('Fat beasts sold at Newbury, the Christmas market', sundry(70)); S.yearIncome += sundry(70);
-    { const [why, mark] = poorWhy(P); line('Poor rate', -130 * S.poorMult * pi * (F('speen') ? 1.6 : 1), why, mark); }
+  if (q === 3) { for (const [what, n] of [['Fat beasts sold at Newbury, the Christmas market', 110], ['Faggots and cordwood sold at the wood yard', 60]]) { line(what, sundry(n)); S.yearIncome += sundry(n); }
+    if (y <= 1801) line('Debts owing to your late uncle, got in by Mr Spurling', 130);
+    if ((S.est || 'plain') === 'retrenched' && S.t >= 8) line('The roof over the shut rooms, where the wet has come in', -110);
+    { const [why, mark] = poorWhy(P); const quiet = S.goodwill >= 62; line('Poor rate', -130 * S.poorMult * pi * (F('speen') ? 1.6 : 1) * (quiet ? 0.82 : 1), quiet ? 'Few come upon the parish this year who can get work of you.' : why, mark); }
     line('Land tax', -110, 'For the year.');
     if (T('court') && !F('courtLost') && !F('courtSold')) line('Salary as Deputy Keeper of the Swans', 90);
     if (T('play')) line('Losses at whist and hazard', -(70 + Math.floor(Math.random() * 12) * 10));
@@ -2008,8 +2012,8 @@ function reckoning(){
 let NOSAVE = false, SAVE_FAILED = false, ASKED_KEEP = false;
 const MENDS = {
   1: s => { if (!s.works) { s.works = s.project ? [s.project] : []; delete s.project; } },
-  // Rents went up a fifth on 28 Nov 2026. An estate already in hand has its farms lifted to match, lease or no lease; and the clock of what was last laid out upon it starts from today.
-  2: s => { for (const f of s.farms || []) for (const k of ['base', 'rent', 'K']) if (f[k]) f[k] = Math.round(f[k] * 1.2 / 5) * 5; s.laid = s.t || 0; }
+  // 28 Nov 2026: an estate with nothing laid out upon it goes back. For one already in hand, that clock starts from today.
+  2: s => { s.laid = s.t || 0; }
 };
 function save(){ if (NOSAVE || !S) return; S.v = SAVE_VERSION;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); SAVE_FAILED = false; } catch (err) { SAVE_FAILED = true; }
@@ -8380,20 +8384,17 @@ function means(y){ const pe = 0.55 * wheatOf(y) + 0.45 * trail(y, 3), wf = 1 - (
 const COND = [0.70, 0.85, 1.0, 1.15, 1.30];
 const ORDER_W = ['Ruinous', 'Neglected', 'In fair order', 'In good order', 'In high order'];
 const MEANS_W = ['Nothing laid by', 'Pinched', 'Getting by', 'Easy', 'Warm'];
-const LEVEL = {easy:0.88, fair:1.0, rack:1.13};
+const LEVEL = {easy:0.88, fair:1.0, rack:1.16};
 const MAX_FARMS = 8;
 const INCOMERS = [['Mr Lanfear', 'Lambourn'], ['Mr Wicks', 'Hungerford'], ['Mr Goddard', 'Aldbourne'], ['Mr Ilsley', 'Speen'], ['Mr Nalder', 'Chieveley'], ['Mr Chivers', 'Shefford'], ['Mr Tubb', 'Inkpen'], ['Mr Hazell', 'Boxford']];
 const five = n => Math.round(n / 5) * 5;
 
-/* Every farm lets a fifth higher than the first survey had it (Ned, 28 Nov 2026: the squire was ending too poor). RENT_RISE lifts the 1795 figures below, and those of farms bought later. */
-const RENT_RISE = 1.2;
-const risen = f => { for (const k of ['base', 'rent', 'K']) if (f[k]) f[k] = five(f[k] * RENT_RISE); return f; };
 function startFarms(){ return [
   // base: the 1795 rent the farm would bear in fair order.
   {id:'longbarrow', name:'Long Barrow', acres:600, base:590, cond:2, rent:540, lease:{type:'term', ends:1802, years:14}, level:'fair', K:700, arrears:0, tenant:'Mr Thorne'},
   {id:'kennet', name:'Kennet Bottom', acres:500, base:560, cond:1, rent:470, lease:{type:'will'}, level:'fair', K:200, arrears:0, tenant:'Widow Harris', she:true},
   {id:'church', name:'Church Farm', acres:550, base:610, cond:2, rent:610, lease:{type:'will'}, level:'fair', K:500, arrears:0, tenant:'Mr Froome', common:true}
-].map(risen); }
+]; }
 const NEW_FARMS = {
   coldharbour:{name:'Coldharbour', acres:400, base:420, cond:2, tenant:'Mr Buckeridge'},
   starveall:{name:'Starveall', acres:180, base:105, cond:1, tenant:'Mr Dewey'},
@@ -8402,7 +8403,6 @@ const NEW_FARMS = {
   withymead:{name:'Withy Mead', acres:220, base:300, cond:2, tenant:'Mr Puzey'},
   maddle:{name:'Maddle Farm', acres:700, base:480, cond:1, tenant:'Mr Spanswick'}
 };
-for (const id in NEW_FARMS) risen(NEW_FARMS[id]);
 const farm = id => S.farms.find(f => f.id === id);
 function incomer(){ const used = S.farms.map(f => f.tenant), free = INCOMERS.filter(n => !used.includes(n[0])); return pick(free.length ? free : INCOMERS); }
 function addFarm(id, o){ if (farm(id) || S.farms.length >= MAX_FARMS) return null;
@@ -8444,10 +8444,10 @@ function ladyDay(){ const y = S.year, st = steward(), up = [];
   for (const f of S.farms){ if (f.void) continue; const p = pro(f);
     if (f.rebate && y >= f.rebate) delete f.rebate;
     if (f.lease.type !== 'will' && y >= f.lease.ends) { f.lease = {type:'will'}; f.level = 'fair'; askLet(f.id, 'out'); continue; }
-    if (f.lease.type === 'will' && !S.letQueue.some(x => x.id === f.id)) { const target = LEVEL[f.level] * lettingValue(f, y), was = f.rent;
+    if (f.lease.type === 'will' && !S.letQueue.some(x => x.id === f.id)) { const target = LEVEL[f.level] * lettingValue(f, y) * (F('cut') ? 0.93 : 1), was = f.rent;   // no man of substance bids for a farm under a landlord the county has dropped
       f.rent = five(target > f.rent ? Math.min(target, f.rent * 1.12) : Math.max(target, f.rent * 0.9));
       if (f.rent !== was) up.push(f.name + ' to ' + fmt(f.rent));
-      if (f.level === 'rack' && f.cond > 0 && chance(0.12)) { f.cond--; S.notes.push(`${f.name} is going back: ${st} has counted three fields there in wheat after wheat.`); }
+      if (f.level === 'rack' && f.cond > 0 && chance(0.1)) { f.cond--; S.notes.push(`${f.name} is going back: ${st} has counted three fields there in wheat after wheat.`); }
       else if (f.level !== 'rack' && f.cond < 2 && f.id !== 'kennet' && chance(0.2)) f.cond++; }
     const secure = f.lease.type !== 'will' && f.lease.ends - y >= 5 && f.lease.years >= 14;
     const bound = !!f.lease.drain && f.cond < 4;   // an easy lease carries a covenant to drain and fence, and it is kept the first year
@@ -8479,7 +8479,7 @@ function rentDay(line){
   if (q === 0 && unspent() && chance(0.6)) { const f = pick(S.farms.filter(x => !x.void && x.cond > 0)); if (f) { f.cond--;
     S.notes.push(`${f.name} is entered as ${ORDER_W[f.cond].toLowerCase()}. Not a shilling has been laid out upon the estate since ${S.laid ? FIRST_YEAR + Math.floor(S.laid / 4) : 'your uncle died'}.`); } }
   for (const f of S.farms){
-    const able = means(hy) * farmF(f) * f.base * (0.86 + S.goodwill / 350);
+    const able = means(hy) * farmF(f) * f.base * (0.86 + S.goodwill / 350) * (f.level === 'rack' && f.lease.type === 'will' ? 1.07 : 1);   // a racked man sells the straw off the farm and skimps the dung, and so finds the rent: it is the land that pays
     if (f.flush) f.K = Math.max(f.K, 2 * f.rent);   // a post-captain with a prize in the agent's hands pays reliably until the peace (src/events4.js)
     if (f.void) { const v = Math.max(-0.075 * f.base, 0.175 * (able - 0.4 * f.base)); line(f.name + ', in hand', v); S.yearIncome += Math.round(v); f.void--; if (!f.void) relet(f); continue; }
     if (f.lease.type === 'corn') f.rent = five(LEVEL[f.lease.level] * 0.86 * f.base * farmF(f) * (0.5 * means(hy) + 0.5 * market(y)));
@@ -8496,7 +8496,7 @@ function rentDay(line){
   }
   if (kept >= 1) S.notes.push(`${steward()} brings the half-year in ${fmt(kept)} short. The farms have not been ridden since ${riddenLast()}.`);
   if (S.trust) { const d = S.trust * (CONSOL_YIELD[y] || 5) / 200; line('Dividends from the trustees of the settlement', d); S.yearIncome += Math.round(d); }
-  if (n) add({goodwill: Math.round(-4 * racked / n + 2 * easy / n)});
+  if (n) add({goodwill: Math.round(-3 * racked / n + 2 * easy / n)});
 }
 
 /* ---------- what the book shows, and what the squire may do from it ---------- */
@@ -8554,7 +8554,7 @@ function grantLease(id, i){ if (!leaseTerms(id)[i]) return false; const f = farm
    he is behind already, and no lease holds him; a death comes the sooner to a tenant of twenty years' standing. One at a time, and never to the people the story needs. */
 function tenantHazard(f, lean){ if (S.gone || S.t < 4 || !f.tenant || f.flush || TENANT_IS(f) || (f.id === 'longbarrow' && !f.thorneDone) || S.letQueue.some(x => x.id === f.id) || S.payQueue.includes(f.id)) return '';
   const y = S.year, racked = rentDue(f) > 1.06 * lettingValue(f, y), held = f.lease.type !== 'will' && f.lease.ends - y >= 2;
-  const dies = 0.004 + (y - (f.since || 1788) >= 20 ? 0.004 : 0), flits = 0.002 * (racked ? 3 : 1) * (lean ? 2.5 : 1) * (f.arrears >= 1 ? 2 : 1) * (held ? 0.4 : 1), r = Math.random();
+  const dies = 0.004 + (y - (f.since || 1788) >= 20 ? 0.004 : 0), flits = 0.002 * (racked ? 2 : 1) * (lean ? 2.5 : 1) * (f.arrears >= 1 ? 2 : 1) * (held ? 0.4 : 1), r = Math.random();
   const kind = r < dies ? 'dead' : r < dies + flits ? 'fled' : ''; if (!kind) return '';
   S.gone = {id:f.id, kind, who:f.tenant, owed:kind === 'fled' ? Math.round(rentDue(f) / 2) : 0}; later('tenantGone', 0); return kind; }
 const goneAt = () => { const g = S.gone, f = g && farm(g.id); return f ? Object.assign({f}, g) : null; };
@@ -17353,7 +17353,11 @@ function plateViewHTML(){
     return `${printHTML(S.plates.length + 1, src, e.title, quarterDay(), sayOf(text))}
       <div class="pside"><article class="sheet${bill ? ' bill' : ''}">${who ? `<div class="from">${medal(who)}<p class="kicker">${esc(stamp())}. ${esc(PEOPLE[who].name)}</p></div>` : `<p class="kicker">${esc(stamp())}</p>`}<div class="prose">${paras(text)}</div></article>
       <div class="answer"><p class="inhand"><span>Your purse <b class="${S.money < 0 ? 'neg' : ''}">${fmt(S.money)}</b></span><span>Outstanding mortgage <b class="neg">${fmt(S.mortgage)}</b></span><button class="quiet" onclick="plateDown()">Look over the plan</button></p>
-      <div class="choices">${cs.map((c, i) => `<button class="choice" onclick="choose(${i})"><span>${esc(lab(c))}</span>${noteOf(c)}</button>`).join('')}</div></div></div>`; }
+      <div class="choices">${dealt(e, cs.length).map(i => `<button class="choice" onclick="choose(${i})"><span>${esc(lab(cs[i]))}</span>${noteOf(cs[i])}</button>`).join('')}</div></div></div>`; }
+/* The answers to a paper are printed in an order dealt afresh for each paper and each quarter, the same every time that quarter is drawn again; so that no place upon the sheet is the safe one.
+   A paper whose answers must keep the order they were written in carries keep:true. */
+function dealt(e, n){ const o = Array.from({length:n}, (_, i) => i); if (e.keep) return o; let h = S.t * 7919 + 17; for (const ch of e.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  for (let i = n - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 8) % (i + 1); [o[i], o[j]] = [o[j], o[i]]; } return o; }
   const o = S.outcome, p = S.plates[S.plates.length - 1] || {src:placeCut('hall'), pub:quarterDay()};
   return `${printHTML(S.plates.length, p.src, o.title, p.pub, p.say)}
     <div class="pside"><article class="sheet came"><p class="kicker">${esc(stamp())}</p><div class="prose lead">${paras(o.text)}</div>
