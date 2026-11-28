@@ -146,7 +146,8 @@ Object.assign(VENTURES, {
   gaslight:{ fx:['No dividend as yet', '+ or ' + MINUS + ' the price of the day when sold'], risk:2, odds:{"well": 0.45, "dull": 0.25, "ill": 0.3}, effects:`Ten shares at £50. The company has paid no dividend. They sell at the price of the day, which may be above fifty or a good deal below.`,
     name:'Ten shares in the Gas Light and Coke Company', line:'The company has the King’s charter to light London with gas made from coal. It is laying iron pipes under the streets of Westminster.', where:'Westminster', cost:500,
     well:'Pall Mall has been lit with it, and nobody was killed.', ill:'Sir Humphry Davy asks whether they mean to take the dome of St Paul’s for a gasometer.',
-    state:v => 'Ten shares, at ' + gasPrice(v) + ' to-day',
+    state:v => 'Ten shares, at ' + fmt(gasPrice(v)) + ' a share to-day',
+    worth:v => { const at = gasPrice(v); return {paid:v.paid || 500, now:at * 10, got:'ten shares at ' + fmt(Math.round((v.paid || 500) / 10)), at, per:'a share', par:'issued at £50', was:S.year > v.year + 1 ? v.px[S.year - 1] : S.year > v.year ? 50 : null, since:'last year'}; },
     endLabel:'Sell the shares', end:v => { const p = gasPrice(v) * 10; S.money += p; return `Mr Tidmarsh’s London agent has sold your ten gas shares at ${gasPrice(v)}. It comes to ${fmt(p)}.`; }},
   brewery:{ fx:['+£380 a year', '+£120 a year more while you hold the malthouse', MINUS + '£150 in a year of famine prices', '+£2,400 if sold'], risk:2, odds:{"well": 0.7, "dull": 0.1, "ill": 0.2}, effects:`About £380 a year, and £120 more while the malthouse is yours. £150 lost in a year of famine prices. Sells for £2,400.`,
     name:'Sims’s brewery at Wyvern', line:'The brewhouse in the Butts, with a copper of forty barrels and four drays. Nine public houses are tied to take its beer.', where:'Wyvern', cost:3500,
@@ -196,10 +197,13 @@ VENTURES.brazil = { fx:() => ['+ or ' + MINUS + ' the price of the day when sold
   no:() => { const b = bub(); return b.done ? 'The list is shut.' : b.shares >= 40 ? 'Mr Quill allots no proprietor above forty shares.' : ''; },
   well:'A ship at sea, a list of Directors, and a price that has risen every Saturday.', ill:'It has no charter. Every proprietor answers for its debts with all he has.',
   begin:() => { const b = S.bub, at = brazPrice(); b.shares += 10; b.paid = (b.paid || 0) + 10 * at; },
-  state:() => cap1(numWords(bub().shares)) + ' shares, at ' + brazPrice() + ' to-day',
+  state:() => cap1(numWords(bub().shares)) + ' shares, at ' + fmt(brazPrice()) + ' a share to-day',
+  /* What the shares still held have cost: all that was paid, less the cost of those sold. A save from before that was reckoned, with half the shares sold (which alone leaves an odd five), or with a figure no share ever cost, shows no cost at all. */
+  worth:() => { const b = bub(), n = b.shares, at = brazPrice(), cost = Math.round((b.paid || 0) - (b.off || 0)), known = n > 0 && cost >= 50 * n && cost <= 110 * n && !(b.off === undefined && n % 10 === 5);
+    return {paid:known ? cost : null, now:(at - 2) * n, got:numWords(n) + ' shares' + (b.called ? ', with the call' : ''), at, per:'a share', par:(b.called ? '£60' : '£50') + ' paid up on each', sells:at - 2, was:!b.rose ? at : !b.called ? 70 : 100, since:'at the last list'}; },
   get endLabel(){ return 'Sell them at ' + (brazPrice() - 2); },
   canEnd:() => !bub().done, endWhy:'No broker will name a price until the Directors have met.',
-  end:() => { const b = S.bub, n = b.shares, at = brazPrice() - 2, p = at * n; b.shares = 0; S.money += p; fl('bubbleOut');
+  end:() => { const b = S.bub, n = b.shares, at = brazPrice() - 2, p = at * n; b.shares = 0; b.off = b.paid; S.money += p; fl('bubbleOut');
     return `Mr Tidmarsh’s London agent has sold your ${numWords(n)} Brazil shares at ${at}. It comes to ${fmt(p)}.`; } };
 /* Keeps the page in step with the papers: shares taken by a paper appear in the book, and shares sold or forfeited by one leave it. */
 function brazSync(){ const b = S.bub; if (!b || !b.tipped) return; S.vent = S.vent || {}; const v = S.vent.brazil;

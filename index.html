@@ -183,6 +183,10 @@ details:not([open]) > :not(summary){display:none}
 /* A gain is green and a loss red wherever it is printed; tinted() in ui.js sets the class. */
 .pos{color:var(--good)} .neg{color:var(--bad)}
 .amt{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lots .hold{margin:2px 0 4px;max-width:30em;border-top:1px solid var(--rule);font-family:var(--display)} .hold > div{display:flex;gap:12px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--rule)}
+.hold dt{flex:0 0 8.6em;white-space:nowrap;font-family:var(--caps);font-size:.78rem;letter-spacing:.1em;color:var(--muted)} .hold dd{margin:0;flex:1;font-size:1.05rem;line-height:1.3;font-variant-numeric:tabular-nums}
+.hold dd span{font-size:.95rem} .hold small{display:block;font-size:.84rem;font-style:italic;color:var(--muted)} .hold small i.pos{color:var(--good)} .hold small i.neg{color:var(--bad)}
+.hold .sum{border-bottom:3px double var(--ink)} .hold .sum dt{flex-basis:auto;flex-grow:1} .hold .sum dd{flex:0 0 auto;font-size:1.3rem} .hold .sum.pos dd, .hold .sum.pos dt{color:var(--good)} .hold .sum.neg dd, .hold .sum.neg dt{color:var(--bad)}
 .lots .fx{list-style:none;margin:0;padding:0;font-family:var(--display);font-size:.98rem;line-height:1.35} .lots .fx .pos{color:var(--good)} .lots .fx .neg{color:var(--bad)}
 .lots .hazard{display:flex;align-items:center;gap:5px;font-family:var(--caps);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)} .lots .hazard > span:first-child{margin-right:3px}
 .lots .needs{list-style:none;margin:2px 0 6px;padding:0;font-size:.9rem;line-height:1.35} .lots .needs li{display:grid;grid-template-columns:4.6em 1fr;gap:8px;margin:3px 0} .lots .needs i{font-family:var(--caps);font-style:normal;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;padding-top:.2em}
@@ -9000,7 +9004,7 @@ function venturesList(){ const open = S.phase !== 'end' && !S.dead;
   return Object.keys(VENTURES).map(id => { const d = VENTURES[id], v = vent(id), state = !v ? 'open' : v.ended ? 'ended' : 'inHand';
     const off = state === 'open' && !!soldWhy(d); let why = ''; if (state === 'open') { if (off) why = soldWhy(d); else if (!open) why = 'The books are closed.'; else if (ventNo(id, d)) why = ventNo(id, d); else if (S.money < d.cost) why = 'The purse will not stand ' + fmt(d.cost) + '.'; }
     const canEnd = open && state === 'inHand' && !!d.end && (!d.canEnd || d.canEnd()) && S.money >= (d.endCost || 0);
-    return {id, name:d.name, where:d.where, line:d.line, cost:d.cost, well:d.well, ill:d.ill, effects:d.effects, fx:fxOf(d.fx), risk:d.risk, odds:d.odds, state, off, notYet:state === 'open' && !off && open && !!ventNo(id, d), can:state === 'open' && !why, why,
+    return {id, name:d.name, where:d.where, line:d.line, cost:d.cost, well:d.well, ill:d.ill, effects:d.effects, fx:state === 'inHand' && d.worth ? (fxOf(d.fx) || []).filter(x => !/price of the day/.test(x)) : fxOf(d.fx), risk:d.risk, odds:d.odds, state, off, notYet:state === 'open' && !off && open && !!ventNo(id, d), can:state === 'open' && !why, why,
       worth:state === 'inHand' && d.worth ? d.worth(v) : null, note:state === 'inHand' ? d.state(v) : state === 'ended' ? (v.how || 'Given up') + ', ' + v.ended : '',
       canEnd, endLabel:state === 'inHand' && d.end ? d.endLabel + (d.endCost ? ', ' + fmt(d.endCost) : '') : '', endWhy:state === 'inHand' && d.end && !canEnd && d.canEnd && !d.canEnd() ? d.endWhy : ''}; }); }
 function beginVenture(id){ const x = venturesList().find(v => v.id === id); if (!x || !x.can) return false; const d = VENTURES[id]; S.laid = S.t;
@@ -9158,8 +9162,9 @@ const atWar = y => y !== 1802;
 Object.assign(VENTURES, {
   funds:{ fx:["+£25 a year or so", "+ or − the price of the day when sold"], risk:0, odds:{"well": 0.4, "dull": 0.4, "ill": 0.2}, effects:`About £25 a year in dividends. Sold at the price of the day, which has stood anywhere between 50 and 71.`, name:'Five hundred pounds in the Three per Cents', line:'Government stock, entered in your name in the books at the Bank. It pays three pounds a year on every hundred.', where:'The Bank of England', cost:500,
     well:'The dividend is paid in January and July, in war or peace.', ill:'The price moves with every despatch from the Continent.',
-    begin:v => { v.stock = Math.round(500 / consolPrice(S.year) * 100); v.paid = 500; }, state:v => fmt(v.stock) + ' stock. Cost ' + fmt(v.paid || 500) + ', worth ' + fmt(v.stock * consolPrice(S.year) / 100) + ' today',
-    worth:v => ({paid:v.paid || 500, now:Math.round(v.stock * consolPrice(S.year) / 100)}),
+    begin:v => { v.stock = Math.round(500 / consolPrice(S.year) * 100); v.paid = 500; }, state:v => fmt(v.stock) + ' stock. Cost ' + fmt(v.paid || 500) + ', worth ' + fmt(v.stock * consolPrice(S.year) / 100) + ' to-day',
+    worth:v => { const at = Math.round(consolPrice(S.year)), was = CONSOL_YIELD[S.year - 1] ? Math.round(consolPrice(S.year - 1)) : at;
+      return {paid:v.paid || 500, now:Math.round(v.stock * consolPrice(S.year) / 100), got:fmt(v.stock) + ' of stock', at, per:'for each £100 of stock', was, since:'last year'}; },
     endLabel:'Sell out of the Funds', end:v => { const p = Math.round(v.stock * consolPrice(S.year) / 100); S.money += p;
       return `Mr Tidmarsh’s London agent has sold ${fmt(v.stock)} Three per Cents at ${Math.round(consolPrice(S.year))}. It comes to ${fmt(p)}.`; }},
   malthouse:{ fx:["+£90 a year", "+£140 when barley is cheap", "−£40 in a year of famine prices", "+£400 if sold"], risk:1, odds:{"well": 0.7, "dull": 0.15, "ill": 0.15}, effects:`£90 a year, £140 when wheat is under seventy shillings. £40 lost in a year of famine prices. Sells for £400.`, name:'A malthouse at Wyvern', line:'A kiln and two malting floors at Wyvern. Barley is steeped, sprouted and dried there for the brewers.', where:'The estate', cost:700,
@@ -9355,11 +9360,11 @@ Mr Quill has written to the proprietors, that the Three Brothers has cleared fro
 
 Hartopp bought twenty at seventy, and told nobody until they were at eighty.`; },
   choices:[
-    {t:'Sell them all.', note:() => '+' + fmt(90 * bub().shares), if:() => bub().shares > 0, go:() => { const b = S.bub, n = b.shares, p = 90 * n; b.rose = true; b.shares = 0; S.money += p; fl('bubbleOut');
+    {t:'Sell them all.', note:() => '+' + fmt(90 * bub().shares), if:() => bub().shares > 0, go:() => { const b = S.bub, n = b.shares, p = 90 * n; b.rose = true; b.shares = 0; b.off = b.paid; S.money += p; fl('bubbleOut');
       return `Tidmarsh’s London agent sells the ${numWords(n)} at ninety. ${cap1(pounds(p))} is passed to your account, less his eighth per cent.
 
 Hartopp asks you at the Bench whether you are unwell.`; }},
-    {t:'Sell half.', note:() => '+' + fmt(45 * bub().shares), if:() => bub().shares > 0, go:() => { const b = S.bub, n = b.shares / 2, p = 90 * n; b.rose = true; b.shares = n; S.money += p; later('bubbleCall', 3);
+    {t:'Sell half.', note:() => '+' + fmt(45 * bub().shares), if:() => bub().shares > 0, go:() => { const b = S.bub, n = b.shares / 2, p = 90 * n; b.rose = true; b.shares = n; b.off = (b.off || 0) + (b.paid - (b.off || 0)) / 2; S.money += p; later('bubbleCall', 3);
       return `${cap1(numWords(n))} are sold at ninety, and ${pounds(p)} goes to your account; the rest of the scrip stays in the deed box.`; }},
     {t:'Hold.', if:() => bub().shares > 0, go:() => { S.bub.rose = true; later('bubbleCall', 3);
       return `The scrip stays in the deed box; and on Saturdays you turn to the share list before the corn.`; }},
@@ -9383,7 +9388,7 @@ ${steward()} has worked the call upon your ${numWords(b.shares)} shares, and it 
   choices:[
     {t:'Pay the call.', note:() => fmt(10 * bub().shares), go:() => { const b = S.bub; b.called = true; S.money -= 10 * b.shares; b.paid += 10 * b.shares; if (b.fate !== 'gone') S.money += 3 * b.shares;
       return `You send the draft, and a receipt comes back by return, signed by a clerk, Mr Quill being at Bristol upon the Association’s business.`; }},
-    {t:'Sell at the price in the paper.', note:() => 'About ' + fmt((bub().fate === 'gone' ? 73 : 94) * bub().shares), go:() => { const b = S.bub, n = b.shares, at = b.fate === 'gone' ? 73 : 94, p = at * n; b.called = true; b.shares = 0; S.money += p + (b.fate !== 'gone' ? 3 * n : 0); fl('bubbleOut');
+    {t:'Sell at the price in the paper.', note:() => 'About ' + fmt((bub().fate === 'gone' ? 73 : 94) * bub().shares), go:() => { const b = S.bub, n = b.shares, at = b.fate === 'gone' ? 73 : 94, p = at * n; b.called = true; b.shares = 0; b.off = b.paid; S.money += p + (b.fate !== 'gone' ? 3 * n : 0); fl('bubbleOut');
       return `The agent sells at ${numWords(at)}, and writes that buyers were shy of so many together, and that the call goes with the shares. ${cap1(pounds(p))} is passed to your account.`; }},
     {t:'Send nothing, and let the shares be forfeit.', go:() => { const b = S.bub; b.called = true; b.shares = 0; add({standing:-2});
       return `You do not answer; and in November the Courier prints a list of proprietors in default, in which your name stands between a hop factor and a clergyman of Devizes.
@@ -15375,7 +15380,8 @@ Object.assign(VENTURES, {
   gaslight:{ fx:['No dividend as yet', '+ or ' + MINUS + ' the price of the day when sold'], risk:2, odds:{"well": 0.45, "dull": 0.25, "ill": 0.3}, effects:`Ten shares at £50. The company has paid no dividend. They sell at the price of the day, which may be above fifty or a good deal below.`,
     name:'Ten shares in the Gas Light and Coke Company', line:'The company has the King’s charter to light London with gas made from coal. It is laying iron pipes under the streets of Westminster.', where:'Westminster', cost:500,
     well:'Pall Mall has been lit with it, and nobody was killed.', ill:'Sir Humphry Davy asks whether they mean to take the dome of St Paul’s for a gasometer.',
-    state:v => 'Ten shares, at ' + gasPrice(v) + ' to-day',
+    state:v => 'Ten shares, at ' + fmt(gasPrice(v)) + ' a share to-day',
+    worth:v => { const at = gasPrice(v); return {paid:v.paid || 500, now:at * 10, got:'ten shares at ' + fmt(Math.round((v.paid || 500) / 10)), at, per:'a share', par:'issued at £50', was:S.year > v.year + 1 ? v.px[S.year - 1] : S.year > v.year ? 50 : null, since:'last year'}; },
     endLabel:'Sell the shares', end:v => { const p = gasPrice(v) * 10; S.money += p; return `Mr Tidmarsh’s London agent has sold your ten gas shares at ${gasPrice(v)}. It comes to ${fmt(p)}.`; }},
   brewery:{ fx:['+£380 a year', '+£120 a year more while you hold the malthouse', MINUS + '£150 in a year of famine prices', '+£2,400 if sold'], risk:2, odds:{"well": 0.7, "dull": 0.1, "ill": 0.2}, effects:`About £380 a year, and £120 more while the malthouse is yours. £150 lost in a year of famine prices. Sells for £2,400.`,
     name:'Sims’s brewery at Wyvern', line:'The brewhouse in the Butts, with a copper of forty barrels and four drays. Nine public houses are tied to take its beer.', where:'Wyvern', cost:3500,
@@ -15425,10 +15431,13 @@ VENTURES.brazil = { fx:() => ['+ or ' + MINUS + ' the price of the day when sold
   no:() => { const b = bub(); return b.done ? 'The list is shut.' : b.shares >= 40 ? 'Mr Quill allots no proprietor above forty shares.' : ''; },
   well:'A ship at sea, a list of Directors, and a price that has risen every Saturday.', ill:'It has no charter. Every proprietor answers for its debts with all he has.',
   begin:() => { const b = S.bub, at = brazPrice(); b.shares += 10; b.paid = (b.paid || 0) + 10 * at; },
-  state:() => cap1(numWords(bub().shares)) + ' shares, at ' + brazPrice() + ' to-day',
+  state:() => cap1(numWords(bub().shares)) + ' shares, at ' + fmt(brazPrice()) + ' a share to-day',
+  /* What the shares still held have cost: all that was paid, less the cost of those sold. A save from before that was reckoned, with half the shares sold (which alone leaves an odd five), or with a figure no share ever cost, shows no cost at all. */
+  worth:() => { const b = bub(), n = b.shares, at = brazPrice(), cost = Math.round((b.paid || 0) - (b.off || 0)), known = n > 0 && cost >= 50 * n && cost <= 110 * n && !(b.off === undefined && n % 10 === 5);
+    return {paid:known ? cost : null, now:(at - 2) * n, got:numWords(n) + ' shares' + (b.called ? ', with the call' : ''), at, per:'a share', par:(b.called ? '£60' : '£50') + ' paid up on each', sells:at - 2, was:!b.rose ? at : !b.called ? 70 : 100, since:'at the last list'}; },
   get endLabel(){ return 'Sell them at ' + (brazPrice() - 2); },
   canEnd:() => !bub().done, endWhy:'No broker will name a price until the Directors have met.',
-  end:() => { const b = S.bub, n = b.shares, at = brazPrice() - 2, p = at * n; b.shares = 0; S.money += p; fl('bubbleOut');
+  end:() => { const b = S.bub, n = b.shares, at = brazPrice() - 2, p = at * n; b.shares = 0; b.off = b.paid; S.money += p; fl('bubbleOut');
     return `Mr Tidmarsh’s London agent has sold your ${numWords(n)} Brazil shares at ${at}. It comes to ${fmt(p)}.`; } };
 /* Keeps the page in step with the papers: shares taken by a paper appear in the book, and shares sold or forfeited by one leave it. */
 function brazSync(){ const b = S.bub; if (!b || !b.tipped) return; S.vent = S.vent || {}; const v = S.vent.brazil;
@@ -19302,8 +19311,13 @@ function versoHTML(){
 /* Money in the lists: green with a plus where it comes in, red with a minus where it goes out. */
 const amt = (n, sign) => `<span class="amt ${sign > 0 ? 'pos' : 'neg'}">${sign > 0 ? '+' : '−'}${fmt(Math.abs(n))}</span>`;
 const tint = (t, sign) => tinted(t, sign);
-/* A holding that is bought and sold: what it cost in ink, and what it would fetch, green above the cost and red below it. */
-const worthHTML = v => { const w = v.worth, at = fmt(w.now), i = String(v.note).lastIndexOf(at); return i < 0 ? esc(v.note) : esc(v.note.slice(0, i)) + `<span class="amt ${w.now > w.paid ? 'pos' : w.now < w.paid ? 'neg' : ''}">${at}</span>` + esc(v.note.slice(i + at.length)).replace(/\.$/, ''); };
+/* A holding that is bought and sold, set out as a broker's note: what was paid, the price of the day against its par and against the last price, what it would fetch, and the gain or loss, green or red. */
+function worthHTML(v){ const w = v.worth, known = w.paid != null, d = known ? w.now - w.paid : 0, turn = w.was == null || w.was === w.at ? '' : `<i class="${w.at > w.was ? 'pos' : 'neg'}">${w.at > w.was ? 'risen' : 'fallen'} from ${fmt(w.was)} ${esc(w.since)}</i>`;
+  const small = [w.par ? esc(w.par) : '', w.sells ? 'the broker gives ' + fmt(w.sells) : '', turn || (w.was != null ? 'not moved' + (w.since === 'last year' ? ' since last year' : '') : '')].filter(Boolean).join('; ');
+  return `<dl class="hold">${known ? `<div><dt>Paid</dt><dd>${fmt(w.paid)}${w.got ? ` <small>${esc(w.got)}</small>` : ''}</dd></div>` : ''}
+    <div><dt>Price to-day</dt><dd>${fmt(w.at)} <span>${esc(w.per)}</span>${small ? ` <small>${small}</small>` : ''}</dd></div>
+    <div><dt>Worth to-day</dt><dd>${fmt(w.now)}</dd></div>
+    ${known ? `<div class="sum ${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}"><dt>${d > 0 ? 'Gain' : d < 0 ? 'Loss' : 'Neither gain nor loss'}</dt><dd>${d ? (d > 0 ? '+' : '−') + fmt(Math.abs(d)) : fmt(0)}</dd></div>` : ''}</dl>`; }
 /* What an honour asks for, each requisite marked as had or wanting. */
 function needsHTML(v){ if (!v.needs || !v.needs.length) return '';
   return `<span class="hazard"><span>Requisites</span></span><ul class="needs">${v.needs.map(n => `<li class="${n.ok ? 'ok' : 'no'}"><i>${n.ok ? 'Had' : 'Wanting'}</i>${esc(n.t)}</li>`).join('')}</ul>`; }
@@ -19366,7 +19380,7 @@ function farmsHTML(only){ const live = typeof farmsList === 'function', list = l
 /* One list serves Ventures and Society: a name and a price, opened one at a time. */
 function lotsHTML(list, live, begin, end, verb){
   const row = v => v.state === 'ended' ? `<div class="lot done"><b>${esc(v.name)}</b><span>${esc(v.note || 'Ended')}</span></div>`
-    : `<details name="lot"${v.off ? ' class="off"' : ''}><summary><b>${esc(v.name)}</b><span>${v.state === 'inHand' ? esc(v.held || 'In hand') : v.cost ? amt(v.cost, -1) : fmt(0)}</span></summary><div>${v.line ? `<p class="line">${tinted(v.line)}</p>` : ''}${fxHTML(v) || `<p>${esc(v.well || '')}${v.ill ? ' ' + esc(v.ill) : ''}</p>`}${hazardHTML(v)}${needsHTML(v)}<p class="terms">${v.worth ? worthHTML(v) : tint(String(v.note || '').replace(/\.$/, ''), -1)}${v.note ? '.' : ''}${v.why && !(v.needs && v.needs.some(n => !n.ok)) ? ` <em>${esc(v.why)}</em>` : ''}${v.endWhy ? ` <em>${esc(v.endWhy)}</em>` : ''}</p>
+    : `<details name="lot"${v.off ? ' class="off"' : ''}><summary><b>${esc(v.name)}</b><span>${v.state === 'inHand' ? esc(v.held || 'In hand') : v.cost ? amt(v.cost, -1) : fmt(0)}</span></summary><div>${v.line ? `<p class="line">${tinted(v.line)}</p>` : ''}${fxHTML(v) || `<p>${esc(v.well || '')}${v.ill ? ' ' + esc(v.ill) : ''}</p>`}${hazardHTML(v)}${needsHTML(v)}${v.worth ? worthHTML(v) : ''}<p class="terms">${v.worth ? '' : tint(String(v.note || '').replace(/\.$/, ''), -1) + (v.note ? '.' : '')}${v.why && !(v.needs && v.needs.some(n => !n.ok)) ? ` <em>${esc(v.why)}</em>` : ''}${v.endWhy ? ` <em>${esc(v.endWhy)}</em>` : ''}</p>
       ${!live ? '' : v.state === 'inHand' ? (v.endLabel ? `<button class="inkbtn" onclick="${end}('${v.id}')" ${v.canEnd ? '' : 'disabled'}>${tint(v.endLabel, end === 'endSociety' ? 1 : -1)}</button>` : '') : `<button class="inkbtn" onclick="${begin}('${v.id}')" ${v.can ? '' : 'disabled'}>${esc(v.verb || verb)}</button>`}</div></details>`;
   return `<div class="lots">${list.map(row).join('')}</div>`; }
 function venturesHTML(){ const live = typeof venturesList === 'function'; return lotsHTML(live ? venturesList() : DRAFT_VENTURES, live, 'beginVenture', 'endVenture', 'Venture it'); }
