@@ -61,3 +61,7 @@ A cut with none of the family in it. A crowd or battle in which nobody is marked
 ## Checking
 
 Composition kept; nobody gained or lost; no new writing, frame or notice; no grinning; the squire's face hidden; hair and build right for the rung; Kitty pretty, Edmund handsome, Henrietta rosy and matronly, not a servant. One second go with firmer words; if that fails too, leave the old cut and say so.
+
+## Scale (Ned, 28 Nov)
+
+Ned has seen plates where some grown people are drawn tiny beside others of ordinary size. End every prompt with: "Every grown person is drawn to one scale, of ordinary human height for where they stand; no one is a dwarf or a miniature beside the others." Before filing, look for an adult who is half the height of a neighbour on the same ground. If the old cut had the fault, say in the prompt which figure is to be drawn at full size. A redraw that still has it is not filed.
