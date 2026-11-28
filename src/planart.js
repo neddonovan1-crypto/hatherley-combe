@@ -56,6 +56,7 @@ const PLAN_BOX = {
   'malthouse':[56.417, 70.812, 8.208, 12.5],
   /* PR 61: the later years. Each was drawn into the season's sheet (tools/plan), and is what the drawing changed. */
   'papermill':[32.958, 74.938, 10.208, 12.25],
+  'whiting':[2.875, 61.062, 10.042, 9.438],
   'wharf':[39.542, 77.875, 15.833, 15.875],
   'barges':[41.75, 84.5, 11.708, 6.813],
   'bridge':[54.625, 78.875, 13.167, 15.313],
