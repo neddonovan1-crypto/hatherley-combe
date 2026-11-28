@@ -18161,7 +18161,7 @@ const Sound = (() => {
   const DIR = 'sound/', VOL = .6, AIR = .45, KEY = 'hatherley-quiet';
   // The pen in three lengths: nib for a stroke, pen for a line, hand for a sentence.
   const PENS = {nib:5, pen:6, hand:3};
-  const NAMES = ['seal', 'page1', 'page2', 'page3', ...Object.keys(PENS).flatMap(k => Array.from({length:PENS[k]}, (x, i) => k + (i + 1))), 'coins', 'bell', 'toll', 'rook', 'rooks', 'rain', 'wind', 'fire', 'carriage', 'crowd', 'mob', 'shot', 'knocker', 'knock'];
+  const NAMES = ['seal', 'page1', 'page2', 'page3', ...Object.keys(PENS).flatMap(k => Array.from({length:PENS[k]}, (x, i) => k + (i + 1))), 'coins', 'bell', 'toll', 'rook', 'rooks', 'larks', 'robin', 'rain', 'wind', 'fire', 'carriage', 'crowd', 'mob', 'shot', 'knocker', 'knock'];
   let muted = true; try { muted = localStorage.getItem(KEY) !== '0'; } catch (err) {}
   let blessed = false, airName = '', airWant = '', airEl = null;
   const els = {}, tally = {ok:0, bad:0, err:''};
@@ -18219,8 +18219,9 @@ const Sound = (() => {
     carriage:['dubreuil', 'dubreuilReturns', 'vaneDines', 'vaneBall', 'bath', 'paris', 'elope', 'edmundHome'], shot:['battue']};
   const cueFor = id => { for (const k in ARRIVES) if (ARRIVES[k].includes(id)) return k; return BILLS.has(id) ? 'page' : 'knocker'; };
   const POWDER = new Set(['duel', 'edmundDuel', 'poacher', 'smugglers', 'manTraps']);
-  // Rooks in spring and summer, wind in autumn, the fire in winter. A ruined harvest rains from June to Michaelmas.
-  const airNow = () => !S ? 'rooks' : S.phase === 'end' || S.season === 3 ? 'fire' : S.season > 0 && WEATHER[S.year] <= .8 ? 'rain' : S.season === 2 ? 'wind' : 'rooks';
+  // Rooks at their nests in spring, a lark and a wood pigeon in summer, a robin in autumn with the wind in the leaves, the fire in winter.
+  // A ruined harvest rains from June to Michaelmas.
+  const airNow = () => !S ? 'rooks' : S.phase === 'end' || S.season === 3 ? 'fire' : S.season > 0 && WEATHER[S.year] <= .8 ? 'rain' : S.season === 2 ? 'robin' : S.season === 1 ? 'larks' : 'rooks';
   let leaf = -2, paper = '', phase = '', last = '';
   function heard(){ Sound.air(airNow());
     if (!S) { leaf = -2; paper = phase = last = ''; return; }

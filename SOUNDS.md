@@ -17,9 +17,11 @@ Licences were read off each sound's own page on 27 November 2026. All are real r
 | `bell.mp3` | Quarter day | [Church Clock Strikes 2.wav](https://freesound.org/people/JarredGibb/sounds/219051/) | JarredGibb | whole, tail faded |
 | `toll.mp3` | A death; a ruin | [St Peters Church, Kinver - Distant Tolling Bell](https://freesound.org/people/TicAshfield/sounds/824588/) | TicAshfield | first 9 s |
 | `rook.mp3` | Spare: a single rook | [Rook (Corvus frugilegus)](https://freesound.org/people/Walking.With.Microphones/sounds/556221/) | Walking.With.Microphones | first 3.9 s |
-| `rooks.mp3` | Air of spring and summer, and the title page | [Nesting Rooks](https://freesound.org/people/mike_stranks/sounds/434847/) | mike_stranks | 2 to 22 s |
+| `rooks.mp3` | Air of spring, and the title page | [Nesting Rooks](https://freesound.org/people/mike_stranks/sounds/434847/) | mike_stranks | 2 to 22 s |
+| `larks.mp3` | Air of summer | Made for the game with Magnific's sound-effect maker, 28 November 2026 | none; the owner's own | whole, 22 s, made to lap. Asked for as: "English farmland on a still summer afternoon: a skylark singing high overhead, a wood pigeon cooing in an elm, swallows twittering past, faint hum of bees, open air, steady ambience with no wind noise, no voices, no music, no machinery" |
+| `robin.mp3` | Air of autumn | The same, the same day | none; the owner's own | whole, 22 s, made to lap. Asked for as: "English parkland in late autumn: a robin's thin sweet song close by, jackdaws and rooks calling far off, a light wind in dry leaves, open air, steady ambience, no voices, no music, no machinery" |
 | `rain.mp3` | Air of a ruined harvest | [rain against window](https://freesound.org/people/bastipictures/sounds/243774/) | bastipictures | 1 to 19 s |
-| `wind.mp3` | Air of autumn | [Howling wind through window in tower](https://freesound.org/people/tomhannen/sounds/486599/) | tomhannen | 1 to 21 s |
+| `wind.mp3` | Spare: was the air of autumn | [Howling wind through window in tower](https://freesound.org/people/tomhannen/sounds/486599/) | tomhannen | 1 to 21 s |
 | `fire.mp3` | Air of winter | [Fireplace wood crackling](https://freesound.org/people/Sadiquecat/sounds/707262/) | Sadiquecat | 5 to 25 s |
 | `carriage.mp3` | Callers who come on wheels; a journey to town | [old horse drawn carriage drives past](https://freesound.org/people/Garuda1982/sounds/631829/) | Garuda1982 | 7 to 19 s |
 | `crowd.mp3` | Elections and victories | [small crowd cheering](https://freesound.org/people/HowardV/sounds/264377/) | HowardV | 9.5 to 16 s |
@@ -30,7 +32,7 @@ Licences were read off each sound's own page on 27 November 2026. All are real r
 
 ## How they were made
 
-Taken from Freesound's high-quality mp3 previews, cut as above, mixed to mono and encoded as mp3 (the short ones levelled to a peak of -3 dB, the four airs to -24 LUFS). The whole folder is about 1.3 MB. Nothing is loaded until it is first wanted.
+Taken from Freesound's high-quality mp3 previews, cut as above, mixed to mono and encoded as mp3 (the short ones levelled to a peak of -3 dB, the airs to -24 LUFS). The whole folder is about 1.6 MB. Nothing is loaded until it is first wanted.
 
 ## How they are played
 
