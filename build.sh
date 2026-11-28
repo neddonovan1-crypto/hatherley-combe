@@ -2,7 +2,7 @@
 # Stitches src/ into one index.html. Pictures stay beside it in art/ and are listed for the page in ART.
 set -e
 cd "$(dirname "$0")"
-JS="src/data.js src/traits.js src/engine.js src/events1.js src/events2.js src/events3.js src/estate.js src/common.js src/farmworks.js src/events4.js src/events5.js src/career.js src/humour.js src/castle.js src/endings.js src/ventpapers.js src/honours.js src/king.js src/dogs.js src/later.js src/suitors.js src/hazards.js src/swindles.js src/prince.js src/east.js src/lotpapers.js src/ventpapers2.js src/newlots.js src/ventpapers3.js src/ventpapers4.js src/london.js src/seasonwork.js src/planart.js src/sayat.js src/sayroom.js"
+JS="src/data.js src/traits.js src/engine.js src/events1.js src/events2.js src/events3.js src/estate.js src/common.js src/farmworks.js src/events4.js src/events5.js src/career.js src/humour.js src/castle.js src/endings.js src/ventpapers.js src/honours.js src/king.js src/dogs.js src/later.js src/suitors.js src/hazards.js src/swindles.js src/prince.js src/east.js src/lotpapers.js src/ventpapers2.js src/newlots.js src/midlots.js src/ventpapers3.js src/ventpapers4.js src/london.js src/midtown.js src/seasonwork.js src/pacing.js src/planart.js src/sayat.js src/sayroom.js"
 ART="const ART = new Set([$( [ ! -d art ] || find art -type f \( -name '*.jpg' -o -name '*.webp' -o -name '*.png' -o -name '*.mp4' \) | sed 's#^art/##' | sort | sed "s/.*/'&'/" | paste -sd, - )]);"
 script() { cat $JS; echo "$ART"; cat src/stock.js src/plan.js src/opening.js src/ui.js src/sound.js; }
 {

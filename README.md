@@ -74,6 +74,14 @@ House rules for the prose: British spelling, no em dashes, nothing the period wo
 
 `tools/site.sh <folder>` lays out what a host serves. It runs `tools/press.py`, which turns each picture into WebP under `p/`, once at a desk size and once smaller for a phone or a small laptop (the widths for each folder are the `RULES` table at its head), packs `art/icons/` into a single sheet, and writes a `PRESS` table into the site's page so that `artAt()` in `src/ui.js` can find them. A pressed file carries a mark of its contents in its name, and `_headers` tells Netlify that browsers may keep it for a year; redraw a picture and its name changes with it. In the sources, make a picture's address with `artURL()` or `artAt()` and never write `art/` into a string, or the site will ask for a file it has not got. `node tools/weigh.js <folder>` reports what the page sends for and names anything missing.
 
+## Pacing
+
+There are more papers than quarters. `src/pacing.js` decides which comes up: a dated paper keeps its day and has the quarter to itself; then a quest or family paper whose years are running out; then whatever a chain has queued; then a loose draw. A second paper may follow the first, and an undertaking in the season's business may carry a paper of its own theme (goodwill, standing, household, London), named under it. Never more than two papers in a quarter.
+
+A paper's rank and theme are read from its own words, so a new paper needs no marking; it may say `rank:`, `theme:` or `hazard:true` outright if the reading is wrong. The dials are in `PACE` at the top of the file.
+
+`PACE=1 node test/sim.js 300` prints the pacing report; `PACE=old` prints it for the old order, to compare.
+
 ## Saves
 
 The game writes itself to the browser's `localStorage` at every choice and every quarter, and the page resumes the estate in hand when it loads. A save carries `S.v`, the `SAVE_VERSION` that wrote it. `load()` in `src/engine.js` never discards an older save: `mend()` runs the numbered steps in `MENDS`, then fills in whatever a new estate has and the old one lacks, and keeps a copy of the save as it was under `hatherley-combe-save-before`.

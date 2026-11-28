@@ -76,6 +76,14 @@ const PLAN_BOX = {
   /* Mr Repton's park is laid before the Hall, whose own trees stand along its lower edge */
   'park':[30.417, 32.812, 22.708, 18.0],
   'obelisk':[41.042, 34.562, 5.25, 11.375],
+  /* the lots of 1803 to 1815 (PR 92): tools/plan, with the pieces and grounds named in tools/plan/README.md */
+  'kitchen':[32.25, 30.875, 12.042, 12.25],
+  'almshouses':[3.542, 48.0, 12.25, 6.938],
+  'engine':[23.667, 48.812, 5.792, 8.188],
+  'coalbore':[8.667, 54.312, 8.917, 11.375],
+  'stables':[36.25, 58.938, 9.417, 10.812],
+  'cottage':[39.75, 68.375, 9.042, 10.312],
+  'cress':[64.25, 74.875, 12.542, 10.312],
   /* The Hall is the whole park redrawn about it (tools/hall/cut.py), so what stands in the park is laid after it.
      The old brick house and the new stone front each have their own coach and parterre, the ground before the two doors being different. */
   'hall-old':[39.229, 42.75, 20.312, 19.844],
