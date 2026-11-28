@@ -19048,7 +19048,9 @@ if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude
 const Sound = (() => {
   // Plain audio elements, one to a recording. Safari would not play the same files through the Web Audio API, and plays these.
   const DIR = 'sound/', VOL = .6, AIR = .45, KEY = 'hatherley-quiet';
-  const NAMES = ['seal', 'page1', 'page2', 'page3', 'quill', 'coins', 'bell', 'toll', 'rook', 'rooks', 'rain', 'wind', 'fire', 'carriage', 'crowd', 'mob', 'shot', 'knocker', 'knock'];
+  // The pen in three lengths: nib for a stroke, pen for a line, hand for a sentence.
+  const PENS = {nib:4, pen:6, hand:3};
+  const NAMES = ['seal', 'page1', 'page2', 'page3', ...Object.keys(PENS).flatMap(k => Array.from({length:PENS[k]}, (x, i) => k + (i + 1))), 'coins', 'bell', 'toll', 'rook', 'rooks', 'larks', 'robin', 'rain', 'wind', 'fire', 'carriage', 'crowd', 'mob', 'shot', 'knocker', 'knock'];
   let muted = true; try { muted = localStorage.getItem(KEY) !== '0'; } catch (err) {}
   let blessed = false, airName = '', airWant = '', airEl = null;
   const els = {}, tally = {ok:0, bad:0, err:''};
@@ -19066,8 +19068,10 @@ const Sound = (() => {
       try { const p = a.play(); if (p && p.then) p.then(done, no); else done(); } catch (err) { no(err); } }
     air(airWant); }
 
-  function play(name, vol = 1, delay = 0){ if (muted || !blessed) return;
+  // A rate other than 1 plays the recording faster or slower, and higher or lower with it.
+  function play(name, vol = 1, delay = 0, rate = 1){ if (muted || !blessed) return;
     const go = () => { if (muted) return; const a = el(name); a.live = true; a.muted = false; a.loop = false; a.volume = Math.min(1, VOL * vol); try { a.currentTime = 0; } catch (err) {}
+      try { a.preservesPitch = a.webkitPreservesPitch = a.mozPreservesPitch = false; a.defaultPlaybackRate = a.playbackRate = rate; } catch (err) {}
       try { const p = a.play(); if (p && p.then) p.then(() => { tally.ok++; a.ok = true; }, err => fail(name, err)); } catch (err) { fail(name, err); } };
     if (delay) setTimeout(go, delay * 1000); else go(); }
 
@@ -19087,7 +19091,14 @@ const Sound = (() => {
   // For when somebody hears nothing: shown when the pointer rests on the control.
   const report = () => !blessed ? 'Sound not yet woken by a touch' : `Plain audio. ${tally.ok} played, ${tally.bad} refused${tally.err ? ' (' + tally.err + ')' : ''}. Air: ${airName || (fixed ? 'left out on this device' : 'none')}`;
   const ring = () => play('bell', .6);
-  return {play, air, wake, quiet, report, ring, get muted(){ return muted; }};
+  // The pen is never the same twice running. Each length has its own recordings, drawn like cards from a pack,
+  // and the pack made up again when it is out; and each is played a little quicker or slower, louder or softer.
+  // A second stroke asked for within a second of the last is left out.
+  const packs = {}; let lastPen = '', penAt = 0;
+  function pen(kind, vol = .7){ const now = Date.now(); if (now - penAt < 1000) return; penAt = now;
+    let pack = packs[kind]; if (!pack || !pack.length) { pack = packs[kind] = Array.from({length:PENS[kind]}, (x, i) => kind + (i + 1)).sort(() => Math.random() - .5); if (pack[pack.length - 1] === lastPen) pack.unshift(pack.pop()); }
+    lastPen = pack.pop(); play(lastPen, vol * (.8 + Math.random() * .4), 0, .9 + Math.random() * .22); }
+  return {play, pen, air, wake, quiet, report, ring, get muted(){ return muted; }};
 })();
 
 (() => {
@@ -19097,8 +19108,9 @@ const Sound = (() => {
     carriage:['dubreuil', 'dubreuilReturns', 'vaneDines', 'vaneBall', 'bath', 'paris', 'elope', 'edmundHome'], shot:['battue']};
   const cueFor = id => { for (const k in ARRIVES) if (ARRIVES[k].includes(id)) return k; return BILLS.has(id) ? 'page' : 'knocker'; };
   const POWDER = new Set(['duel', 'edmundDuel', 'poacher', 'smugglers', 'manTraps']);
-  // Rooks in spring and summer, wind in autumn, the fire in winter. A ruined harvest rains from June to Michaelmas.
-  const airNow = () => !S ? 'rooks' : S.phase === 'end' || S.season === 3 ? 'fire' : S.season > 0 && WEATHER[S.year] <= .8 ? 'rain' : S.season === 2 ? 'wind' : 'rooks';
+  // Rooks at their nests in spring, a lark and a wood pigeon in summer, a robin in autumn with the wind in the leaves, the fire in winter.
+  // A ruined harvest rains from June to Michaelmas.
+  const airNow = () => !S ? 'rooks' : S.phase === 'end' || S.season === 3 ? 'fire' : S.season > 0 && WEATHER[S.year] <= .8 ? 'rain' : S.season === 2 ? 'robin' : S.season === 1 ? 'larks' : 'rooks';
   let leaf = -2, paper = '', phase = '', last = '';
   function heard(){ Sound.air(airNow());
     if (!S) { leaf = -2; paper = phase = last = ''; return; }
@@ -19111,18 +19123,22 @@ const Sound = (() => {
       if (S.phase === 'end') Sound.play(S.dead ? 'toll' : 'seal', .8, .3);
       phase = S.phase; } }
 
-  const wrap = (name, fn) => { const f = window[name]; if (typeof f === 'function') window[name] = function(){ return fn(() => f.apply(this, arguments)); }; };
+  const wrap = (name, fn) => { const f = window[name]; if (typeof f === 'function') window[name] = function(){ return fn(() => f.apply(this, arguments), arguments); }; };
   wrap('render', go => { const r = go(); try { heard(); } catch (err) {} return r; });
   wrap('start', go => { const was = S; const r = go(); if (S && S !== was) Sound.play('seal'); return r; });
   wrap('resume', go => { const r = go(); if (S) page(); return r; });
-  // A choice that moves money is paid on the table. Any other is written down.
-  const paid = go => { const m = S ? S.money : 0, r = go(); Sound.play(S && Math.abs(S.money - m) >= 1 ? 'coins' : 'quill', .7); return r; };
-  wrap('choose', paid); wrap('undertake', paid);
+  // A choice that moves money is paid on the table. Any other is written down, and a long answer takes longer to write.
+  const words = i => { try { return String(lab(byId(S.pending).choices.filter(c => !c.if || c.if())[i])).trim().split(/\s+/).length; } catch (err) { return 7; } };
+  const paid = (go, kind) => { const m = S ? S.money : 0, r = go(); if (S && Math.abs(S.money - m) >= 1) Sound.play('coins', .7); else Sound.pen(kind); return r; };
+  wrap('choose', (go, a) => { if (!S || S.phase !== 'event') return go(); const n = words(a[0]); return paid(go, n <= 3 ? 'nib' : n >= 10 ? 'hand' : 'pen'); });
+  wrap('undertake', go => paid(go, 'pen'));
   wrap('showTab', go => { page(.5); return go(); }); wrap('showWho', go => { page(.5); return go(); });
-  // The small ink buttons: mortgage, works, farms, ventures, society.
+  // The small ink buttons: mortgage, works, farms, ventures, society. One that only opens or shuts a paper writes nothing.
+  const IDLE = /^(showWho|shutProgress|leaseOn)\b/;
   let purse = 0;
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.inkbtn, .lv button')) purse = S ? S.money : 0; }, true);
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.inkbtn, .lv button'); if (b && S) Sound.play(Math.abs(S.money - purse) >= 1 ? 'coins' : 'quill', .6); });
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.inkbtn, .lv button'); if (!b || !S) return;
+    if (Math.abs(S.money - purse) >= 1) Sound.play('coins', .6); else if (!IDLE.test(b.getAttribute('onclick') || '')) Sound.pen('nib', .5); });
   for (const ev of ['click', 'keydown', 'touchend']) document.addEventListener(ev, Sound.wake, true);
   document.addEventListener('visibilitychange', () => Sound.air(document.hidden ? '' : airNow()));
 
