@@ -12712,12 +12712,12 @@ function railDue(){
   if (!best) return null;
   if (best.left > 3 && (S.t - last < 2 || !chance(1 / (best.left - 2)))) return null;
   return best.id; }
-/* His letters ride behind the papers: when nothing has come from him in a year and a half, one is looked for. */
+/* His letters ride behind the papers: when nothing has come from him in two years, and nothing else is waiting, one is looked for. */
 function letterDue(){ const e = byId('edmundLetter'); if (!e || S.year < e.from || S.year > e.to || !e.cond()) return false;
   if ((FIXED[S.year + '-' + S.season] || []).some(x => !x.cond || x.cond()) || S.queue.some(x => x.id === 'hammer' && x.at <= S.t)) return false;
   let last = S.seen.edmundLetter === undefined ? -9 : S.seen.edmundLetter; for (const id of RAIL) if (S.seen[id] !== undefined) last = Math.max(last, S.seen[id]);
-  if (S.t - last < 6) return false;
-  return chance(S.queue.some(x => x.at <= S.t) ? 0.25 : 0.6); }
+  if (S.t - last < 8 || S.queue.some(x => x.at <= S.t)) return false;
+  return chance(0.4); }
 { const pick = pickEvent; pickEvent = function(){ const id = railDue() || (letterDue() ? 'edmundLetter' : null); if (!id) return pick();
     S.queue.forEach(x => { if (x.at <= S.t) x.at = S.t + 1; }); return id; }; }
 /* Papers for the occasions on which the ranks sat down together, and for foreign things come into the parish.
