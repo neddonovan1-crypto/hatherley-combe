@@ -192,7 +192,11 @@ function plateViewHTML(){
     return `${printHTML(S.plates.length + 1, src, e.title, quarterDay(), sayOf(text))}
       <div class="pside"><article class="sheet${bill ? ' bill' : ''}">${who ? `<div class="from">${medal(who)}<p class="kicker">${esc(stamp())}. ${esc(PEOPLE[who].name)}</p></div>` : `<p class="kicker">${esc(stamp())}</p>`}<div class="prose">${paras(text)}</div></article>
       <div class="answer"><p class="inhand"><span>Your purse <b class="${S.money < 0 ? 'neg' : ''}">${fmt(S.money)}</b></span><span>Outstanding mortgage <b class="neg">${fmt(S.mortgage)}</b></span><button class="quiet" onclick="plateDown()">Look over the plan</button></p>
-      <div class="choices">${cs.map((c, i) => `<button class="choice" onclick="choose(${i})"><span>${esc(lab(c))}</span>${noteOf(c)}</button>`).join('')}</div></div></div>`; }
+      <div class="choices">${dealt(e, cs.length).map(i => `<button class="choice" onclick="choose(${i})"><span>${esc(lab(cs[i]))}</span>${noteOf(cs[i])}</button>`).join('')}</div></div></div>`; }
+/* The answers to a paper are printed in an order dealt afresh for each paper and each quarter, the same every time that quarter is drawn again; so that no place upon the sheet is the safe one.
+   A paper whose answers must keep the order they were written in carries keep:true. */
+function dealt(e, n){ const o = Array.from({length:n}, (_, i) => i); if (e.keep) return o; let h = S.t * 7919 + 17; for (const ch of e.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  for (let i = n - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 8) % (i + 1); [o[i], o[j]] = [o[j], o[i]]; } return o; }
   const o = S.outcome, p = S.plates[S.plates.length - 1] || {src:placeCut('hall'), pub:quarterDay()};
   return `${printHTML(S.plates.length, p.src, o.title, p.pub, p.say)}
     <div class="pside"><article class="sheet came"><p class="kicker">${esc(stamp())}</p><div class="prose lead">${paras(o.text)}</div>

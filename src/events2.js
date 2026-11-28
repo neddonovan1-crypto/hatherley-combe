@@ -173,16 +173,32 @@ They are talking of it still at Wyvern at the week’s end; and there are some w
   ]});
 
 ev({ id:'hartoppShearing', from:1797, to:1810, weight:2, cond:() => S.season === 1, title:'Three Days of Tups and Toasts',
-  text:() => `Mr Hartopp is holding a sheep-shearing, of three days; for Mr Coke holds one at Holkham, and Hartopp has been to Holkham.
+  text:() => `Mr Hartopp, having been to Holkham, and seen Mr Coke shear his sheep before five hundred persons, is holding a shearing of his own, to last three days; and as it is the rule at Holkham that any man who can tell a good tup may sit where he pleases, it is the rule at Hartopp’s.
 
-Two hundred farmers are come to it, and a Russian count with an interpreter; and Mr Arthur Young sits upon a hurdle with a notebook on his knee, writing down everything he hears.
+Two hundred are come. At the long table in the barn a brother of the Duke of Bedford has a Lambourn grazier upon his right hand; and upon his left Hartopp’s shepherd, who has borrowed his lordship’s pencil, and is drawing a Southdown upon the cloth to show what is the matter with it. Mr Arthur Young sits apart upon a hurdle, with a notebook on his knee.
 
-Hartopp, who has put on a shepherd’s smock over his coat, stands upon a wagon and speaks for an hour on dung; in the course of which he is twice obliged to stop, and blow his nose.`,
+Lower down there is a Russian count, in a green coat frogged to the chin, whom his Emperor has sent to learn how the English grow turnips; and with him an interpreter, a pale young man from Riga. The Count desires to know how many souls Mr Hartopp owns.
+
+“None, sir. This is England.”
+
+“Then whose are these?”
+
+“Nobody’s. They are labourers. They come at six, and I pay them on Saturday.”
+
+“And if one does not come at six?”
+
+“He is not paid.”
+
+This is put into Russian, and takes some time. The Count looks down the barn at forty men eating Hartopp’s beef, and says one word; upon which the interpreter, who has gone pink, begs that Mr Young will be so good as not to write it down.
+
+Hartopp has by this time put on a smock over his coat and got up into a wagon, from which he speaks for an hour upon dung.`,
   choices:[
     {t:'Go, listen, and take notes.', go:() => { fl('hartoppFriend'); add({standing:2}); reg('hartopp',2,'You sat through his address on dung');
-      return `You hear out the whole hour, and write down the weight of a Swedish turnip.
+      return `You hear out the hour upon a bench, with the Count asleep upon one side of you, and upon the other Hartopp’s shepherd, who has heard the address at four shearings, and who is good enough to tell you, a little before each of them arrives, when to expect the pigeons, the Swedish turnip, and Mr Bakewell.
 
-Hartopp finds you afterwards, walks you to a cart, and loads it with a drill plough “on trial”, six pamphlets, and a bag of turnip seed.
+“Now write, sir. He looks to see who writes.”
+
+You write down the weight of a Swedish turnip. Hartopp finds you afterwards, walks you to a cart, and loads it with a drill plough “on trial”, six pamphlets, and a bag of seed.
 
 “When you mean to improve, send to me. You shall have my man for nothing.”`; }},
     {t:'Go, and bid for his prize New Leicester tup.', note:'£120', go:() => { fl('hartoppFriend'); S.improve += 1; add({money:-120, standing:3}); reg('hartopp',3,'You paid a hundred and twenty for his tup');
@@ -471,11 +487,13 @@ A note comes up to the Hall, in a neat upright hand.
 “Monsieur, The milestone at the foot of your avenue is one mile from the Cross. I have paced it. Your door is two hundred yards beyond. May I have the honour to call?”`; },
   choices:[
     {t:'Make him free of the house.', go:() => { fl('dubreuilFriend'); add({family:4, standing:-3}); reg('dubreuil',3,'You opened your house to an enemy officer'); reg('henrietta',1); if (!F('gallDead')) reg('gall',-1); if (K() === 'free' && kittyAge() < 34) later('dubreuilAsks', 5);
-      return `He comes on Tuesdays and Saturdays, walking up from the milestone with his hat under his arm.
+      return `He comes on Tuesdays and Saturdays, walking up from the milestone with his hat under his arm; and upon the second Saturday, having tasted the soup, he asks leave to pay his respects in the kitchen.
 
-He shows Mrs Bunce how to make an omelette, and, what nobody at Hatherley would have believed, she lets him; and he plays chess with you, and loses in thirty moves, though you suspect that he could win in twenty.
+What passed there is known only from the scullery maid. He bowed to Mrs Bunce, it appears, as low as he could have bowed to an admiral; he asked for six eggs, and was given them; he asked for garlic, and was given a look; and at the end of ten minutes Mrs Bunce, who in thirty years has suffered no hand upon her saucepans but her own, was holding the pan for him. The omelette comes up folded in three.
 
-Over the winter he carves a frigate out of mutton bones, of thirty-eight guns, with every gun bored; and this he gives to Henrietta, who sets it upon the drawing-room chimney-piece, in front of the clock.`; }},
+On the Tuesday the gardener’s boy is sent along the kitchen-garden wall with a basin, to gather snails at a halfpenny the dozen; and the two Johns, who have been told in the kitchen what the snails are for, bring the covered dish to table at the full length of their arms.
+
+Over the winter he carves a frigate of thirty-eight guns, with every gun bored, out of mutton bones. The bones are Mrs Bunce’s, who sends them down to Wyvern by the carrier, boiled white and done up in a clean cloth; and the frigate, when it is finished, he gives to Henrietta, by whom it is set upon the drawing-room chimney-piece, in front of the clock.`; }},
     {t:'Receive him once, correctly, and no more.', go:() => { reg('dubreuil',1);
       return `He drinks one dish of tea, and admires the Gainsborough of your uncle; and at the fortieth minute by the clock he stands up and takes his leave.
 
@@ -827,9 +845,11 @@ ev({ id:'chinese', from:1802, to:1812, weight:1, title:'The Chinese Taste',
 There is a man in Bond Street who will do the whole for four hundred pounds, and who has sent drawings, with a pagoda for the chimney-piece.`,
   choices:[
     {t:'Let her have her dragons.', note:'£400', go:() => { fl('chineseRoom'); add({money:-400, family:7, standing:3}); reg('henrietta',2,'You gave her the Chinese drawing room');
-      return `It takes three months, nine Italian workmen, and four hundred pounds; and when they are gone you count eleven dragons, forty-two mandarins, and a gilt serpent holding back each curtain.
+      return `It takes three months, four hundred pounds, and nine Italian workmen; who lodge over the stable, sing at their work in parts, and will eat nothing that Mrs Bunce sends out to them, until their foreman has been shown into the kitchen with a string of onions and a paper of something from Soho. By the fourth week the yard smells of Leghorn, the younger John has been heard to say “basta” to the elder, and the dairymaid is in possession of a plaster cherub, about which nobody has thought it wise to enquire.
 
-The county comes to look, and stays to tea. Lady Cullerne, standing in the middle of the carpet, says, “Very like the Prince”; and Henrietta has been trying ever since to determine what she meant by it.`; }},
+When they are gone you count eleven dragons, forty-two mandarins, and a gilt serpent holding back each curtain. As not one of the nine had ever seen a Chinese, the mandarins have been given such faces as were to be had; and the mandarin who fishes from the bridge over the chimney-piece is, past all dispute, the elder John.
+
+The county comes to look, and stays to tea. Lady Cullerne stands in the middle of the carpet, and says, “Very like the Prince.” Henrietta has not yet determined what was meant by it.`; }},
     {t:'Offer new paper only.', note:'£80', go:() => { add({money:-80, family:2});
       return `There is new paper, for eighty pounds; and the mandarins go up all round the room, fishing, with the yellow sofas left standing underneath them.
 

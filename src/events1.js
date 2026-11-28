@@ -480,6 +480,8 @@ ${hh(`“They eat frogs, madam,” he tells Henrietta. “I have it from a man w
     {t:() => hh('Take the family.', 'Fetch Henrietta from Bath and take the family.'), note:'£500', go:() => { fl('paris'); add({money:-500, family:10, standing:3}); reg('henrietta',2,'You took her to Paris in the peace'); if (K() === 'free') reg('kitty',2);
       return `From Dover to Calais is four hours, and from Calais to Paris three days; and it is five hundred pounds before you are home again.
 
+You take the elder John, who was never before out of Berkshire. He stands behind your chair in the Rue de Richelieu while a dinner of nineteen dishes goes round, not one of which he is able to name; and being afterwards offered his own at the servants’ table, where there is a soup, and a salad dressed with oil, he is found in the courtyard with a loaf. By the end of the week he has taught the cook to say “God damn”, and has learnt from him to say “rosbif”; upon which footing they shake hands every morning.
+
 On the Sunday there is a review in the Place du Carrousel. You stand in the crowd while a small sallow man rides down the line upon a white horse, looking along the faces as he passes; and among the rest he looks at yours.
 
 Henrietta buys eleven bonnets, and you catch a cold upon the packet coming home. ${hh(`At Dover you tell her that it will be war again within the year.`, `At Dover you tell her that it will be war again within the year; to which she answers that Bath will do until then.`)}`; }},
@@ -909,18 +911,24 @@ Edmund’s next letter from the regiment is a short one. They have a new name fo
   ]});
 
 ev({ id:'jubilee', fixed:'1809-3', title:'Fifty Years a King',
-  text:() => `On the twenty-fifth of October the King, who is now blind, and of whose blindness the London papers say nothing, enters upon the fiftieth year of his reign.
+  text:() => `Upon the twenty-fifth of October the King, who is blind, and of whose blindness the London papers say nothing, enters the fiftieth year of his reign; and as it has been settled, nobody can say by whom, that a loyal parish is one which roasts an ox, Newbury has bought one, and Wyvern two.
 
-Every parish in Berkshire is to roast an ox. Newbury has bought one, and Wyvern two.
+The churchwardens are in your hall with their hats in their hands. They have brought the smith, who is to make the spit; and old Dewey, who as a boy saw the ox roasted for the Coronation, and who has come to say that it was raw.
 
-The churchwardens are in your hall with their hats in their hands, desiring to know what Hatherley is to do.`,
+“Wyvern has two, sir,” says the senior churchwarden.
+
+“Wyvern has eleven hundred souls. We have six hundred.”
+
+“Yes, sir. But they have two.”`,
   choices:[
     {t:() => `Roast an ox on ${ground()}.`, note:'£80', go:() => { add({money:-80, goodwill:8});
-      return `You give the ox, and with the beer it comes to eighty pounds.
+      return `You give the ox, which with the beer comes to eighty pounds; and it goes upon the smith’s spit at four in the morning, with six men to turn, eleven to advise, and every dog in the parish seated round it in a ring.
 
-It goes upon the spit at four in the morning, with every dog in the parish sitting round it, six men to turn, and eleven to give advice.
+It is the fashion of this Jubilee, in every town that has a mayor, for the gentlemen to carve and carry while the poor sit; so that two o’clock finds you at the head of the trestles in one of Mrs Bunce’s aprons, with Mr Hartopp beside you measuring out the gravy, and four hundred plates coming up the table. The ox is black without and red at the bone. The smith, whose turn comes about the three hundredth, looks at what you have put upon his plate, and then, with great civility, at the knife.
 
-By dusk it is black on the outside and red at the bone; but as most of the company have not tasted beef since Easter, nobody minds. There is a bonfire, and after the bonfire the fiddler; and after the fiddler two of the Dances fight behind the cart shed.`; }},
+“Across the grain, sir. Give un here.”
+
+He carves the rest, and you carry; old Mrs Lovegrove, who has not been waited upon since her wedding, sends you back twice for mustard; and after the bonfire comes the fiddler, and after the fiddler two of the Dances fight behind the cart shed.`; }},
     {t:'Give a dinner to the county instead.', note:'£130', go:() => { add({money:-130, standing:5, goodwill:-2}); reg('cullerne',1);
       return `Forty of the county sit down in the long gallery, at a cost of a hundred and thirty pounds.
 
