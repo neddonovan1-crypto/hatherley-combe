@@ -3,7 +3,7 @@
 Every recording in `sound/` comes from [Freesound](https://freesound.org) and every one was released by its maker under
 [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/), the public-domain dedication. No credit is owed. It is given here anyway.
 
-Licences were read off each sound's own page on 27 November 2026. All are real recordings but the quill, which its uploader made with a machine and which the owner preferred to a hissy real one.
+Licences were read off each sound's own page on 27 November 2026. All are real recordings but the first of the three pens, which its uploader made with a machine and which the owner preferred to a hissy real one. The other two pens were added on 28 November 2026, and picked for a quiet ground; a fountain pen that wanted 33 dB of raising was tried and left out for its hiss.
 
 | File | Heard when | Recording | By | Cut |
 |---|---|---|---|---|
@@ -11,7 +11,9 @@ Licences were read off each sound's own page on 27 November 2026. All are real r
 | `page1.mp3` | A leaf turned: new quarter, tabs, handbills | [Book Turn Page 1.wav](https://freesound.org/people/esperri/sounds/119126/) | esperri | whole |
 | `page2.mp3` | The same | [Book Turn Page 2.wav](https://freesound.org/people/esperri/sounds/119127/) | esperri | whole |
 | `page3.mp3` | The same | [Book Turn Page 3.wav](https://freesound.org/people/esperri/sounds/119128/) | esperri | whole |
-| `quill.mp3` | A choice written down | [Ink Quill Writing on Parchment ASMR](https://freesound.org/people/brktkrgll/sounds/856167/) | brktkrgll | first 4.4 s. Machine-generated (ElevenLabs), by the uploader's account |
+| `pen1.mp3`, `pen2.mp3`, `nib1.mp3`, `nib2.mp3`, `hand1.mp3` | The pen: a choice written down | [Ink Quill Writing on Parchment ASMR](https://freesound.org/people/brktkrgll/sounds/856167/) | brktkrgll | 0.40 to 1.92 s, 1.95 to 3.42, 3.90 to 4.83, 4.95 to 5.93, 0.40 to 3.42. Machine-generated (ElevenLabs), by the uploader's account |
+| `pen3.mp3`, `pen4.mp3`, `nib3.mp3`, `hand2.mp3` | The pen again | [Pen Writing on Paper.mp3](https://freesound.org/people/Coonick/sounds/235669/) | Coonick | 0.35 to 1.60 s, 1.60 to 2.90, 2.95 to 3.68, 0.35 to 2.90 |
+| `pen5.mp3`, `pen6.mp3`, `nib4.mp3`, `nib5.mp3`, `hand3.mp3` | And again | [pen writing](https://freesound.org/people/blurplenoise/sounds/692903/) | blurplenoise | 1.85 to 3.45 s, 2.65 to 4.55, 1.15 to 1.62, 1.85 to 2.38, 1.85 to 4.55. A ball-point, chosen by its maker for sounding like no pen in particular |
 | `coins.mp3` | A choice that moves money | [change on table.mp3](https://freesound.org/people/rightpurdy/sounds/243517/) | rightpurdy | whole |
 | `bell.mp3` | Quarter day | [Church Clock Strikes 2.wav](https://freesound.org/people/JarredGibb/sounds/219051/) | JarredGibb | whole, tail faded |
 | `toll.mp3` | A death; a ruin | [St Peters Church, Kinver - Distant Tolling Bell](https://freesound.org/people/TicAshfield/sounds/824588/) | TicAshfield | first 9 s |
@@ -29,13 +31,14 @@ Licences were read off each sound's own page on 27 November 2026. All are real r
 
 ## How they were made
 
-Taken from Freesound's high-quality mp3 previews, cut as above, mixed to mono and encoded as mp3 (the short ones levelled to a peak of -3 dB, the four airs to -24 LUFS). The whole folder is about 1.1 MB. Nothing is loaded until it is first wanted.
+Taken from Freesound's high-quality mp3 previews, cut as above, mixed to mono and encoded as mp3 (the short ones levelled to a peak of -3 dB, the four airs to -24 LUFS). The whole folder is about 1.3 MB. Nothing is loaded until it is first wanted.
 
 ## How they are played
 
 `src/sound.js`, stitched in last by `build.sh`. It wraps `render`, `start`, `resume`, `choose`, `undertake`, `showTab` and `showWho` and changes nothing inside them. It plays each file through a plain `<audio>` element. The Web Audio API was tried first and Safari on the Mac would not sound it, so do not go back to it without a Safari to test on.
 
 - `Sound.play(name, volume, delay)` plays a file once. `Sound.air(name)` sets the long recording under everything, lapped over itself.
+- `Sound.pen(kind, volume)` is the quill. There are three lengths: `nib` (a stroke, under a second) for the small ink buttons and a choice of three words or fewer, `pen` (a line) for most choices, `hand` (two or three seconds) for a choice of ten words or more. Each length is dealt like a pack of cards, so none comes twice running; each is played between 0.9 and 1.12 of its speed, which shifts the pitch with it, and between 0.8 and 1.2 of its volume. A second stroke within a second of the last is dropped. Buttons that only open or shut a paper are silent. To add a recording, save it as the next number and raise the count in `PENS`.
 - Which paper makes which noise is the `ARRIVES` table. An event not named there knocks; a handbill turns a leaf.
 - Master volume is `VOL` (0.6). The airs sit at `AIR` (0.45) of that.
 - Turning sound on strikes the church clock once, so the reader knows it has taken.
