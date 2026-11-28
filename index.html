@@ -9141,7 +9141,8 @@ function endSociety(id){ const x = societyList().find(r => r.id === id); if (!x 
 /* The quarter's cost of keeping what is kept. */
 function societyQuarter(line){ for (const id in SOCIETY) if (held(id) && SOCIETY[id].keep) line(SOCIETY[id].name, -socKeep(id) / 4); }
 /* Land he bought is his own, and counts in what he is worth. Settled land is Edmund's, and does not. */
-const ownLandValue = () => S.farms.filter(f => f.own).reduce((a, f) => a + salePrice(f), 0);
+/* What the bought land stands for in the squire's worth. Nobody is selling it: it is reckoned at twenty years' purchase of what it lets for, whatever a forced sale would fetch in a year when money is tight, and with no tenant to buy out. */
+const ownLandValue = () => S.farms.filter(f => f.own).reduce((a, f) => a + Math.round(20 * (f.void ? 0.9 * lettingValue(f, S.year) : Math.min(rentDue(f), lettingValue(f, S.year))) / 10) * 10, 0);
 
 /* ---------- the Brazil Association: a bubble in four papers, 1808 to 1810 ---------- */
 /* Three fates, fixed when the prospectus arrives and hidden. made: the ship comes home full. glut: the market breaks with the rest in 1810.
