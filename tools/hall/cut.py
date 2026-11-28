@@ -5,11 +5,13 @@ The Hall on the plan is not a separate drawing laid on. Each season's park was c
 takes back only what changed: the house, its shadow, the sweep and the trees about it. Since the rest of the
 drawing is the sheet itself, the piece has no edge to show.
 
-  python3 tools/hall/cut.py <folder holding old-, front-, extras-, coach-, garden-, wingo-, conso-, wingf- and consf-0..3.png>
+  python3 tools/hall/cut.py <folder holding old-, front-, extras-, coach-, garden-, pinery-, wingo-, conso-, wingf- and consf-0..3.png>
 
 extras-<season> is the stone-fronted park with the coach at the door, the ice-house in the shrubbery and the
 parterre on the lawn drawn in, coach-<season> the brick house with the coach on its own gravel, and garden-<season> that again with
-its parterre; each of these is cut out by what it changed.
+its parterre; each of these is cut out by what it changed. wingo- and wingf- are the brick and the stone house with the new
+wing, conso- and consf- the same with the conservatory at the wing's end: whole houses, filed as hall-old-wing, hall-old-cons,
+hall-front-wing and hall-front-cons.
 Prints the boxes for src/planart.js.
 """
 import sys, os
@@ -29,12 +31,14 @@ EXTRAS = [('carriage', 'extras', 'front', 40, 11, [(680,890),(875,890),(875,975)
           ('icehouse', 'extras', 'front', 26, 17, [(425,715),(585,715),(585,850),(425,850)]),
           ('carriage-old', 'coach', 'old', 26, 17, [(630,845),(940,845),(940,1015),(630,1015)]),
           ('parterre-old', 'garden', 'coach', 26, 17, [(650,925),(1010,925),(1010,1045),(650,1045)]),
-          # The new wing (wingo on the brick house, wingf on the stone front), and the conservatory at its end (conso, consf),
-          # which is whatever its drawing changed in the drawing of the wing alone.
-          ('wing-old', 'wingo', 'old', 26, 17, [(1000,690),(1460,690),(1460,1020),(1000,1020)]),
-          ('conservatory-old', 'conso', 'wingo', 26, 17, [(1230,740),(1460,740),(1460,1020),(1230,1020)]),
-          ('wing', 'wingf', 'front', 26, 17, [(1000,690),(1460,690),(1460,1020),(1000,1020)]),
-          ('conservatory', 'consf', 'wingf', 26, 17, [(1230,740),(1460,740),(1460,1020),(1230,1020)])]
+          # The pinery against the far wall of the kitchen garden, with its stove chimney.
+          ('pinery', 'pinery', 'front', 30, 13, [(1130,430),(1250,450),(1420,500),(1430,410),(1485,410),(1500,600),(1430,600),(1140,530)])]
+# The house enlarged. The new wing, and the wing with the conservatory at its end, are each a drawing of the whole house
+# (wingo and conso on the brick house, wingf and consf on the stone front), so that wing and house are one building in one hand.
+# Each is filed as a Hall of its own, which stands in place of hall-old or hall-front; nothing is laid over the house.
+WINGS = [('hall-old-wing', 'wingo', 'old'), ('hall-old-cons', 'conso', 'old'), ('hall-front-wing', 'wingf', 'front'), ('hall-front-cons', 'consf', 'front')]
+# The ground the wing and conservatory may claim beyond the park.
+WING = [(950,590),(1100,600),(1330,720),(1475,800),(1475,925),(1330,985),(1060,1000),(1000,960)]
 
 def load(src, state, n): return Image.open(os.path.join(src, '%s-%d.png' % (state, n))).convert('RGB').resize((CW * K, CH * K), Image.LANCZOS)
 def base(n): return Image.open(os.path.join(OUT, '%d.jpg' % n)).convert('RGB').crop(CROP).resize((CW * K, CH * K), Image.LANCZOS)
@@ -66,6 +70,24 @@ def main(src):
             print(s, n, 'paper', g.round(3))
     box = [round((CROP[0] + bb[0] / K) / W * 100, 3), round((CROP[1] + bb[1] / K) / H * 100, 3), round((bb[2] - bb[0]) / K / W * 100, 3), round((bb[3] - bb[1]) / K / H * 100, 3)]
     print('box', box, 'size', (bb[2] - bb[0], bb[3] - bb[1]))
+    # The house with its wing. The mask is the Hall's own, and whatever the wing drawings changed on the wing's ground.
+    wg = Image.new('L', (CW * K, CH * K), 0); ImageDraw.Draw(wg).polygon([(x * K * CW / 1920, y * K * CW / 1920) for x, y in WING], fill=255)
+    onwing = np.asarray(wg) > 0; wch = np.zeros((CH * K, CW * K), bool); wings = {}
+    for name, source, plain in WINGS:
+        wings[source] = [load(src, source, n) for n in range(4)]
+        for n in range(4):
+            a = np.asarray(drawn[plain][n].filter(ImageFilter.GaussianBlur(3)), int); b = np.asarray(wings[source][n].filter(ImageFilter.GaussianBlur(3)), int)
+            wch |= np.abs(a - b).max(axis=2) > 30
+    wm = Image.fromarray(((wch & onwing) * 255).astype('uint8')).filter(ImageFilter.MaxFilter(31)).filter(ImageFilter.MinFilter(13))
+    wm = Image.fromarray((((np.asarray(wm) > 0) & (np.asarray(wg.filter(ImageFilter.MaxFilter(15))) > 0)) | (np.asarray(m) > 0)).astype('uint8') * 255)
+    wb = wm.getbbox(); wb = (max(0, wb[0] - pad), max(0, wb[1] - pad), min(CW * K, wb[2] + pad), min(CH * K, wb[3] + pad))
+    walpha = wm.filter(ImageFilter.GaussianBlur(7)); wstill = np.asarray(wm.filter(ImageFilter.MaxFilter(41))) == 0
+    for name, source, plain in WINGS:
+        for n in range(4):
+            d = np.asarray(wings[source][n], float); b = np.asarray(bases[n], float)
+            g = np.median(b[wstill], axis=0) / np.median(d[wstill], axis=0); d = np.clip(d * g, 0, 255).astype('uint8')
+            Image.fromarray(np.dstack([d, np.asarray(walpha)])[wb[1]:wb[3], wb[0]:wb[2]], 'RGBA').save(os.path.join(OUT, 'f', '%s-%d.webp' % (name, n)), quality=90, method=6)
+    print('wing box', [round((CROP[0] + wb[0] / K) / W * 100, 3), round((CROP[1] + wb[1] / K) / H * 100, 3), round((wb[2] - wb[0]) / K / W * 100, 3), round((wb[3] - wb[1]) / K / H * 100, 3)])
     # What stands about the house. Each is whatever the drawing of it changed, inside its own ground.
     def tone(im, n):
         d = np.asarray(im, float); g = np.median(np.asarray(bases[n], float)[still], axis=0) / np.median(d[still], axis=0); return np.clip(d * g, 0, 255).astype('uint8')
