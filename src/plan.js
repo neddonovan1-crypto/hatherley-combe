@@ -25,7 +25,7 @@ const PLACES = {
   castle:{n:'Cullerne Castle', at:[89, 11.9], by:'b', pic:() => 'places/cullerne-castle'},
   london:{n:'London', at:[74.4, 9], by:'l', pic:() => 'places/london-season'},
   wyvern:{n:'Wyvern', at:[93.6, 45.8], by:'l', under:true, pic:() => 'places/market-place'},
-  turnpike:{n:'The London Road', at:[88.8, 30.4], by:'l', pic:() => 'places/milestone'},
+  turnpike:{n:'The London Road', at:[88.8, 31.8], by:'l', pic:() => 'places/milestone'},
   rooksnest:{n:'Rooksnest', at:[66, 31.6], by:'b', farm:'rooksnest', if:() => farmAt('rooksnest'), pic:() => 'places/rooksnest-farm'},
   coldharbour:{n:'Coldharbour', at:[79.3, 25.6], by:'l', farm:'coldharbour', if:() => farmAt('coldharbour'), pic:() => 'places/coldharbour-farm'},
   withymead:{n:'Withy Mead', at:[11.9, 74.5], by:'r', farm:'withymead', if:() => farmAt('withymead'), pic:() => 'places/withy-mead'},
@@ -75,7 +75,7 @@ function eventPlace(e){ const k = S.t + ':' + e.id; if (k === CALLKEY) return CA
 /* Pictures are sent for before they are wanted, and the last of them kept in hand, so that no frame is shown empty and the sheet is never bare. */
 const WARM = new Map();
 function warm(list){ for (const u of list) { if (!u || WARM.has(u)) continue; const i = new Image(); i.decoding = 'async'; i.src = u; if (i.decode) i.decode().catch(() => {}); WARM.set(u, i); }
-  while (WARM.size > 120) WARM.delete(WARM.keys().next().value); }
+  while (WARM.size > 300) WARM.delete(WARM.keys().next().value); }
 const whenIdle = f => (window.requestIdleCallback || (g => setTimeout(g, 200)))(f);
 /* While the will is being read: the sheet for the season the game opens in (or was left in), with everything that may stand on it. */
 function warmIntro(){ let q = 0, first = 'events/speen'; try { const s = load(); if (s) { q = s.season; first = ''; } } catch (err) {}
@@ -111,11 +111,31 @@ function strike(){ const key = S.t + ':' + S.phase + (S.phase === 'undone' ? ':'
   const src = under ? (o.cut && artURL('undertakings/' + o.cut) ? 'undertakings/' + o.cut : placeCut('hall')) : (S.plateCut || placeCut('hall'));
   S.plates.push({key, title:o.title, src, did:j.did || '', pub:quarterDay(), say:sayOf(o.text)}); delete S.plateCut; save(); }
 const imprint = pub => `Publish’d as the Act directs, ${esc(pub)}`;
-/* The words in the balloon are the first thing said aloud in the text, cut to its first sentence if it runs long. Nothing is written for it.
-   A letter's place and day are not spoken: the balloon begins at the salutation. */
-function sayOf(text){ const m = /“([^”]{8,})”/.exec(String(text || '').replace(/<[^>]+>/g, '')); if (!m) return ''; let q = m[1].trim().replace(/^[^.!?]{2,34}\.\s+(?=(My dear|Dear|Sir,|Madam,))/, '');
-  if (q.length > 96) { const cut = /^(.{12,96}?[.!?])(\s|$)/.exec(q); if (!cut) return ''; q = cut[1]; }
-  return q.replace(/,$/, '.'); }
+/* The words in the balloon are the first thing in the text that is said aloud, or the opening of a letter. Nothing is written for it: every quotation is tried in its order, and the first that passes is taken.
+   Not spoken, and passed over: a quotation that begins with a small letter; print in capitals; a line of account, a note of hand or a Gazette return; a signature, or a letter's place and day (the balloon begins at the salutation);
+   a salutation with nothing after it; a word or title set down in the middle of the narrator's sentence, unless somebody is said to say it; and what stands upon a card, a ticket, a slate, a door-plate or a printed sheet, unless it says I or you. A note or a letter brought in by a colon speaks as a letter does.
+   A sentence broken by "says he" is joined again. A quotation over 96 letters is cut to its first sentence, or to its first whole clause; failing both, the next is tried. A word or two is kept back, and used only if nothing longer is said. */
+const SAY_VERB = '\\b(sa(id|ys?|ying)|cr(y|ies|ied|ying)|asks?|asked|repl(y|ies|ied)|answer(s|ed)?|observe[sd]?|shout(s|ed)?|whispers?|roar(s|ed)?|bawl(s|ed)?|adds?|repeat(s|ed)?|reads? (it|them) to|preach(es|ed)?|tells?|told|remark(s|ed)?|mutter(s|ed)?|announce[sd]?|declare[sd]?|enquire[sd]?|inquire[sd]?|calls? out|goes on|went on|continue[sd]?)\\b[^.!?“”]{0,24}',
+  SAY_NOT = /\b[A-Z]{4,}\b|£|\b\d+\s?(s|d|l|min)\b|\b(Recd|Paid|Do|Sundries)\.|^(I promise to pay|Killed|Wounded|To (?!.*\b(I|me|my|you|your|we|us|our)\b))\b/, SAY_SIGN = /(^|\s)(([A-Z]\. ?){1,2}[A-Z][A-Za-z]*\.?|[A-Z]\. ?[A-Z]\.)$/,
+  SAY_DATE = /^[^.!?]*(day( night| morning| evening)?|\d|January|February|March|April|May|June|July|August|September|October|November|December)( 1[78]\d\d)?\.?$/, SAY_AUX = /\b(I|me|my|you|your|we|us|our|is|are|was|were|has|have|had|shall|will)\b/i, SAY_I = /\b(I|me|my|you|your|we|us|our)\b/i,
+  SAY_PRINT = /\b(print(s|ed)?|card|ticket|plate|board|writing|signs|column|chalk(ed)?|headed|slate|margin|lid)\b[^.!?\n]*[.!?:]\s$/, SAY_SAID = RegExp(SAY_VERB + '([^.!?“”]{0,26}:\\s)?$'), SAY_SAYS = RegExp('^[^.!?“”]{0,12}' + SAY_VERB),
+  SAY_CLAUSE = /^((?!(If|Unless|Though|Although|Whereas|When|While|Until|Because|Since|As|That|Having|Being|Should|Were|Had)\b)(?:(?!, (if|unless|though|although|whereas|when|while|until|because|since|as)\b).){28,95}?)(;|:|, (?=(who|which) |(and|but|for|yet|so) (I|you|he|she|we|they|it|there|the|my|your|his|her|our|their|this|that|these|those|an?|no|nobody|nothing)\b))/;
+/* One quotation, with what the narrator says before it and after: the words for the balloon, or nothing. */
+function sayWords(q, pre, post){ q = q.trim().replace(/^[^.!?\n]{2,34}\.\s+(?=(My dear|Dear|Sir,|Madam,))/, '');
+  const head = /^([^.!?\n]{2,60}[.!?])\s+“?([^]+)$/.exec(q); if (head && SAY_DATE.test(head[1]) && !SAY_AUX.test(head[1])) q = head[2];
+  q = q.split(/\s*\n|“/)[0].trim(); const sig = SAY_SIGN.exec(q); if (sig && !/\s\S+\s/.test(q = q.slice(0, sig.index).trim())) return '';
+  const said = SAY_SAID.test(pre) || SAY_SAYS.test(post), own = /(^|[.!?]”?\s+|\b(note|letter|answers?|writes)\b[^.!?“”]*:\s)$/.test(pre), words = q.split(/\s+/).length;
+  if (!/[.!?,;…]$/.test(q) && !((said || own) && words > 1) || !/^[‘’(]?[A-Z]/.test(q) || SAY_NOT.test(q.slice(0, 96))) return '';
+  if (!said && !SAY_I.test(q) && (!own || SAY_PRINT.test(pre))) return '';
+  const first = q, on = /,$/.test(q) && /^[^“”.!?]{2,48}[,;] “([^”]*)”/.exec(post);
+  if (on) q = q.replace(/,$/, /^(is|are|was|were|has|have|had|will|shall|would|should|must|may|can|could|does|did)\b/.test(on[1]) ? '' : ',') + ' ' + on[1].trim();
+  else if (/^(My dear(est)?|Dear(est)?|Sir|Madam)\b[^.!?]*$/.test(q) && words < 5 && !said) return '';
+  if (q.length > 96) { const cut = /^(.{12,96}?[.!?])(\s|$)/.exec(q) || SAY_CLAUSE.exec(q); if (!cut && !(on && first.split(/\s+/).length > 3)) return ''; q = cut ? cut[1] : first; }
+  if (q.length < 3 || SAY_NOT.test(q) || (SAY_DATE.test(q) && !SAY_AUX.test(q))) return '';
+  return q.replace(/[,;:]$/, '').replace(/[^.!?…]$/, '$&.'); }
+function sayOf(text){ const t = String(text || '').replace(/<[^>]+>/g, ''), re = /“([^”]+)”/g; let m, short = '';
+  while ((m = re.exec(t))) { const s = sayWords(m[1], t.slice(Math.max(0, m.index - 90), m.index), t.slice(re.lastIndex, re.lastIndex + 400)); if (s.length > 7) return s; short = short || s; }
+  return short; }
 /* The balloon hangs in whatever empty sky, wall or foliage lies nearest the speaker, and its tail runs to the mouth. SAY_AT holds where the mouth is on each cut,
    in hundredths; a cut with nobody on it gets no balloon. SAY_ROOM holds how much is drawn in each of 24 by 16 squares of the cut, from 0 for bare sky to 7 for a face. */
 const ROOM_W = 24, ROOM_H = 16, ROOM_ABC = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_', ROOM_COST = [0, 1, 2, 4, 7, 14, 45, 200];
@@ -161,7 +181,7 @@ function fitBalloons(){ for (const q of document.querySelectorAll('.balloon')) {
     /* kept as a share of the cut's breadth, so that it holds when the window is resized */
     t.style.fontSize = (F / CW * 100).toFixed(3) + 'cqw'; /* The horn is filled over the balloon's edge, so that the two are one piece of paper; and its outline is masked by the balloon itself, so that the line stops where the balloon's own line begins. */
     const d = balloonTail(at[0], at[1], best.x, best.y, best.bw, best.bh), n = ++TAILS, box3 = `x="${(best.x * 3).toFixed(1)}" y="${(best.y * 2).toFixed(1)}" width="${(best.bw * 3).toFixed(1)}" height="${(best.bh * 2).toFixed(1)}"`;
-    q.lastElementChild.innerHTML = d ? `<defs><filter id="tk${n}"><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter><mask id="tm${n}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="420" height="320"><rect x="-60" y="-60" width="420" height="320" fill="#fff"/><image href="art/ui/balloon.png" ${box3} preserveAspectRatio="none" filter="url(#tk${n})"/></mask></defs><path class="tf" d="${d}"/><path class="tl" d="${d}" mask="url(#tm${n})"/>` : ''; } }
+    q.lastElementChild.innerHTML = d ? `<defs><filter id="tk${n}"><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter><mask id="tm${n}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="420" height="320"><rect x="-60" y="-60" width="420" height="320" fill="#fff"/><image href="${artAt('ui/balloon.png')}" ${box3} preserveAspectRatio="none" filter="url(#tk${n})"/></mask></defs><path class="tf" d="${d}"/><path class="tl" d="${d}" mask="url(#tm${n})"/>` : ''; } }
 let TAILS = 0;
 addEventListener('resize', () => requestAnimationFrame(fitBalloons)); /* the italic is fetched when first set, and is broader than what stood in for it */
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => requestAnimationFrame(fitBalloons));
