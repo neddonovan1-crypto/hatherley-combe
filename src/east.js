@@ -31,7 +31,7 @@ const RAJ_PAY = 136;
 const kittyYears = () => { const a = kittyAge(); return a % 10 ? `${ONES[a % 10]}-and-${TENS[Math.floor(a / 10)]}` : TENS[a / 10]; };
 const rajNext = () => later(kittyHome() && S.raj.ease >= 3 ? 'rajahKitty' : 'rajahGoes', 1);
 const ranee = () => S.flags.kitty === 'rajah';
-const raneeOut = () => ranee() && !!S.raj && S.raj.st === 'gone' && S.t - (S.raj.out || 0) >= 4;
+const raneeOut = () => ranee() && !!S.raj && S.raj.st === 'gone' && S.t - (S.raj.out || 0) >= 4 && !F('raneeSent');
 const rajBack = () => S.raj.ease < 0 ? rajQs() * (S.raj.paid ? RAJ_PAY : 45) : 0;
 
 const ventureTickEast = ventureTick;
@@ -41,6 +41,7 @@ function eastTick(line){ const r = S.raj, earn = (label, a) => { line(label, a);
   if (r && r.st === 'no' && S.t - r.t0 === 3) S.notes.push(`The Rajah of Doolghur is lodged, by the Court of Directors, with a clergyman near Cheltenham, who has ten guineas a week for him, and is building a conservatory.`);
   if (rajHere() && S.t > r.t0) { if (r.pay) earn('The India House, for the Rajah’s table', RAJ_PAY); else line('The Rajah’s people and horses', -45); }
   if (rajHere() && r.way && S.seen.rajahGoes === undefined && !S.queue.some(x => x.id === 'rajahGoes' || x.id === 'rajahKitty') && S.pending !== 'rajahGoes' && S.pending !== 'rajahKitty') later('rajahGoes', 0);
+  if (ranee() && r && r.st === 'gone' && S.year >= 1813 && !F('raneeSent') && S.seen.rajahWrites !== undefined) { fl('raneeSent'); later(chance(0.55) ? 'raneeWidow' : 'raneeSon', 0); }
   if (S.year === 1810 && S.season === 1 && !F('mzSent')) { fl('mzSent'); later('mirzaComes', 0); }
   if (agha() === 'house') { line('Aga Firooz, his wages', -10); if (!F('aghaKeysUp')) line('Saved upon the house books', 16, 'Candles, tea and soap, since they were weighed at the door.'); }
   if (agha() === 'office') line('Aga Firooz, his wages', -10);
@@ -410,9 +411,130 @@ KITTY.push({id:'kitty-doolghur-resident', kind:'news', w:() => raneeOut(), x:() 
 
 “Doolghur. Dear Papa, The Resident has called. He is a Major Skene, with a red face, and he could not settle whether to bow to me or to be sorry for me; and so did both. He asked whether I was kindly treated. I said that I had a house, a horse, a seat at the durbar behind a screen, and was asked my opinion of the revenue every Thursday; and I enquired whether Mrs Skene could say as much. He has not called again. The boys are learning their letters with me, out of your old Mavor. Your affectionate daughter, K.”`});
 
+/* Kitty's ends in India (Ned, 28 Nov 2026: "yes those are good"). One of two papers comes in the spring of 1813. In raneeWidow the Rajah is dead: with a settlement she keeps her
+   forty villages, and without one they are resumed. In raneeSon he lives, and she is home for a winter with a boy who can inherit in neither country.
+   S.flags.raneeEnd: dowager | home | pension | twelve | school | hall | named. Invented: Juggut Sing, Major Skene, Harry. True: Dr Valpy kept Reading School from 1781, and flogged;
+   the column for a father's "Quality, Trade, or Profession" came into the registers with Rose's Act upon the 1st of January 1813; a Rajpoot widow might burn in these years. */
+const raneeEnd = () => S.flags.raneeEnd, raneeSkins = () => S.flags.kittyRanee === 'settled';
+ev({ id:'raneeWidow', follow:true, at:'hall', who:() => null, cond:() => ranee() && !raneeEnd(), title:'A Black Wafer from Bundelcund',
+  text:() => `The letter is in Kitty’s hand, upon the thin paper of the country, with a black wafer; and it has been nine months coming.
+
+“Doolghur, the 2d of September.
+
+Dear Papa, His Highness died upon the 19th of August, of a fever that he took in the rains, riding round the bunds with me when he should have been in his bed. He was ill eleven days. Upon the tenth he had Meer Hyder read to him out of the Reading Mercury, which was fourteen months old, and asked what wheat was making.
+
+The elder Ranee burnt with him the third morning. I was not asked. By the Brahmins’ reckoning I was never his wife; and it is the single occasion upon which I have been of their mind.
+
+Juggut Sing, the elder of the boys, is Rajah. He is fifteen. He had his letters of me out of your Mavor, and writes a rounder hand than I do.
+
+${raneeSkins() ? `Major Skene came upon the Thursday with two clerks, to resume my villages to the State; for the Company cannot find that I was ever married. I sent out to him Uncle James’s nineteen skins. He was three hours over them in the verandah, and went away without his tiffin. It appears that the Honourable Company, which knows nothing of a Ranee Catherine, knows a great deal of a deed with two trustees to it, and will no more disturb one than it would its own charter. I have my forty, my house, and my horse.
+
+Juggut Sing comes to me on Thursdays for the revenue, as his father did. Pray tell Mamma that I am in white, which is their mourning, and that it does not become me. Your affectionate daughter, K.”
+
+${hh('Henrietta reads it at the window. She then asks to have the settlement out of the deed box, and sits a long while with the first skin open upon her knee.', 'You send it on to Bath by the same post; and Henrietta’s answer, when it comes, is to ask where the settlement is kept, and whether the box is dry.')}` : `Major Skene came upon the Thursday with two clerks, and resumed my villages to the State; for the Company cannot find that I was ever married, and there is no paper. He was very civil. He has left me the house until the rains are over, and my horse; and he offers me a passage down to Calcutta in his own budgerow, where he believes that something might be got up among the ladies.
+
+I have eleven hundred rupees, and the pearls. I do not know what I ought to do, and it is nine months before you can tell me; so that when you read this I shall have done it. Your affectionate daughter, K.”
+
+${hh('Henrietta reads it twice, and gives it back to you, and goes upstairs without speaking.', 'You send it on to Bath by express. Henrietta’s answer is back in two days, and is four words long.')}`}`,
+  choices:[
+    {t:'Write to her to come home. Her room is kept.', if:() => raneeSkins(), go:() => { fl('raneeEnd', 'dowager'); reg('kitty', 1, 'You kept her room'); reg('henrietta', 1);
+      return `Your letter is five months going out, and hers is nine coming back.
+
+“Dear Papa, I thank you; and I shall not come. There is a tank begun at Peeplee, and the bund is not finished. I have forty villages which pay me what they can, and in a bad year pay nothing, and nobody is turned out. At Hatherley I should have Mamma’s card-table, and Mrs Tamworth to call. Keep the room. K.”
+
+The bed is aired at Lady Day, as before.`; }},
+    {t:'Tell her that she does right to stay.', if:() => raneeSkins(), go:() => { fl('raneeEnd', 'dowager'); add({family:2}); reg('kitty', 2, 'You told her to stay at Doolghur');
+      return `You write it upon one side of a sheet, and are a week about it.
+
+By the next fleet there comes a box, with eleven shillings to pay. It holds a shawl of Cashmere for her mother; a paper of the pea that they call gram, to be tried in the Ten Acres; and the accounts of forty villages for the year, copied fair in English, with a line at the foot.
+
+“You are my trustee, Papa. Pray cast it.”`; }},
+    {t:'Send out what a landholder wants: a drill plough, seed wheat, and a man.', note:'£70', if:() => raneeSkins(), go:() => { fl('raneeEnd', 'dowager'); add({money:-70, goodwill:1}); reg('kitty', 2, 'You sent her a plough');
+      return `The plough goes from Reading in eleven pieces, with four sacks of red Lammas and Mr Young’s Calendar; and with them goes Job Mudge, the keeper’s nephew, at fourteen shillings a month, who was never before farther from home than Wyvern.
+
+Two years bring a single sheet. The wheat came up, and the deer had it green. The plough is at work in Peeplee behind two white bullocks; and upon one day in the year it is hung with marigolds, and has rice set before it.
+
+Job Mudge has the language, and a pony. He desires his duty to his uncle, and will not be home at present.`; }},
+    {t:'Send three hundred pounds by the first ship, and bid her come home.', note:'£300', if:() => !raneeSkins(), go:() => { fl('raneeEnd', 'home'); add({money:-300, family:4}); reg('kitty', 3, 'You fetched her home'); reg('henrietta', 3, 'You fetched Kitty home');
+      return `The bill goes out by the first Indiaman, upon Messrs Porcher.
+
+She lands at Portsmouth one-and-twenty months after the black wafer, in a white gown, and as brown as a gipsy, with two trunks where there had been nine. The pearls are gone. They went, as she tells you in the chaise, to a banker at Mirzapore; and the price of them is a tank at Peeplee, which she had begun, and would not leave half dug.
+
+${hh('Henrietta meets her upon the steps; and for some time neither of them says anything.', 'Henrietta is over from Bath within the week.')} At dinner Kitty asks what the Home Farm pays, and ${steward()} tells her.
+
+“In silver? And if it does not rain?”`; }},
+    {t:'Memorialise the Court of Directors for a pension.', note:'Your name must carry it', if:() => !raneeSkins() && (F('mp') || held('baronet') || held('knight') || S.standing >= 55), go:() => { fl('raneeEnd', 'pension'); add({standing:1, family:1}); reg('kitty', 1, 'You got her the Company’s pension');
+      return `You are four days in the lobby of the India House${S.raj.way === 'court' ? ', upon the bench that you sat on before, and under the same doorkeeper, who knows you' : ''}. Your memorial sets forth that Catherine, daughter of ${S.name}, Esquire, was for six years received as Ranee at a court in alliance with the Company; and prays that she be not left to the charity of Calcutta.
+
+In fourteen months the Court resolve, That without admitting any Claim of Right, there be allowed to the Lady styling herself the Ranee Catherine of Dhoolgurh, three hundred Rupees by the Month, during the Pleasure of the Court, to be paid through the Resident.
+
+It is about four hundred pounds a year. Kitty takes it, and stays where she is; and Major Skene, who must count it out to her upon the first of every month with his own hand, is understood to find that morning the longest of the thirty.`; }},
+    {t:'Tell her to apply to the young Rajah. She taught him his letters.', if:() => !raneeSkins(), go:() => { fl('raneeEnd', 'twelve'); add({family:-1}); reg('henrietta', -2, 'You left Kitty in India');
+      return `Your advice is five months upon the water; and she had taken it before you gave it.
+
+Juggut Sing received her in open durbar, standing, with his mother’s brothers upon either hand, who had come for the forty villages and meant to have them. He gave her back twelve, and the house with the fountain; and he read out the grant himself, in English, from his own writing, that the Resident’s clerk might take it down.
+
+There is a half-sheet from him under the same cover, in a round hand, upon ruled lines.
+
+“It is all that my uncles will let me do. When I am one-and-twenty I shall have fewer uncles.”`; }}
+  ]});
+
+ev({ id:'raneeSon', follow:true, at:'hall', who:() => null, cond:() => ranee() && !raneeEnd(), title:'The Portsmouth Chaise',
+  text:() => `A hack chaise from Portsmouth sets down at the steps, a little before dinner, a lady in a brown pelisse seven years behind the fashion, and a boy of six in nankeen and a small red turban, who gets down backwards.
+
+It is Kitty. There has been no letter; for she is come by the ship that would have carried it.
+
+“This is Hurree Sing, Papa. He answers to Harry. Make your bow, sir.”
+
+The boy makes it, with both hands to his forehead; and then, recollecting where he is, puts out the right one to be shaken.
+
+She is at home for one winter, and upon one errand. His Highness has two sons by the elder Ranee, and the elder of them will be Rajah. The Brahmins have sat upon Harry, and find that the child of a woman from over the black water is no Rajpoot: he may not eat with his brothers, nor carry a sword at the Dusserah. She has asked her uncle James, by letter, what he may be in England.
+
+${raneeSkins() ? `“Nothing, Papa. Uncle James was four sides in saying it. There was no marriage that Doctors’ Commons can see; and so he is nobody’s son here, and can inherit of nobody. But there are the nineteen skins. They give the forty villages to me and to my issue; Uncle James put the three words in upon the ninth day, and His Highness did not strike them out. He is heir to forty villages in Bundelcund, and may not dine there.”` : `“Nothing, Papa. Uncle James was four sides in saying it. There was no marriage that Doctors’ Commons can see; and so he is nobody’s son here, and can inherit of nobody. He has a father with four hundred villages, and a grandfather upon the Bench; and he is heir to a pony.”`}${F('rajFlag') && S.flags.rajFlag !== 'down' ? `
+
+Harry has asked already where the standard is kept, having had the whole history of it from his father; and Mrs Bunce is gone for the key of the linen press.` : ''}`,
+  choices:[
+    {t:'Put him to school with Dr Valpy, at Reading.', note:'£40 a year', go:() => { fl('raneeEnd', 'school'); add({money:-40, family:2}); reg('kitty', 2, 'You put Harry to school');
+      return `Dr Valpy looks at the turban, and then at the boy, and asks him what seven times eight may be; and having his answer in two languages, enters him upon the book as Henry Sing, of Hatherley.
+
+In his first week he is flogged, with eleven more, for something that was done to the usher’s wig; from which Kitty concludes that he is settled. She sails in March with the fleet. He has been told not to cry upon the Hard, and does not; but he has hold of your hand as far as Petersfield.
+
+He is at the Hall for the holidays. He writes to Doolghur upon the first of every month, and to you whenever he wants a shilling.`; }},
+    {t:'Keep them both. Hatherley has room for a grandson.', go:() => { fl('raneeEnd', 'hall'); add({family:3, standing:-2}); reg('kitty', 2, 'You kept Harry at the Hall'); reg('henrietta', 2, 'Harry is at the Hall');
+      return `“I thank you, Papa. I have a husband, and a tank half dug.”
+
+But the boy she leaves; and with him a paper of directions, in eleven articles, of which the first is that he is to be let ride, and the last that he is not to be taught to despise his father.
+
+${hh('Upon the first Sunday Henrietta has him in the Hall pew, in a blue jacket, between herself and the door; and she looks at the Tamworths over the top of his head through the whole of the Litany.', 'Henrietta comes over from Bath to look at him, for a week, and is there at Lady Day.')} Mudge has cut him a bow. By the spring he has the Berkshire tongue; and he tells ${kingParson()}, at the churchyard gate, that the oats are forrard.`; }},
+    {t:() => `Have ${kingParson()} christen him, and give him your name.`, if:() => S.year >= 1813, go:() => { const p = kingParson(), P = p[0].toUpperCase() + p.slice(1); fl('raneeEnd', 'named'); add({family:2, standing:-1}); reg('kitty', 1, 'You gave Harry your name');
+      return `Kitty considers of it for a day, and consents upon two conditions: that he keep the Sing, and that nobody tell the Brahmins.
+
+He is baptised upon a Wednesday, the church being empty, by the name of Henry Pertaub Sing ${S.sur}; and is stood upon a hassock, that he may see into the font. ${P} is some time over the new register, at the column which asks for the father’s quality, trade, or profession. He writes at last, Rajah.
+
+No court would look at it. But there it is, in ${p === 'the Vicar' ? 'the Vicar’s' : p + '’s'} best hand, upon the same page with the wheelwright’s twins; and Kitty, who sails in March, has taken a copy to show to His Highness.`; }}
+  ]});
+
+const RANEE_ROLE = { dowager:'The Dowager Ranee of Doolghur', twelve:'The Dowager Ranee of Doolghur', pension:'The Ranee Catherine, upon the Company’s pension', home:'The Dowager Ranee, at home again' };
+const RANEE_BIO = {
+  dowager:() => `She is the Dowager Ranee of Doolghur, and holds forty villages in Bundelcund by a deed of nineteen skins, to which you are a trustee; and the young Rajah, who had his letters of her, comes upon Thursdays to be told the revenue.`,
+  twelve:() => `She is the Dowager Ranee of Doolghur. Of her forty villages she has twelve, and a house with a fountain, by the gift of a boy of fifteen whom she taught to read; there having been no settlement.`,
+  pension:() => `She was Ranee of Doolghur, and is a widow there upon three hundred rupees a month, which the Resident counts out to her with his own hand, during the pleasure of the Court of Directors.`,
+  home:() => `She was six years a Ranee in Bundelcund, and is come home a widow with two trunks; where she rides the grey as before, wears white, and asks ${steward()} at dinner what becomes of a tenant in a dry year.`,
+  school:() => `She is the second Ranee of Doolghur, and went back to it in the spring; leaving at Dr Valpy’s, in Reading, a boy called Harry, who is heir to nothing in two countries, and wants a shilling.`,
+  hall:() => `She is the second Ranee of Doolghur, and went back to it in the spring. Her boy is at the Hall, with a bow of Mudge’s cutting, and eleven articles of direction pinned inside the nursery cupboard.`,
+  named:() => `She is the second Ranee of Doolghur, and went back to it in the spring, with a copy of the Hatherley register in her writing-box; in which her son stands as Henry Pertaub Sing ${S.sur}.` };
+const RANEE_END = {
+  dowager:() => `His daughter is the Dowager Ranee of Doolghur. She holds forty villages by a deed drawn at Lincoln’s Inn. The Company has read it, and lets her alone.`,
+  twelve:() => `His daughter is the Dowager Ranee of Doolghur. She had forty villages, and has twelve. There was no settlement.`,
+  pension:() => `His daughter was Ranee of Doolghur. She has three hundred rupees a month of the East India Company, during pleasure. There was no settlement.`,
+  home:() => `His daughter was six years Ranee of Doolghur, and is at Hatherley again. She brought home two trunks. Mrs Tamworth has called.`,
+  school:() => `His daughter is the second Ranee of Doolghur. Her son is with Dr Valpy at Reading, and is said to construe.`,
+  hall:() => `His daughter is the second Ranee of Doolghur. Her son is at Hatherley, and shoots with a bow.`,
+  named:() => `His daughter is the second Ranee of Doolghur. Her son stands in the Hatherley register as Henry Pertaub Sing ${S.sur}. His father’s profession is entered as Rajah.` };
+
 const kittyRoleEast = kittyRole;
-kittyRole = function(){ return ranee() ? 'The second Ranee of Doolghur' : kittyRoleEast(); };
-{ const bio = PEOPLE.kitty.bio; PEOPLE.kitty.bio = () => ranee() && rajHere() ? `She is to be the second Ranee of Doolghur, and goes out with the fleet; and her trunks stand in the hall, corded, with the side-saddle in its case upon the uppermost.` : ranee() ? `She went out to Bundelcund in the Walmer Castle, and is the second Ranee of Doolghur; where she has forty villages to ride round, a seat at the durbar behind a screen, and two boys of the first Ranee’s at their letters. A letter from her is ten months upon the water.` : bio(); }
+kittyRole = function(){ return ranee() ? RANEE_ROLE[raneeEnd()] || 'The second Ranee of Doolghur' : kittyRoleEast(); };
+{ const bio = PEOPLE.kitty.bio; PEOPLE.kitty.bio = () => ranee() && RANEE_BIO[raneeEnd()] ? RANEE_BIO[raneeEnd()]() : ranee() && rajHere() ? `She is to be the second Ranee of Doolghur, and goes out with the fleet; and her trunks stand in the hall, corded, with the side-saddle in its case upon the uppermost.` : ranee() ? `She went out to Bundelcund in the Walmer Castle, and is the second Ranee of Doolghur; where she has forty villages to ride round, a seat at the durbar behind a screen, and two boys of the first Ranee’s at their letters. A letter from her is ten months upon the water.` : bio(); }
 /* The playtest thread keeps tables of Kitty's matches in suitors.js (KITTY_ROLE, KITTY_BIO, KITTY_END). The wrappers here answer whichever file is loaded first;
    and where KITTY_END is found, the Mercury's line is put into it at the reckoning, that the engine may print it in its own place. */
 
@@ -759,7 +881,7 @@ VIGNETTES[3].push({w:() => !!S.raj && S.raj.st === 'here', x:`In your pocket-boo
 
 /* The Reading Mercury, January 1816: what the county says of it all. */
 const reckoningEast = reckoning;
-const raneeLine = () => `His daughter is the second Ranee of Doolghur, in Bundelcund. She has forty villages, and rides round them. ${S.flags.kittyRanee === 'settled' ? 'The settlement is at Lincoln’s Inn, upon nineteen skins.' : 'There was no settlement.'} Mrs Tamworth has left off asking after her.`;
+const raneeLine = () => RANEE_END[raneeEnd()] ? RANEE_END[raneeEnd()]() : `His daughter is the second Ranee of Doolghur, in Bundelcund. She has forty villages, and rides round them. ${S.flags.kittyRanee === 'settled' ? 'The settlement is at Lincoln’s Inn, upon nineteen skins.' : 'There was no settlement.'} Mrs Tamworth has left off asking after her.`;
 reckoning = function(){ const tabled = typeof KITTY_END === 'object'; if (tabled && !KITTY_END.rajah) KITTY_END.rajah = raneeLine;
   const r = reckoningEast(); if (!r || r.score === null || !Array.isArray(r.P)) return r;
   const add1 = t => r.P.splice(r.P.length - 1, 0, t), net = S.money - S.mortgage + ownLandValue();
