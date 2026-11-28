@@ -315,7 +315,7 @@ function cartHTML(){ const vig = (icon, label, v, words) => `<div class="vig${v 
 
 /* ---------- the paper of a place ---------- */
 function underHTML(at){ if (S.phase !== 'undertake') return ''; const o = undertakingOptions();
-  const rows = o.map((c, i) => at && underAt(c.id) !== at ? '' : `<button class="choice" onclick="undertake(${i})"><span>${esc(c.t)}${hintHTML(c.hint)}</span>${noteOf(c)}</button>`).join('');
+  const rows = o.map((c, i) => at && underAt(c.id) !== at ? '' : `<button class="choice" onclick="undertake(${i})"><span>${esc(c.t)}${hintHTML(c.hint)}${c.paper ? `<small class="brings">${esc(c.paper)}</small>` : ''}</span>${noteOf(c)}</button>`).join('');
   return rows ? `<div class="choices">${rows}</div>` : ''; }
 function sheetHTML(){ const id = SHEET, shut = `<button class="shut" onclick="shutSheet()" aria-label="Put the paper away">×</button>`;
   if (id === 'season') return `${shut}<h2>The Season Is Yours</h2><div class="prose"><p>${ridesLine()} Works on the estate may be put in hand at any time.</p></div>${underHTML('')}`;
