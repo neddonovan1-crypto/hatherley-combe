@@ -252,7 +252,7 @@ ev({ id:'bankFate', follow:true, title:'Mr Tidmarsh Calls',
       if (chance(0.72)) { fl('cheapCredit'); add({standing:2});
         return `“The house is safe, sir. We paid every note that came in; and I know whose doing that was.”
 
-He takes from inside his hat a paper, which is your mortgage deed; and where it said “Five per Cent.” a line is ruled through the “Five”, and “Four” is written above it, with his initials in the margin.
+He takes from inside his hat a paper, which is ${S.mortgage > 0 ? 'your mortgage deed' : 'a blank bond of the bank’s'}; and where it said “Five per Cent.” a line is ruled through the “Five”, and “Four” is written above it, with his initials in the margin.
 
 At the door he takes your hand in a wet palm, and keeps it for some time.`; }
       fl('bankFailed'); add({money:-600, standing:-1});
@@ -456,7 +456,7 @@ He turns the form about. Under the head of “Children” the blacksmith has mad
 Hannah Gurney opens her door a hand’s breadth, takes an orange, and shuts it again; upon which Nokes puts her down.
 
 The whole comes to six hundred and four. He lost his count twice in Mill Lane, and you do not ask him how he made it up.`; }},
-    {t:'Tell Nokes to estimate and be done.', go:() => { add({goodwill:1});
+    {t:'Tell Nokes to estimate and be done.', go:() => { fl('gurneyDead'); add({goodwill:1});
       return `“Reckon it as near as you can, Nokes.”
 
 He walks once through the village counting chimneys, writes “590”, and sends it to Reading.
@@ -543,7 +543,7 @@ ev({ id:'beacon', fixed:'1804-0', title:'The Beacon on Hatherley Down',
 
 There is fire upon Hatherley Down, and fire upon Inkpen Hill behind it; and from the landing window you count five more along the valley.
 
-The Volunteers are falling in upon the green, some of them in coats, and the smith in a nightshirt with a pike. ${hh(`Henrietta is upon the stairs with the ${ended('plate') ? 'spoons' : 'silver'} in a pillowcase.`, `Mrs Bunce is upon the stairs with the ${ended('plate') ? 'spoons' : 'silver'} in a pillowcase.`)}
+${F('volunteers') ? 'The Volunteers are falling in' : 'The men of the village are turning out'} upon the green, some of them in coats, and the smith in a nightshirt with a pike. ${hh(`Henrietta is upon the stairs with the ${ended('plate') ? 'spoons' : 'silver'} in a pillowcase.`, `Mrs Bunce is upon the stairs with the ${ended('plate') ? 'spoons' : 'silver'} in a pillowcase.`)}
 
 ${F('gallDead') ? 'The sexton comes up the drive at a run. He has buried the communion plate in the vicarage asparagus bed, and wishes you to know in which row, in case he should be killed; but he cannot remember which row.' : 'Dr Gall comes up the drive in his dressing-gown. He has buried the communion plate in his asparagus bed, and wishes you to know in which row, in case he should be killed; but he cannot remember which row.'}`,
   choices:[
@@ -558,7 +558,7 @@ They sit down in the road, three of them having set out in one boot; and it is t
 
 Billy Coombes is beside the beacon, which is burning well, and he is crying; for he saw fire upon Inkpen, and did as he was told. You ride on to Inkpen, where you find a charcoal burner asleep beside his stack.
 
-You are in bed again by four, and the Volunteers are out till noon. On Sunday there is nobody upon the green who will look at you.`; }},
+You are in bed again by four, and ${F('volunteers') ? 'the Volunteers' : 'the men'} are out till noon. On Sunday there is nobody upon the green who will look at you.`; }},
     {t:'Stay, and guard the house.', go:() => { add({family:4, standing:-5}); reg('henrietta',1);
       return `You take down your uncle’s sword from over the hall chimney-piece, and post yourself at the head of the stairs. ${hh(`Henrietta sits upon the top step with the pillowcase.`, `Mrs Bunce sits upon the top step with the pillowcase.`)}
 
@@ -572,7 +572,7 @@ ev({ id:'trafalgar', fixed:'1805-3', title:'Laurel on the Mail',
 
 The guard stands up on the roof, and shouts it to the street: a battle off Cape Trafalgar; nineteen ships taken; and Lord Nelson killed.
 
-The ringers run to the tower, and begin a peal; somebody stops them, and one bell tolls; and then it is the peal again.${E() === 'navy' && !F('edmundDead') ? `
+The ringers run to the tower, and begin a peal; somebody stops them, and one bell tolls; and then it is the peal again.${E() === 'navy' && !F('edmundDead') && !S.peril && !F('perilDone') ? `
 
 There is a letter from Edmund in the bag, the writing of which slopes uphill. “The Thetis repeated signals, and we hardly fired. I saw the Victory go into their line. I was not afraid until it was over; and then I was sick into the hammock nettings. The boatswain says everybody is.”` : ''}`,
   choices:[
@@ -945,16 +945,17 @@ There are seven debtors. One of them is the baker of Hatherley, who owed four po
 He walks home by the turnpike, and is the whole afternoon about it; for he stops at every gate, and looks into the field.`; }}
   ]});
 
+const luddHas = () => !!F('thresher') && !(vent('thresher') && vent('thresher').ended);
 ev({ id:'ludd', fixed:'1812-1', title:'A Letter Signed by General Ludd',
   text:() => `Wheat is at a hundred and twenty-six shillings, and nobody living has seen it dearer.
 
 There is a paper under the door of the estate office. It is a leaf torn out of a hymn book, with Hymn 40 upon one side of it; and the other side is written over in capitals.
 
-“SIR. ${F('thresher') ? 'YOU HAVE SET UP A THRASHING MACHINE IN THE GRATE BARN.' : 'YOU WAS SEEN AT MR HARTOPS LOOKING AT HIS THRASHING MACHINE AND HAVE SENT FOR THE SAME.'} IT DOES IN A WEEK WHAT 12 MEN DOES ALL WINTER WITH FLAILS. WE HAVE NO OTHER WINTER WORK. WE ARE NOT JACKOBINS WE ARE ONELY HUNGRY. WE WILL HAVE OUR BREAD OR WE WILL HAVE YOUR BARN. GENL LUDD.”
+“SIR. ${luddHas() ? 'YOU HAVE SET UP A THRASHING MACHINE IN THE GRATE BARN.' : 'YOU WAS SEEN AT MR HARTOPS LOOKING AT HIS THRASHING MACHINE AND HAVE SENT FOR THE SAME.'} IT DOES IN A WEEK WHAT 12 MEN DOES ALL WINTER WITH FLAILS. WE HAVE NO OTHER WINTER WORK. WE ARE NOT JACKOBINS WE ARE ONELY HUNGRY. WE WILL HAVE OUR BREAD OR WE WILL HAVE YOUR BARN. GENL LUDD.”
 
 You know the hand; for Jem Pryor makes his G backwards.`,
   choices:[
-    {t:() => F('thresher') ? 'Take the machine down.' : 'Cancel the order.', go:() => { const had = F('thresher'); if (F('thresher')) { fl('thresher', false); S.improve = Math.max(0, S.improve - 1); } add({goodwill:7, standing:-1}); reg('hartopp',-2,'Thinks you surrendered to a hymn book'); reg('pryor',2,'You gave up the threshing machine');
+    {t:() => luddHas() ? 'Take the machine down.' : 'Cancel the order.', go:() => { const had = luddHas(); if (had) { S.improve = Math.max(0, S.improve - 1); if (live('thresher')) stopVenture('thresher', 'Taken down'); } if (F('thresher')) fl('thresher', false); add({goodwill:7, standing:-1}); reg('hartopp',-2,'Thinks you surrendered to a hymn book'); reg('pryor',2,'You gave up the threshing machine');
       return `${had ? 'The machine is unbolted, and carted to Newbury to be sold.' : 'You write to the maker, and cancel the order.'}
 
 All that winter there are twelve flails going in the great barn, and you can hear them from the library.
@@ -962,13 +963,13 @@ All that winter there are twelve flails going in the great barn, and you can hea
 Hartopp rides over to tell you that you have put farming back thirty years; and he does not get down from his horse to say it.
 
 On Sunday the hymn book in the third pew has a leaf pasted back into it.`; }},
-    {t:'Keep the machine and set a guard on the barn.', note:'£60', go:() => { if (!F('thresher')) { fl('thresher'); S.improve++; } add({money:-60, goodwill:-10, standing:2}); reg('pryor',-2,'You set a guard over the machine'); later('rickFire', 2);
+    {t:'Keep the machine and set a guard on the barn.', note:'£60', go:() => { if (!luddHas()) { fl('thresher'); S.improve++; } add({money:-60, goodwill:-10, standing:2}); reg('pryor',-2,'You set a guard over the machine'); later('rickFire', 2);
       return `Mudge sits up in the great barn with two men from Wyvern, two blunderbusses and a dog, at sixty pounds for the winter.
 
 The machine threshes forty quarters in a day, and may be heard at the church.
 
 In the cottages twelve flails hang upon their nails; and at the corner by the Bell, from morning till dark, twelve men stand with their hands in their pockets, and watch the barn.`; }},
-    {t:'Keep the machine, and keep the twelve men on at winter wages.', note:'£180', go:() => { if (!F('thresher')) { fl('thresher'); S.improve++; } add({money:-180, goodwill:4}); reg('hartopp',1); reg('pryor',1);
+    {t:'Keep the machine, and keep the twelve men on at winter wages.', note:'£180', go:() => { if (!luddHas()) { fl('thresher'); S.improve++; } add({money:-180, goodwill:4}); reg('hartopp',1); reg('pryor',1);
       return `The machine threshes; and you keep the twelve men on at winter wages, at a cost of a hundred and eighty pounds.
 
 They hedge; they ditch; and they mend the Kintbury road, where there have been two ruts and a pond ever since your uncle was a boy.
@@ -1135,7 +1136,7 @@ His letter comes nine days after. “Two horses killed under me and a ball throu
     {t:() => `Ring the bells and broach a hogshead on ${ground()}.`, note:'£50', if:() => !(E() === 'army' && !F('edmundDead')), go:() => { add({money:-50, goodwill:5, standing:1});
       return `You have a hogshead rolled out upon ${ground()}, at fifty pounds for that and the ringers; and by dusk it is empty.
 
-Two old soldiers are carried round the green in kitchen chairs, of whom one left a leg at Alexandria, and the other at Talavera; and they dispute the whole way which was the worse place to leave it.
+Two old soldiers are carried round ${ground()} in kitchen chairs, of whom one left a leg at Alexandria, and the other at Talavera; and they dispute the whole way which was the worse place to leave it.
 
 As the war began before the greater part of these children were born, a boy asks his father what the soldiers will do tomorrow.`; }},
     {t:'Open a subscription for the widows.', note:'£100', if:() => !(E() === 'army' && !F('edmundDead')), go:() => { add({money:-100, standing:4, goodwill:2});

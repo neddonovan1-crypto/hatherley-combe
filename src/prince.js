@@ -132,7 +132,7 @@ His lordship does not sit. He has in one hand a list, in Lord Grey’s writing a
 
 “Six-and-twenty years I’ve dined with him, ${S.sur}. Sat up with him. Lent him money. It’s Grey and Grenville by Thursday, and I’ve the Buckhounds.”${F('prMet') ? `
 
-He looks you over. “You’ve dined with him yourself.”` : ''}${F('mp') ? `
+He looks you over. “You’ve ${F('prPlate') ? 'dined with him' : 'had him to breakfast'} yourself.”` : ''}${F('mp') ? `
 
 “And you’ve a vote. He’ll want every vote.”` : ''}${swans() ? `
 
@@ -209,7 +209,7 @@ The Lord Chamberlain’s office, which has the Wyvern news from somebody, writes
 
 /* ---------- 1812 or 1813: the bond ---------- */
 
-ev({ id:'prPurse', from:1812, to:1813, weight:25, at:'hall', who:() => null, cond:() => F('princeLoan') && !F('privyChamber') && (S.year > 1812 || S.season >= 2), title:'The Privy Purse',
+ev({ id:'prPurse', from:1812, to:1813, weight:25, at:'hall', who:() => null, cond:() => F('princeLoan') && S.flags.privyChamber === undefined && (S.year > 1812 || S.season >= 2), title:'The Privy Purse',
   text:() => { const y = prBondYear(), n = Math.max(1, S.year - y);
     return `${steward()} brings in a letter under the Carlton House seal; for which the post-boy has asked nothing, it being franked “J. McMahon”.
 
@@ -401,7 +401,7 @@ ${held('knight') || held('baronet') ? `As you are Sir ${S.name.split(' ')[0]} al
       return `The fees go up with the clerk, and the cross into the drawer of the book-room table, under the Christmas accounts.
 
 It does not stay there. Mrs Bunce, who dusts the drawer, has shown it by Twelfth Night to the cook, the dairymaid and the Wyvern carrier; and upon the Sunday old Dewey takes off his hat to you a second time in the churchyard, having been told that the squire is made a German.`; }},
-    {t:'Ask Colonel McMahon whether it is sent in place of the thousand pounds.', if:() => F('princeLoan'), go:() => { fl('guelph', 'kept'); add({standing:1});
+    {t:'Ask Colonel McMahon whether it is sent in place of the thousand pounds.', if:() => F('princeLoan') && F('prList'), go:() => { fl('guelph', 'kept'); add({standing:1});
       return `Colonel McMahon answers within the week, upon a whole sheet.
 
 “The Privy Purse of His Royal Highness, and the Chancery of His Majesty’s German dominions, are distinct establishments, and neither is answerable for the engagements of the other. Your bond remains upon the List. I am to add that the cross is of gold.”

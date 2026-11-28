@@ -37,7 +37,7 @@ A hundred and ninety pounds is the price, with the lamps, and without the hammer
 
 It is to be eight weeks. The foreman writes the day in a book, and is observed to write it in pencil.` },
   portraits:{ title:'Fifty Inches by Forty',
-    text:() => `Mr Beechey paints in Harley Street, in a room with one window and that to the north, and he paints standing. You sit five mornings in the brown coat, with your hand upon a book which is not yours; Henrietta sits five afternoons beside a harp, which is Mr Beechey’s, and which has been played upon in that room, he says, by nobody since he took it with the lease.
+    text:() => `Mr Beechey paints in Harley Street, in a room with one window and that to the north, and he paints standing. You sit five mornings in the brown coat, with your hand upon a book which is not yours; ${hh('Henrietta sits five afternoons beside a harp', 'Henrietta is taken from a miniature sent up from Bath, and is set beside a harp')}, which is Mr Beechey’s, and which has been played upon in that room, he says, by nobody since he took it with the lease.
 
 He does not talk of likeness. He talks of the Queen, whom he has painted, and of the Princesses, whom he has painted oftener; and upon the fifth morning he steps back, shuts one eye, and asks whether you keep a dog.
 
@@ -84,7 +84,8 @@ function townPaperPlain(id, cost){ const p = TOWN_PAPERS[id]; if (!p) return; co
 const beginSocietyTown = beginSociety;
 beginSociety = function(id){ const ok = beginSocietyTown(id); if (ok && TOWN_PAPERS[id]) townPaper(id, SOCIETY[id].cost); return ok; };
 const takeCreditTown = takeCredit;
-takeCredit = function(id){ const ok = takeCreditTown(id); if (ok && TOWN_PAPERS[id]) townPaper(id, id === 'redeem' ? 800 : id === 'repay' ? 500 : 0); return ok; };
+let REPAID = 500; /* what the last draft upon the mortgage came to: five hundred, or whatever less was left owing */
+takeCredit = function(id){ const owed = S.mortgage, ok = takeCreditTown(id); if (ok && id === 'repay') REPAID = owed - S.mortgage; if (ok && TOWN_PAPERS[id]) townPaper(id, id === 'redeem' ? 800 : id === 'repay' ? REPAID : 0); return ok; };
 
 /* ---------- the county, the house, the bank and the land ---------- */
 /* Whatever else the purse is opened for holds up a paper likewise. Where the game had words for the thing already (the household raised or reduced,
@@ -105,13 +106,14 @@ Tarrant boils the first copper of oatmeal that night, with a horse in it which h
 
 They are taken out upon the Thursday. A hare is found in Mr Hartopp’s turnips at ten; she runs a ring of two miles by the Down, and across forty acres of Mr Hartopp’s young wheat; and she is killed at twenty minutes past eleven in Mr Hartopp’s rick-yard, with Mr Hartopp looking on from the gate.` },
   mortgage:{ title:'Five Hundred upon the Land',
-    text:() => `Mr Spurling has a client at Reading, a maltster’s widow, with five hundred pounds which she will not trust to the Funds; and she is willing to lay it out upon land at five per cent., provided that the land be within a ride of her own door.
+    text:() => { const owing = S.mortgage > 500; /* the deeds lie at Wyvern already while anything is owing upon them */
+      return `Mr Spurling has a client at Reading, a maltster’s widow, with five hundred pounds which she will not trust to the Funds; and she is willing to lay it out upon land at five per cent., provided that the land be within a ride of her own door.
 
-The deeds are fetched from the muniment chest in the steward’s room, forty-one skins of them, the eldest in Latin, and are carried over to Wyvern in a clothes-basket. Mr Spurling reads the abstract aloud; you sign in two places, and put your finger upon two wafers; and the widow’s money is paid across his table in notes of Tidmarsh’s bank.
+${owing ? 'The deeds lie at Wyvern already, forty-one skins of them, the eldest in Latin, in a tin box with your name upon the lid.' : 'The deeds are fetched from the muniment chest in the steward’s room, forty-one skins of them, the eldest in Latin, and are carried over to Wyvern in a clothes-basket.'} Mr Spurling reads the abstract aloud; you sign in two places, and put your finger upon two wafers; and the widow’s money is paid across his table in notes of Tidmarsh’s bank.
 
-The basket comes home empty. The deeds are to lie at Wyvern, in a tin box with your name upon the lid, until she is paid.` },
+${owing ? 'The tin box is locked again, and put back upon its shelf. The deeds are to lie in it until she is paid.' : 'The basket comes home empty. The deeds are to lie at Wyvern, in a tin box with your name upon the lid, until she is paid.'}`; } },
   repay:{ title:'Written upon the Deed',
-    text:() => `You ride into Wyvern with a draft upon Tidmarsh’s for five hundred pounds, and are shown up to Mr Spurling, who has the mortgage deed out upon the table before you are well seated, having heard of the draft, it would appear, from Mr Tidmarsh.
+    text:() => `You ride into Wyvern with a draft upon Tidmarsh’s for ${pounds(REPAID)}, and are shown up to Mr Spurling, who has the mortgage deed out upon the table before you are well seated, having heard of the draft, it would appear, from Mr Tidmarsh.
 
 He turns the skin over, and writes upon the back of it, under three such entries in his father’s hand which concern your uncle, that so much of the principal within mentioned was this day received. The clerk witnesses it. Mr Spurling sands it, and lets you read it; and he observes, as he folds the skin, that it is a species of writing in which he has had very little practice.${S.mortgage ? '' : `
 
@@ -157,7 +159,7 @@ evictTenant = function(id, quiet){ const f = farm(id), name = f && f.name, paid 
 const buyFarmPlain = buyFarm;
 buyFarm = function(id){ const x = farmsForSale().find(r => r.id === id), ok = buyFarmPlain(id); if (ok && x) holdUp(TOWN_PAPERS.buyfarm.title, bankSay(TOWN_PAPERS.buyfarm.text({f:farm(id), price:x.price, borrowed:x.borrowed})), spendCut('buyfarm', 'wyvern'), x.purse); return ok; };
 const sellFarmPlain = sellFarm;
-sellFarm = function(id){ const f0 = farm(id), st = f0 && sellState(id), x = f0 && {f:Object.assign({}, f0), price:st.sellPrice, tenant:!f0.void && !!f0.tenant, edmund:!f0.own && !F('edmundDead'), n:S.soldN || 0}, ok = sellFarmPlain(id);
+sellFarm = function(id){ const f0 = farm(id), st = f0 && sellState(id), x = f0 && {f:Object.assign({}, f0), price:st.sellPrice, tenant:!f0.void && !!f0.tenant, edmund:!f0.own && !F('edmundDead') && ['navy', 'army', 'prisoner'].indexOf(edmundAt()) < 0, n:S.soldN || 0}, ok = sellFarmPlain(id);
   if (ok && x) { S.soldN = x.n + 1; holdUp(TOWN_PAPERS.sellfarm.title, bankSay(TOWN_PAPERS.sellfarm.text(x)), spendCut('sellfarm', 'wyvern'), 0); } return ok; };
 /* a lot sold or given up: what was said of it */
 const endSocietyPlain = endSociety, endVenturePlain = endVenture;

@@ -132,8 +132,8 @@ after('incomeTax', () => swans() ? `Upon the third page, under “Offices, Pensi
 /* ================= His father was in sugar ================= */
 
 after('abolition', () => T('trade') ? `Mrs Thorne has not asked you to sign. She has turned the roll about, so that the blank column lies under your hand; and she is looking past your shoulder at the wall, where between the barometer and the door there hangs in a black frame the Prudent Hannah, of Bristol, two hundred tons, painted for your father in 1771 with every sail set.` : '');
-also('abolition', {t:'Sign it, and write beneath your name what the nine ships carried.', if:() => T('trade'), go:() => { fl('signedPetition'); add({standing:-1, goodwill:4}); reg('thorne',3,'You signed, and wrote your father’s ships beneath your name'); reg('pinch',-4,'You signed against the trade with him in the room');
-  return `You sign; and beneath your name, in the room left for the next man, you write: “Son of the late Mr ${S.sur}, of the Welsh Back, Bristol, who had shares in nine ships in that trade; and who, by the ledgers now in this house, carried in them from Bonny and Old Calabar to Jamaica, between the years 1759 and 1788, three thousand one hundred and sixty Africans, of whom four hundred and twelve died upon the passage.”
+also('abolition', {t:'Sign it, and write beneath your name what the nine ships carried.', if:() => T('trade') && !F('ledgersBurnt') && !(S.seen.tTradeLedgers !== undefined && !F('ledgersSent')), go:() => { fl('signedPetition'); add({standing:-1, goodwill:4}); reg('thorne',3,'You signed, and wrote your father’s ships beneath your name'); reg('pinch',-4,'You signed against the trade with him in the room');
+  return `You sign; and beneath your name, in the room left for the next man, you write: “Son of the late Mr ${S.sur}, of the Welsh Back, Bristol, who had shares in nine ships in that trade; and who, by ${F('ledgersSent') && !F('ledgersCopied') ? 'his own ledgers' : 'the ledgers now in this house'}, carried in them from Bonny and Old Calabar to Jamaica, between the years 1759 and 1788, three thousand one hundred and sixty Africans, of whom four hundred and twelve died upon the passage.”
 
 Mrs Thorne reads it through with her finger. She does not thank you. She rolls the paper up from that end, so that your column goes in first, and lays the eggs back upon it one at a time.
 
@@ -175,8 +175,8 @@ after('edmundFuture', () => T('oxford') ? `Neither Oriel nor the Provost is name
 
 /* ================= Rides straight to hounds ================= */
 
-after('hunt', () => T('hunt') ? `You were one of the forty. Parson took her first gate flying, and the second, as you now learn, with his knees; and there is a piece of the top bar in your own stable, where the groom has it upon a nail.` : '');
-also('hunt', {t:'Pay for the gates, which were yours, and carry the rest to the Master.', note:'£3 10s.', if:() => T('hunt'), go:() => { add({money:-4, standing:-1, goodwill:4}); reg('thorne',3,'You paid for the gates you broke, and made the Hunt pay for her wheat');
+after('hunt', () => T('hunt') && held('hunters') ? `You were one of the forty. Parson took her first gate flying, and the second, as you now learn, with his knees; and there is a piece of the top bar in your own stable, where the groom has it upon a nail.` : '');
+also('hunt', {t:'Pay for the gates, which were yours, and carry the rest to the Master.', note:'£3 10s.', if:() => T('hunt') && held('hunters'), go:() => { add({money:-4, standing:-1, goodwill:4}); reg('thorne',3,'You paid for the gates you broke, and made the Hunt pay for her wheat');
   return `Three pounds ten go down to Long Barrow the same afternoon, with a line to say whose horse it was; and on Thursday, at the meet, you ride up to the Master with the remainder of her bill in your glove.
 
 “Wheat and mangolds, thirteen pounds fourteen. I have paid for my own timber.”
@@ -222,7 +222,7 @@ The answer comes back upon the fourth night, chalked on the cart-shed door: a fi
 Mrs Bunce is told that it came from Reading. She has the casks got down to the cellar herself, and puts the key in her pocket; and the Chairman of Quarter Sessions, dining with you in the autumn, asks what you gave for it, and writes down the answer.`; }});
 
 also('vaneDines', {t:'Send for three more bottles, and hear about the aunt.', if:() => T('bottle'), go:() => { fl('vaneDone'); add({family:2}); reg('vane',-2,'You drank the truth about his aunt out of him'); reg('kitty',1);
-  return `Three bottles of the ’75 come up, and you take them glass for glass.
+  return `Three bottles of ${!held('cellar') ? 'port' : F('port75') || (S.seen.tBottle !== undefined && !F('abstemious')) ? 'the ’90' : 'the ’75'} come up, and you take them glass for glass.
 
 At the first the aunt has four thousand pounds in the funds. At the second she has a house at Kettering and no will. Towards the end of the third it appears, from a statement which the Captain addresses chiefly to the snuffers, that she is his mother’s cousin, that she keeps a shop for tapes and buttons, and that she turned him out of it at Lady Day for a matter of nine pounds.
 
@@ -313,8 +313,8 @@ They are back in seven weeks, with eleven trunks to the four they took. There is
 
 The letter of credit comes home at Michaelmas, in Mr Tidmarsh’s pass-book, upon a single line; and the sum upon that line is two hundred pounds exactly.`; }});
 
-after('ballot', () => T('brother') ? `The officer sent over by the regiment to receive the nine is Captain Frederick Venn, your wife’s brother; who, having heard the seventh name read out, looks across the vestry at you, and then at his boots, he being forty pounds in your books since last spring.` : '');
-also('ballot', {t:'Call in Frederick’s forty pounds: he shall find the substitute.', if:() => T('brother'), go:() => { add({goodwill:3, family:1});
+after('ballot', () => T('brother') && !F('fredAbroad') ? `The officer sent over by the regiment to receive the nine is Captain Frederick Venn, your wife’s brother; who, having heard the seventh name read out, looks across the vestry at you, and then at his boots, he being forty pounds in your books since last spring.` : '');
+also('ballot', {t:'Call in Frederick’s forty pounds: he shall find the substitute.', if:() => T('brother') && !F('fredAbroad'), go:() => { add({goodwill:3, family:1});
   return `You take Frederick by the sleeve into the vestry porch, and remind him of a sum.
 
 He has not got forty pounds. He has, however, a recruiting serjeant, a drum, and the acquaintance of every idle man between Wyvern and Reading; and by Friday there is produced at the George one Ezekiel Marlow, of no parish that he can name, who is willing to serve five years in the room of William Tanner for a new hat and what is owing at the Bell.
@@ -343,7 +343,7 @@ after('oakes', () => T('mother') ? `The door has not been shut. Mrs Venn is in t
 /* ================= New papers, one past or one trait apiece ================= */
 
 /* The post-captain: the prize agents render their account. Two-eighths to the captain; two among the people. */
-ev({ id:'tCaptainAccount', from:1796, to:1804, weight:5, cond:() => T('captain'), title:'The Dryad’s Last Account',
+ev({ id:'tCaptainAccount', from:1796, to:1804, weight:5, cond:() => T('captain') && !F('captainPeace') && S.seen.captainHalfPay === undefined && S.seen.captainSafe === undefined, title:'The Dryad’s Last Account',
   text:() => `There is a packet from Cooke and Weddell, of Craven Street, the postage of which is two shillings and fourpence; and it contains, upon nine sheets, their final account as agents for the French brig Deux Amis, taken by the Dryad off Ushant in the year ’93.
 
 The brig and her indigo were condemned at four thousand one hundred pounds. From this the agents have taken their five per cent, the Proctor’s bill, the Marshal’s bill, wharfage, lighterage, a survey, a second survey, and “sundries, as per voucher”, of which there is no voucher; and what is left to divide among the ship’s company is nine hundred and forty.
@@ -515,13 +515,13 @@ In the margin, against the difference, he has written “Flux.”`,
 In the spring there is printed in London an abstract of evidence, price one shilling, in which the voyages of nine Bristol ships are set out in a table, with the shipped, the landed, and the dead; and at the foot of the table, in italic, “From the books of a principal owner, communicated by his son.”
 
 It is read in Wyvern. It is read at the Castle, where Lord Cullerne observes that a man might at least keep his father’s counting-house out of the newspapers; and it is read at the chapel, by Mrs Thorne, aloud, with the name supplied.`; }},
-    {t:'Burn them in the stable yard.', go:() => { add({standing:1, goodwill:-2, family:-2});
+    {t:'Burn them in the stable yard.', go:() => { fl('ledgersBurnt'); add({standing:1, goodwill:-2, family:-2});
       return `It takes the better part of a day, there being ninety-one volumes, and vellum slow to catch.
 
 The groom feeds the fire with a hay-fork. Towards four o’clock the year ’64 goes on, and opens in the heat at a page of names; and you see, before it blackens, that they are the names not of the cargo but of the seamen, with a cross against seventeen.
 
 You write to Mr Yeo that the books are not in existence. He replies that he is sorry for it; and that it is the answer he has had from eleven houses.`; }},
-    {t:'Copy out the figures yourself, and send them without the name.', go:() => { fl('ledgersSent'); add({goodwill:2, family:-1});
+    {t:'Copy out the figures yourself, and send them without the name.', go:() => { fl('ledgersSent'); fl('ledgersCopied'); add({goodwill:2, family:-1});
       return `You are five weeks at it, in the muniment room, with a fire.
 
 You copy every voyage of the nine ships into a ruled book: the ship, the year, the number shipped, the number landed, the seamen out and home. The price your father got stands in the next column, and you leave it where it is. By the third week you have found that you can tell, before you turn the page, what a calm in the Bight will have done to the figures; and by the fifth, that he could.
@@ -560,7 +560,7 @@ At Michaelmas a second letter comes, from the Bursar, to the same effect as the 
   ]});
 
 /* Rides straight to hounds: the farmer has kept a book. */
-ev({ id:'tHuntBook', from:1796, to:1810, weight:5, cond:() => T('hunt'), title:'Mr Buckeridge’s Notebook',
+ev({ id:'tHuntBook', from:1796, to:1810, weight:5, cond:() => T('hunt') && held('hunters') && (f => !f || (!f.void && f.tenant === 'Mr Buckeridge'))(farm('coldharbour')), title:'Mr Buckeridge’s Notebook',
   text:() => `Mr Buckeridge of Coldharbour has ridden over upon a cart-horse, and will not get down.
 
 He has a notebook, bound in calf, with a clasp. It goes back to the year ’89, and you are in it eleven times: the day, the field, the crop, and the damage, to the nearest shilling; from “Nov. 9. Home Close, young wheat, Mr ${S.sur} and two others, 14s.” to the Kennet meadows last month, where Parson, coming out of the river, went through a fold of ewes.
@@ -599,15 +599,16 @@ Mr Buckeridge shuts the clasp.
 He turns the cart-horse round in two movements, and goes down the avenue at a walk. In November the Craven finds every gate at Coldharbour chained and stapled, from the turnpike to the brook; and the Master, having been forty minutes getting round, rides up to the Hall to ask what you said to the man.`; }}
   ]});
 
-/* Her uncle is Dean of Wells: his three weeks in August. */
+/* Her uncle is Dean of Wells: his three weeks in August. deanP(): the incumbent by name once Dr Gall is dead, or '' where the living was sold and the curate still serves. */
+const deanP = () => F('oakesVicar') ? 'Mr Oakes' : F('edmundVicar') && !F('edmundDead') ? 'Edmund' : F('spragg') ? 'Mr Spragg' : F('prew') ? 'Mr Prew' : '';
 ev({ id:'tDean', from:1796, to:1810, weight:6, cond:() => T('dean') && S.season === 1, title:'The Dean Has a Sermon by Him',
-  text:() => `The Dean of Wells is at Hatherley for his three weeks. He came on Monday in his own chariot, with a valet, a pointer, and four dozen of sherry in a hamper, your wine having disagreed with him in the year ’91; and on Tuesday, as upon the second day of every visit, ${F('gallDead') ? 'the curate' : 'Dr Gall'} called, in clean bands.
+  text:() => `The Dean of Wells is at Hatherley for his three weeks. He came on Monday in his own chariot, with a valet, a pointer, and four dozen of sherry in a hamper, your wine having disagreed with him in the year ’91; and on Tuesday, as upon the second day of every visit, ${F('gallDead') ? deanP() || 'the curate' : 'Dr Gall'} called, in clean bands.
 
 At breakfast upon the Wednesday the Dean puts down his egg-spoon.
 
-“I shall preach on Sunday, ${S.sur}. I have a sermon by me upon the duties of the landed interest, which I gave before the Corporation of Bath, and which ran to an hour and ten minutes. ${F('gallDead') ? 'Your young man' : 'Gall'} will be glad of the rest.”
+“I shall preach on Sunday, ${S.sur}. I have a sermon by me upon the duties of the landed interest, which I gave before the Corporation of Bath, and which ran to an hour and ten minutes. ${F('gallDead') ? (deanP() === 'Edmund' ? 'Edmund' : deanP() === 'Mr Prew' ? 'Prew' : 'Your young man') : 'Gall'} will be glad of the rest.”
 
-${F('gallDead') ? 'The curate, who has had his own sermon written since Thursday week, has said that he will be honoured.' : 'Dr Gall has not been asked. He has had his own sermon written since Thursday week; it is upon Naboth’s vineyard, and it is understood in the parish at whom it is pointed.'}
+${F('gallDead') ? (deanP() || 'The curate') + ', who has had his own sermon written since Thursday week, has said that he will be honoured.' : 'Dr Gall has not been asked. He has had his own sermon written since Thursday week; it is upon Naboth’s vineyard, and it is understood in the parish at whom it is pointed.'}
 
 Henrietta is looking at you over the urn.`,
   choices:[
@@ -616,13 +617,13 @@ Henrietta is looking at you over the urn.`,
 
 The landed interest is represented in the Hall pew, and hears its duties with attention. The labouring interest, in the gallery, hears them until the half-hour; after which there is a movement of hobnails upon the stair, and by the end the gallery has in it the clerk’s wife and a dog.
 
-${F('gallDead') ? 'The curate reads the prayers very fast; and his own sermon, which was upon patience, is given the Sunday after.' : 'Dr Gall reads the prayers. His Naboth is put by until the Sunday after the Dean has gone, when it is found to have grown by two heads, and to be pointed at the Hall.'}`; }},
+${F('gallDead') ? (deanP() || 'The curate') + ' reads the prayers very fast; and his own sermon, which was upon patience, is given the Sunday after.' : 'Dr Gall reads the prayers. His Naboth is put by until the Sunday after the Dean has gone, when it is found to have grown by two heads, and to be pointed at the Hall.'}`; }},
     {t:'Tell the Dean that the pulpit is the incumbent’s, and that you never interfere.', go:() => { add({family:-2, goodwill:1}); reg('henrietta',-1,'You refused her uncle the pulpit'); if (!F('gallDead')) reg('gall',2,'You kept the Dean out of his pulpit');
-      return `“The pulpit is ${F('gallDead') ? 'the curate’s' : 'Dr Gall’s'}, Mr Dean. I never interfere.”
+      return `“The pulpit is ${F('gallDead') ? (deanP() || 'the curate') + '’s' : 'Dr Gall’s'}, Mr Dean. I never interfere.”
 
-The Dean finishes his egg in silence. He hears ${F('gallDead') ? 'the curate' : 'Naboth’s vineyard'} from the Hall pew on Sunday, with his eyes shut and his watch open upon the ledge; and at dinner he gives it as his opinion that the preacher has a good voice, and should be advised to trust to it less.
+The Dean finishes his egg in silence. He hears ${F('gallDead') ? deanP() || 'the curate' : 'Naboth’s vineyard'} from the Hall pew on Sunday, with his eyes shut and his watch open upon the ledge; and at dinner he gives it as his opinion that the preacher has a good voice, and should be advised to trust to it less.
 
-${F('gallDead') ? 'The curate sends up a brace of trout on the Monday, with his duty.' : 'Dr Gall, to whom the breakfast has been reported by way of the two kitchens, sends up a brace of trout on the Monday; and nothing has come to the Hall from the vicarage before, since the tithe audit.'}
+${F('gallDead') ? (deanP() || 'The curate') + ' sends up a brace of trout on the Monday, with his duty.' : 'Dr Gall, to whom the breakfast has been reported by way of the two kitchens, sends up a brace of trout on the Monday; and nothing has come to the Hall from the vicarage before, since the tithe audit.'}
 
 Henrietta’s uncle leaves upon the Thursday, a week before his time, and takes the remainder of the sherry.`; }},
     {t:'Propose that he preach at Wyvern, where there is a larger church.', go:() => { add({standing:3, family:1}); if (!F('gallDead')) reg('gall',1);
@@ -670,7 +671,7 @@ You are found in the pantry of a Sunday night, as a rule, with the cold sirloin 
   ]});
 
 /* Three bottles a day: the bin runs down. F('abstemious') stops the wine merchant's line in the account. */
-ev({ id:'tBottle', from:1797, to:1806, weight:5, cond:() => T('bottle'), who:() => null, title:'Nine Dozen of the ’75',
+ev({ id:'tBottle', from:1797, to:1806, weight:5, cond:() => T('bottle') && held('cellar'), who:() => null, title:'Nine Dozen of the ’75',
   text:() => `The cellar-book has come up with the breakfast, which it never does; and somebody has laid a spill in it for a marker.
 
 Your uncle laid down forty dozen of the port of ’75. The book, which is in three hands, shows that he drank eleven dozen of it in twenty years; and that there have been drunk since he died, in a single hand, and that your own, twenty dozen more. There remain in the bin, by a count taken yesterday and initialled, one hundred and eight bottles.
@@ -679,7 +680,7 @@ Under the count is pinned a letter from Mr Dolby, wine-merchant, of Reading. He 
 
 At three bottles a day, it is six-and-thirty days.`,
   choices:[
-    {t:'Sell Lord Cullerne the nine dozen, and drink Dolby’s.', note:'+36 guineas', go:() => { add({money:38, standing:-1}); reg('cullerne',1,'Has the last nine dozen of your uncle’s ’75');
+    {t:'Sell Lord Cullerne the nine dozen, and drink Dolby’s.', note:'+36 guineas', go:() => { fl('port75', 'sold'); add({money:38, standing:-1}); reg('cullerne',1,'Has the last nine dozen of your uncle’s ’75');
       return `The nine dozen go over to the Castle in the spring cart, bedded in bran, at four guineas; and Mr Dolby’s ’90 comes into the bin in their room.
 
 It is a sound wine. You say so upon the first night, and upon the second; and upon the third you hold the glass to the candle for some time, and say nothing whatever.
@@ -691,7 +692,7 @@ In November you dine at the Castle. The port comes round after the cheese; and L
 The first week is long. Upon the Tuesday you are in the cellar at eleven at night with a candle, looking at the bin through the grating, Mrs Bunce having the key; and upon the Thursday you read a whole number of the Annals of Agriculture, and can afterwards say what was in it.
 
 By the quarter’s end you have learnt the names of two of the housemaids. Henrietta, who has for some years gone up at nine, is found to be still in the drawing-room at ten; and the bin, at one bottle a week, stands good for two years.`; }},
-    {t:'Order ten dozen of Dolby’s, and say nothing to anybody.', note:'£21', go:() => { add({money:-21, family:-2});
+    {t:'Order ten dozen of Dolby’s, and say nothing to anybody.', note:'£21', go:() => { fl('port75', 'drunk'); add({money:-21, family:-2});
       return `Ten dozen of the ’90 come from Reading under a tilt, and are got down by candle-light.
 
 You go on as before, and the ’75 goes on with you. The last bottle of it is drawn upon a wet Thursday in the sixth week, with nobody by; you drink it to your uncle, standing, and you find when you have done that you cannot recollect whether it was better than the others.
@@ -721,7 +722,7 @@ You tell him that there is not a farm upon the Kennet without its acre. He has t
 
 after('oakes', () => T('oxford') ? `Of the two men in the room, it is the one with forty pounds a year who is a Master of Arts; and Mr Oakes, though he has had your history from Dr Gall at every tithe dinner, has never in your hearing said the word Oriel.` : '');
 
-after('vaneBall', () => T('lovematch') ? `Henrietta’s own mother, at the Newbury assembly in the year ’73, did not lay down her fan until the fourth dance; and you observe that Henrietta, to whom the same recollection has come at the same moment, has taken hers up again.` : T('brother') ? `Captain Vane is known in the family already. Frederick, writing in the spring from Northampton, called him the best fellow in the service; and it was to settle with the best fellow in the service that eleven of the forty pounds were wanted.` : '');
+after('vaneBall', () => T('lovematch') ? `Henrietta’s own mother, at the Newbury assembly in the year ’73, did not lay down her fan until the fourth dance; and you observe that Henrietta, to whom the same recollection has come at the same moment, has taken hers up again.` : T('brother') && !F('fredAbroad') ? `Captain Vane is known in the family already. Frederick, writing in the spring from Northampton, called him the best fellow in the service; and it was to settle with the best fellow in the service that eleven of the forty pounds were wanted.` : '');
 
 also('paris', {t:'Go with her yourself.', note:'£300', if:() => T('lovematch') && !F('henriettaAway'), go:() => { fl('paris'); add({money:-300, family:8}); reg('henrietta',2,'You took her to Paris yourself, and danced with her at Tivoli');
   return `Selina is told that she is not wanted; and you cross from Dover with Henrietta in the packet, eleven hours, in a gale, neither of you being well enough to take any notice of the other.
@@ -756,7 +757,7 @@ You write him a draft for two hundred pounds upon Tidmarsh, which he folds small
 
 after('chinese', () => T('taste') ? `The drawings were not sent upon chance. They are directed to Henrietta by name; and the man in Bond Street, in his covering letter, has the honour to thank her for her favour of the 3rd.` : '');
 
-after('incomeTax', () => T('jointure') && !F('jointureOut') ? `The hundred and twenty pounds that go each year to Cheltenham may be set down upon the fourth page as a charge; and the Act allows you to keep back twelve of them from your aunt for Mr Pitt, provided that you are the person to tell her so.` : '');
+after('incomeTax', () => T('jointure') && !F('jointureOut') && !F('jointureSold') ? `The hundred and twenty pounds that go each year to Cheltenham may be set down upon the fourth page as a charge; and the Act allows you to keep back twelve of them from your aunt for Mr Pitt, provided that you are the person to tell her so.` : '');
 
 after('bank', () => T('legacy') ? `Miss Venables’s twelve hundred pounds went up those steps not two years ago, in Bath notes, in your own hand; and you were given a glass of sherry in the back parlour while they were counted.` : '');
 after('royalBond', () => T('debts') ? `You have received such a gentleman once already. He came to your uncle’s funeral for seven hundred pounds, and stood through the service; and he also carried his paper in his hat.` : '');
@@ -886,7 +887,7 @@ She answers by return.
 `;
       if (chance(T('silver') ? 0.65 : 0.4)) { fl('jointureOut'); add({money:-800});
         return head + `“My dear Nephew, The Major says that I am robbed. I say that it is in the family. Send the eight hundred. L. ${S.sur}.”`; }
-      add({standing:-1});
+      fl('jointureSold'); add({standing:-1});
       return head + `“My dear Nephew, The Major’s friend gave eleven hundred this morning, in notes. You will in future pay your hundred and twenty pounds to Mr Blizard, of Throgmorton Street, who desires me to say that he likes it upon the day. L. Hogan.”
 
 Mr Blizard writes upon the twenty-sixth of March, the half-year being then one day behind.`; }},
@@ -975,9 +976,9 @@ ev({ id:'tPlayLuck', from:1797, to:1809, weight:5, cond:() => T('play') && S.sea
 
 Upon the dressing-table, under your watch, there lies a half-sheet which you do not at first recollect. “I promise to pay Mr ${S.sur} or Bearer Four Hundred Pounds. H. Tamworth.” There was hazard in the back parlour after supper; you held the box from eleven until near two, and threw in nine mains together; and young Harry Tamworth, who is not of age, and who had lost his ready money by midnight, went on upon paper.
 
-It is the first night since the year ’83 upon which you have risen a winner.
+${F('playWon') ? '' : `It is the first night since the year ’83 upon which you have risen a winner.
 
-The boy is in the yard already, walking a horse up and down that nobody has asked him to walk.`,
+`}The boy is in the yard already, walking a horse up and down that nobody has asked him to walk.`,
   choices:[
     {t:'Carry the note to his father.', note:'+£400', go:() => { add({money:400, standing:-3});
       return `Mr Tamworth receives you in his book-room, and reads the half-sheet standing.
@@ -1005,7 +1006,7 @@ The county has the story from the waiter. It is told with the boy’s age in it.
 
 He looks at the dice for some time, as though there might be more to come. Then he takes up his own note from the dressing-table, tears it across, and puts the pieces into his waistcoat pocket.
 
-You ride home with what you set out with, to a shilling. It has not happened since 1783; and upon your mentioning it at dinner, as a thing that may interest her, Henrietta asks to see the shilling.`; }}
+You ride home with what you set out with, to a shilling${F('playWon') ? '' : '. It has not happened since 1783'}; and upon your mentioning it at dinner, as a thing that may interest her, Henrietta asks to see the shilling.`; }}
   ]});
 
 /* ---- A love match ---- */
