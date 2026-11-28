@@ -21,7 +21,7 @@ const LATE = {
   vaccine:{ work:true, when:() => S.year >= 1803,
     news:() => `The small-pox is at Newbury. The surgeon there has cow-pox matter of Dr Jenner’s own stock, and will come out to any parish that sends for him.` },
   lodge:{ work:true, when:() => S.year >= 1806,
-    news:() => `Lord Cullerne has built a lodge at his east gate, in the Gothic taste, and put a man into it to open; the Hall drive being shut, as it was in your uncle’s time, by a hurdle.` },
+    news:() => `Lord Cullerne has built a lodge at his east gate, in the Gothic taste, and put a man into it to open; the Hall having but the one lodge, upon the village side, and its drive to the London road being shut, as it was in your uncle’s time, by a hurdle.` },
   park:{ work:true, when:() => S.year >= 1803,
     news:() => `Mr Repton has been a week at Cullerne Castle with his theodolite, at five guineas a day; and he lets it be known in Wyvern that he has two days disengaged before he goes into Wiltshire.` },
   wing:{ work:true, when:() => S.year >= 1805,
@@ -43,7 +43,7 @@ function lateTick(){ if (S.dead || S.phase === 'end') return; S.newLots = S.newL
 /* ---------- three works ---------- */
 PROJECTS.vaccine = { fx:['+4 Goodwill'], effects:`Goodwill rises, and settles two higher.`, name:'Have the parish vaccinated for the cow-pox',
   line:'A surgeon scratches the arm with a lancet dipped in matter from the cow-pox. Dr Jenner has shown that a person so treated does not take the small-pox.',
-  seasons:1, cost:() => 40, if:() => lotOpen('vaccine'),
+  seasons:1, cost:() => 40, if:() => lotOpen('vaccine') && !F('vaccinated'),
   blurb:`A shilling an arm, for every child in the parish and as many grown persons as will come.`, gain:'Goodwill',
   done:() => { fl('vaccine'); add({goodwill:4});
     return `The surgeon from Newbury sets up in the vestry, with the cow-pox matter dried upon ivory points in a tin box; and between ten and four he does a hundred and thirty-one children, and nine grown persons, at a shilling an arm.
@@ -52,9 +52,9 @@ Old Dewey, who had the small-pox in ’61 and carries the marks of it, stands in
 
 At Michaelmas the small-pox is at Kintbury and at Inkpen, where it buries eleven; and it does not come up the lane.`; }};
 PROJECTS.lodge = { fx:['+4 Standing'], effects:`Standing rises, and settles two higher.`, name:'Build a lodge and iron gates on the London road',
-  line:'A keeper’s lodge of flint and brick where the drive meets the road. The gates are cast at Reading and hung between stone piers.',
+  line:'A second lodge, of flint and brick, where the drive meets the London road. The gates are cast at Reading and hung between stone piers.',
   seasons:2, cost:() => 280, if:() => lotOpen('lodge'),
-  blurb:`The drive is shut at present by a hurdle, which callers lift for themselves.`, gain:'Standing',
+  blurb:`The drive is shut at that end by a hurdle, which callers lift for themselves; and the old lodge is at the village gate.`, gain:'Standing',
   done:() => { fl('lodge'); add({standing:4});
     return `The lodge stands finished where the drive meets the London road, eight-sided, of flint with brick at the corners, and one chimney rising out of the middle of the roof; and the gates, which came from the Reading foundry upon two wagons, are hung between stone piers, with your crest in iron at the top of each.
 

@@ -71,7 +71,7 @@ It comes down in June with the rest. Parker is hanged at the yardarm of the Sand
 
 after('trafalgar', () => !T('captain') ? '' : crewAboard() ? `Tarbuck has had it from the guard’s own mouth, and has walked the four miles home without his hat. He stands in the library door and gives you the ships by their rates, with the name of every captain among them under whom he ever pulled an oar; and having come to the Victory, he stops, and asks leave to half-mast the flag upon the leads.` : `You have the Navy List open before the ringers have settled which they mean; and by the time the one bell is tolling again, you have found in Lord Nelson’s line four captains who were midshipmen with you, and put a pencil mark against each.`);
 also('trafalgar', {t:'Fire minute guns from the leads, and serve out grog to the parish.', note:'£30', if:() => T('captain'), go:() => { add({money:-30, goodwill:5, standing:2, family:-2});
-  return `There are two brass swivels upon the leads, which came ashore in the Dryad’s launch; and from four o’clock until dark one or the other is fired at every minute by the church clock, you serving the first, and old Pascoe, upon a kitchen chair, the second.
+  return `There are two brass swivels upon the leads, which came ashore in the Dryad’s launch; and from four o’clock until dark one or the other is fired at every minute by ${F('clock') ? 'the church clock' : 'your uncle’s repeater'}, you serving the first, and old Pascoe, upon a kitchen chair, the second.
 
 On ${ground()} a puncheon of rum is mixed at three waters in the horse-trough, which has been scrubbed for the purpose; and every man in Hatherley, having given his name and been ticked upon the muster, takes his half-pint, and drinks it to the Admiral with his hat off.
 
@@ -664,7 +664,7 @@ At the seventh she lays down the knife.
     {t:'Eat what you are given.', go:() => { add({family:-3, standing:-1});
       return `You eat it, which takes three mouthfuls, and you ask the curate about his bees.
 
-Mrs Venn carves for another year of Sundays. In that time she moves the hour of dinner to three, Mrs Bunce having been found to agree with her; she has the pointer put out of the dining-room; and she gives your uncle’s chair, which creaked, to the sexton.
+Mrs Venn carves for another year of Sundays. In that time she moves the hour of dinner to three, Mrs Bunce having been found to agree with her; she has ${dogHas('pointer') ? 'the pointer' : dogHas('pug') ? 'Tippoo' : 'the cat'} put out of the dining-room; and she gives your uncle’s chair, which creaked, to the sexton.
 
 You are found in the pantry of a Sunday night, as a rule, with the cold sirloin and the bread-knife; and it is Mrs Bunce who leaves out the mustard.`; }}
   ]});

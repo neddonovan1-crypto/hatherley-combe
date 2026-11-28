@@ -402,7 +402,7 @@ They leave for Clifton in a new chariot, with a coat of arms upon the door, and 
     {t:'Tell him the answer must be Kitty’s.', go:() => { reg('kitty',2,'You left Mr Pinch’s proposal to her'); reg('pinch',-2); add({family:3});
       return `“You must ask her yourself.”
 
-He asks her in the conservatory, upon one knee; and being then unable to get up again, he remains in that posture until the under-gardener can be sent for.
+He asks her in the ${F('conservatory') ? 'conservatory' : 'hot-house'}, upon one knee; and being then unable to get up again, he remains in that posture until the under-gardener can be sent for.
 
 Kitty comes out. “I thanked him, Papa. I said no.”
 
@@ -597,7 +597,7 @@ The Bishop writes; and though the word “simony” is in his letter twice, it i
 At his next visitation the Bishop does not dine at Hatherley.`; }}
   ]});
 
-ev({ id:'vaccine', from:1800, to:1808, weight:2, title:'The Cow-Pox',
+ev({ id:'vaccine', from:1800, to:1808, weight:2, cond:() => !S.projectsDone.vaccine, title:'The Cow-Pox',
   text:() => `There is smallpox at Kintbury, where four children are dead of it, and the rest will carry the marks.
 
 Mr Ferris, a young surgeon from Newbury, calls at the Hall with Dr Jenner’s book under his arm, and proposes to scratch every arm in Hatherley with matter from the cow-pox; a mild thing in itself, he says, but such that a person who has once had it cannot take the smallpox.
@@ -947,7 +947,7 @@ It entitles you to attend the general meeting at Marlborough; and you go once, a
 And the same evening, at the Tamworths’, before the fish is on the table, he has it out again.`; }}
   ]});
 
-ev({ id:'merino', from:1804, to:1809, weight:2, title:'The King’s Sheep',
+ev({ id:'merino', from:1804, to:1809, weight:2, cond:() => !F('merino'), title:'The King’s Sheep',
   text:() => `The King keeps Spanish sheep at Kew, merinos, got out of Spain by way of Portugal; and this summer a part of the royal flock is to be sold by auction, in a field, under an elm.
 
 Hartopp has been; and he has brought away a lock of the wool in his pocket-book, and lays it upon your sleeve.
@@ -1872,11 +1872,13 @@ There it stays, and callers walk round it.`},
   {id:'henrietta-chariot', kind:'want', ta:'Order the chariot from Hatchett’s.', tb:'Have the old coach new lined and painted.', sum:120, w:() => S.standing >= 35 && !(typeof held === 'function' && held('chariot')), x:() => `The Tamworths have a new landaulet, yellow, with the crest upon both doors; and Henrietta, having seen it at church, saw it again in Wyvern on Thursday.
 
 “Our coach was built for your uncle in the year of the Gordon riots. The lining is his hair-powder. A chariot from Hatchett’s is a hundred and twenty.”`,
-    a:() => `It comes down from Long Acre behind your own horses, dark green, with very small arms upon the door.
+    /* It is the chariot of the Society page, and is entered there as held: kept at fifty pounds a year, to be sold when he pleases, and not to be bought twice. */
+    a:() => { S.soc = S.soc || {}; if (!S.soc.chariot) S.soc.chariot = {year:S.year};
+      return `It comes down from Long Acre behind your own horses, dark green, with very small arms upon the door.
 
 Henrietta drives to church in it, and drives the long way, by the Tamworths’ lodge.
 
-Mrs Tamworth is at an upper window. Henrietta does not look up, having seen her.`,
+Mrs Tamworth is at an upper window. Henrietta does not look up, having seen her.`; },
     b:() => `The old coach goes to the coach-maker at Newbury, for a new lining, and new leather, and the body to be painted; and it comes to sixty pounds.
 
 It comes home dark green, and shining, and rolling as a ship does still.
@@ -2373,7 +2375,7 @@ You are at Hatherley by Friday, and the bill passes without the two of you.
 
 He sends you a salmon in a rush basket, and you send him a hare.`; }},
     {t:'Sign the report unread.', go:() => { add({standing:-1});
-      return `The clerk brings the report to Half Moon Street, in ninety pages, and shows you where to sign.
+      return `The clerk brings the report to ${inTown() ? 'Upper Brook Street' : 'Half Moon Street'}, in ninety pages, and shows you where to sign.
 
 In August a mill-owner writes from Brighouse, that the new cut has taken his water; and he has your signature before him as he writes.
 
@@ -2465,7 +2467,7 @@ The Speaker sits ten minutes without a word, and gives his voice against Lord Me
 
 Mr Pitt pulls his hat down over his eyes; and being four feet from him, you see that there are tears running out under the brim. Going out, he thanks you by another man’s name.`; }},
     {t:'Go home to bed.', go:() => { add({standing:-2});
-      return `You leave at two, and walk to Half Moon Street.
+      return `You leave at two, and walk to ${inTown() ? 'Upper Brook Street' : 'Half Moon Street'}.
 
 The Chronicle has it at breakfast: two hundred and sixteen upon each side, the Speaker’s voice against Lord Melville, and Mr Pitt in tears.
 
@@ -2497,7 +2499,7 @@ The list is printed again next session, with a hundred and thirty-one names stil
 
 Mr Giddy speaks against it; who holds that learning would teach the labouring classes to despise their lot, and to read seditious pamphlets, and to be insolent to their masters.
 
-Hatherley has a dame school, kept by Widow Pocock in her kitchen, at twopence a week. She can read. She cannot write.`,
+${F('school') ? 'Hatherley has its school already, in the old tithe barn, at your own charge; and Widow Pocock, who kept one in her kitchen at twopence a week, has now four scholars, all of them her grandchildren.' : 'Hatherley has a dame school, kept by Widow Pocock in her kitchen, at twopence a week. She can read. She cannot write.'}`,
     o:[{t:'Vote for the schools.', go:() => { add({goodwill:2});
       return `You vote for it, and the bill goes up to the Lords; where the Archbishop saying that it takes the children out of the hands of the Church, they throw it out.
 
@@ -2509,11 +2511,11 @@ In the autumn there is a paper nailed to the church door, concerning the price o
 
 Mr ${stew()} names four men in the parish who can write, of whom he is himself one.`; }},
     {t:'Stay away, and give the dame ten pounds for slates.', note:'£10', go:() => { add({money:-10, goodwill:3});
-      return `You give ten pounds to Widow Pocock, for slates, and pencils, and a writing-master out from Wyvern on Saturdays.
+      return `You give ten pounds to ${F('school') ? 'Hannah Gurney’s niece' : 'Widow Pocock'}, for slates, and pencils, and a writing-master out from Wyvern on Saturdays.
 
-The writing-master begins with the Widow, who in a month can write her name.
+The writing-master begins with ${F('school') ? 'the mistress' : 'the Widow'}, who in a month can write her name.
 
-At Christmas there comes a letter from the school, signed by nineteen children, and by Ann Pocock; and hers is the largest.`; }}]},
+At Christmas there comes a letter from the school, signed by nineteen children, and by ${F('school') ? 'Hannah Gurney’s niece' : 'Ann Pocock'}; and hers is the largest.`; }}]},
 
   {id:'member-curwen', hot:true, title:'Mr Curwen’s Bill', w:() => yr(1809, 1810), x:() => `Mr Curwen has a bill to stop the sale of seats in Parliament, by which a Member is to swear that he gave no money for his return.
 
@@ -2539,7 +2541,7 @@ You read it with the door locked. Beer. Ribbons. Chairmen. “To Mr Dodd, for hi
 
 It goes upon the library fire a leaf at a time; and the landlord walks home whistling, not having said whether he keeps a copy.`; }}]},
 
-  {id:'member-burdett', hot:true, once:true, title:'Burdett for Ever', w:() => S.year === 1810, x:() => `The House has voted Sir Francis Burdett to the Tower, for a libel upon itself; and he will not go, and has barred the door of 78 Piccadilly.
+  {id:'member-burdett', hot:true, once:true, title:'Burdett for Ever', w:() => S.year === 1810 && !inTown(), x:() => `The House has voted Sir Francis Burdett to the Tower, for a libel upon itself; and he will not go, and has barred the door of 78 Piccadilly.
 
 Half Moon Street is forty yards off. There is a crowd from the Green Park to Hyde Park Corner, which obliges every man who passes to take off his hat, and cry “Burdett for ever”; and windows not lit after dark are broken.
 
@@ -3111,9 +3113,9 @@ She has not sung since Kitty was born; and she is at the instrument before break
 She sings in the mornings; and on Tuesdays the Castle carriage fetches her to whist with the old Countess, who is eighty-one, and has been deaf since the American war.
 
 Mudge mentions, while he is looking down a gun barrel, that his lordship’s grey has stood three afternoons at the keeper’s lodge in Hatherley Copse.`; }},
-    {t:'Take her to London for the season.', note:'£300', go:() => { fl('henA'); add({money:-300, family:6}); reg('henrietta',2,'You gave her a season in Wimpole Street');
+    {t:'Take her to London for the season.', note:() => inTown() ? '£150' : '£300', go:() => { const own = inTown(); fl('henA'); add({money:own ? -150 : -300, family:6}); reg('henrietta',2,own ? 'You gave her a season in town' : 'You gave her a season in Wimpole Street');
       const mended = chance(0.7); if (mended) fl('henMended'); else later('henPorch', 4);
-      return `You take a house in Wimpole Street for ten weeks, at three hundred pounds; and there is the opera twice, and Mrs Siddons, and a rout at which four hundred people stood upon the stairs.
+      return `${own ? 'The house in Upper Brook Street is opened for ten weeks, which with the horses comes to a hundred and fifty pounds' : 'You take a house in Wimpole Street for ten weeks, at three hundred pounds'}; and there is the opera twice, and Mrs Siddons, and a rout at which four hundred people stood upon the stairs.
 
 Henrietta is asked everywhere once; and you go with her, and stand behind her chair.
 
@@ -3482,7 +3484,7 @@ Then she takes the letter, and it goes into her work-box with the others, which 
 
 She has copied it out, and the copy stays at Bath; but the letter is to go into her work-box here with the others, the date outward.`)}`; }},
     {t:'Answer by this post.', if:() => !fate().dead && !(fate().kind === 'duel'), go:() => { edmundLives(); reg('edmund',1);
-      return `You write the same night, and cover two sheets, upon the barley, and the new pointer, and the Tamworths’ chimney; and you find no way to say the other thing.
+      return `You write the same night, and cover two sheets, upon the barley, and ${dogHas('pointer') ? 'the new pointer' : 'the old mare'}, and the Tamworths’ chimney; and you find no way to say the other thing.
 
 He answers in the spring. “I had yours about the barley. I understood it.”`; }},
     {t:() => hh('Tell her he has been after rabbits.', 'Write to Bath that he has been after rabbits.'), if:() => !fate().dead && fate().kind === 'duel' && fate().p > 0, go:() => { edmundLives(); add({standing:2});
@@ -3529,7 +3531,7 @@ Counsel’s opinion is that he should have kept his feet still.`; }},
     {t:'Show him the house. He is the heir.', go:() => { fl('heir','cousin'); add({family:-5}); reg('henrietta',-2,'You showed the button-maker over the Hall');
       return `You show him the house from the cellars to the leads, and he writes the number of bedrooms upon his cuff.
 
-Henrietta receives him in the yellow drawing-room, and does not ask him to sit.
+${hh('Henrietta receives him in the yellow drawing-room, and does not ask him to sit.', 'He writes the same week to Gay Street; and Henrietta sends his letter back to him with the wafer whole.')}
 
 At the door he presses your hand, and hopes that you may be spared many years; and then he asks your age.`; }},
     {t:'Tell him every chimney smokes.', go:() => { fl('heir','cousin'); add({family:1});
@@ -3815,7 +3817,7 @@ The stag is taken out of the pond with ropes, and carted home to Windsor. The ra
     {t:'Bring him into the Hall and send for the best Madeira.', note:'£30', go:() => { fl('royalKnown'); add({money:-30, standing:4, family:3}); reg('henrietta',2,'The King sat in her drawing-room'); later('royalTerrace', 4);
       return `The King sits in the yellow drawing-room in his wet boots; and there go thirty pounds in Madeira, cold beef, and oats for forty horses.
 
-He will himself take nothing but barley water, and the eleven gentlemen take the rest. Henrietta is presented, and goes down so far that Mrs Bunce thinks she has fallen.
+He will himself take nothing but barley water, and the eleven gentlemen take the rest. ${hh('Henrietta is presented, and goes down so far that Mrs Bunce thinks she has fallen.', 'There being no lady in the house, Mrs Bunce is presented; and she goes down so far that Mudge thinks she has fallen.')}
 
 “A good house. Old. Don’t pull it about. They all pull ’em about.”
 
@@ -3904,7 +3906,7 @@ ${F('princeLoan') ? `One has come to Hatherley. It is addressed to “Mr ${S.sur
 At Windsor the Terrace is shut, and the band has been sent away.`,
   choices:[
     {t:'Go to Carlton House.', note:'£150', if:() => !F('kingsMan'), go:() => { fl('regencySeen'); add({money:-150, standing:7, family:3});
-      return `It costs a hundred and fifty pounds in lace, feathers, and a hired chariot; and you are four hours in Pall Mall getting to the door.
+      return `It costs a hundred and fifty pounds in lace, feathers, and ${held('chariot') ? 'new liveries for the two men behind the chariot' : 'a hired chariot'}; and you are four hours in Pall Mall getting to the door.
 
 The supper table is two hundred feet long, and down the middle of it, between banks of moss, there runs a stream of real water, with gold and silver fish in it; of which, by two in the morning, several are floating.
 

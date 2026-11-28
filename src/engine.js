@@ -181,7 +181,7 @@ function beginSeason(){
   if (F('pompey') && q === 0 && y <= 1799) S.notes.push('Mr Stroud of Bath has viewed the pug Pompey and found him alive.');
   if (F('wages')) line('Home farm wages above the common rate', -30);
   if (F('crabbeSkims') && !F('crabbeGone') && !T('figures')) line('“Sundries” (Mr Crabbe)', -45);
-  if (F('mp') && q === 0) line('Lodgings in Half Moon Street for the session', -160, 'Standing rises a point each quarter while you sit.');
+  if (F('mp') && q === 0) inTown() ? line('The session, sat out from Upper Brook Street', -40, 'Standing rises a point each quarter while you sit.') : line('Lodgings in Half Moon Street for the session', -160, 'Standing rises a point each quarter while you sit.');
   if (F('kittyAllowance') && q === 0) line('Mrs Vane, her allowance', -80);
   if (F('edmAllowance') && q === 0 && S.flags.edmund === 'church' && !F('edmundDead') && !F('edmundVicar') && !F('edmRector')) line('Edmund, his allowance', -50);
   for (const w of S.works.slice()) { line(PROJECTS[w.id].name, -w.per); w.left--;
@@ -770,7 +770,7 @@ The eldest goes too high, and is sick; the second falls off; and the youngest bi
 Henrietta has not been so happy since the wedding.`}
   ],
   town:[
-    {id:'town-siddons', x:() => `You take a house in Upper Brook Street for ten weeks. You see Mrs Siddons in Lady Macbeth, and for a fortnight after sleep with a candle.
+    {id:'town-siddons', x:() => `${inTown() ? 'The house in Upper Brook Street is opened for ten weeks.' : 'You take a house in Upper Brook Street for ten weeks.'} You see Mrs Siddons in Lady Macbeth, and for a fortnight after sleep with a candle.
 
 Henrietta goes to the Drawing Room in a hoop and feathers; and for three days she comes through every door sideways.`},
     {id:'town-duke', x:() => `You are in London; where a man treads upon you at the Opera, and Tattersall’s sells you a bay with a spavin.
@@ -790,7 +790,7 @@ Eleven.`},
 
 On Monday night there are candles in every window of Brook Street, and a crowd goes down the street breaking the dark ones.
 
-Your landlady has put six candles to a pane; and she puts them on your bill. £2.`},
+${inTown() ? 'The woman who keeps your house has put six candles to a pane; and they are in her book upon the Saturday. £2.' : 'Your landlady has put six candles to a pane; and she puts them on your bill. £2.'}`},
     {id:'town-burdett', w:() => S.year === 1810, x:() => `Sir Francis Burdett is to go to the Tower, and the crowd holds Piccadilly; and your hackney coach is stopped at Albemarle Street, where a man puts his head in at the window.
 
 “Burdett for ever?”
@@ -836,7 +836,7 @@ In the next room a Mr Turner has painted a storm at sea.
 “It wants finishing,” says a lady beside you.
 
 Henrietta stands before it a long while, and says nothing in the coach.`},
-    {id:'town-prices', w:() => dear(), x:() => `You are in London in a dear year. The quartern loaf is one and tenpence at the baker’s in Mount Street; and your landlady has a notice in the hall, that lodgers find their own bread.
+    {id:'town-prices', w:() => dear(), x:() => `You are in London in a dear year. The quartern loaf is one and tenpence at the baker’s in Mount Street; ${inTown() ? 'and the woman who keeps your house, being upon board wages, has given up toast' : 'and your landlady has a notice in the hall, that lodgers find their own bread'}.
 
 At Lady Salt’s there are four hundred to supper, and rolls at every plate.
 
@@ -853,12 +853,14 @@ function outcome(kind){ let all = OUTCOMES[kind].filter(o => !o.w || o.w()); S.d
   const bag = []; for (const o of pool) { bag.push(o); if (o.w) bag.push(o, o); }
   const o = pick(bag); S.did[o.id] = S.t; LAST_CUT = o.id; return o.x(); }
 
+/* He holds the lease of a house in Upper Brook Street (estate.js), and has no occasion to hire another. */
+const inTown = () => typeof held === 'function' && typeof SOCIETY === 'object' && !!SOCIETY.townhouse && held('townhouse');
 const UNDERTAKINGS = [
   { id:'ride', t:'Ride round the tenancies', hint:'Goodwill', go:() => { duty('ride'); add({goodwill: T('gout') && !F('goutEased') ? pick([1, 2]) : 2}); return outcome('ride'); }},
   { id:'dine', t:'Dine the county', note:'£35', hint:'Standing', go:() => { duty('county'); add({money:-35, standing:2}); return outcome('dine'); }},
   { id:'sessions', t:'Sit on the bench at Quarter Sessions', hint:'Standing', go:() => { duty('county'); const g = pick([-1, 0, 0, 1]); add({standing: T('silver') ? 3 : 2, goodwill:g}); return outcome('sessions'); }},
   { id:'home', t:'Keep at home with the family', hint:'Household', go:() => { duty('home'); add({family:3}); return outcome('home'); }},
-  { id:'town', t:'Go up to London for the Season', note:'£350', hint:'Standing, Household', if:() => S.season === 0, go:() => { duty('county'); duty('home'); add({money:-350, standing:3, family:3}); reg('henrietta',1); return outcome('town'); }},
+  { id:'town', t:'Go up to London for the Season', note:() => inTown() ? '£200' : '£350', hint:'Standing, Household', if:() => S.season === 0, go:() => { duty('county'); duty('home'); add({money:inTown() ? -200 : -350, standing:3, family:3}); reg('henrietta',1); return outcome('town'); }},
   /* Four ways of raising a little money off the estate, one to each season, and each paid for in somebody's good opinion. */
   { id:'fishing', t:'Let the fishing in the Kennet', note:'+£60', hint:'Costs Standing and Goodwill', if:() => S.season === 0, go:() => { add({money:60, standing:-1, goodwill:-2}); return outcome('fishing'); }},
   { id:'grazing', t:'Let the grass of the park', note:'+£70', hint:'Costs Household', if:() => S.season === 1, go:() => { add({money:70, family:-3}); return outcome('grazing'); }},

@@ -253,7 +253,7 @@ Mr Paull has moved for papers. The motion came on at a quarter before midnight, 
 
 Mr Peachey stays to dinner, and is helped twice to the beef.
 
-From that day His Highness rides out every morning at six, alone, as far as the fourth milestone, where the Wyvern road falls into the road to London. He sits his horse there for a quarter of an hour by the church clock, with his face to the east; and then he rides home to breakfast.`; }},
+From that day His Highness rides out every morning at six, alone, as far as the fourth milestone, where the Wyvern road falls into the road to London. He sits his horse there for a quarter of an hour by ${F('clock') ? 'the church clock' : 'his own watch'}, with his face to the east; and then he rides home to breakfast.`; }},
     {t:'Present his petition yourself, from your place in the House.', if:() => F('mp'), note:() => S.raj.pay ? 'The Company’s allowance stops' : '', go:() => { S.raj.way = 'house'; S.raj.pay = false; S.raj.ease += 2; add({standing:1}); rajNext();
       return `You rise at twenty minutes past eleven at night, before one-and-thirty Members and the Serjeant at Arms, and beg leave to bring up the humble petition of Pertaub Sing, Rajah of Doolghur; who, as you tell the House, has been charged by the Company for eleven years as a tributary, and treated in the same years as an ally, and prays to be informed which he is.
 
@@ -592,7 +592,7 @@ The Envoy has had this from two royal dukes and a bishop, and wants no interpret
 His lordship laughs until he is obliged to be thumped. Lady Cullerne does not laugh; and Mrs Tamworth, who has been leaning a little forward since the soup to learn whether the beard be all his own, sits back.
 
 When the ladies are gone the Envoy takes out a small book, and writes in it from the right hand to the left, looking round the table between the lines.`; }},
-    {t:'Meet him upon Parson, and give him the pick of your stable for the last four miles.', if:() => T('hunt'), go:() => { fl('mz', 3); add({standing:2}); mzAfter();
+    {t:'Meet him upon Parson, and give him the pick of your stable for the last four miles.', if:() => T('hunt') && held('hunters'), go:() => { fl('mz', 3); add({standing:2}); mzAfter();
       return `He will have none of your hunters. He goes down the stalls with his hands behind him, saying in English, at each, “Cut. Cut. Cut”; and at the end of the stable he finds the three-year-old, which is not yet broke to hounds, and has all its tail.
 
 His people shorten the leathers by nine holes. He rides with his knees as high as the colt’s withers, at a gallop from the first stride; and at the park paling, where there is a gate standing open, he puts the colt at the rails.
@@ -704,7 +704,7 @@ Lady Cullerne looks at it through two dances. Mrs Tamworth, who looks at it thro
 
 At the next assembly there are five suns in the room. Four of them are of paste, and had of a jeweller in Reading at eighteen shillings; and the Heralds’ College, which has written to you a second time upon the subject of fees, has not yet thought of writing to Henrietta.`; }},
     {t:'Fold it in its shawl again, and put it by.', if:() => F('henriettaAway'), go:() => { fl('lion', 'by');
-      return `It goes into the drawer of the library table, in its shawl, beside your commission as a Deputy Lieutenant and a lock of somebody’s hair.
+      return `It goes into the drawer of the library table, in its shawl, beside ${held('deputy') ? 'your commission as a Deputy Lieutenant' : 'your uncle’s commission in the Berkshire Militia'} and a lock of somebody’s hair.
 
 The Heralds write a second time, and are not answered. Upon wet afternoons you take the star out, and turn it to the window; and the face in the sun, which Lord Cullerne called a dairymaid’s, looks at you with great composure.`; }}
   ]});

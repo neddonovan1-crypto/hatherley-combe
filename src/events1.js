@@ -366,7 +366,7 @@ It is two shillings in the pound. You are to state what you have from land, what
 The last line of the last page is left blank, for a name; and the words printed above it are “I do solemnly declare”.`,
   choices:[
     {t:'Declare every half-crown.', go:() => { fl('taxHonest'); add({standing:2});
-      return `You write down the rents, the home farm, the timber, and the three per cents; add the whole twice over; and sign.
+      return `You write down the rents, the home farm, ${live('funds') ? 'the timber, and the three per cents' : 'the timber, and the fishing'}; add the whole twice over; and sign.
 
 Spurling reads it at the George with his spectacles pushed up, and then reads it again; after which he sends his clerk to the tithe map, to look for a farm that you have left out.
 
@@ -663,7 +663,7 @@ You hold the seat, by figures which the returning officer does not read out. Six
 
 On the day of the poll three of the plots upon which you had counted change hands at breakfast; and the new Member is a brewer of Reading, whom Lord Cullerne calls “biddable”.
 
-${hh(`Henrietta gives up the house in Half Moon Street. “I never liked it,” she says; but she has kept the door-knocker.`, `Henrietta gives up the house in Half Moon Street from Bath. “I never liked it,” she writes; but she has had the door-knocker sent to her.`)}`,
+${inTown() ? hh(`In Upper Brook Street the cards upon the hall table are counted on Saturday by Henrietta, who finds them eleven short of the week before.`, `In Upper Brook Street the cards upon the hall table are counted on Saturday by the woman who keeps the house; and she sends word to Gay Street, as she was bid, that they are eleven short of the week before.`) : hh(`Henrietta gives up the house in Half Moon Street. “I never liked it,” she says; but she has kept the door-knocker.`, `Henrietta gives up the house in Half Moon Street from Bath. “I never liked it,” she writes; but she has had the door-knocker sent to her.`)}`,
     quit:() => `You write to the electors, that the cares of your estate forbid you to offer yourself again.
 
 The letter is in the Mercury on Saturday; and on Monday there comes a note from the Castle: “Lord Cullerne is obliged to Mr ${S.sur}.”
@@ -716,7 +716,7 @@ The two plots behind the tan-yard poll for the Castle, and so do the two beside 
 
 The new Member is a Mr Cheyne, come home from Madras with a liver, who has never seen Wyvern, and who asks the returning officer what county it is in.
 
-Henrietta gives up Half Moon Street by letter.`,
+${inTown() ? 'The covers stay upon the chairs in Upper Brook Street until May.' : 'Henrietta gives up Half Moon Street by letter.'}`,
     quit:() => `You tell each plot-holder, as he comes, that you will not offer yourself.
 
 The first is sorry to hear it; and as the ninth is sorry in the very same words, it is plain that they have met at the George.
@@ -771,7 +771,7 @@ You did not vote, being at Hatherley for the lambing.
 
 There are thirteen for you, and eighteen against. The new Member is Lord Cullerne’s attorney, a Unitarian, who thanks the electors for having saved the Church.
 
-Henrietta sells the lease of Half Moon Street to a dentist.`,
+${inTown() ? 'Upper Brook Street is kept; but Mrs Tamworth, whose letters from Henrietta have gone free under your hand since you were returned, is charged eightpence for the next.' : 'Henrietta sells the lease of Half Moon Street to a dentist.'}`,
     quit:() => `You write to the Mercury, that two contests in seven months are more than the estate of a private gentleman will bear; and the letter is printed between a stallion and a deserter.
 
 At the Sessions dinner Lord Cullerne observes that Mr ${S.sur} has shown sense, and passes you the port with his own hand.`,
@@ -824,7 +824,7 @@ On the Monday a stranger comes down with two thousand. He has the contract for t
 
 You are out by four. He is chaired, having first given the six men a guinea each not to drop him.
 
-Half Moon Street is given up at Christmas. ${hh(`Henrietta says that London was always too far from the linen.`, `Henrietta writes that London was always too far from the Pump Room.`)}`,
+${inTown() ? 'Upper Brook Street is shut up at Christmas' : 'Half Moon Street is given up at Christmas'}. ${hh(`Henrietta says that London was always too far from the linen.`, `Henrietta writes that London was always too far from the Pump Room.`)}`,
     quit:() => `You tell the electors at the George that you will not offer yourself again, having spoken in the House twice.
 
 They give you three cheers and a dinner; and you pay for the dinner.
@@ -977,7 +977,7 @@ Hartopp calls it “sentimental arithmetic”. On Sunday Jem Pryor is in church,
   ]});
 
 ev({ id:'bumper', fixed:'1813-2', title:'A Harvest Too Good',
-  text:() => `The wheat upon Long Barrow stands as high as a man’s chest; and as it is the same upon every farm in the county, and, by the Mercury’s account, in every county in England, the quarter which fetched a hundred and twenty-six shillings last year fetched ninety this week at Newbury, and will fetch less the next.
+  text:() => `The wheat upon ${farm('longbarrow') ? 'Long Barrow' : 'the home farm'} stands as high as a man’s chest; and as it is the same upon every farm in the county, and, by the Mercury’s account, in every county in England, the quarter which fetched a hundred and twenty-six shillings last year fetched ninety this week at Newbury, and will fetch less the next.
 
 Your tenants took their leases at the high price. At the audit dinner they eat their beef in silence, while Dewey works something out upon the cloth with the handle of his fork.`,
   choices:[
@@ -1002,12 +1002,12 @@ The Emperor of Russia is in London, and the King of Prussia; and so is Marshal B
 
 ${hh(`Henrietta has had a letter. “The Tamworths have taken a house in Brook Street for the summer.”
 
-She leaves it by your plate.`, `Henrietta writes from Gay Street. “The Tamworths have taken a house in Brook Street for the summer.”
+${held('townhouse') ? 'She leaves it by your plate, under the key of the house in Upper Brook Street.' : 'She leaves it by your plate.'}`, `Henrietta writes from Gay Street. “The Tamworths have taken a house in Brook Street for the summer.”
 
-There is nothing else in the letter.`)}`,
+${held('townhouse') ? 'There is nothing else in the cover but the key of the house in Upper Brook Street.' : 'There is nothing else in the letter.'}`)}`,
   choices:[
-    {t:'Take a house in town for the celebrations.', note:'£600', go:() => { add({money:-600, standing:5, family:7}); reg('henrietta',2);
-      return `${hh(`A house in Clarges Street, until August, is six hundred pounds.`, `A house in Clarges Street, until August, is six hundred pounds; and Henrietta comes up to it from Bath with five trunks.`)}
+    {t:() => held('townhouse') ? 'Open the house in Upper Brook Street for the celebrations.' : 'Take a house in town for the celebrations.', note:() => held('townhouse') ? '£150' : '£600', go:() => { const own = held('townhouse'); add({money:own ? -150 : -600, standing:5, family:7}); reg('henrietta',2);
+      return `${own ? hh(`The house in Upper Brook Street is opened in June, and the covers are taken off the chairs; and as there is no rent to find, the hundred and fifty pounds go in job horses, in wax candles, and in a transparency of Britannia for the drawing-room window, which Henrietta orders upon learning that the Tamworths, upon the other side of the Square, have a Wellington.`, `The house in Upper Brook Street is opened in June, and Henrietta comes up to it from Bath with five trunks; and as there is no rent to find, the hundred and fifty pounds go in job horses, in wax candles, and in a transparency of Britannia for the drawing-room window, the Tamworths, upon the other side of the Square, having a Wellington.`) : hh(`A house in Clarges Street, until August, is six hundred pounds.`, `A house in Clarges Street, until August, is six hundred pounds; and Henrietta comes up to it from Bath with five trunks.`)}
 
 You see the Tsar at the Opera, and the King of Prussia at a window in St James’s; and in Piccadilly you see the crowd take the horses out of Blücher’s carriage, and draw it to Carlton House by hand.
 
@@ -1076,7 +1076,7 @@ ${F('mp') ? 'The division is on Friday, and you have a vote.' : 'Two petitions l
 
 You leave the House between two lines of Life Guards. In the crowd beyond them a man is holding up a loaf upon a pole, hung with black crape; and as you pass, he turns the pole to follow you.
 
-That night every window of the house in Half Moon Street is broken, and in the morning the landlord sends in the glazier’s bill.` : `You sign for the bill, your name standing third, below Lord Cullerne’s and Mr Tamworth’s.
+${inTown() ? 'That night every window of the house in Upper Brook Street is broken, and in the morning the glazier sends in his bill.' : 'That night every window of the house in Half Moon Street is broken, and in the morning the landlord sends in the glazier’s bill.'}` : `You sign for the bill, your name standing third, below Lord Cullerne’s and Mr Tamworth’s.
 
 The bill passes; and bread in Hatherley continues dear.
 
