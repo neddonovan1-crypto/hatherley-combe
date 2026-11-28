@@ -203,6 +203,8 @@ She answers from Cheltenham, upon a sheet which she has ruled in pencil, that Mr
 The remainder, being ${pounds(c.net - 500)}, comes down by the mail.`; }}
   ]});
 
+/* Tippoo, where the will left him, is in the drawing-room already when the Bath pug comes. */
+const twoPugs = () => typeof pugLeft === 'function' && pugLeft() && dogHas('pug');
 ev({ id:'tLegacy', from:1795, to:1797, weight:7, cond:() => T('legacy'), title:'The Residuary Legatee',
   text:() => `A hamper comes by the Bath coach, carriage unpaid, three and fourpence, with a letter tied to the handle.
 
@@ -210,10 +212,14 @@ ev({ id:'tLegacy', from:1795, to:1797, weight:7, cond:() => T('legacy'), title:'
 
 “Your obedient servant, Saml. Stroud, Attorney.”
 
-The hamper is growling. Pompey is a pug, fourteen years old, and very fat; and he bites the footman who lifts him out.`,
+The hamper is growling. Pompey is a pug, fourteen years old, and very fat; and he bites the footman who lifts him out.${twoPugs() ? `
+
+Tippoo, who did not get down from his chair for the reading of your uncle’s will, gets down for the hamper; walks once round it upon stiff legs; and having heard what is inside, gets up again, and turns his face to the fire.` : ''}`,
   choices:[
     {t:'Keep him at the Hall.', go:() => { fl('pompey'); add({family:-3}); reg('henrietta',-1,'Has a pug of fourteen in her drawing room');
-      return `Pompey takes the hearth rug in the drawing room, and holds it.
+      return `Pompey takes the hearth rug in the drawing room, and holds it.${twoPugs() ? `
+
+Tippoo keeps the chair; and as the rug cannot be come at from the chair, nor the chair from the rug, without crossing two yards of carpet which neither dog will be seen to cross, the two saucers are from that day carried in by separate doors.` : ''}
 
 He bites Dr Gall in October, and the piano tuner at Christmas; and he is carried up and down stairs by John.
 
