@@ -80,7 +80,7 @@ body.planview{overflow:hidden} body.planview .desk{display:none} body.plateup{ov
   #plan.sheeton{grid-template-rows:auto minmax(0,1fr) min(60dvh, 34rem)}
   #cart{order:-1;align-self:stretch;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px;padding:8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));box-shadow:0 3px 10px rgba(0,0,0,.5);position:relative;z-index:4}
   #cart .day{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:baseline;gap:0 8px;padding:0;border:0;text-align:left} #cart .day img{display:none} #cart .day b{font-size:1.7rem} #cart .day span{font-size:.62rem}
-  #cart .purse{align-items:flex-end} #cart .purse b{font-size:1.45rem} #cart .purse span{font-size:.62rem} #cart .purse span:first-child{display:none}
+  #cart .purse{align-items:flex-end} #cart .purse b{font-size:1.45rem} #cart .purse span{font-size:.62rem} #cart .purse > span:first-child{display:none}
   #cart .vigs{grid-column:1/-1;flex-direction:row;gap:10px;padding-block:6px}
   #cart .vig{flex:1 1 0;min-width:0;grid-template-columns:minmax(0,1fr);row-gap:1px} #cart .vig img{display:none} #cart .vig span{font-size:.58rem} #cart .vig b{font-size:1.1rem} #cart .vig > i{grid-column:1}
   #cart .next{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px} #cart .next p{flex:1 1 0;min-width:0;font-size:.95rem;text-align:left} #cart .act{width:auto;flex:none;max-width:56%;padding:9px 30px 8px 10px;font-size:.78rem} #cart .act::after{width:34px;height:34px;margin-top:-17px;right:-9px}

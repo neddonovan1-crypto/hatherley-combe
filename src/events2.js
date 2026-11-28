@@ -172,7 +172,7 @@ In the morning the ricks are two black rings, and three hundred pounds of wheat 
 They are talking of it still at Wyvern at the week’s end; and there are some who call it nerve.`; }}
   ]});
 
-ev({ id:'hartoppShearing', from:1797, to:1810, weight:2, title:'Three Days of Tups and Toasts',
+ev({ id:'hartoppShearing', from:1797, to:1810, weight:2, cond:() => S.season === 1, title:'Three Days of Tups and Toasts',
   text:() => `Mr Hartopp is holding a sheep-shearing, of three days; for Mr Coke holds one at Holkham, and Hartopp has been to Holkham.
 
 Two hundred farmers are come to it, and a Russian count with an interpreter; and Mr Arthur Young sits upon a hurdle with a notebook on his knee, writing down everything he hears.
@@ -3282,7 +3282,7 @@ The fleet sails on the twenty-eighth of July. Flushing is bombarded, and in a fo
 Then nothing comes for seven weeks.`; }}
   ]});
 
-ev({ id:'badajoz', from:1812, to:1812, weight:40, cond:() => E() === 'army' && !F('edmundDead') && !S.peril && !F('stormDone') && S.season <= 1, title:'The Forlorn Hope',
+ev({ id:'badajoz', fixed:'1812-0', cond:() => E() === 'army' && !F('edmundDead') && !S.peril && !F('stormDone') && S.season <= 1, title:'The Forlorn Hope',
   text:() => `Edmund writes from the lines before Badajoz.
 
 “My dear Father, The breaches will be practicable within the month. A storming party goes in first with ladders and hay-bags. It is all volunteers. The officer who leads it and lives has his step without purchase. ${F('major') ? 'I have my majority already, by your kindness, and have no need of it. I have put my name down notwithstanding. Eleven of my company have put theirs.' : 'I am a Captain, and eleven hundred pounds short of a majority. I have put my name down.'} The men call it the Forlorn Hope. The Adjutant says that is Dutch and means only a lost troop. I did not find that it helped.”

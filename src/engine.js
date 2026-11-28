@@ -205,17 +205,21 @@ function beginSeason(){
 }
 
 const FIXED = {};
-function indexEvents(){ for (const e of EVENTS){ if (e.fixed) for (const k of [].concat(e.fixed)) (FIXED[k] = FIXED[k] || []).push(e); bankWrap(e); } }
+function indexEvents(){ for (const e of EVENTS){ if (e.fixed) for (const k of [].concat(e.fixed)) (FIXED[k] = FIXED[k] || []).push(e); atHall(e); bankWrap(e); } }   // atHall reads the paper's own words, so it must look before they are wrapped
 /* When the bank at Wyvern breaks, another man opens it again, and everything written after that quarter names him. What was written before keeps the old name. */
 const BANKER_OLD = /Tidmarsh/g, BANKER_NEW = 'Slocock';
 const bankIsNew = () => !!S && S.bankNew !== undefined && S.t > S.bankNew;
-const bankSay = s => typeof s !== 'string' ? s : titleSay(bankIsNew() ? s.replace(BANKER_OLD, BANKER_NEW) : s);
+/* A tenant's heir is kept as "young Mr Harris", and takes a capital where he opens a sentence. */
+const capYoung = s => s.replace(/(^|[.!?]”?\s+|\n\s*)young Mr(?= )/g, '$1Young Mr');
+const aSur = () => (/^[AEIOU]/i.test(S.sur) ? 'an ' : 'a ') + S.sur;
+const bankSay = s => typeof s !== 'string' ? s : capYoung(titleSay(bankIsNew() ? s.replace(BANKER_OLD, BANKER_NEW) : s));
 /* A knight or a baronet is Sir Thomas to everybody, his wife is Lady, and the prints give him Knt. or Bart. for Esquire: everything written after the honour says so.
    His father and his uncle keep their Mr ("old", "late"); and the papers of the honour itself, which turn upon the old style, are left as they were written (PLAIN). */
 let PLAIN = false;
 const titled = () => PLAIN || !S || typeof held !== 'function' || typeof SOCIETY !== 'object' ? '' : SOCIETY.baronet && held('baronet') ? 'Bart.' : SOCIETY.knight && held('knight') ? 'Knt.' : '';
 function titleSay(s){ const t = typeof s === 'string' && S && S.sur && titled(); if (!t) return s; const rx = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), sur = rx(S.sur), first = S.name.split(' ')[0];
   return s.replace(new RegExp('(' + rx(S.name) + '), (?:Esquire|Esq\\.)', 'g'), 'Sir $1, ' + t)
+    .replace(new RegExp('\\bMr and Mrs ' + sur + '(?![A-Za-z])', 'g'), 'Sir ' + first + ' and Lady ' + S.sur)
     .replace(new RegExp('(old |late |young )?\\bMr ' + sur + '(?![A-Za-z])', 'g'), (m, kin) => kin ? m : 'Sir ' + first)
     .replace(new RegExp('\\bMrs ' + sur + '(?![A-Za-z])', 'g'), 'Lady ' + S.sur); }
 function bankDeep(o){ if (!bankIsNew() && !titled()) return o; if (typeof o === 'string') return bankSay(o); if (Array.isArray(o)) return o.map(bankDeep);
@@ -262,7 +266,7 @@ function deltas(b){ const out = [];
 
 function stamp(){ return SEASONS[S.season] + ' ' + S.year; }
 
-function choose(i){
+function choose(i){ if (!S || S.phase !== 'event') return;
   const e = byId(S.pending); const ch = e.choices.filter(c => !c.if || c.if())[i]; const b = snapshot(); const did = lab(ch);
   S.seen[e.id] = S.t;
   const text = ch.go();

@@ -320,7 +320,7 @@ ${steward()} has brought the deed up from the tin box. She may do it.`,
 
 Her receipt comes at Michaelmas, in the same hand, with a line under her name.
 
-“Punctual. I had not expected it of a ${S.sur}.”`; }},
+“Punctual. I had not expected it of ${aSur()}.”`; }},
     {t:'Have Tidmarsh take the mortgage over at five.', note:'£60 in fees', go:() => { add({money:-60});
       return `Tidmarsh pays her off in Bank paper, by a transfer of three skins, which costs sixty pounds in stamps and attorneys.
 

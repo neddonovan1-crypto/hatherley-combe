@@ -434,7 +434,7 @@ ventureTick = function(line){ ventureTickBeasts(line);
 
 /* ---------- the ape ---------- */
 
-ev({ id:'apeComes', from:1804, to:1808, weight:40, hen:false, at:'hall', who:() => 'edmund', cond:() => at('navy') && !F('ape'), title:'By the Portsmouth Wagon',
+ev({ id:'apeComes', from:1804, to:1808, weight:40, hen:false, at:'hall', who:() => 'edmund', cond:() => at('navy') && !F('edmundDead') && !F('ape'), title:'By the Portsmouth Wagon',
   text:() => `Russell’s wagon, which is nine days upon the road from Portsmouth, sets down at the stable gate a hen-coop, corded; and the wagoner, who has carried it the whole way upon the tail-board, with his own dinner in his hat for safety, will not put a hand to the cord again.
 
 “He’ve had my bacon, sir, and my comforter; and he’ve had the linch-pin out twice.”
@@ -540,7 +540,7 @@ Edmund writes in March. Muley is come aboard, he says, and is quite recovered. T
 
 /* ---------- the parrot ---------- */
 
-ev({ id:'parrotComes', from:1808, to:1810, weight:40, hen:false, at:'hall', who:() => 'edmund', cond:() => at('army') && !F('parrot') && (S.year > 1808 || S.season >= 2), title:'Corporal Dacey’s Cage',
+ev({ id:'parrotComes', from:1808, to:1810, weight:40, hen:false, at:'hall', who:() => 'edmund', cond:() => at('army') && !F('edmundDead') && !F('parrot') && (S.year > 1808 || S.season >= 2), title:'Corporal Dacey’s Cage',
   text:() => `A soldier of the 52nd, discharged at Hilsea with one sleeve pinned across his breast, has walked from Portsmouth in four days with a wicker cage upon his back, and a letter in his cap; and he sets the cage down upon the hall table before he will give up either.
 
 “Mr Edmund’s duty, sir; and I was to say that he bites.”

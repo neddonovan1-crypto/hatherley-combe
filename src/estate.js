@@ -73,7 +73,7 @@ function estateSync(){
     kb.rent = five(0.88 * lettingValue(kb, S.year)); kb.lease = {type:'term', ends:S.year + 14, years:14}; kb.K = kb.rent; }
   bubbleClock();
   if (!S.offered && S.t >= 6) { S.offered = true; later('farmOffered', 0); }
-  if (F('starveall') && !farm('starveall') && !S.starveallDone) { S.starveallDone = true; S.rentAdj /= 1.09; addFarm('starveall'); }
+  if (F('starveall') && !farm('starveall') && !S.starveallDone && S.farms.length < MAX_FARMS) { S.starveallDone = true; S.rentAdj /= 1.09; addFarm('starveall'); }
 }
 
 /* Lady Day business: leases run out, rents from year to year are moved, farms mend or go back. */
@@ -114,7 +114,7 @@ function rentDay(line){
     n++; if (rentDue(f) > 1.06 * val) racked++; else if (rentDue(f) < 0.92 * val) easy++;
     if (surplus >= 0) { const back = Math.min(f.arrears, surplus * 0.5); f.arrears -= back; got += back; f.K = Math.min(1.6 * f.rent, f.K + 0.3 * (surplus - back)); }
     else { f.K += surplus; if (f.K < 0) { const short = Math.min(due, -f.K); f.K = 0; got -= short; f.arrears += short;
-      if (short >= 1) S.notes.push(`${f.tenant} of ${f.name} is ${fmt(short)} short this half-year.`); } }
+      if (short >= 1) S.notes.push(capYoung(`${f.tenant} of ${f.name} is ${fmt(short)} short this half-year.`)); } }
     if (tenantHazard(f, surplus < 0) === 'fled') got = 0;
     line(f.name + ', ' + f.tenant, got); S.yearIncome += Math.round(got);
     if (f.arrears > 0.9 * f.rent) { S.notes.push(`${f.tenant} is gone from ${f.name}, owing ${fmt(f.arrears)}; the key was found upon a nail in the porch, and the farm is in hand.`); quit(f); add({goodwill:-3}); }
@@ -160,9 +160,9 @@ The stock is sold upon the Friday week, by a Wyvern auctioneer standing in a wag
   if (!quiet) { S.journal.unshift({when:stamp(), title:'The Rent Roll', did:'Turned out ' + was + ' of ' + f.name}); save(); render(); }
   return said; }
 const rentalNow = () => rentRoll().reduce((a, f) => a + f.rent, 0);
-function setLevel(id, lvl){ const f = farm(id); if (!f || !LEVEL[lvl] || f.void || f.lease.type !== 'will') return; f.level = lvl; save(); render(); }
+function setLevel(id, lvl){ const f = farm(id); if (S.phase === 'end' || S.dead || !f || !LEVEL[lvl] || f.void || f.lease.type !== 'will') return; f.level = lvl; save(); render(); }
 function askLet(id, why){ if (S.letQueue.some(x => x.id === id)) return; S.letQueue.push({id, why}); later('leaseFalls', 0); }
-function offerLease(id){ const f = farm(id); if (!f || f.void || f.lease.type !== 'will') return; askLet(id, 'offer');
+function offerLease(id){ const f = farm(id); if (S.phase === 'end' || S.dead || !f || f.void || f.lease.type !== 'will') return; askLet(id, 'offer');
   S.journal.unshift({when:stamp(), title:'Rent roll', did:'Sent word to ' + f.tenant + ' about a lease of ' + f.name}); save(); render(); }
 
 /* A lease granted from the farm's own paper, there and then. The terms are the choices of the letting paper after its first, which is to leave things alone;
@@ -382,8 +382,9 @@ const grossPrice = f => { const g = Math.round((moneyTight(S.year) ? 17 : 20) * 
 /* A farm under lease is sold with the tenant bought out: a year's rent, and a quarter more for each further year he had to run, up to three years. */
 const buyOut = f => f.void || f.lease.type === 'will' ? 0 : Math.round(Math.min(3, 1 + 0.25 * Math.max(0, f.lease.ends - S.year - 1)) * f.rent / 10) * 10;
 const salePrice = f => Math.max(0, grossPrice(f) - buyOut(f));
-const boughtFarm = () => S.farms.filter(f => f.own).sort((a, b) => b.base - a.base)[0];
-const settledFarm = () => S.farms.length > 1 ? S.farms.filter(f => !f.own && f.tenant !== 'Edmund').sort((a, b) => b.base - a.base)[0] : null;
+const kingsHouse = f => typeof kingHeld === 'function' && kingHeld() && S.king.id === f.id;   // let to the King's physicians, and not to be sold over their heads
+const boughtFarm = () => S.farms.length > 1 ? S.farms.filter(f => f.own && !kingsHouse(f)).sort((a, b) => b.base - a.base)[0] : null;
+const settledFarm = () => S.farms.length > 1 ? S.farms.filter(f => !f.own && f.tenant !== 'Edmund' && !kingsHouse(f)).sort((a, b) => b.base - a.base)[0] : null;
 const edmundSigns = () => settledFarm() && (F('edmundDead') || S.chars.edmund.r > -3);
 function conveyFarm(f){ const p = salePrice(f); S.farms.splice(S.farms.indexOf(f), 1);
   for (const id in VENTURES) if (VENTURES[id].of === f.id && live(id)) { stopVenture(id, 'Sold with the farm'); if (id === 'plough') delete f.mult; } S.money += p; S.soldFarms = S.soldFarms || {}; S.soldFarms[f.id] = f; return p; }
@@ -643,7 +644,7 @@ Object.assign(VENTURES, {
     endLabel:'Sell the share', end:() => { S.money += 250; return `Your sixteenth of the Hetty is sold on the Bristol quay for £250.`; }}
 });
 const ventureTickOne = ventureTick;
-ventureTick = function(line){ ventureTickOne(line); if (!S.vent) return; const y = S.year, q = S.season, P = PRICES[y], earn = (label, a) => { line(label, a); if (a > 0) S.yearIncome += Math.round(a); };
+ventureTick = function(line){ ventureTickOne(line); bubbleClock(line); if (!S.vent) return; const y = S.year, q = S.season, P = PRICES[y], earn = (label, a) => { line(label, a); if (a > 0) S.yearIncome += Math.round(a); };
   if (live('funds') && q % 2 === 0) earn('Dividend on the Three per Cents', vent('funds').stock * 0.015);
   if (live('malthouse') && q === 3 && y > vent('malthouse').year) { if (P >= 100) { line('The malthouse, standing empty', -40); S.notes.push('The justices have asked the maltsters to stop steeping while bread is at this price. The malthouse at Wyvern has been shut since Christmas.'); } else earn('The malthouse at Wyvern', 90 + (P < 70 ? 50 : 0)); }
   if (live('brickkiln') && q === 1 && y > vent('brickkiln').year) earn('Bricks from the Kennet Bottom kiln', S.works.length ? 120 : 60);
@@ -652,7 +653,7 @@ ventureTick = function(line){ ventureTickOne(line); if (!S.vent) return; const y
     else if (r < 0.12) { stopVenture('privateer', 'Taken'); S.notes.push('The Bristol agents write that the Hetty was taken off Ushant by a French frigate, and that her people are at Brest; your sixteenth is lost.'); }
     else if (r < 0.30) { const prize = (3 + Math.floor(Math.random() * 10)) * 100; earn('A sixteenth of the Hetty’s prize money', prize); S.notes.push('The Hetty has sent a brig into Bristol with hides and cochineal. The Admiralty Court has condemned ship and cargo as prize.'); }
     else if (r < 0.45) line('The Hetty, refitting', -80);
-    if (y >= 1814 && live('privateer')) { stopVenture('privateer', 'Paid off at the peace'); S.money += 150; S.notes.push('The Hetty is paid off and sold out of the service. Your sixteenth of the hull comes to £150.'); } }
+    if (y >= 1814 && live('privateer')) { stopVenture('privateer', 'Paid off at the peace'); line('A sixteenth of the Hetty’s hull', 150); S.notes.push('The Hetty is paid off and sold out of the service. Your sixteenth of the hull comes to £150.'); } }
 };
 
 /* Three things to be done beyond the park pale: a gate on the London road, a race meeting and a telegraph station on the Down. Each moves a mark while it stands (see marks()). */
@@ -757,7 +758,7 @@ function societyList(){ const open = S.phase !== 'end' && !S.dead;
       canEnd, endLabel:state === 'inHand' && d.end ? d.endLabel + (d.sell ? ', ' + fmt(d.sell) : '') : '', endWhy:''}; }); }
 function beginSociety(id){ const x = societyList().find(r => r.id === id); if (!x || !x.can) return false; const d = SOCIETY[id];
   S.soc = S.soc || {}; S.soc[id] = {year:S.year}; S.money -= d.cost; add({standing:Math.ceil(d.mark / 2)}); if (d.begin) d.begin();
-  S.journal.unshift({when:stamp(), title:'Society', did:d.name + ', ' + fmt(d.cost)}); save(); render(); return true; }
+  S.journal.unshift({when:stamp(), title:'Society', did:d.name + (d.cost ? ', ' + fmt(d.cost) : '')}); save(); render(); return true; }
 function endSociety(id){ const x = societyList().find(r => r.id === id); if (!x || !x.canEnd) return false; const d = SOCIETY[id];
   S.soc = S.soc || {}; S.soc[id] = Object.assign(S.soc[id] || {year:FIRST_YEAR}, {ended:S.year}); S.money += d.sell || 0; add({standing:-Math.ceil(d.mark / 2)}); const said = d.end();
   if (id === 'townhouse' && held('operabox') && soc('operabox')) S.soc.operabox.ended = S.year;
@@ -781,14 +782,14 @@ function numWords(n){ n = Math.round(n); if (n === 0) return 'nothing';
 const pounds = n => numWords(n) + ' pounds';
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 const bub = () => S.bub || {shares:0};
-function bubbleClock(){ if (!S.bub && S.t >= 52 && S.t <= 54) { const r = Math.random(); S.bub = {shares:0, fate:r < 0.2 ? 'made' : r < 0.65 ? 'glut' : 'gone'}; later('bubbleTip', 0); }
+function bubbleClock(line){ if (!S.bub && S.t >= 52 && S.t <= 54) { const r = Math.random(); S.bub = {shares:0, fate:r < 0.2 ? 'made' : r < 0.65 ? 'glut' : 'gone'}; later('bubbleTip', 0); }
   const b = S.bub; if (!b) return;
   if (!b.done && S.t >= 61) { b.done = true;
     if (b.shares > 0) later('bubbleEnd', 0);
     else if (b.fate === 'made') S.notes.push('The Brazil Association has paid its proprietors two hundred and fifty pounds a share. Hartopp held twenty.');
     else if (b.fate === 'glut') S.notes.push('Brickwood’s bank has stopped in London, and five Manchester houses after it; and Brazils, for which Hartopp gave seventy, are at twenty.');
     else S.notes.push('The Brazil Association has stopped, and its secretary is at Calais; the proprietors are called on for seventy pounds a share, and Hartopp is upon the register for twenty.'); }
-  if (b.kept && S.t >= 72) { const p = 35 * b.kept; S.money += p; b.kept = 0; S.notes.push(`The Brazil Association is wound up, the proprietors being paid thirty-five pounds a share; and ${pounds(p)} is passed to your account at Tidmarsh’s.`); } }
+  if (b.kept && S.t >= 72 && line) { const p = 35 * b.kept; line('The Brazil Association, wound up', p); b.kept = 0; S.notes.push(`The Brazil Association is wound up, the proprietors being paid thirty-five pounds a share; and ${pounds(p)} is passed to your account at Tidmarsh’s.`); } }
 
 ev({ id:'bubbleTip', follow:true, cond:() => !!S.bub && !S.bub.tipped, title:'The Brazil Association',
   text:() => `A printed paper comes by the London mail under a frank, being four pages, with a map of South America upon the fourth.

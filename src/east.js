@@ -888,7 +888,7 @@ reckoning = function(){ const tabled = typeof KITTY_END === 'object'; if (tabled
   if (ranee() && !tabled) { const line = raneeLine(), i = r.P.findIndex(x => x === undefined || x === null); if (i >= 0) r.P[i] = line; else add1(line); }
   if (S.raj && S.raj.st === 'gone') add1(S.flags.rajDeed === 'hung' ? `He had the Rajah of Doolghur a year under his roof. A deed in the Persian character hangs in his justice room. By it he is lord of a village in Bundelcund. He has not had a rupee of the rent.` : `He had the Rajah of Doolghur a year under his roof. The Rajah’s memorial is still before the Governor-General in Council.`);
   if (S.flags.lion === 'worn') add1(`He wears the Persian Order of the Lion and Sun, by the Royal licence. He had it for one night’s lodging.`);
-  else if (S.flags.lion === 'hen') add1(`Mrs ${S.sur} wears the Sun of Persia in her turban. It is the only one in the county that is not paste.`);
+  else if (S.flags.lion === 'hen') add1(`${titled() ? 'Lady' : 'Mrs'} ${S.sur} wears the Sun of Persia in her turban. It is the only one in the county that is not paste.`);
   if (aghaIn()) add1(`His house is kept by a Persian, whom Hatherley calls Mr Furze. Mr Furze has ${fmt(aghaFunds())} in the Navy five per cents.${net < aghaFunds() ? ' It is more than his master can show.' : ''}`);
   else if (agha() === 'free') add1(`Mr Firooz of Wyvern, who came into the county by the Portsmouth coach, has sent nine young gentlemen to Bengal with the Persian tongue. He has been offered a place at the Company’s college. He says the country air suits him.`);
   return r; };

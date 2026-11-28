@@ -733,7 +733,7 @@ On the last evening there is dancing at Tivoli, under coloured lamps. She stands
 after('windows', () => T('portion') ? `Four of the eleven are garret windows, in the roof that was slated in the year ’75; and Henrietta, who has been round the house after him without a pencil, is able to say from memory what each of the four cost her.` : '');
 after('pinchSuit', () => T('portion') ? `Henrietta has not left the drawing-room. But she has had the figure through the open door; and you hear her tell Kitty, without any lowering of her voice, that her own father began at eight.` : '');
 
-before('henPorch', () => T('lawsuit') ? `As no Tamworth has spoken to a ${S.sur} within sight of the pew since the year ’61, when it went to law, you are half-way down the aisle before you understand that the lady behind you means to break the rule.` : '');
+before('henPorch', () => T('lawsuit') ? `As no Tamworth has spoken to ${aSur()} within sight of the pew since the year ’61, when it went to law, you are half-way down the aisle before you understand that the lady behind you means to break the rule.` : '');
 
 after('royalRegency', () => T('connexions') && !F('princeLoan') && !F('kingsMan') ? `The card for Hatherley, when you turn it over, has a note in pencil upon the back: “Loft connexion. S.”` : '');
 
