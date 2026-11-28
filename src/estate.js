@@ -509,7 +509,7 @@ function conveyFarm(f){ const p = salePrice(f); S.farms.splice(S.farms.indexOf(f
 /* Called each quarter before the season's paper is chosen. Bills first, then the tradesmen, then the land, then the packet to Douglas. */
 function creditCheck(){
   const first = id => { S.queue = S.queue.filter(x => x.id !== id); S.queue.unshift({id, at:S.t}); };
-  if (S.money < -3000) { if (boughtFarm() || edmundSigns()) first('hammer'); else S.dead = 'ruin'; }
+  if (S.money < -3000) { if (boughtFarm() || edmundSigns()) first('hammer'); else first('lastWrit'); }
   else if (S.money < -1500 && (S.stoppedAt === undefined || S.t - S.stoppedAt >= 8)) { S.stoppedAt = S.t; first('georgeMeeting'); }
   if (S.season === 0 && moneyTight(S.year) && !moneyTight(S.year - 1)) S.notes.push('Consols are below sixty. Mr Tidmarsh writes that he can find nothing on mortgage while the Funds pay better than five per cent. An attorney at Newbury knows a private lender, at a price.');
 }
@@ -546,6 +546,38 @@ Mr Tidmarsh, coming out from the bank, asks for the estate map; and having unrol
 ${f.name} is sold by private treaty to Lord Cullerne’s agent for ${fmt(p)}. ${off ? `The mortgagees take ${fmt(off)} of it. ` : ''}${r.trust ? `The trustees of the settlement put ${fmt(r.trust)} into the Three per Cents${F('edmundDead') ? '' : ' in Edmund’s name'}. ` : ''}The estate map is sent to Wyvern to be drawn again.`; }},
     {t:'Sell nothing.', go:() => { S.dead = 'ruin';
       return `Mr Tidmarsh rolls up the map, and says he is sorry for it. The writs are served on Thursday.`; }}
+  ]});
+
+/* When no farm is left to sell, the squire is not sold up unheard (Ned, 28 Nov 2026: "they should be able to sell stuff if they can, and use up the three wood chops in the wood").
+   He may fell what oak is left in Hanger Wood, and send to the hammer whatever is his own; and the paper comes again each quarter until he is clear of the writs, or has nothing left. */
+const oakFall = () => Math.round(75 * (1 + 0.035 * (S.year - 1795))) * 10;
+const oaksLeft = () => S.timber === undefined ? 3 : S.timber;
+const ownGoods = () => ({ v:venturesList().filter(x => x.canEnd).map(x => x.id), s:societyList().filter(x => x.canEnd && SOCIETY[x.id].sell > 0).map(x => x.id) });
+const anyGoods = () => { const g = ownGoods(); return g.v.length + g.s.length > 0; };
+const writsAfter = () => S.money < -3000 ? `It does not clear you; and the under-sheriff’s man, who has found the road, is given a chair in the hall, and his dinner upon a tray.` : `The writs are paid at Wyvern upon the Saturday, with the costs; and the under-sheriff’s man, who had got as far as the lodge, is given a shilling to drink, and goes home.`;
+ev({ id:'lastWrit', follow:true, at:'hall', who:() => null, cond:() => S.money < -2000 && !(boughtFarm() || edmundSigns()), title:'The Under-Sheriff’s Man',
+  text:() => { const n = oaksLeft(), goods = anyGoods();
+    return `${S.seen.lastWrit !== undefined ? `The under-sheriff’s man has not gone back to Reading. He keeps his chair in the hall, where he has read every Mercury since he came; and ${steward()}, who must go by him to reach the library, does it with the estate book under his arm.` : `${steward()} is up from Wyvern before breakfast, having met the under-sheriff’s man at the turnpike; who asked him the nearest way to the Hall, and was directed round by Inkpen.`}
+
+You owe ${pounds(-S.money)} upon bills and notes of hand, and three of the holders have taken out writs. The estate map is unrolled upon the library table; but there is no farm upon it now that can be sold.
+
+${n > 0 && goods ? `“There is the oak in Hanger Wood, sir, ${n > 1 ? numWords(n) + ' falls' : 'one fall'} of it; and there is what is your own in the house and the yards. After those I find nothing in the book but your person.”`
+  : n > 0 ? `“There is the oak in Hanger Wood, sir, ${n > 1 ? numWords(n) + ' falls' : 'one fall'} of it. After that I find nothing in the book but your person.”`
+  : goods ? `“The wood is down, sir. There is what is your own in the house and the yards; and after that I find nothing in the book but your person.”`
+  : `“I have been twice through the book, sir. The wood is down, and what was your own is sold. There is nothing left in it but your person.”`}`; },
+  choices:[
+    {t:'Fell every oak that is left in Hanger Wood.', note:() => '+' + fmt(oakFall() * oaksLeft()), if:() => oaksLeft() > 0, go:() => { const n = oaksLeft(), x = oakFall() * n; S.timber = 0; add({money:x, standing:-3 * n});
+      return `The timber merchant from Reading goes through Hanger Wood with his scribing iron, marks every oak that will square a foot, and pays ${pounds(x)} upon the nail. The sawyers have three pits open by the week’s end; and from the terrace, where the hanger stood against the sky, you may now see Inkpen church.
+
+${writsAfter()}`; }},
+    {t:'Send to Mr Skinner whatever is your own to sell.', note:'What it will fetch', if:() => anyGoods(), go:() => { const g = ownGoods(), was = S.money; for (const id of g.v) endVenture(id); for (const id of g.s) endSociety(id); const x = Math.max(0, Math.round(S.money - was)); add({standing:-4});
+      return `Mr Skinner is two days in the house and the yards with his clerk, pasting a number upon everything that does not go with the land; and the whole is sold upon the Thursday, in the yard of the George, for ${x ? pounds(x) : 'what paid his commission'}.
+
+${writsAfter()}`; }},
+    {t:'Let the writs be served.', go:() => { S.dead = 'ruin';
+      return `The under-sheriff’s man is shown into the library at eleven, and stands, there being papers upon every chair. He reads his writ through from the King’s name to the end, which takes four minutes; and having folded it, he desires to know whether you will ride to Reading, or walk.
+
+By noon ${steward()} has laid the keys of the Hall upon the table, each with a parchment label to it; and Mrs Bunce, who has been thirty years in the house, counts the spoons over to the sheriff’s officer, and takes his receipt for them.`; }}
   ]});
 
 /* ---------- ventures: each can make him, and each can break him ---------- */
