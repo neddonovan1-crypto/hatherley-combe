@@ -1380,7 +1380,7 @@ He has ridden the same cob since he was sixteen, and does not say so.`},
 He names the twenty that he wants, and the day upon which he will repay it.`},
   {id:'edmund-chancel', kind:'ask', sum:90, w:() => at('vicar'), x:() => `Edmund takes you into the chancel after service, and points up; where there is daylight through the roof over the altar, and a starling going in by it.
 
-“The chancel is the Rector’s to mend, sir. I am the Rector. The plumber says ninety pounds. The living is worth a hundred and eighty.”`},
+“The chancel is the Vicar’s to mend in this parish, sir. I am the Vicar. The plumber says ninety pounds. The living is worth four hundred, of which Dr Gall’s dilapidations have had the first year.”`},
 
   /* ---------- he wishes to marry ---------- */
   {id:'edmund-miss-army', kind:'girl', lady:'Miss Charlotte Pott', father:'Major Pott', w:() => at('army') && yr(1803, 1814) && !F('edmundMarried'), x:() => `“My dear Father, I write upon a subject I have not opened before. Major Pott of ours has a daughter, Miss Charlotte Pott, who is twenty-two, and has followed the Regiment since she was nine, and can tell a good biscuit from a bad one in the dark. She has no fortune. I have asked her, and she has said yes if you do; and I await your answer with more fear than I ever felt of the French.”`},
@@ -2214,6 +2214,7 @@ He sleeps through the sermon upon her muff. It is his father’s sermon.`},
 ];
 const kitNow = () => drawPiece(KITTY, 'kit', 'kitty-library');
 
+const kitFar = () => S.flags.kitty === 'rajah', kitNear = () => K() === 'oakes';
 ev({ id:'kitty', from:1797, to:1815, weight:5, repeatGap:6, cond:() => KITTY.some(p => p.w()),
   get title(){ return kittyAtHome() ? 'Kitty at the Library Door' : K() === 'oakes' ? 'Mrs Oakes at the Hall' : 'A Letter from Kitty'; },
   cut:() => kitNow().id,
@@ -2225,9 +2226,12 @@ ev({ id:'kitty', from:1797, to:1815, weight:5, repeatGap:6, cond:() => KITTY.som
     {t:() => kitNow().ta || 'Take her part.', if:() => kitNow().kind === 'matter', go:() => { add({family:1}); reg('kitty',2,'You took her part'); reg('henrietta',-1); return kitNow().a(); }},
     {t:() => kitNow().tb || 'Go into it with her.', if:() => kitNow().kind === 'matter', go:() => { add({family:3}); reg('kitty',1); return kitNow().b(); }},
     {t:() => kitNow().tc || 'Take her mother’s part.', if:() => kitNow().kind === 'matter', go:() => { add({family:-1}); reg('kitty',-1); reg('henrietta',1); return kitNow().c(); }},
-    {t:'Write to her yourself.', if:() => kitNow().kind === 'news', go:() => { add({family:2}); reg('kitty',1);
+    {t:() => kitNear() ? 'Walk down to her yourself.' : 'Write to her yourself.', if:() => kitNow().kind === 'news', go:() => { add({family:2}); reg('kitty',1);
+      if (kitNear()) return `You walk down after breakfast, and find her in the kitchen with her sleeves turned back, and Mr Oakes in the scullery, blacking his own boots. You are given the chair by the fire; and it is past two o’clock when you recollect that you came for ten minutes.`;
       return pick([
-        `You write two sides, to tell her that the orchard has blown down in part, and that the dog looks for her upon the stairs.
+        kitFar() ? `You write two sides, to tell her that the orchard has blown down in part, and that the dog looks for her upon the stairs; and the letter goes up to the India House, to wait for the spring ships.
+
+Her answer is seven months in coming, four sides, crossed; by which time the orchard has been planted again, and she has asked nine questions about the dog.` : `You write two sides, to tell her that the orchard has blown down in part, and that the dog looks for her upon the stairs.
 
 Her answer comes in a week, four sides, crossed; and she has asked nine questions about the dog.`,
         `You write on Sunday evening, and find that you have covered a sheet before you come to any news.
@@ -2236,7 +2240,13 @@ She writes back that she read it standing in the passage, and then sat down, and
         `You write, and give no advice; though it takes three drafts to leave it out.
 
 “My dear Papa,” she answers, “I had your letter. I noticed what was not in it. Thank you.”`]); }},
-    {t:'Send twenty pounds for her own purse.', note:'£20', if:() => kitNow().kind === 'news', go:() => { add({money:-20, family:1}); reg('kitty',1);
+    {t:() => kitNear() ? 'Send a basket down, with twenty pounds under the cloth.' : 'Send twenty pounds for her own purse.', note:'£20', if:() => kitNow().kind === 'news', go:() => { add({money:-20, family:1}); reg('kitty',1);
+      if (kitNear()) return `Mudge carries down a basket, with a fowl in it, a pound of tea, and twenty pounds in a twist of paper under the cloth.
+
+The basket comes back in the evening by the clerk’s boy, washed, and with a note in the bottom of it: “Papa, I found it. I have told Mr Oakes that it was the tea.”`;
+      if (kitFar()) return `You send a bill for twenty pounds upon a house of agency at Calcutta, drawn in her own name.
+
+She writes, by a ship that was five months upon the passage, that it came to a hundred and sixty rupees after the agent had done with it; and that she has laid them out in a writing-desk with a lock, of which she keeps the key in her hair.`;
       return pick([
         `You send a twenty-pound note, in a letter to her alone.
 
@@ -2244,10 +2254,13 @@ She writes that she has sewn it into her stays, where it is to remain against a 
         `You send twenty pounds, in her own name.
 
 She has bought with it a pair of boots, a ream of paper, and a lock for her writing-desk, and tells you the price of each; and there being eleven pounds over, she tells you likewise where it is hidden.`]); }},
-    {t:'Let Henrietta answer.', if:() => kitNow().kind === 'news', go:() => { reg('henrietta',1);
+    {t:() => kitNear() ? 'Let Henrietta have her up to the Hall.' : 'Let Henrietta answer.', if:() => kitNow().kind === 'news' && !F('henriettaAway'), go:() => { reg('henrietta',1);
+      if (kitNear()) return `Henrietta sends down to say that the carriage is going by the church at eleven, which it is not; and Kitty is brought up in it, and kept till dusk. You hear them through the door of the morning room for the better part of five hours, and are not sent for.`;
       return pick([
         `Henrietta writes nine sides, and sends a receipt for a cough, a pattern for a cap, and her love; and having put “and your father’s” after the love, she shows you that she has.`,
-        `Henrietta answers the same night, writing with the door shut.
+        kitFar() ? `Henrietta answers the same night, writing with the door shut.
+
+The letter goes up to Leadenhall Street to wait for a ship; and with it a box that you are not shown, which wants two men to lift it into the cart.` : `Henrietta answers the same night, writing with the door shut.
 
 A parcel goes with the letter. You are not told what is in it; but it is of the shape of a ham.`]); }}
   ]});

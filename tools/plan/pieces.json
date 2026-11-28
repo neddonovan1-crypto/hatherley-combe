@@ -156,5 +156,82 @@
 70.5
 ],
 0
+],
+"kitchen": [
+"mid-%d.png",
+"midground-%d.png",
+[
+33,
+32,
+43.5,
+42.5
+],
+1
+],
+"almshouses": [
+"mid-%d.png",
+"midground-%d.png",
+[
+3.5,
+48.8,
+15,
+54.8
+],
+1
+],
+"engine": [
+"mid-%d.png",
+"midground-%d.png",
+[
+24.3,
+49.8,
+29.6,
+56.5
+],
+0
+],
+"coalbore": [
+"mid-%d.png",
+"midground-%d.png",
+[
+9,
+54.5,
+17,
+64.5
+],
+0
+],
+"stables": [
+"mid-%d.png",
+"midground-%d.png",
+[
+37,
+59.5,
+45,
+68.6
+],
+1
+],
+"cottage": [
+"mid-%d.png",
+"midground-%d.png",
+[
+40.5,
+69.5,
+48,
+77.5
+],
+0
+],
+"cress": [
+"mid-%d.png",
+"midground-%d.png",
+[
+65,
+76,
+76,
+84
+],
+1
 ]
 }

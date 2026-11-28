@@ -265,6 +265,24 @@ He has the figures upon a half-sheet, by which the creditors are to have seven s
 He goes out to his chaise; and upon the hall table, where he set it down as he came in, there is a pine-apple.`; }}
   ]});
 
+
+/* The partner in the bank that stopped in 1797 (src/estate.js, ventureTick) is called upon once. */
+ev({ id:'bankCall', follow:true, cut:() => 'bankFate', title:'A Call upon the Partners',
+  text:() => `Mr Spurling rides over from Wyvern with a printed letter, which he lays upon the table and does not unfold, having read it upon the road.
+
+“To the PARTNERS in the late Bank at Wyvern. The Assignees, having examined the Books, find that a further Sum of Six Hundred Pounds from each Partner would enable the House to meet its Notes in full, and to recover what is owing to it at Bristol. A Partner who declines the Call relinquishes his Share.”
+
+Your share stood in those books at a thousand pounds.
+
+“They may get it in from Bristol, sir,” says Mr Spurling. “And they may not. I have known it go both ways in the one family.”`,
+  choices:[
+    {t:'Pay the call.', note:'£600', go:() => { add({money:-600});
+      if (chance(0.45)) { fl('bankCallBack'); add({money:1600, standing:2});
+        return `The draft goes to Wyvern by Mr Spurling’s clerk. At Michaelmas the Bristol house, being itself set upon its legs by a cousin in the sugar trade, pays what it owed, with interest; the assignees meet every note that is brought to the counter; and there comes to Hatherley, by the same clerk, a draft for sixteen hundred pounds, with a receipt to be signed in two places.`; }
+      add({money:60});
+      return `The draft goes to Wyvern by Mr Spurling’s clerk. The Bristol house pays two shillings in the pound, and is eleven months about it; the assignees, having first met their own charges, declare a final dividend of ninepence; and yours, upon sixteen hundred pounds, is brought over by the same clerk in a canvas bag, and counted out upon the library table at sixty pounds.`; }},
+    {t:'Let the share go.', go:() => `Mr Spurling writes “Declined” across the head of the letter, and has you put your name beneath it. The letter goes back into a pocket in which there are four others of the same printing.`}
+  ]});
 ev({ id:'nore', fixed:'1797-1', at:'hall', cond:() => E() === 'navy', title:'A Letter from the Nore',
   text:() => `The Mercury has it upon the front page: the fleet at the Nore has run up the red flag. The ships are printed in a column, and the Thetis is the ninth name down.
 
