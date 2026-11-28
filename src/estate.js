@@ -486,7 +486,7 @@ function venturesList(){ const open = S.phase !== 'end' && !S.dead;
     const off = state === 'open' && !!soldWhy(d); let why = ''; if (state === 'open') { if (off) why = soldWhy(d); else if (!open) why = 'The books are closed.'; else if (ventNo(id, d)) why = ventNo(id, d); else if (S.money < d.cost) why = 'The purse will not stand ' + fmt(d.cost) + '.'; }
     const canEnd = open && state === 'inHand' && !!d.end && (!d.canEnd || d.canEnd()) && S.money >= (d.endCost || 0);
     return {id, name:d.name, where:d.where, line:d.line, cost:d.cost, well:d.well, ill:d.ill, effects:d.effects, fx:fxOf(d.fx), risk:d.risk, odds:d.odds, state, off, notYet:state === 'open' && !off && open && !!ventNo(id, d), can:state === 'open' && !why, why,
-      note:state === 'inHand' ? d.state(v) : state === 'ended' ? (v.how || 'Given up') + ', ' + v.ended : '',
+      worth:state === 'inHand' && d.worth ? d.worth(v) : null, note:state === 'inHand' ? d.state(v) : state === 'ended' ? (v.how || 'Given up') + ', ' + v.ended : '',
       canEnd, endLabel:state === 'inHand' && d.end ? d.endLabel + (d.endCost ? ', ' + fmt(d.endCost) : '') : '', endWhy:state === 'inHand' && d.end && !canEnd && d.canEnd && !d.canEnd() ? d.endWhy : ''}; }); }
 function beginVenture(id){ const x = venturesList().find(v => v.id === id); if (!x || !x.can) return false; const d = VENTURES[id]; S.laid = S.t;
   S.vent = S.vent || {}; const v = S.vent[id] = {year:S.year, t:S.t}; S.money -= d.cost; if (d.begin) d.begin(v);
@@ -643,7 +643,8 @@ const atWar = y => y !== 1802;
 Object.assign(VENTURES, {
   funds:{ fx:["+£25 a year or so", "+ or − the price of the day when sold"], risk:0, odds:{"well": 0.4, "dull": 0.4, "ill": 0.2}, effects:`About £25 a year in dividends. Sold at the price of the day, which has stood anywhere between 50 and 71.`, name:'Five hundred pounds in the Three per Cents', line:'Government stock, entered in your name in the books at the Bank. It pays three pounds a year on every hundred.', where:'The Bank of England', cost:500,
     well:'The dividend is paid in January and July, in war or peace.', ill:'The price moves with every despatch from the Continent.',
-    begin:v => { v.stock = Math.round(500 / consolPrice(S.year) * 10) * 10; }, state:v => fmt(v.stock) + ' stock, worth ' + fmt(v.stock * consolPrice(S.year) / 100) + ' today',
+    begin:v => { v.stock = Math.round(500 / consolPrice(S.year) * 100); v.paid = 500; }, state:v => fmt(v.stock) + ' stock. Cost ' + fmt(v.paid || 500) + ', worth ' + fmt(v.stock * consolPrice(S.year) / 100) + ' today',
+    worth:v => ({paid:v.paid || 500, now:Math.round(v.stock * consolPrice(S.year) / 100)}),
     endLabel:'Sell out of the Funds', end:v => { const p = Math.round(v.stock * consolPrice(S.year) / 100); S.money += p;
       return `Mr Tidmarsh’s London agent has sold ${fmt(v.stock)} Three per Cents at ${Math.round(consolPrice(S.year))}. It comes to ${fmt(p)}.`; }},
   malthouse:{ fx:["+£90 a year", "+£140 when barley is cheap", "−£40 in a year of famine prices", "+£400 if sold"], risk:1, odds:{"well": 0.7, "dull": 0.15, "ill": 0.15}, effects:`£90 a year, £140 when wheat is under seventy shillings. £40 lost in a year of famine prices. Sells for £400.`, name:'A malthouse at Wyvern', line:'A kiln and two malting floors at Wyvern. Barley is steeped, sprouted and dried there for the brewers.', where:'The estate', cost:700,
