@@ -171,7 +171,7 @@ function beginSeason(){
     if (y <= 1801) line('Debts owing to your late uncle, got in by Mr Spurling', 130);
     if (F('merino') && y === 1811) S.notes.push('The merino mania has burst. Rams bought at forty guineas go to the butcher at forty shillings.'); }
   if (q === 2) { const qtrs = Math.round(140 * WEATHER[y] * (1 + 0.06 * S.improve) * (1 + houseOf('labour').wheat)); const v = qtrs * P / 20; line('Home farm wheat, ' + qtrs + ' qrs at ' + P + 's.', v); S.yearIncome += v;
-    line('Cottage rents and garden grounds, the year', sundry(80)); S.yearIncome += sundry(80);
+    line('Cottage rents and garden grounds, the year', sundry(100)); S.yearIncome += sundry(100);
     if (S.standing >= 62) { const fee = Math.round((S.standing - 55) * 8 / 5) * 5; line('Fees of the county offices you hold', fee, 'They follow your standing.'); S.yearIncome += fee; } }
   if (S.canal && y >= 1810) { line('Kennet & Avon dividend', 7 * S.canal); }
   householdQuarter(line); homeFarmCosts(line);
