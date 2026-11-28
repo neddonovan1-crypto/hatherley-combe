@@ -867,24 +867,14 @@ const UNDERTAKINGS = [
   { id:'fishing', t:'Let the fishing in the Kennet', note:'+£60', hint:'Costs Standing and Goodwill', if:() => S.season === 0, go:() => { add({money:60, standing:-1, goodwill:-2}); return outcome('fishing'); }},
   { id:'grazing', t:'Let the grass of the park', note:'+£70', hint:'Costs Household', if:() => S.season === 1, go:() => { add({money:70, family:-3}); return outcome('grazing'); }},
   { id:'shooting', t:'Let the shooting to a London man', note:'+£100', hint:'Costs Standing', if:() => S.season === 2, go:() => { add({money:100, standing:-3}); reg('cullerne', -1, 'You let your shooting for money'); return outcome('shooting'); }},
-  { id:'underwood', t:'Sell a fall of underwood', note:'+£80', hint:'Costs Goodwill', if:() => S.season === 3, go:() => { add({money:80, goodwill:-3}); return outcome('underwood'); }},
-  { id:'retrench', t:'Retrench', note:'+£130', hint:'Costs Standing and Household', go:() => { add({money:130, standing:-3, family:-3}); return pick([
-      `You sell the second carriage and two hunters. You sell the claret your uncle laid down for a christening. There was no christening.
-
-“We are to live like curates,” says Henrietta. She says it at dinner, before the servants.`,
-      `One footman is turned off. The hot-house fires are let out. Mutton four days in seven.
-
-The pine-apples die within the week. Mrs Bunce puts a black ribbon in her cap.`,
-      `You shut up the east wing. You sell the timber in Cuckoo Copse. The woodmen are a month felling it.
-
-The rooks come over to the Hall roof. They are there each morning when you go out.`]); }}
+  { id:'underwood', t:'Sell a fall of underwood', note:'+£80', hint:'Costs Goodwill', if:() => S.season === 3, go:() => { add({money:80, goodwill:-3}); return outcome('underwood'); }}
 ];
 
 /* Two undertakings to a quarter, no one of them twice. He may let the rest of a season go. */
 const RIDES = 2;
 function ridesLeft(){ return !S || S.phase === 'end' ? 0 : Math.max(0, RIDES - (S.rides || 0)); }
 function undertakingOptions(){ const rode = S.rode || [];
-  const o = UNDERTAKINGS.filter(u => u.id !== 'retrench' && !rode.includes(u.id) && (!u.if || u.if())).map(u => ({id:u.id, t:u.t, note:u.note, hint:u.hint, run:() => { const r = u.go(); return r; }}));
+  const o = UNDERTAKINGS.filter(u => !rode.includes(u.id) && (!u.if || u.if())).map(u => ({id:u.id, t:u.t, note:u.note, hint:u.hint, run:() => { const r = u.go(); return r; }}));
   o.push({id:'rest', t:(S.rides || 0) ? 'Let the rest of the season go' : 'Let the season go', hint:'−Standing, −Goodwill, −Household', run:() => ''});
   return o;
 }

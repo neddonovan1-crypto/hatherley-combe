@@ -182,7 +182,7 @@ Their Lordships desire that the obstruction be removed; and upon the question of
   ]});
 
 ev({ id:'ventRaces', follow:true, at:'down', who:() => null, cond:() => live('racecourse'), title:'The Third Heat',
-  text:() => `Three horses start for the Hatherley Plate, and by two o’clock one of them is lame. Of the two that remain, Lord Cullerne’s grey mare has won the first heat by a length; and the second has gone, by a neck, to a brown gelding belonging to Mr Slocock, who is a butcher at Newbury, and who rode over upon him this morning.
+  text:() => `Three horses start for the Hatherley Plate, and by two o’clock one of them is lame. Of the two that remain, Lord Cullerne’s grey mare has won the first heat by a length; and the second has gone, by a neck, to a brown gelding belonging to Mr Giddings, who is a butcher at Newbury, and who rode over upon him this morning.
 
 They come past the box in the third heat with not the breadth of a hand between them; and Mr Skinner the auctioneer, who was to judge, and who had stepped down a minute before for a glass of something, is seen running back to it across the course.
 
@@ -190,10 +190,10 @@ They come past the box in the third heat with not the breadth of a hand between 
 
 This is from the Castle carriage. The shilling stand, the rails, and everything upon the Down that came there on foot, are for the butcher.
 
-As no judge saw the finish, the articles give the decision to the steward of the meeting; and the steward of the meeting is yourself. His lordship has taken out his watch. Mr Slocock has not got down from his horse.`,
+As no judge saw the finish, the articles give the decision to the steward of the meeting; and the steward of the meeting is yourself. His lordship has taken out his watch. Mr Giddings has not got down from his horse.`,
   choices:[
     {t:'Give it to the grey mare.', go:() => { add({goodwill:-3}); reg('cullerne', 1, 'You gave his mare the Hatherley Plate');
-      return `You give it to the grey. His lordship puts up his watch, and sends a groom across for the fifty pounds; and the Down is so quiet during the counting of it that the larks may be heard. Mr Slocock walks his gelding once round the judge’s box, looking up into it, and then turns him for Newbury. At the Bell that evening the ordinary, which was laid for eighty, is eaten by thirty-one.`; }},
+      return `You give it to the grey. His lordship puts up his watch, and sends a groom across for the fifty pounds; and the Down is so quiet during the counting of it that the larks may be heard. Mr Giddings walks his gelding once round the judge’s box, looking up into it, and then turns him for Newbury. At the Bell that evening the ordinary, which was laid for eighty, is eaten by thirty-one.`; }},
     {t:'Give it to the butcher’s gelding.', go:() => { add({goodwill:3}); reg('cullerne', -1, 'You gave the Hatherley Plate against his mare');
       return `You give it to the gelding; and the noise that follows is heard, as ${steward()} afterwards learns, at Kintbury. The butcher is carried round the course upon his own horse, with four men at each stirrup, and lays out ten of the fifty pounds in beer before he is set down. The Castle carriage is turned about while the cheering is at its height; and his lordship, as he is driven past you, is looking with great attention out of the opposite window.`; }},
     {t:'Call it a dead heat, and have them run it off.', go:() => { add({standing:1, goodwill:1});

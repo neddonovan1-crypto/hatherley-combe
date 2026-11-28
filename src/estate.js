@@ -649,11 +649,11 @@ function ventureTick(line){ if (!S.vent) return; const y = S.year, q = S.season,
     if (y === 1802 || y === 1814) { line('Forage left on hand at the peace', -220); S.notes.push('The cavalry have marched out of Reading barracks. The hay bought for them is sold at Newbury for what it will fetch.'); if (y === 1814) stopVenture('forage', 'Ended with the war'); }
     else if (chance(0.1)) { line('Forage refused by the commissary', -60); S.notes.push('The commissary has refused two loads of hay as mouldy.'); }
     else earn('Forage contract, Reading barracks', 130); }
-  if (live('thresher') && q === 3) { earn('Wages saved by the threshing machine', 45 * wageIdx(y));
+  if (live('thresher') && q === 3) { if (!F('steam')) earn('Wages saved by the threshing machine', 45 * wageIdx(y));
     if (y >= 1811 && S.goodwill < 45 && chance(0.25)) { stopVenture('thresher', 'Broken and burnt'); fl('thresher', false); line('The great barn, and the machine in it', -300); add({goodwill:-2});
       S.notes.push('The threshing machine was broken up in the night and the great barn fired. Nobody in Hatherley saw anything.'); } }
   /* The bank that stopped in 1797 (src/events1.js) pays no partner afterwards. A share taken later is in the house that came after it, and runs on. A save without v.t is left as it was. */
-  if (live('bank') && F('bankFailed') && vent('bank').t < (S.bankNew === undefined ? S.t : S.bankNew + 1)) { const v = vent('bank'); stopVenture('bank', 'The bank broke');
+  if (live('bank') && F('bankFailed') && vent('bank').t < (S.bankNew === undefined ? S.t : S.bankNew + 1)) { const v = vent('bank'); stopVenture('bank', 'The bank broke'); later('bankCall', 2);
     S.notes.push(`The bank at Wyvern having stopped payment, your share of ${fmt(v.paid || 1000)} as a partner is lost in it.`); }
   if (live('bank')) { const v = vent('bank');
     if (q === 3) { earn('Share of profits, Tidmarsh’s Bank', 150); add({standing:1}); }
@@ -668,8 +668,8 @@ function ventureTick(line){ if (!S.vent) return; const y = S.year, q = S.season,
 
 /* ---------- the establishment: what the Hall costs to keep, and what the county thinks of it ---------- */
 const EST = [
-  {id:'retrenched', name:'a retrenched household', cost:700, standing:25, line:`Half the rooms are shut and the carriage is put down. A cook, one maid and a boy.`},
-  {id:'plain', name:'a plain establishment', cost:1000, standing:42, line:`A cook, two maids, a man and a gardener. One joint a day, and company once a month.`},
+  {id:'retrenched', name:'a retrenched household', cost:700, standing:25, line:`Half the rooms are shut, and the horses are cut to a pair. A cook, one maid and a footman.`},
+  {id:'plain', name:'a plain establishment', cost:1000, standing:42, line:`A cook, two maids, a footman and a gardener. One joint a day, and company once a month.`},
   {id:'handsome', name:'a handsome establishment', cost:1400, standing:60, line:`A butler, a footman and a housekeeper. Two courses at dinner, a carriage and pair, and the county asked to dine.`},
   {id:'splendid', name:'a splendid establishment', cost:2000, standing:80, line:`Eleven indoor servants in livery and a French cook. Wax candles in every room and the house open to the county.`}
 ];
@@ -679,7 +679,7 @@ const estCost = (i, y) => Math.round(EST[i].cost * priceRise(y) * (T('figures') 
 function establishment(){ const i = estIdx(); return {id:EST[i].id, name:EST[i].name, cost:estCost(i, S.year), levels:EST.map((e, k) => ({id:e.id, name:e.name, cost:estCost(k, S.year), now:k === i}))}; }
 /* Said when the step is taken, so that each may look at who is at home and what is held in town. */
 const EST_DOWN = [
-  () => `The carriage is sold, and the horses with it; three servants are paid off at the month; and the family dines upon one course in the breakfast parlour. ${hh('Henrietta returns', 'You return')} such calls as may be returned on foot.`,
+  () => `Two of the carriage horses are sold; three servants are paid off at the month; and the family dines upon one course in the breakfast parlour. ${hh('Henrietta returns', 'You return')} such calls as may be returned on foot.`,
   () => `The second footman goes, and the under-gardener with him; the claret is kept for company; and ${hh('Henrietta', 'you')}, having gone through Mrs Bunce’s book line by line, ${hh('strikes', 'strike')} out the wax candles.`,
   () => `The man cook is given his wages and his coach fare, and ${inTown() ? 'two of the four carriage horses go to Reading fair' : 'the house in Brook Street is given up at Lady Day'}; but there are still two footmen in the hall.`];
 const EST_UP = [null,
