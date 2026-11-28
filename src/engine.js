@@ -927,7 +927,7 @@ function reckoning(){
     : S.goodwill >= 42 ? `In Hatherley hats are touched to him. We heard no harm of him there and no great good.`
     : `In Hatherley there is a song about him. It has nine verses. It is not sung when he is by.`);
   if (F('enclosed')) P.push(F('allotments') ? `He inclosed the common. He left an acre to every cottage. Both are remembered.` : `He inclosed the common. The quickset hedges are grown up. There are children in the parish who never saw it open. Their grandmothers show them where the cows stood.`);
-  else P.push(`Hatherley Common lies open still. Some forty cows are turned out upon it.`);
+  else P.push(F('covenant') ? `Hatherley Common lies open still; and by a deed under his hand it is to lie open for ever. Some forty cows are turned out upon it. Their owners can show a skin of parchment for every one.` : `Hatherley Common lies open still. Some forty cows are turned out upon it.`);
   if (F('speen')) P.push(`He was of the party at the Pelican in ’95. The Speenhamland scale is cursed today by the men who pay it. It is cursed by the men who draw it.`);
   if (F('wages')) P.push(`He paid his labourers nine shillings when his neighbours paid seven. Most of his neighbours speak to him again.`);
   P.push(S.standing >= 70 ? `Among the gentry he is a man of weight. Lord Cullerne calls him “a coming man”. His Lordship first said so in 1796.`
