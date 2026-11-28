@@ -136,6 +136,24 @@ ${steward()}, who was shown the figure, keeps it to himself for the better part 
 /* What he recollects of the landlord: the sword, the swans, and which way the squire took him when the stag was in the pond. The two flags are put down here,
    since the hunt did not keep them; a squire hunted over before this was written gets the turnips. */
 { const stag = byId('royalStag'); if (stag) [['royalRam', 0], ['royalHall', 1]].forEach(([k, i]) => { const c = stag.choices[i], go = c.go; c.go = function(){ fl(k); return go.apply(this, arguments); }; }); }
+/* What the King has to remember the squire by, for any paper that has him, or his son, speak of it. A squire who knows him only as Mr Robinson's landlord was never sent a ram. */
+const kingMind = () => F('royalRam') ? 'ram' : F('royalHall') ? 'hall' : F('royalPlain') ? 'plain' : S.seen && S.seen.royalStag !== undefined ? (swans() ? 'swans' : 'turnips') : S.king && S.king.letter ? 'robinson' : 'none';
+const KING_TERRACE = {
+  ram:() => `“${S.sur}! The turnips! How is my ram? Dead? What? They told me it would stand the wet.”`,
+  hall:() => `“${S.sur}! The old house! I sat in it in my boots. You have not pulled it about? What? They all pull ’em about.”`,
+  plain:() => `“${S.sur}! Nine shillings! Is it twelve yet? What? I said twelve. Tell ’em the King said twelve.”`,
+  swans:() => `“${S.sur}! My swan-keeper! Have they shown you a swan? What? Not one? Who keeps ’em? Write it down.”`,
+  turnips:() => `“${S.sur}! The turnips! Did you hoe ’em twice? What? Twice, I said. Twice.”`,
+  robinson:() => `“${S.sur}! How does the pump draw? Sweet? What? I hoed this man’s turnips, three rows of ’em. Ask the Doctor.”`,
+  none:() => `“${S.sur}! Berkshire! Good land. What? Good land. Do you hoe your turnips twice?”` };
+const PRINCE_APES = {
+  ram:['You are the man with my father’s ram.', 'Stands the wet, hey?'],
+  hall:['You are the man whose chair my father sat in.', 'Not pulled it about, hey?'],
+  plain:['You are the man who told my father the price of bread.', 'Nine shillings, hey?'],
+  swans:['You are my father’s swan-keeper.', 'Shown you a swan yet, hey?'],
+  turnips:['You are the man with my father’s turnips.', 'Hoed ’em twice, hey?'],
+  robinson:['You are the man who had my father for a lodger.', 'Does the pump draw sweet, hey?'],
+  none:['You are my father’s friend in Berkshire.', 'Good land, hey?'] };
 const kingKnew = () => T('court') || !!soc('knight') || F('royalKnown');
 function kingHail(){ const says = [];
   if (soc('knight')) says.push('I did you with the Berkshire address. What?');
@@ -257,7 +275,7 @@ A guinea a man settles it. Upon Sunday the parish is called to church by the sex
 
 ${kingDoc()} does not dispute it. His own carpenters come down from London within the week, and are a month about the work, lodging at the Bell at four shillings a day; and upon quarter day the draft from Drummond’s is found to be right to a shilling.
 
-But the Doctor has been seen twice in that month at Mr Tamworth’s, walking round a farmhouse with a foot-rule; and upon Sunday, at the first stroke of the tenor, every shutter upon the south side of ${kingF().name} is put up from within.`; }},
+But the Doctor has been seen twice in that month at Mr Tamworth’s, walking round a farmhouse with a foot-rule; and upon Sunday, at the first stroke of the ${F('bells') ? 'tenor' : 'treble'}, every shutter upon the south side of ${kingF().name} is put up from within.`; }},
     {t:'Do the paling out of your own woods, by your own carpenter; and let the bells alone.', note:'£40', go:() => { S.king.works = 'elm'; add({money:-40, goodwill:4, standing:2});
       return `The paling is sawn out of elm from Hanger Wood, and put up green by your own carpenter, for forty pounds; and before the quarter is out a man may put his hand between any two boards of it.
 
