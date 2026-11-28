@@ -9,9 +9,10 @@ import sys, io, os, subprocess, urllib.request, shutil
 import numpy as np
 from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-EV = os.path.join(ROOT, 'art', 'events')
+DIR = os.environ.get('AGEDIR', 'events')  # AGEDIR=undertakings for the other folder
+EV = os.path.join(ROOT, 'art', DIR)
 def old(cut):
-    b = subprocess.run(['git', '-C', ROOT, 'show', '602c196:art/events/%s.jpg' % cut], capture_output=True, check=True).stdout
+    b = subprocess.run(['git', '-C', ROOT, 'show', '602c196:art/%s/%s.jpg' % (DIR, cut)], capture_output=True, check=True).stdout
     return Image.open(io.BytesIO(b)).convert('L')
 def match(src, ref):
     s, r = np.asarray(src), np.asarray(ref)
