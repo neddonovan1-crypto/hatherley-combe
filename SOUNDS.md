@@ -3,7 +3,7 @@
 Every recording in `sound/` comes from [Freesound](https://freesound.org) and every one was released by its maker under
 [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/), the public-domain dedication. No credit is owed. It is given here anyway.
 
-Licences were read off each sound's own page on 27 November 2026. All are real recordings but the first of the three pens, which its uploader made with a machine and which the owner preferred to a hissy real one. The other two pens were added on 28 November 2026, and picked for a quiet ground; a fountain pen that wanted 33 dB of raising was tried and left out for its hiss.
+Licences were read off each sound's own page on 27 November 2026. All are real recordings but the pen, which is machine-made throughout: the owner preferred that to a hissy real one. Five clips are from a Freesound upload made with ElevenLabs, and nine were made for the game through Magnific on 28 November 2026.
 
 | File | Heard when | Recording | By | Cut |
 |---|---|---|---|---|
@@ -12,8 +12,7 @@ Licences were read off each sound's own page on 27 November 2026. All are real r
 | `page2.mp3` | The same | [Book Turn Page 2.wav](https://freesound.org/people/esperri/sounds/119127/) | esperri | whole |
 | `page3.mp3` | The same | [Book Turn Page 3.wav](https://freesound.org/people/esperri/sounds/119128/) | esperri | whole |
 | `pen1.mp3`, `pen2.mp3`, `nib1.mp3`, `nib2.mp3`, `hand1.mp3` | The pen: a choice written down | [Ink Quill Writing on Parchment ASMR](https://freesound.org/people/brktkrgll/sounds/856167/) | brktkrgll | 0.40 to 1.92 s, 1.95 to 3.42, 3.90 to 4.83, 4.95 to 5.93, 0.40 to 3.42. Machine-generated (ElevenLabs), by the uploader's account |
-| `pen3.mp3`, `pen4.mp3`, `nib3.mp3`, `hand2.mp3` | The pen again | [Pen Writing on Paper.mp3](https://freesound.org/people/Coonick/sounds/235669/) | Coonick | 0.35 to 1.60 s, 1.60 to 2.90, 2.95 to 3.68, 0.35 to 2.90 |
-| `pen5.mp3`, `pen6.mp3`, `nib4.mp3`, `nib5.mp3`, `hand3.mp3` | And again | [pen writing](https://freesound.org/people/blurplenoise/sounds/692903/) | blurplenoise | 1.85 to 3.45 s, 2.65 to 4.55, 1.15 to 1.62, 1.85 to 2.38, 1.85 to 4.55. A ball-point, chosen by its maker for sounding like no pen in particular |
+| `pen3.mp3` to `pen6.mp3`, `nib3.mp3` to `nib5.mp3`, `hand2.mp3`, `hand3.mp3` | The pen again | Made for the game with Magnific's sound-effect maker (ElevenLabs), 28 November 2026 | none; the owner's own | Three six-second takes of one asking: "A goose-feather quill pen writing a line of script on rough laid paper, close microphone, dry scratching of the nib, short pauses between words, no room sound, no voice, no music". Take two: nib3 1.02 to 1.62 s, pen3 2.02 to 3.10, pen4 4.22 to 5.68. Take three: pen5 0.03 to 1.72, hand2 2.00 to 4.28, nib4 3.48 to 4.25, pen6 4.72 to 5.95. Take four: hand3 0.03 to 2.72, nib5 4.95 to 5.62. Take one was an even hiss and was left out |
 | `coins.mp3` | A choice that moves money | [change on table.mp3](https://freesound.org/people/rightpurdy/sounds/243517/) | rightpurdy | whole |
 | `bell.mp3` | Quarter day | [Church Clock Strikes 2.wav](https://freesound.org/people/JarredGibb/sounds/219051/) | JarredGibb | whole, tail faded |
 | `toll.mp3` | A death; a ruin | [St Peters Church, Kinver - Distant Tolling Bell](https://freesound.org/people/TicAshfield/sounds/824588/) | TicAshfield | first 9 s |
