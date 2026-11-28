@@ -17,8 +17,8 @@ const PLACES = {
   church:{n:'Church Farm', at:[29.4, 64.5], by:'l', farm:'church', pic:() => 'places/twelve-acres'},
   vestry:{n:'The Church', at:[21, 41], by:'a', pic:() => 'places/church-and-vestry'},
   common:{n:'The Common', at:[22, 32], farm:'commonpiece', pic:() => farmAt('commonpiece') ? 'places/common-piece' : F('enclosed') ? 'places/common-enclosed' : 'places/common'},
-  mill:{n:'The Mill', at:[62.4, 78.4], by:'r', pic:() => isBuilt('mill') ? 'places/mill-new' : 'places/mill-old'},
-  lane:{n:'Kintbury Lane', at:[10, 51.2], by:'b', pic:() => isBuilt('road') ? 'places/kintbury-lane-mended' : 'places/kintbury-lane'},
+  mill:{n:'The Mill', at:[57.5, 72.6], by:'a', pic:() => isBuilt('mill') ? 'places/mill-new' : 'places/mill-old'},
+  lane:{n:'Kintbury Lane', at:[8.8, 40.6], by:'a', pic:() => isBuilt('road') ? 'places/kintbury-lane-mended' : 'places/kintbury-lane'},
   copse:{n:'Cuckoo Copse', at:[76.5, 37.2], by:'a', pic:() => 'places/cuckoo-copse'},
   hanger:{n:'Hanger Wood', at:[58, 22.4], by:'b', pic:() => 'places/gallows-piece'},
   down:{n:'The Down', at:[48.6, 11.4], pic:() => 'places/down-beacon'},
@@ -257,6 +257,9 @@ function piecesOn(){ const on = [], y = S.year, est = footing();
   if (isBuilt('modelfarm') && isBuilt('steam')) on.push('steam'); if (isBuilt('park') && isBuilt('obelisk')) on.push('obelisk');
   for (const id of ['papermill', 'wharf', 'bridge', 'bellinn']) if (isLive(id)) on.push(id);
   if (isLive('wharf') && isLive('barges')) on.push('barges');
+  /* the lots of 1803 to 1815 */
+  for (const id of ['kitchen', 'almshouses', 'engine', 'stables']) if (isBuilt(id)) on.push(id);
+  for (const id of ['coalbore', 'cottage', 'cress']) if (isLive(id)) on.push(id);
   if (y < 1802 || (y >= 1803 && y <= 1813) || (y === 1815 && S.season < 2)) on.push('camp');
   if (F('volunteers') && !F('enclosed')) on.push('butts');
   /* The Hall is one drawing for each state of the house: brick or stone, and each of those plain, with the new wing, or with the wing and its conservatory. */
