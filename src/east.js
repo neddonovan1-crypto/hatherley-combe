@@ -64,7 +64,7 @@ The Court allow ten guineas a week for the table of the Rajah of Dulgar and his 
 
 I am, Sir, your most obedient humble servant, W. Ramsay, Secretary.
 
-You have the great atlas down from its shelf. Bundelcund is there, to the south of the river Jumna, and coloured yellow; but of Doolghur, under any of the Secretary’s three spellings, the engraver knew nothing. ${hh(`Henrietta, having read the letter twice, asks only what a Rajah eats.`, `${steward()}, having read the letter twice, asks only who is to pay for the horses.`)}`,
+You have the ${ended('library') ? 'schoolroom' : 'great'} atlas down from its shelf. Bundelcund is there, to the south of the river Jumna, and coloured yellow; but of Doolghur, under any of the Secretary’s three spellings, the engraver knew nothing. ${hh(`Henrietta, having read the letter twice, asks only what a Rajah eats.`, `${steward()}, having read the letter twice, asks only who is to pay for the horses.`)}`,
   choices:[
     {t:'Receive him upon the Company’s terms.', note:'+£' + RAJ_PAY + ' a quarter while he stays', go:() => { S.raj = {st:'here', pay:true, paid:true, t0:S.t, ease:0}; later('rajahComes', 1);
       return `You write that the Hall is at the service of the Court; and by return of post there comes a draft for the first quarter, with a printed paper, “Hints for the Reception of Natives of Rank”, in eleven articles.
@@ -253,7 +253,7 @@ Mr Paull has moved for papers. The motion came on at a quarter before midnight, 
 
 Mr Peachey stays to dinner, and is helped twice to the beef.
 
-From that day His Highness rides out every morning at six, alone, as far as the fourth milestone, where the Wyvern road falls into the road to London. He sits his horse there for a quarter of an hour by the church clock, with his face to the east; and then he rides home to breakfast.`; }},
+From that day His Highness rides out every morning at six, alone, as far as the fourth milestone, where the Wyvern road falls into the road to London. He sits his horse there for a quarter of an hour by ${F('clock') ? 'the church clock' : 'his own watch'}, with his face to the east; and then he rides home to breakfast.`; }},
     {t:'Present his petition yourself, from your place in the House.', if:() => F('mp'), note:() => S.raj.pay ? 'The Company’s allowance stops' : '', go:() => { S.raj.way = 'house'; S.raj.pay = false; S.raj.ease += 2; add({standing:1}); rajNext();
       return `You rise at twenty minutes past eleven at night, before one-and-thirty Members and the Serjeant at Arms, and beg leave to bring up the humble petition of Pertaub Sing, Rajah of Doolghur; who, as you tell the House, has been charged by the Company for eleven years as a tributary, and treated in the same years as an ally, and prays to be informed which he is.
 
@@ -357,7 +357,7 @@ It is laid down before the library fire. The spaniels, which have slept upon tha
     {t:'Write that the breed is not to be spared, and wish him well.', go:() => {
       return `You send back the bill, with your compliments; and you write that the herd is low, the season backward, and the voyage long.
 
-No answer comes by the next fleet, nor by the next. The yellow of Bundelcund is still to be found in the great atlas, south of the Jumna; and somebody has put a small cross upon it in pencil, to show where Doolghur ought to be.`; }}
+No answer comes by the next fleet, nor by the next. The yellow of Bundelcund is still to be found in the ${ended('library') ? 'schoolroom' : 'great'} atlas, south of the Jumna; and somebody has put a small cross upon it in pencil, to show where Doolghur ought to be.`; }}
   ]});
 
 /* Kitty. Offered only where she is at home and unmarried, and the Rajah has been well used. No such match is known in these years: the marriages of the time ran the other way,
@@ -440,13 +440,13 @@ ${hh('Henrietta reads it twice, and gives it back to you, and goes upstairs with
     {t:'Write to her to come home. Her room is kept.', if:() => raneeSkins(), go:() => { fl('raneeEnd', 'dowager'); reg('kitty', 1, 'You kept her room'); reg('henrietta', 1);
       return `Your letter is five months going out, and hers is nine coming back.
 
-“Dear Papa, I thank you; and I shall not come. There is a tank begun at Peeplee, and the bund is not finished. I have forty villages which pay me what they can, and in a bad year pay nothing, and nobody is turned out. At Hatherley I should have Mamma’s card-table, and Mrs Tamworth to call. Keep the room. K.”
+“Dear Papa, I thank you; and I shall not come. There is a tank begun at Peeplee, and the bund is not finished. I have forty villages which pay me what they can, and in a bad year pay nothing, and nobody is turned out. At Hatherley I should have ${hh('Mamma’s', 'a')} card-table, and Mrs Tamworth to call. Keep the room. K.”
 
 The bed is aired at Lady Day, as before.`; }},
     {t:'Tell her that she does right to stay.', if:() => raneeSkins(), go:() => { fl('raneeEnd', 'dowager'); add({family:2}); reg('kitty', 2, 'You told her to stay at Doolghur');
       return `You write it upon one side of a sheet, and are a week about it.
 
-By the next fleet there comes a box, with eleven shillings to pay. It holds a shawl of Cashmere for her mother; a paper of the pea that they call gram, to be tried in the Ten Acres; and the accounts of forty villages for the year, copied fair in English, with a line at the foot.
+By the next fleet there comes a box, with eleven shillings to pay. It holds a shawl of Cashmere for her mother; a paper of the pea that they call gram, to be tried in the ${T('coldharbour') ? 'Home Close' : 'Ten Acres'}; and the accounts of forty villages for the year, copied fair in English, with a line at the foot.
 
 “You are my trustee, Papa. Pray cast it.”`; }},
     {t:'Send out what a landholder wants: a drill plough, seed wheat, and a man.', note:'£70', if:() => raneeSkins(), go:() => { fl('raneeEnd', 'dowager'); add({money:-70, goodwill:1}); reg('kitty', 2, 'You sent her a plough');
@@ -592,7 +592,7 @@ The Envoy has had this from two royal dukes and a bishop, and wants no interpret
 His lordship laughs until he is obliged to be thumped. Lady Cullerne does not laugh; and Mrs Tamworth, who has been leaning a little forward since the soup to learn whether the beard be all his own, sits back.
 
 When the ladies are gone the Envoy takes out a small book, and writes in it from the right hand to the left, looking round the table between the lines.`; }},
-    {t:'Meet him upon Parson, and give him the pick of your stable for the last four miles.', if:() => T('hunt'), go:() => { fl('mz', 3); add({standing:2}); mzAfter();
+    {t:'Meet him upon Parson, and give him the pick of your stable for the last four miles.', if:() => T('hunt') && held('hunters'), go:() => { fl('mz', 3); add({standing:2}); mzAfter();
       return `He will have none of your hunters. He goes down the stalls with his hands behind him, saying in English, at each, “Cut. Cut. Cut”; and at the end of the stable he finds the three-year-old, which is not yet broke to hounds, and has all its tail.
 
 His people shorten the leathers by nine holes. He rides with his knees as high as the colt’s withers, at a gallop from the first stride; and at the park paling, where there is a gate standing open, he puts the colt at the rails.
@@ -612,7 +612,7 @@ The Envoy has heard you with his eyes shut.
 He gives the same lines in Persian, and after them forty more couplets, with his hand moving upon the cloth; and Sir Gore Ouseley, who has had seven months of English dinners, is seen to wipe his eyes.
 
 The candles are snuffed twice. Nobody at the table understands a word, and nobody leaves it.`; }},
-    {t:'Have up the ’75, and learn whether a Persian drinks.', if:() => T('bottle'), go:() => { fl('mz', 2); add({family:-1}); mzAfter();
+    {t:'Have up the ’75, and learn whether a Persian drinks.', if:() => T('bottle') && !ended('cellar'), go:() => { fl('mz', 2); add({family:-1}); mzAfter();
       return `Sir Gore coughs when the decanter is set down. The Envoy looks at it, and then at you.
 
 “The Prophet forbids. My physician in Mansfield Street commands. I am a traveller, and I obey the one that is nearer.”
@@ -644,14 +644,14 @@ The passenger waits until you have done; and then he puts the second paper into 
 
 You are a justice of the peace, and know the second article to be good law.${T('trade') ? `
 
-${F('ledgersSent') ? 'Your father’s ledgers are gone from the cupboard behind you; but you have them by heart' : 'Your father’s ledgers stand in the cupboard behind you'}. There is a page in the third of them upon which a man is entered between a hogshead and a mule, with his name, which was Scipio, and his price; and it is some time before you find that you can look up from the paper.` : ''}`; },
+${(F('ledgersSent') && !F('ledgersCopied')) || F('ledgersBurnt') ? 'Your father’s ledgers are gone from the cupboard behind you; but you have them by heart' : 'Your father’s ledgers stand in the cupboard behind you'}. There is a page in the third of them upon which a man is entered between a hogshead and a mule, with his name, which was Scipio, and his price; and it is some time before you find that you can look up from the paper.` : ''}`; },
   choices:[
     {t:'Engage him upon his own terms, and give him the charge of the house.', note:'£40 a year in wages', go:() => { fl('agha', 'house'); add({family:1}); later('mirzaLicence', 1);
       return `“Quarante livres,” you say, in such French as you have; “et du feu.”
 
 He bows, and asks to be shown where the candles are kept.
 
-By Michaelmas he has counted the linen, the plate and the tea. He has found that the Hall burns eleven dozen of candles in a quarter, and has for some years paid for fourteen; and the difference being traced to the chandler’s cart, it is mended without a word said to anybody, by the method of weighing every box upon the back-door step before the carter is suffered to unload.
+By Michaelmas he has counted the linen, the ${ended('plate') ? 'glass' : 'plate'} and the tea. He has found that the Hall burns eleven dozen of candles in a quarter, and has for some years paid for fourteen; and the difference being traced to the chandler’s cart, it is mended without a word said to anybody, by the method of weighing every box upon the back-door step before the carter is suffered to unload.
 
 He is seen in the village in his fur and his lambskin, walking slowly, with a string of beads. The Bell, having sat upon the question for three evenings, finds him to be some sort of Turkey bishop. His name will not go into a Berkshire mouth at all; and by the first frost Hatherley has settled to call him Mr Furze.`; }},
     {t:() => `Engage him, and put him into the estate office with ${steward()}.`, note:'£40 a year in wages', go:() => { const skim = F('crabbeSkims') && !F('crabbeGone') && !T('figures'); fl('agha', 'office'); if (skim) { fl('crabbeSkims', false); reg('crabbe', -1, 'You set a Persian over his books'); } later('mirzaLicence', 1);
@@ -704,7 +704,7 @@ Lady Cullerne looks at it through two dances. Mrs Tamworth, who looks at it thro
 
 At the next assembly there are five suns in the room. Four of them are of paste, and had of a jeweller in Reading at eighteen shillings; and the Heralds’ College, which has written to you a second time upon the subject of fees, has not yet thought of writing to Henrietta.`; }},
     {t:'Fold it in its shawl again, and put it by.', if:() => F('henriettaAway'), go:() => { fl('lion', 'by');
-      return `It goes into the drawer of the library table, in its shawl, beside your commission as a Deputy Lieutenant and a lock of somebody’s hair.
+      return `It goes into the drawer of the library table, in its shawl, beside ${held('deputy') ? 'your commission as a Deputy Lieutenant' : 'your uncle’s commission in the Berkshire Militia'} and a lock of somebody’s hair.
 
 The Heralds write a second time, and are not answered. Upon wet afternoons you take the star out, and turn it to the window; and the face in the sun, which Lord Cullerne called a dairymaid’s, looks at you with great composure.`; }}
   ]});
@@ -782,12 +782,13 @@ ${aghaIn() ? 'Aga Firooz is sent for.' : 'You carry it to Wyvern, and up the sta
 Nine hundred rupees are a hundred and twelve pounds ten shillings. The village is fifteen thousand miles off, in a province which the Company governs; and you have been five years in arrear of your hawk.`,
   choices:[
     {t:'Write to the India House, and ask how a Berkshire gentleman is to collect nine hundred rupees in Bundelcund.', go:() => { fl('rajDeed', 'asked'); fl('rajDeedT', S.t);
+      const fresh = S.farms.some(f => f.boughtT !== undefined && S.t - f.boughtT < 20), both = farm('kennet') && farm('longbarrow');
       return `You enclose a copy of the grant, in English, with Aga Firooz’s copy of the Persian pinned behind it; and you put the question in eleven lines.
 
-${steward()}, who has been five years without a new farm to enter, opens a page for Peeplee in the rent roll, between Kennet Bottom and Long Barrow. He rules it, and writes at the head, “Tenant unknown. Rent, 112l. 10s. Arrears, five years.”
+${steward()}${fresh ? '' : ', who has been five years without a new farm to enter,'} opens a page for Peeplee in the rent roll${both ? ', between Kennet Bottom and Long Barrow' : S.farms.length > 1 ? `, between ${S.farms[0].name} and ${S.farms[1].name}` : ''}. He rules it, and writes at the head, “Tenant unknown. Rent, 112l. 10s. Arrears, five years.”
 
 There is nothing to be done now but to wait for the Secretary.`; }},
-    {t:'Send the hawk.', note:'£9', go:() => { fl('rajDeed', 'hawk'); add({money:-9});
+    {t:'Send the hawk.', note:'£9', if:() => S.seen.raneeWidow === undefined, go:() => { fl('rajDeed', 'hawk'); add({money:-9});
       return `Lord Cullerne’s falconer has a young peregrine, taken last summer from the cliff at Culver, for which he asks eight guineas. She goes down to Portsmouth upon the fist of the falconer’s boy, hooded, in the basket of the coach; and she is put aboard an Indiaman with forty live pigeons for her passage.
 
 You write to the Rajah, by the same ship, that the bird is for the year 1806; and that the other four shall follow as hawks are to be had.
@@ -874,7 +875,7 @@ VIGNETTES[1].push({w:() => aghaIn(), x:`In your pocket-book: “Mr. Furze sat up
 VIGNETTES[1].push({w:() => agha() === 'free', x:`The Reading Mercury has it among the notices, under a sale of oak timber: “PERSIAN TONGUE. Mr. FIROOZ, of Wyvern, begs to acquaint the Parents of young Gentlemen intended for India, that his Pupil, Mr. J. TAMWORTH, has passed in Persian before the Examiners at Hertford, the first of his Term. N.B. A few Phials of the true Attar of Roses.”`});
 VIGNETTES[2].push({w:() => aghaIn(), x:`In your pocket-book: “Paid Mr. Furze his Half Year 20. 0. 0. He walked to Wyvern the same Day and put 15. 0. 0. of it with Tidmarsh into the Navy 5 per Cents. He has now more in the Funds than the Curate. Killed a Pig this Morn’, weight 14 Score. Wind N. and sharp.”`});
 VIGNETTES[3].push({w:() => aghaIn(), x:`In your pocket-book: “Decr. 25. Christmas Day. We had the Tenants as usual, 14 at Table. Mr. Furze made a Sherbet of Quinces which was handed round in the Servants’ Hall. I thought it wanted Brandy, and Mudge was of my Mind. Gave to the Ringers 0. 5. 0. Hard Frost.”`});
-VIGNETTES[0].push({w:() => rajHere(), x:`In your pocket-book: “The Rajah’s Birth Day by Meer Hyder’s Reckoning. The Servants begged a Holiday for it, which I never knew them do for mine. Gave them the Afternoon and a Barrel. Sowed the Ten Acres with Oats. Wind E. and dry.”`});
+VIGNETTES[0].push({w:() => rajHere(), x:() => `In your pocket-book: “The Rajah’s Birth Day by Meer Hyder’s Reckoning. The Servants begged a Holiday for it, which I never knew them do for mine. Gave them the Afternoon and a Barrel. Sowed the ${T('coldharbour') ? 'Home Close' : 'Ten Acres'} with Oats. Wind E. and dry.”`});
 VIGNETTES[2].push({w:() => rajHere(), x:`In your pocket-book: “Mudge took the Rajah ferreting in the Warren. They had 9 Couple and His Highness would carry the Bag. Mudge says he never went out with a quieter Gentleman. Recd. for 4 Qrs. of Barley 7. 4. 0. Dinner to day a Leg of Mutton rosted. Wind S.W.”`});
 VIGNETTES[1].push({w:() => !!S.raj && S.raj.st === 'gone' && F('rajFlag') && S.flags.rajFlag !== 'down', x:`In your pocket-book: “Mrs. Bunce had the Hindostanee Gentleman’s Standard out of the Linen Press to air, it being the Day he came. The Knife Boy asked might it go up till Sunset. I said it might. Cut the Home Close, a good Crop. Very hot.”`});
 VIGNETTES[3].push({w:() => !!S.raj && S.raj.st === 'here', x:`In your pocket-book: “The Rajah walked out in the Snow this Morn’ in his green Coat and took some up in his Hand, having never seen it. His Cook will not come out of the Brewhouse. To 2 Load of Wood for the same, 0. 14. 0. Dinner to day a Hare jugged. Wind N.E.”`});
@@ -888,7 +889,7 @@ reckoning = function(){ const tabled = typeof KITTY_END === 'object'; if (tabled
   if (ranee() && !tabled) { const line = raneeLine(), i = r.P.findIndex(x => x === undefined || x === null); if (i >= 0) r.P[i] = line; else add1(line); }
   if (S.raj && S.raj.st === 'gone') add1(S.flags.rajDeed === 'hung' ? `He had the Rajah of Doolghur a year under his roof. A deed in the Persian character hangs in his justice room. By it he is lord of a village in Bundelcund. He has not had a rupee of the rent.` : `He had the Rajah of Doolghur a year under his roof. The Rajah’s memorial is still before the Governor-General in Council.`);
   if (S.flags.lion === 'worn') add1(`He wears the Persian Order of the Lion and Sun, by the Royal licence. He had it for one night’s lodging.`);
-  else if (S.flags.lion === 'hen') add1(`${titled() ? 'Lady' : 'Mrs'} ${S.sur} wears the Sun of Persia in her turban. It is the only one in the county that is not paste.`);
+  else if (S.flags.lion === 'hen' && !F('henriettaAway')) add1(`${titled() ? 'Lady' : 'Mrs'} ${S.sur} wears the Sun of Persia in her turban. It is the only one in the county that is not paste.`);
   if (aghaIn()) add1(`His house is kept by a Persian, whom Hatherley calls Mr Furze. Mr Furze has ${fmt(aghaFunds())} in the Navy five per cents.${net < aghaFunds() ? ' It is more than his master can show.' : ''}`);
   else if (agha() === 'free') add1(`Mr Firooz of Wyvern, who came into the county by the Portsmouth coach, has sent nine young gentlemen to Bengal with the Persian tongue. He has been offered a place at the Company’s college. He says the country air suits him.`);
   return r; };

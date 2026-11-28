@@ -94,7 +94,7 @@ Six horses. A service of Spanish plate, forty-one pieces, some with a different 
 The sale is held in the coach-house on Thursday, where the plate fetches ${fmt(got)}; and three officers of the garrison at Newbury, coming in plain clothes to bid for the chest, are overbid by a dealer from Reading. Nobody speaks to the Captain, and he speaks to nobody.` ; }}
   ]});
 
-ev({ id:'captainAfter', follow:true, cond:() => ['kept', 'lent', 'ship'].includes(S.flags.captainPath) && !F('captainEnded'), get title(){ return S.flags.captainPath === 'lent' ? 'The Captain’s Bond' : 'A Letter from the Captain'; },
+ev({ id:'captainAfter', follow:true, cond:() => ['kept', 'lent', 'ship'].includes(S.flags.captainPath) && !F('captainEnded') && (S.flags.captainPath === 'lent' || (!!grange() && !grange().void && grange().tenant === 'Captain Lyle')), get title(){ return S.flags.captainPath === 'lent' ? 'The Captain’s Bond' : 'A Letter from the Captain'; },
   text:() => { const path = S.flags.captainPath, war = S.year >= 1803 && S.year <= 1813;
     if (path === 'lent') return S.capRepays
       ? `A bill of exchange comes to Mr Tidmarsh’s from a Lisbon house, drawn by Captain Lyle upon Cooke and Weddell’s assignees, for ${fmt(Math.round(S.capDebt * 1.05))}; and a note comes with it.
@@ -131,8 +131,9 @@ I have put my name down at the Admiralty every Tuesday. I am told there are two 
 Your servant, R. Lyle.`; },
   choices:[
     {t:() => S.year >= 1803 && S.year <= 1813 ? 'Write him joy of the ship, and send a ham.' : 'Send him a brace of pheasants and your compliments.', note:'+2 Standing', if:() => S.flags.captainPath !== 'lent', go:() => { fl('captainEnded'); add({standing:2, goodwill:1});
+      if (!(S.year >= 1803 && S.year <= 1813)) return S.flags.captainPath === 'ship' ? `The pheasants go to Clifton by the coach, in a basket, with your card; and the cheese being cut at Christmas, ${steward()} is asked to take a piece, and eats it standing.` : `Mudge takes the brace over to the Grange, with your compliments upon a card; and on Sunday the Captain stops in the church porch to say that they were dressed on Thursday, and that the Lieutenant’s widow had a wing.`;
       return `The ham goes to Portsmouth by the coach, in a cloth, with a letter; and the Madeira being opened at Christmas, ${steward()} is asked to take a glass, and drinks it standing.`; }},
-    {t:'Ask him to take Edmund for his Lieutenant.', note:'+Edmund’s regard, +Household', if:() => S.flags.captainPath !== 'lent' && at('navy') && navRank() === 1 && !F('edmundDead'), go:() => { fl('captainEnded'); befriend(); add({family:3, standing:1}); reg('edmund', 2, 'The Captain took him as First Lieutenant');
+    {t:'Ask him to take Edmund for his Lieutenant.', note:'+Edmund’s regard, +Household', if:() => S.flags.captainPath !== 'lent' && S.year >= 1803 && S.year <= 1813 && at('navy') && navRank() === 1 && !F('edmundDead'), go:() => { fl('captainEnded'); befriend(); add({family:3, standing:1}); reg('edmund', 2, 'The Captain took him as First Lieutenant');
       return `The Captain answers by return of post. “I have a vacancy for a First Lieutenant. I should be glad of a Hatherley.” Edmund is appointed in a fortnight, and writes from the ship that he has a cabin the size of a hip-bath, and a Captain who talks to the barometer.`; }},
     {t:'Enter it in the book.', if:() => S.flags.captainPath === 'lent', go:() => { fl('captainEnded'); const back = S.capRepays ? Math.round(S.capDebt * 1.05) : Math.round(S.capDebt / 4);
       add({money:back, goodwill:1, standing:S.capRepays ? 1 : 0});

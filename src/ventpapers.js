@@ -129,7 +129,7 @@ The six stand all this while within the great doors, each with his flail in his 
 
 /* The paper held up over the plan when one of the twelve is undertaken. It is struck into The Progress as the other plates are. */
 let VENTUP = null;
-function ventPaper(id){ const p = VENT_PAPERS[id]; if (!p) return; const text = p.text();
+function ventPaper(id){ const p = VENT_PAPERS[id]; if (!p) return; const text = bankSay(p.text());
   if (typeof document === 'undefined' || typeof printHTML !== 'function') return;
   if (!S.plates) S.plates = [];
   const src = artURL('ventures/' + id) ? 'ventures/' + id : placeCut(typeof ventAt === 'function' ? ventAt(id) : 'hall');
@@ -368,7 +368,7 @@ FARR and PENNY.”`; },
         : `The Court is four months in coming to her. Her master produces in the mean time a third set of papers, ${n.proof}; she is restored to him, with costs and damages against the captors; and Messrs. Farr and Penny, in a letter a good deal shorter than their last, request the favour of thirty pounds by return of post.`; }}
   ]});
 
-ev({ id:'ventThresher', follow:true, at:'home', who:() => null, cond:() => live('thresher'), title:'Under the Great Door',
+ev({ id:'ventThresher', follow:true, at:'home', who:() => null, cond:() => live('thresher') && S.flags.thresher !== false, title:'Under the Great Door',
   text:() => `${steward()} is waiting at the great doors of the barn when you ride into the yard, with a paper held up in one hand, and a flint in the other.
 
 “It was under the door, sir, when the carter came; and this stone was laid upon it.”
@@ -387,7 +387,7 @@ Candlemas is five weeks off.`,
 “WHEREAS a threatening LETTER, without a Name, was on the Night of Tuesday last left at the Barn of ${S.name}, Esquire, at Hatherley; whoever will discover the Writer or Writers thereof shall, on Conviction, receive TEN GUINEAS Reward.”
 
 Nobody comes for the ten guineas. The copy upon the barn is found on the Monday morning with its face turned to the door; and it has been nailed up again so, very neatly, with its own four nails.`; }},
-    {t:'Stop the machine, and give the six their flails again.', note:'+£40', go:() => { if (live('thresher')) stopVenture('thresher', 'Taken down'); add({money:40, goodwill:5});
+    {t:'Stop the machine, and give the six their flails again.', note:'+£40', go:() => { if (live('thresher')) stopVenture('thresher', 'Taken down'); fl('thresher', false); add({money:40, goodwill:5});
       return `The horses are taken out of the ring, and the hole in the barn wall is stopped with a hurdle. The six are at the great doors by seven upon the Monday; they take down their flails from the pegs without a word to ${steward()} or to one another; and before eight the sound of them is going in the barn, two and two, as it has gone every winter since the barn was built. The machine stands until Lady Day under a rick-cloth, and is then sold to Mr Hartopp, for forty pounds and the carriage.`; }},
     {t:'Keep the machine, and find the six men hedging until Lady Day.', note:'£18', go:() => { add({money:-18, goodwill:3});
       return `The machine goes on. The six are set to plash the park hedges and to scour the home ditches, at nine shillings a week, from this day until Lady Day; which comes, by ${steward()}’s reckoning, to eighteen pounds that the machine was bought to save. No second paper is found. The hedges of the home farm are remarked upon, when the tenants ride in with their rents, by every one of them.`; }}

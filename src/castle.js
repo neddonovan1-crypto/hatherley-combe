@@ -19,7 +19,7 @@ const CASTLE = {
     attend:{label:'Attend', name:'Answer to your name in the Castle hall, among his copyholders', family:-2, cull:1, mem:'You did suit at his court in person',
       said:() => `The Court Baron of Nether Cullerne is held in the Castle hall at eleven; and when the agent, reading down the roll between a wheelwright and a maltster, comes to your name, you answer to it, and are set down as present for Cuckoo Copse and sixty acres.
 
-Henrietta dines that day in her own room.`},
+${hh(`Henrietta dines that day in her own room.`, `Henrietta does not write from Bath that week.`)}`},
     essoin:{label:() => 'Send ' + steward(), name:'Essoined at fourpence a court', cull:0,
       said:() => `${steward()} rides to the Castle with fourpence, is essoined for you in due form, and dines afterwards with the copyholders upon cold beef.`},
     stay:{label:'Stay away', name:'Amerced six pounds at every court, for default of suit', cost:12, bill:'Amercements at the Castle court', goodwill:1, cull:-1, mem:'You would not do suit at his court',
