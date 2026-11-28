@@ -238,14 +238,14 @@ She reads to him; and he is carried about the garden in a basket, and bites nobo
 On Lady Day Mr Stroud writes “Alive” in his pocket-book. Kitty asks him whether he would like to hear the dog sing; and he says that he would not.`; }}
   ]});
 
-ev({ id:'tClear', from:1796, to:1804, weight:5, cond:() => T('clear'), title:'Starveall Comes to the Hammer',
+ev({ id:'tClear', from:1796, to:1804, weight:5, cond:() => T('clear') && S.mortgage > 0 && S.mortgage <= 4000 && !F('castleDebt'), title:'Starveall Comes to the Hammer',
   text:() => `A printed bill is up at the George.
 
 “TO BE SOLD BY AUCTION, by Mr Skinner, on Thursday se’nnight, the FREEHOLD FARM called STARVEALL, 180 Acres, adjoining the Lands of ${first()} ${S.sur}, Esq., and in the occupation of Mr Dewey. None but Principals will be treated with.”
 
 Mr Tidmarsh has come out from the bank about it, and has brought your mortgage deed with him.
 
-“You owe two thousand upon an estate that would carry six, sir. Starveall will fetch fifteen hundred. I should be happy to find it.”`,
+“You owe ${S.mortgage === 1000 ? 'a thousand' : numWords(S.mortgage)} upon an estate that would carry six, sir. Starveall will fetch fifteen hundred. I should be happy to find it.”`,
   choices:[
     {t:'Buy Starveall on Tidmarsh’s money.', note:'Mortgage +£1,500', go:() => { fl('starveall'); S.mortgage += 1500; S.rentAdj *= 1.09; add({standing:3});
       return `It is knocked down to you at fourteen hundred and eighty, against a brewer from Reading; and the next morning Dewey comes up to the Hall, in his market coat.
@@ -259,7 +259,7 @@ Mr Tidmarsh has come out from the bank about it, and has brought your mortgage d
 “The same.”
 
 He puts his hat back on.`; }},
-    {t:'Let Starveall go, and pay off five hundred more instead.', note:'£500', if:() => S.money >= 500, go:() => { S.mortgage = Math.max(0, S.mortgage - 500); add({money:-500});
+    {t:'Let Starveall go, and pay off five hundred more instead.', note:'£500', if:() => S.money >= 500 && S.mortgage >= 500, go:() => { S.mortgage = Math.max(0, S.mortgage - 500); add({money:-500});
       return `Tidmarsh counts the notes twice, and writes the sum off upon the back of the deed.
 
 “It is not what I came for, sir.”
@@ -310,7 +310,7 @@ Mr Raikes has waited at the George, at your charge; and it is three hundred, and
 He takes the pounds, and hands you the note; and when you put it upon the fire, he watches it burn, with his head on one side.`; }}
   ]});
 
-ev({ id:'tSecond', from:1796, to:1802, weight:5, cond:() => T('second'), title:'Miss Skrine Gives Notice',
+ev({ id:'tSecond', from:1796, to:1802, weight:5, cond:() => T('second') && S.mortgage >= 2000, title:'Miss Skrine Gives Notice',
   text:() => `Bath, Gay Street, the 9th of the month.
 
 “Sir, I hold a Mortgage upon your Estate for Two Thousand Pounds at Five per Cent, made to your late Uncle in the year ’84. Money is now worth Six. I am Seventy-three and have my Chair-men to pay.
@@ -488,7 +488,7 @@ The Marquess has not written to you before; and Mr Loft’s valet has written al
     {t:'Have Mr Loft to stay.', note:'£160', go:() => { add({money:-160, standing:7, family:-4}); reg('henrietta',1);
       return `He comes with a valet, eleven trunks, and a parrot, and rises at one.
 
-He drinks the ’88 claret to the last bottle; he teaches the Miss Tamworths the waltz, until their mother stops it; and the county calls every day of the week to look at his neckcloth.
+He drinks ${held('cellar') ? 'the ’88 claret' : 'Mrs Bunce’s cherry brandy'} to the last bottle; he teaches the Miss Tamworths the waltz, until their mother stops it; and the county calls every day of the week to look at his neckcloth.
 
 In March the Marquess sends a haunch, a civil letter, and a draft for the tailor; and Mr Loft leaves on the Tuesday, taking John with him as second footman.`; }},
     {t:'Offer him the Dower House and thirty pounds, and no more.', note:'£60', go:() => { add({money:-60, standing:2});
@@ -542,7 +542,7 @@ Both sides cheer, and each prints the speech as its own.
 You say it again; upon which the hall begins to stamp, and the Sheriff calls the next man.`; }}
   ]});
 
-ev({ id:'tFigures', from:1797, to:1808, weight:5, cond:() => T('figures'), title:'The Overseer’s Book',
+ev({ id:'tFigures', from:1803, to:1808, weight:5, cond:() => T('figures'), title:'The Overseer’s Book',
   text:() => `It is the Easter vestry; and Mr Nokes the overseer lays the poor book upon the table for the ratepayers to pass, as he has done these nine years, during which nobody has opened it.
 
 You open it.
@@ -581,7 +581,7 @@ On Saturday Nokes sends a Stilton up to the Hall, with his duty, nothing having 
 
 /* ---- his failing ---- */
 
-ev({ id:'tPlay', from:1796, to:1810, weight:5, repeatGap:22, cond:() => T('play'), title:'Faro at the Tamworths’',
+ev({ id:'tPlay', from:1796, to:1810, weight:5, repeatGap:22, cond:() => T('play') && !F('cathcartOut'), title:'Faro at the Tamworths’',
   text:() => `It is past midnight, in the Tamworths’ card room, where a Major Cathcart of the Militia has set up a faro bank upon the green table, and is dealing from a box.
 
 You came with forty pounds in your pocket-book, and you have eleven. But the queen has lost four times together, and cannot lose a fifth.
@@ -592,7 +592,7 @@ Cathcart squares the pack.
 
 Henrietta is in the doorway, with her cloak on.`,
   choices:[
-    {t:'Go on, upon a note of hand.', go:() => { if (chance(0.35)) { add({money:310, family:-2});
+    {t:'Go on, upon a note of hand.', go:() => { if (chance(0.35)) { fl('playWon'); add({money:310, family:-2});
         return `You put two hundred upon the queen, on paper.
 
 She wins, and wins again; and you get up three hundred and ten pounds to the good, which Cathcart pays in Bank notes, quite as civil as before.
@@ -616,7 +616,7 @@ Henrietta has gone out to the carriage, and has taken the rug.`; }},
 “Mrs ${S.sur} has eleven pounds, sir, and means to keep them.”
 
 In the carriage she gives you back the book, with eleven pounds in it. She has counted.`; }},
-    {t:'Ask Cathcart to let you cut the pack.', go:() => { if (chance(0.5)) { add({standing:3});
+    {t:'Ask Cathcart to let you cut the pack.', go:() => { if (chance(0.5)) { fl('cathcartOut'); add({standing:3});
         return `“Before you deal, Major. Oblige me.”
 
 He holds the box out; and when you turn it over, the queens are all four at the bottom, together.
@@ -656,9 +656,9 @@ His lordship is upon the steps, in a shooting jacket; and he looks at the bitch,
 
 “No, my lord.”
 
-“Hm.” He takes the cord. “You’d better have some sherry.”
+“Hm.” He takes the cord. “You’d better have some sherry.”${castle().court === 'attend' || F('port75') === 'sold' || F('prPlate') ? '' : `
 
-It is the first time that you have been inside the house.`; }},
+It is the first time that you have been inside the house.`}`; }},
     {t:'Send her home with Mudge, and a note.', go:() => { reg('cullerne',1);
       return `“Mr ${S.sur}’s compliments, and he returns Lord Cullerne’s pointer, found straying.”
 

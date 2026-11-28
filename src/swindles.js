@@ -34,9 +34,9 @@ const silverDebt = () => Math.min(1500, Math.round(swin('silver').stake * 0.15 /
         S.notes.push(`A company forming in the City to take every sett upon the hill of Pasco has bought your ${numWords(V.parts)} parts of San Judas, by the house of Darnell and Whitlock in Lombard Street, at two thousand five hundred pounds a part; the Captain, who came up in a post-chaise to advise against it, having been given his dinner.`); }
       else { const d = silverDebt(); fl('silverFate', V.deep ? 'ruin' : 'bit'); line('San Judas: debts of the adventure, paid at Truro', -d); add({standing:-2, family:V.deep ? -8 : -3});
         S.notes.push(`Captain Nankivell went on board the Lisbon packet upon the 9th, with his leather bag; and an attorney at Truro, into whose hands the cost-book has come, finds three names in it, of which yours is the first. By the custom of the Stannaries you answer for the founder at Hayle and for seven months of the Captain’s board, and ${pounds(d)} is paid.`); } }
-    if (V && !V.ended && !V.told && S.t >= V.due && (!V.parts || V.out)) { V.told = true;
-      S.notes.push(V.fate === 'made' ? 'The Rector of Wyvern has sold his sixty-fourth part of San Judas to a house in Lombard Street, for two thousand five hundred pounds; and he has given his church a new weathercock.'
-        : 'The Rector of Wyvern, who had a sixty-fourth part of a silver mine in Peru, is written to by an attorney at Truro for the debts of it; Captain Nankivell having gone on board the Lisbon packet with his leather bag, and left at Falmouth his cost-book, and a pair of boots.'); } }; }
+    if (V && !V.ended && !V.told && S.t >= V.due && (!V.parts || V.out)) { V.told = true; const rp = V.out && V.lost < V.stake ? V.parts + 1 : 0;
+      S.notes.push(V.fate === 'made' ? (rp ? `The Rector of Wyvern has sold his ${numWords(rp)} sixty-fourths of San Judas to a house in Lombard Street, at two thousand five hundred pounds a part; and he has given his church a new weathercock.` : 'The Rector of Wyvern has sold his sixty-fourth part of San Judas to a house in Lombard Street, for two thousand five hundred pounds; and he has given his church a new weathercock.')
+        : 'The Rector of Wyvern, who had ' + (rp ? numWords(rp) + ' sixty-fourths' : 'a sixty-fourth part') + ' of a silver mine in Peru, is written to by an attorney at Truro for the debts of it; Captain Nankivell having gone on board the Lisbon packet with his leather bag, and left at Falmouth his cost-book, and a pair of boots.'); } }; }
 
 /* ---------- Georgia, 1797 to 1800 ---------- */
 ev({ id:'landLure', follow:true, at:'hall', who:() => 'hartopp', cond:() => !!swin('land').fate && !swin('land').seen, title:'A Marked Hickory',
@@ -53,13 +53,13 @@ Hartopp, who has measured the Indian corn in the engraving against the man that 
     {t:'Take twenty thousand acres.', note:'£1,000', if:() => S.money >= 1000, go:() => { S.swin.land.seen = true; landBuy(1000, false);
       return `You take twenty of the parchments, and give him a draft upon Tidmarsh’s for a thousand pounds; which he reads through, folds twice, and puts into the lining of his hat.
 
-The seals being too large for the deed box, ${steward()} lays the grants in the plate chest, between the fish slice and the second-best candlesticks. Mr Pettibone goes by the Bath coach upon Thursday, outside, with Hartopp’s draft in the same hat.`; }},
+The seals being too large for the deed box, ${steward()} lays the grants in the plate chest${ended('plate') ? '' : ', between the fish slice and the second-best candlesticks'}. Mr Pettibone goes by the Bath coach upon Thursday, outside, with Hartopp’s draft in the same hat.`; }},
     {t:'Take every grant that he has left in the roll.', note:() => 'Lays out ' + fmt(landStake()), if:() => landStake() >= 3000, go:() => { const stake = landStake(), n = stake / 50; S.swin.land.seen = true; landBuy(stake, true); add({family:-3}); reg('hartopp', 1);
       return `Mr Pettibone counts what is left in the roll, twice over, wetting his thumb; and makes it ${numWords(n)} grants, or ${numWords(n * 1000)} acres, which is the estate of Hatherley ${numWords(Math.round(n / 2))} times told.
 
 A draft for ${pounds(stake)} is more than he cares to carry to Bristol in his hat. Tidmarsh pays it in Bank paper, there not being so much gold in Wyvern; and the clerk who brings the notes to the George in a hat-box is desired to sit down while Mr Pettibone counts them.
 
-The parchments fill the plate chest, and the plate has gone into a linen press.`; }},
+The parchments fill the plate chest${ended('plate') ? '' : ', and the plate has gone into a linen press'}.`; }},
     {t:'Tell him you will write to Bristol before you pay a shilling.', go:() => { S.swin.land.seen = true; S.swin.land.wrote = true;
       return `You tell him that you have a correspondent at Bristol in the Carolina trade, and shall have an answer within the fortnight. Mr Pettibone says that he honours a careful man; that the nineteenth is nevertheless the nineteenth; and that the Dean of Wells did not ask for a fortnight.
 
@@ -97,7 +97,7 @@ Tidmarsh enters it with his own hand. Hartopp, who called to wish you joy, staid
       return `One parchment is kept out of the chest, and hung in the library; the rest go down to Bristol, and are paid for in the fourth month with a bill for ${pounds(p)}.
 
 Mr Kettle writes, in acknowledgment of a neighbour, that the principal street of his town is to be called ${S.sur} Street; and that it is at present a row of stakes, with a hog tied to the last of them.`; }},
-    {t:'Have one framed for the justice room, and burn the rest.', if:() => swin('land').fate !== 'made', go:() => { const w = S.swin.land; w.ended = true; fl('landFate', w.deep ? 'ruin' : 'bit'); fl('landAcres', w.stake * 20); add({goodwill:1, family:w.deep ? -6 : -2});
+    {t:'Have one framed for the justice room, and burn the rest.', if:() => swin('land').fate !== 'made', go:() => { const w = S.swin.land; w.ended = true; fl('landFate', w.deep ? 'ruin' : 'bit'); fl('landBurnt'); fl('landAcres', w.stake * 20); add({goodwill:1, family:w.deep ? -6 : -2});
       return `The glazier at Wyvern frames it in black for four shillings, seal and all; and it is hung in the justice room, upon the wall that a man faces while he is examined.
 
 A hedger from Inkpen, brought up in March with two wires in his pocket, and not able to read, asks Mudge upon the stairs what the gentleman did to be given it.`; }},
@@ -108,7 +108,7 @@ The Minister’s secretary adds that Mr Pettibone has broken no law of Georgia t
     {t:'Leave them in the plate chest, and say nothing.', if:() => swin('land').fate !== 'made', go:() => { const w = S.swin.land; w.ended = true; fl('landFate', w.deep ? 'ruin' : 'bit'); fl('landAcres', w.stake * 20); add({family:w.deep ? -8 : -3});
       return `Nothing is said at the Hall, and nothing at Hartopp’s; and through the whole of that winter, when the two of you meet at the Bench, each asks very particularly after the other’s turnips.
 
-The plate is brought back out of the linen press at Christmas, and the parchments are carried up to the lumber room.`; }}
+${w.deep && !ended('plate') ? 'The plate is brought back out of the linen press at Christmas, and the parchments are carried up to the lumber room.' : 'The parchments are carried up to the lumber room at Christmas.'}`; }}
   ]});
 
 /* ---------- Peru, Michaelmas 1813 to Midsummer 1814 ---------- */
@@ -196,7 +196,7 @@ He has left the stone, and taken the button.`; }},
 
 The Rector has paid also. He preaches upon the Sunday from the sixth of Matthew, where treasure is laid up, and looks at nobody.`; }},
     {t:'Deny the custom, and let them bring it before the Vice-Warden.', note:'A hazard', if:() => swin('silver').fate !== 'made', go:() => { const w = S.swin.silver, d = silverDebt(), won = chance(0.3); w.ended = true; fl('silverFate', w.deep ? 'ruin' : 'bit'); add({money:won ? -60 : -(d + 120), standing:won ? -1 : -4, family:w.deep ? -8 : -3});
-      return won ? `Your attorney takes the point that no adventure can be shown to have existed, there being no sett, no shaft, and no ore but one stone in Berkshire; and the Vice-Warden of the Stannaries, sitting at Truro, having asked to see the stone, and been told what door it props, dismisses the founder’s bill. It costs you sixty pounds.`
+      return won ? `Your attorney takes the point that no adventure can be shown to have existed, there being no sett, no shaft, and no ore but one stone in Berkshire; and the Vice-Warden of the Stannaries, sitting at Truro, having asked to see the stone, and been told what table it lies upon, dismisses the founder’s bill. It costs you sixty pounds.`
         : `The Vice-Warden of the Stannaries, sitting at Truro, finds that a gentleman who paid five hundred pounds a part to be an adventurer, and signed for it, was one. You pay ${pounds(d)}, and a hundred and twenty more in costs; and the West Briton prints the hearing, with the names.`; }}
   ]});
 
@@ -204,7 +204,7 @@ The Rector has paid also. He preaches upon the Sunday from the sixth of Matthew,
 { const notes = hazardNotes;
   hazardNotes = function(){ const P = notes(), f = S.flags, acres = n => numWords(n) + ' acres';
     if (f.landFate === 'made') P.push(`He bought ${acres(f.landAcres)} in the State of Georgia at a shilling, and sold them at five. A town is building upon them${f.landKept ? `, in which there is a ${S.sur} Street` : ''}.`);
-    else if (f.landFate === 'ruin') P.push(`He bought ${acres(f.landAcres)} in the State of Georgia, of a gentleman who dined three days at the George. The grants are in the lumber room at the Hall, with the seals upon them.`);
+    else if (f.landFate === 'ruin') P.push(`He bought ${acres(f.landAcres)} in the State of Georgia, of a gentleman who dined three days at the George. ${f.landBurnt ? 'One of the grants hangs in the justice room at the Hall, with the seal upon it.' : 'The grants are in the lumber room at the Hall, with the seals upon them.'}`);
     if (f.silverFate === 'made') P.push(`He sold out of the San Judas silver mine, in Peru, at five for one${f.silverKept ? `, and holds ${numWords(f.silverKept)} sixty-fourths of it yet` : ''}. The purchasers have a clerk at Lima, who is looking for it.`);
     else if (f.silverFate === 'ruin') P.push(`His name stood first in the cost-book of the San Judas silver mine. The Captain who kept the book is believed to be at Lisbon.`);
     return P; }; }

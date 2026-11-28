@@ -252,7 +252,7 @@ ev({ id:'bankFate', follow:true, title:'Mr Tidmarsh Calls',
       if (chance(0.72)) { fl('cheapCredit'); add({standing:2});
         return `“The house is safe, sir. We paid every note that came in; and I know whose doing that was.”
 
-He takes from inside his hat a paper, which is your mortgage deed; and where it said “Five per Cent.” a line is ruled through the “Five”, and “Four” is written above it, with his initials in the margin.
+He takes from inside his hat a paper, which is ${S.mortgage > 0 ? 'your mortgage deed' : 'a blank bond of the bank’s'}; and where it said “Five per Cent.” a line is ruled through the “Five”, and “Four” is written above it, with his initials in the margin.
 
 At the door he takes your hand in a wet palm, and keeps it for some time.`; }
       fl('bankFailed'); add({money:-600, standing:-1});
@@ -265,6 +265,24 @@ He has the figures upon a half-sheet, by which the creditors are to have seven s
 He goes out to his chaise; and upon the hall table, where he set it down as he came in, there is a pine-apple.`; }}
   ]});
 
+
+/* The partner in the bank that stopped in 1797 (src/estate.js, ventureTick) is called upon once. */
+ev({ id:'bankCall', follow:true, cut:() => 'bankFate', title:'A Call upon the Partners',
+  text:() => `Mr Spurling rides over from Wyvern with a printed letter, which he lays upon the table and does not unfold, having read it upon the road.
+
+“To the PARTNERS in the late Bank at Wyvern. The Assignees, having examined the Books, find that a further Sum of Six Hundred Pounds from each Partner would enable the House to meet its Notes in full, and to recover what is owing to it at Bristol. A Partner who declines the Call relinquishes his Share.”
+
+Your share stood in those books at a thousand pounds.
+
+“They may get it in from Bristol, sir,” says Mr Spurling. “And they may not. I have known it go both ways in the one family.”`,
+  choices:[
+    {t:'Pay the call.', note:'£600', go:() => { add({money:-600});
+      if (chance(0.45)) { fl('bankCallBack'); add({money:1600, standing:2});
+        return `The draft goes to Wyvern by Mr Spurling’s clerk. At Michaelmas the Bristol house, being itself set upon its legs by a cousin in the sugar trade, pays what it owed, with interest; the assignees meet every note that is brought to the counter; and there comes to Hatherley, by the same clerk, a draft for sixteen hundred pounds, with a receipt to be signed in two places.`; }
+      add({money:60});
+      return `The draft goes to Wyvern by Mr Spurling’s clerk. The Bristol house pays two shillings in the pound, and is eleven months about it; the assignees, having first met their own charges, declare a final dividend of ninepence; and yours, upon sixteen hundred pounds, is brought over by the same clerk in a canvas bag, and counted out upon the library table at sixty pounds.`; }},
+    {t:'Let the share go.', go:() => `Mr Spurling writes “Declined” across the head of the letter, and has you put your name beneath it. The letter goes back into a pocket in which there are four others of the same printing.`}
+  ]});
 ev({ id:'nore', fixed:'1797-1', at:'hall', cond:() => E() === 'navy', title:'A Letter from the Nore',
   text:() => `The Mercury has it upon the front page: the fleet at the Nore has run up the red flag. The ships are printed in a column, and the Thetis is the ninth name down.
 
@@ -366,7 +384,7 @@ It is two shillings in the pound. You are to state what you have from land, what
 The last line of the last page is left blank, for a name; and the words printed above it are “I do solemnly declare”.`,
   choices:[
     {t:'Declare every half-crown.', go:() => { fl('taxHonest'); add({standing:2});
-      return `You write down the rents, the home farm, the timber, and the three per cents; add the whole twice over; and sign.
+      return `You write down the rents, the home farm, ${live('funds') ? 'the timber, and the three per cents' : 'the timber, and the fishing'}; add the whole twice over; and sign.
 
 Spurling reads it at the George with his spectacles pushed up, and then reads it again; after which he sends his clerk to the tithe map, to look for a farm that you have left out.
 
@@ -456,7 +474,7 @@ He turns the form about. Under the head of “Children” the blacksmith has mad
 Hannah Gurney opens her door a hand’s breadth, takes an orange, and shuts it again; upon which Nokes puts her down.
 
 The whole comes to six hundred and four. He lost his count twice in Mill Lane, and you do not ask him how he made it up.`; }},
-    {t:'Tell Nokes to estimate and be done.', go:() => { add({goodwill:1});
+    {t:'Tell Nokes to estimate and be done.', go:() => { fl('gurneyDead'); add({goodwill:1});
       return `“Reckon it as near as you can, Nokes.”
 
 He walks once through the village counting chimneys, writes “590”, and sends it to Reading.
@@ -543,7 +561,7 @@ ev({ id:'beacon', fixed:'1804-0', title:'The Beacon on Hatherley Down',
 
 There is fire upon Hatherley Down, and fire upon Inkpen Hill behind it; and from the landing window you count five more along the valley.
 
-The Volunteers are falling in upon the green, some of them in coats, and the smith in a nightshirt with a pike. ${hh(`Henrietta is upon the stairs with the ${ended('plate') ? 'spoons' : 'silver'} in a pillowcase.`, `Mrs Bunce is upon the stairs with the ${ended('plate') ? 'spoons' : 'silver'} in a pillowcase.`)}
+${F('volunteers') ? 'The Volunteers are falling in' : 'The men of the village are turning out'} upon the green, some of them in coats, and the smith in a nightshirt with a pike. ${hh(`Henrietta is upon the stairs with the ${ended('plate') ? 'spoons' : 'silver'} in a pillowcase.`, `Mrs Bunce is upon the stairs with the ${ended('plate') ? 'spoons' : 'silver'} in a pillowcase.`)}
 
 ${F('gallDead') ? 'The sexton comes up the drive at a run. He has buried the communion plate in the vicarage asparagus bed, and wishes you to know in which row, in case he should be killed; but he cannot remember which row.' : 'Dr Gall comes up the drive in his dressing-gown. He has buried the communion plate in his asparagus bed, and wishes you to know in which row, in case he should be killed; but he cannot remember which row.'}`,
   choices:[
@@ -558,7 +576,7 @@ They sit down in the road, three of them having set out in one boot; and it is t
 
 Billy Coombes is beside the beacon, which is burning well, and he is crying; for he saw fire upon Inkpen, and did as he was told. You ride on to Inkpen, where you find a charcoal burner asleep beside his stack.
 
-You are in bed again by four, and the Volunteers are out till noon. On Sunday there is nobody upon the green who will look at you.`; }},
+You are in bed again by four, and ${F('volunteers') ? 'the Volunteers' : 'the men'} are out till noon. On Sunday there is nobody upon the green who will look at you.`; }},
     {t:'Stay, and guard the house.', go:() => { add({family:4, standing:-5}); reg('henrietta',1);
       return `You take down your uncle’s sword from over the hall chimney-piece, and post yourself at the head of the stairs. ${hh(`Henrietta sits upon the top step with the pillowcase.`, `Mrs Bunce sits upon the top step with the pillowcase.`)}
 
@@ -572,7 +590,7 @@ ev({ id:'trafalgar', fixed:'1805-3', title:'Laurel on the Mail',
 
 The guard stands up on the roof, and shouts it to the street: a battle off Cape Trafalgar; nineteen ships taken; and Lord Nelson killed.
 
-The ringers run to the tower, and begin a peal; somebody stops them, and one bell tolls; and then it is the peal again.${E() === 'navy' && !F('edmundDead') ? `
+The ringers run to the tower, and begin a peal; somebody stops them, and one bell tolls; and then it is the peal again.${E() === 'navy' && !F('edmundDead') && !S.peril && !F('perilDone') ? `
 
 There is a letter from Edmund in the bag, the writing of which slopes uphill. “The Thetis repeated signals, and we hardly fired. I saw the Victory go into their line. I was not afraid until it was over; and then I was sick into the hammock nettings. The boatswain says everybody is.”` : ''}`,
   choices:[
@@ -663,7 +681,7 @@ You hold the seat, by figures which the returning officer does not read out. Six
 
 On the day of the poll three of the plots upon which you had counted change hands at breakfast; and the new Member is a brewer of Reading, whom Lord Cullerne calls “biddable”.
 
-${hh(`Henrietta gives up the house in Half Moon Street. “I never liked it,” she says; but she has kept the door-knocker.`, `Henrietta gives up the house in Half Moon Street from Bath. “I never liked it,” she writes; but she has had the door-knocker sent to her.`)}`,
+${inTown() ? hh(`In Upper Brook Street the cards upon the hall table are counted on Saturday by Henrietta, who finds them eleven short of the week before.`, `In Upper Brook Street the cards upon the hall table are counted on Saturday by the woman who keeps the house; and she sends word to Gay Street, as she was bid, that they are eleven short of the week before.`) : hh(`Henrietta gives up the house in Half Moon Street. “I never liked it,” she says; but she has kept the door-knocker.`, `Henrietta gives up the house in Half Moon Street from Bath. “I never liked it,” she writes; but she has had the door-knocker sent to her.`)}`,
     quit:() => `You write to the electors, that the cares of your estate forbid you to offer yourself again.
 
 The letter is in the Mercury on Saturday; and on Monday there comes a note from the Castle: “Lord Cullerne is obliged to Mr ${S.sur}.”
@@ -716,7 +734,7 @@ The two plots behind the tan-yard poll for the Castle, and so do the two beside 
 
 The new Member is a Mr Cheyne, come home from Madras with a liver, who has never seen Wyvern, and who asks the returning officer what county it is in.
 
-Henrietta gives up Half Moon Street by letter.`,
+${inTown() ? 'The covers stay upon the chairs in Upper Brook Street until May.' : 'Henrietta gives up Half Moon Street by letter.'}`,
     quit:() => `You tell each plot-holder, as he comes, that you will not offer yourself.
 
 The first is sorry to hear it; and as the ninth is sorry in the very same words, it is plain that they have met at the George.
@@ -771,7 +789,7 @@ You did not vote, being at Hatherley for the lambing.
 
 There are thirteen for you, and eighteen against. The new Member is Lord Cullerne’s attorney, a Unitarian, who thanks the electors for having saved the Church.
 
-Henrietta sells the lease of Half Moon Street to a dentist.`,
+${inTown() ? 'Upper Brook Street is kept; but Mrs Tamworth, whose letters from Henrietta have gone free under your hand since you were returned, is charged eightpence for the next.' : 'Henrietta sells the lease of Half Moon Street to a dentist.'}`,
     quit:() => `You write to the Mercury, that two contests in seven months are more than the estate of a private gentleman will bear; and the letter is printed between a stallion and a deserter.
 
 At the Sessions dinner Lord Cullerne observes that Mr ${S.sur} has shown sense, and passes you the port with his own hand.`,
@@ -824,7 +842,7 @@ On the Monday a stranger comes down with two thousand. He has the contract for t
 
 You are out by four. He is chaired, having first given the six men a guinea each not to drop him.
 
-Half Moon Street is given up at Christmas. ${hh(`Henrietta says that London was always too far from the linen.`, `Henrietta writes that London was always too far from the Pump Room.`)}`,
+${inTown() ? 'Upper Brook Street is shut up at Christmas' : 'Half Moon Street is given up at Christmas'}. ${hh(`Henrietta says that London was always too far from the linen.`, `Henrietta writes that London was always too far from the Pump Room.`)}`,
     quit:() => `You tell the electors at the George that you will not offer yourself again, having spoken in the House twice.
 
 They give you three cheers and a dinner; and you pay for the dinner.
@@ -945,16 +963,17 @@ There are seven debtors. One of them is the baker of Hatherley, who owed four po
 He walks home by the turnpike, and is the whole afternoon about it; for he stops at every gate, and looks into the field.`; }}
   ]});
 
+const luddHas = () => !!F('thresher') && !(vent('thresher') && vent('thresher').ended);
 ev({ id:'ludd', fixed:'1812-1', title:'A Letter Signed by General Ludd',
   text:() => `Wheat is at a hundred and twenty-six shillings, and nobody living has seen it dearer.
 
 There is a paper under the door of the estate office. It is a leaf torn out of a hymn book, with Hymn 40 upon one side of it; and the other side is written over in capitals.
 
-“SIR. ${F('thresher') ? 'YOU HAVE SET UP A THRASHING MACHINE IN THE GRATE BARN.' : 'YOU WAS SEEN AT MR HARTOPS LOOKING AT HIS THRASHING MACHINE AND HAVE SENT FOR THE SAME.'} IT DOES IN A WEEK WHAT 12 MEN DOES ALL WINTER WITH FLAILS. WE HAVE NO OTHER WINTER WORK. WE ARE NOT JACKOBINS WE ARE ONELY HUNGRY. WE WILL HAVE OUR BREAD OR WE WILL HAVE YOUR BARN. GENL LUDD.”
+“SIR. ${luddHas() ? 'YOU HAVE SET UP A THRASHING MACHINE IN THE GRATE BARN.' : 'YOU WAS SEEN AT MR HARTOPS LOOKING AT HIS THRASHING MACHINE AND HAVE SENT FOR THE SAME.'} IT DOES IN A WEEK WHAT 12 MEN DOES ALL WINTER WITH FLAILS. WE HAVE NO OTHER WINTER WORK. WE ARE NOT JACKOBINS WE ARE ONELY HUNGRY. WE WILL HAVE OUR BREAD OR WE WILL HAVE YOUR BARN. GENL LUDD.”
 
 You know the hand; for Jem Pryor makes his G backwards.`,
   choices:[
-    {t:() => F('thresher') ? 'Take the machine down.' : 'Cancel the order.', go:() => { const had = F('thresher'); if (F('thresher')) { fl('thresher', false); S.improve = Math.max(0, S.improve - 1); } add({goodwill:7, standing:-1}); reg('hartopp',-2,'Thinks you surrendered to a hymn book'); reg('pryor',2,'You gave up the threshing machine');
+    {t:() => luddHas() ? 'Take the machine down.' : 'Cancel the order.', go:() => { const had = luddHas(); if (had) { S.improve = Math.max(0, S.improve - 1); if (live('thresher')) stopVenture('thresher', 'Taken down'); } if (F('thresher')) fl('thresher', false); add({goodwill:7, standing:-1}); reg('hartopp',-2,'Thinks you surrendered to a hymn book'); reg('pryor',2,'You gave up the threshing machine');
       return `${had ? 'The machine is unbolted, and carted to Newbury to be sold.' : 'You write to the maker, and cancel the order.'}
 
 All that winter there are twelve flails going in the great barn, and you can hear them from the library.
@@ -962,13 +981,13 @@ All that winter there are twelve flails going in the great barn, and you can hea
 Hartopp rides over to tell you that you have put farming back thirty years; and he does not get down from his horse to say it.
 
 On Sunday the hymn book in the third pew has a leaf pasted back into it.`; }},
-    {t:'Keep the machine and set a guard on the barn.', note:'£60', go:() => { if (!F('thresher')) { fl('thresher'); S.improve++; } add({money:-60, goodwill:-10, standing:2}); reg('pryor',-2,'You set a guard over the machine'); later('rickFire', 2);
+    {t:'Keep the machine and set a guard on the barn.', note:'£60', go:() => { if (!luddHas()) { fl('thresher'); S.improve++; } add({money:-60, goodwill:-10, standing:2}); reg('pryor',-2,'You set a guard over the machine'); later('rickFire', 2);
       return `Mudge sits up in the great barn with two men from Wyvern, two blunderbusses and a dog, at sixty pounds for the winter.
 
 The machine threshes forty quarters in a day, and may be heard at the church.
 
 In the cottages twelve flails hang upon their nails; and at the corner by the Bell, from morning till dark, twelve men stand with their hands in their pockets, and watch the barn.`; }},
-    {t:'Keep the machine, and keep the twelve men on at winter wages.', note:'£180', go:() => { if (!F('thresher')) { fl('thresher'); S.improve++; } add({money:-180, goodwill:4}); reg('hartopp',1); reg('pryor',1);
+    {t:'Keep the machine, and keep the twelve men on at winter wages.', note:'£180', go:() => { if (!luddHas()) { fl('thresher'); S.improve++; } add({money:-180, goodwill:4}); reg('hartopp',1); reg('pryor',1);
       return `The machine threshes; and you keep the twelve men on at winter wages, at a cost of a hundred and eighty pounds.
 
 They hedge; they ditch; and they mend the Kintbury road, where there have been two ruts and a pond ever since your uncle was a boy.
@@ -977,7 +996,7 @@ Hartopp calls it “sentimental arithmetic”. On Sunday Jem Pryor is in church,
   ]});
 
 ev({ id:'bumper', fixed:'1813-2', title:'A Harvest Too Good',
-  text:() => `The wheat upon Long Barrow stands as high as a man’s chest; and as it is the same upon every farm in the county, and, by the Mercury’s account, in every county in England, the quarter which fetched a hundred and twenty-six shillings last year fetched ninety this week at Newbury, and will fetch less the next.
+  text:() => `The wheat upon ${farm('longbarrow') ? 'Long Barrow' : 'the home farm'} stands as high as a man’s chest; and as it is the same upon every farm in the county, and, by the Mercury’s account, in every county in England, the quarter which fetched a hundred and twenty-six shillings last year fetched ninety this week at Newbury, and will fetch less the next.
 
 Your tenants took their leases at the high price. At the audit dinner they eat their beef in silence, while Dewey works something out upon the cloth with the handle of his fork.`,
   choices:[
@@ -1002,12 +1021,12 @@ The Emperor of Russia is in London, and the King of Prussia; and so is Marshal B
 
 ${hh(`Henrietta has had a letter. “The Tamworths have taken a house in Brook Street for the summer.”
 
-She leaves it by your plate.`, `Henrietta writes from Gay Street. “The Tamworths have taken a house in Brook Street for the summer.”
+${held('townhouse') ? 'She leaves it by your plate, under the key of the house in Upper Brook Street.' : 'She leaves it by your plate.'}`, `Henrietta writes from Gay Street. “The Tamworths have taken a house in Brook Street for the summer.”
 
-There is nothing else in the letter.`)}`,
+${held('townhouse') ? 'There is nothing else in the cover but the key of the house in Upper Brook Street.' : 'There is nothing else in the letter.'}`)}`,
   choices:[
-    {t:'Take a house in town for the celebrations.', note:'£600', go:() => { add({money:-600, standing:5, family:7}); reg('henrietta',2);
-      return `${hh(`A house in Clarges Street, until August, is six hundred pounds.`, `A house in Clarges Street, until August, is six hundred pounds; and Henrietta comes up to it from Bath with five trunks.`)}
+    {t:() => held('townhouse') ? 'Open the house in Upper Brook Street for the celebrations.' : 'Take a house in town for the celebrations.', note:() => held('townhouse') ? '£150' : '£600', go:() => { const own = held('townhouse'); add({money:own ? -150 : -600, standing:5, family:7}); reg('henrietta',2);
+      return `${own ? hh(`The house in Upper Brook Street is opened in June, and the covers are taken off the chairs; and as there is no rent to find, the hundred and fifty pounds go in job horses, in wax candles, and in a transparency of Britannia for the drawing-room window, which Henrietta orders upon learning that the Tamworths, upon the other side of the Square, have a Wellington.`, `The house in Upper Brook Street is opened in June, and Henrietta comes up to it from Bath with five trunks; and as there is no rent to find, the hundred and fifty pounds go in job horses, in wax candles, and in a transparency of Britannia for the drawing-room window, the Tamworths, upon the other side of the Square, having a Wellington.`) : hh(`A house in Clarges Street, until August, is six hundred pounds.`, `A house in Clarges Street, until August, is six hundred pounds; and Henrietta comes up to it from Bath with five trunks.`)}
 
 You see the Tsar at the Opera, and the King of Prussia at a window in St James’s; and in Piccadilly you see the crowd take the horses out of Blücher’s carriage, and draw it to Carlton House by hand.
 
@@ -1076,7 +1095,7 @@ ${F('mp') ? 'The division is on Friday, and you have a vote.' : 'Two petitions l
 
 You leave the House between two lines of Life Guards. In the crowd beyond them a man is holding up a loaf upon a pole, hung with black crape; and as you pass, he turns the pole to follow you.
 
-That night every window of the house in Half Moon Street is broken, and in the morning the landlord sends in the glazier’s bill.` : `You sign for the bill, your name standing third, below Lord Cullerne’s and Mr Tamworth’s.
+${inTown() ? 'That night every window of the house in Upper Brook Street is broken, and in the morning the glazier sends in his bill.' : 'That night every window of the house in Half Moon Street is broken, and in the morning the landlord sends in the glazier’s bill.'}` : `You sign for the bill, your name standing third, below Lord Cullerne’s and Mr Tamworth’s.
 
 The bill passes; and bread in Hatherley continues dear.
 
@@ -1135,7 +1154,7 @@ His letter comes nine days after. “Two horses killed under me and a ball throu
     {t:() => `Ring the bells and broach a hogshead on ${ground()}.`, note:'£50', if:() => !(E() === 'army' && !F('edmundDead')), go:() => { add({money:-50, goodwill:5, standing:1});
       return `You have a hogshead rolled out upon ${ground()}, at fifty pounds for that and the ringers; and by dusk it is empty.
 
-Two old soldiers are carried round the green in kitchen chairs, of whom one left a leg at Alexandria, and the other at Talavera; and they dispute the whole way which was the worse place to leave it.
+Two old soldiers are carried round ${ground()} in kitchen chairs, of whom one left a leg at Alexandria, and the other at Talavera; and they dispute the whole way which was the worse place to leave it.
 
 As the war began before the greater part of these children were born, a boy asks his father what the soldiers will do tomorrow.`; }},
     {t:'Open a subscription for the widows.', note:'£100', if:() => !(E() === 'army' && !F('edmundDead')), go:() => { add({money:-100, standing:4, goodwill:2});

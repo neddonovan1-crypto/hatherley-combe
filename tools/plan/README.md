@@ -16,3 +16,10 @@ clock were put on the plan. The wing and conservatory are part of the Hall, whic
 File names in `pieces.json` are those in `/mnt/project-files/art/plan/later/`: `first-<n>` and `second-<n>` are the two passes;
 in spring the park and the inn came from their own drawings (`park-0`, `inn-0`), and the second pass was drawn on `master-0`
 (for spring `firstground-0` is `master-0`; for the other seasons it is `first-<n>`).
+
+## The lots of 1803 to 1815 (PR 92)
+
+Kitchen garden, almshouses, engine house, coal bore, stables, cottage and cress beds, drawn in one spring edit on the sheet with every
+earlier piece laid (`midground-<n>`), the stables by a second edit on that result; the other seasons from two references as above.
+Drawings `mid-<n>.png` and grounds `midground-<n>.png` are in `/mnt/project-files/art/plan/mid/` with their own `pieces.json`;
+run `cut.py` there. The entries are copied into `pieces.json` here for the record.

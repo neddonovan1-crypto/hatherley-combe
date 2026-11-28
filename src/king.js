@@ -275,7 +275,7 @@ A guinea a man settles it. Upon Sunday the parish is called to church by the sex
 
 ${kingDoc()} does not dispute it. His own carpenters come down from London within the week, and are a month about the work, lodging at the Bell at four shillings a day; and upon quarter day the draft from Drummond’s is found to be right to a shilling.
 
-But the Doctor has been seen twice in that month at Mr Tamworth’s, walking round a farmhouse with a foot-rule; and upon Sunday, at the first stroke of the tenor, every shutter upon the south side of ${kingF().name} is put up from within.`; }},
+But the Doctor has been seen twice in that month at Mr Tamworth’s, walking round a farmhouse with a foot-rule; and upon Sunday, at the first stroke of the ${F('bells') ? 'tenor' : 'treble'}, every shutter upon the south side of ${kingF().name} is put up from within.`; }},
     {t:'Do the paling out of your own woods, by your own carpenter; and let the bells alone.', note:'£40', go:() => { S.king.works = 'elm'; add({money:-40, goodwill:4, standing:2});
       return `The paling is sawn out of elm from Hanger Wood, and put up green by your own carpenter, for forty pounds; and before the quarter is out a man may put his hand between any two boards of it.
 

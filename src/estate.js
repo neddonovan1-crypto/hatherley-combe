@@ -351,7 +351,7 @@ ${f.tenant} is in the hall, and has brought the old lease with ${p.him}.`; },
 
 On Monday ${mendOf(f).seen(p)}.`; }},
     {t:'Advertise the farm and take the best bidder.', note:() => rentNote(letting().f, five(1.13 * lettingValue(letting().f, S.year)), 'fixed for seven years, with a new tenant. −Goodwill'), go:() => { const {f} = letting(), r = five(1.13 * lettingValue(f, S.year)), old = f.tenant, n = incomer();
-      if (old === 'Mrs Thorne') reg('thorne', -4, 'You advertised Long Barrow over her head'); if (old === 'Edmund') { reg('edmund', -3, 'You let Kennet Bottom over his head'); add({family:-6}); }
+      if (old === 'Mrs Thorne') reg('thorne', -4, 'You advertised Long Barrow over her head'); if (old === 'Edmund') { reg('edmund', -3, 'You let Kennet Bottom over his head'); add({family:-6}); f.edmundOut = true; }
       f.tenant = n[0]; f.she = false; f.K = 0.3 * r; f.arrears = 0; f.since = S.year; sign(f, 'term', 7, 'rack', r); add({goodwill:-5});
       return `The notice being in the Mercury two Saturdays running, nine letters come; of which the best is from a ${n[0]} of ${n[1]}, who offers ${fmt(r)}, and has not seen the farm.
 
@@ -453,7 +453,7 @@ ${who} goes to ${p.his} brother at Speen. ${f.name} is in hand.`; }}
 /* ---------- works that belong to a place ---------- */
 PROJECTS.meadows = { fx:["+ Kennet Bottom worth a twelfth more to let"], effects:`Kennet Bottom is worth about a twelfth more to let, for good. Saves the meadow if the peat is ever dug.`, name:'Float the water meadows at Kennet Bottom', line:'Channels carry the river over the grass all winter and keep the frost off it. The ewes have a bite a month early.', seasons:2, cost:() => 300,
   blurb:`Hatches, carriers and drains, to lay the Kennet over forty acres from Christmas to Lady Day.`, gain:'Kennet Bottom worth more to let',
-  done:() => { fl('meadows'); return `The hatches are drawn at Kennet Bottom for the first time, upon a frosty morning; and by noon the river lies an inch deep over forty acres of grass, and runs off at the bottom into its own bed. The shepherd reckons upon a bite for the ewes by the first week of March.`; }};
+  done:() => { fl('meadows'); if (!farm('kennet')) return `The floating is finished. The farm is no longer yours.`; return `The hatches are drawn at Kennet Bottom for the first time, upon a frosty morning; and by noon the river lies an inch deep over forty acres of grass, and runs off at the bottom into its own bed. The shepherd reckons upon a bite for the ewes by the first week of March.`; }};
 PROJECTS.commonpiece = { fx:["+ A new farm of 300 acres", "+£250 a year or so in rent"], effects:`A sixth, seventh or eighth farm of 300 acres, let at about £250 a year to begin.`, name:'Fence Common Piece and build a farmhouse', line:'Your allotment of the old common, as the award left it. It is hedged with quick, and a house and barn are built.', seasons:2, cost:() => 1000, if:() => F('enclosed') && !farm('commonpiece') && S.farms.length < MAX_FARMS,
   blurb:`Three hundred acres of the old common, staked out by the award. No hedge, no barn, no house.`, gain:'A new farm to let',
   done:() => { const f = addFarm('commonpiece', {own:false}); if (!f) return `The quick is planted round Common Piece, and the land laid to Church Farm.`;
@@ -590,7 +590,7 @@ const VENTURES = {
     begin:() => { farm('longbarrow').mult = 1.25; }, state:v => 'In corn since ' + v.year,
     endLabel:'Lay it down to grass', endCost:300, end:v => { const lb = farm('longbarrow'); v.heal = S.year + 5; if (lb) lb.mult = S.year - v.year > 7 ? 0.8 : 1;
       return `The down at Long Barrow is sown with sainfoin and rye-grass. The shepherd says it will be five years before it carries a flock.`; }},
-  merino:{ fx:["+£110 a year in wool", "+£150 a year in rams, 1806 to 1810", "+£400 to £1,400 if sold in time", "− Worth £60 once the fashion ends"], risk:3, odds:{"well": 0.4, "dull": 0.3, "ill": 0.3}, effects:`About £110 more wool each summer, and £150 a year in rams from 1806. The flock sells for £400 to £1,400 while the fashion lasts. If the fashion ends, the wool and the flock are worth next to nothing.`, name:'Merinos', line:'Spanish sheep of the King’s breed, small and close-woolled. You buy a ram and forty ewes from a flock in Wiltshire.', where:'The home farm', cost:420, no:() => S.year < 1800 ? 'Not before 1800. The King has the only flock in England, and has not yet parted with a ram.' : '',
+  merino:{ fx:["+£110 a year in wool", "+£150 a year in rams, 1806 to 1810", "+£400 to £1,400 if sold in time", "− Worth £60 once the fashion ends"], risk:3, odds:{"well": 0.4, "dull": 0.3, "ill": 0.3}, effects:`About £110 more wool each summer, and £150 a year in rams from 1806. The flock sells for £400 to £1,400 while the fashion lasts. If the fashion ends, the wool and the flock are worth next to nothing.`, name:'Merinos', line:'Spanish sheep of the King’s breed, small and close-woolled. You buy a ram and forty ewes from a flock in Wiltshire.', where:'The home farm', cost:420, no:() => S.year < 1800 ? 'Not before 1800. The King has the only flock in England, and has not yet parted with a ram.' : F('merino') ? 'You have twenty ewes and a ram of the King’s breed already, bought at Kew with Mr Hartopp.' : '',
     well:'Fine wool worth £110 more at each clip, and rams that sell to gentlemen.', ill:'The price of a ram is whatever gentlemen will give this year.',
     begin:() => { fl('merino'); }, state:v => 'A flock since ' + v.year,
     endLabel:'Sell the flock', end:v => { const y = S.year, p = y > 1810 ? 60 : Math.min(y <= 1805 ? 400 : 400 + 200 * (y - 1805), 400 + 200 * (y - v.year)); fl('merino', false); S.money += p;
@@ -600,7 +600,7 @@ const VENTURES = {
   forage:{ fx:["+£130 in a year of war", "−£60 for a refused load", "−£220 in a year of peace"], risk:1, odds:{"well": 0.75, "dull": 0.15, "ill": 0.1}, effects:`£130 in a year of war. A refused delivery now and then, £60 lost. £220 lost in any year of peace.`, name:'Forage for the barracks', line:'A contract with the commissary at Reading. You deliver hay, oats and straw to the cavalry barracks at a fixed price.', where:'The estate', cost:200, no:() => S.year >= 1814 ? 'The commissary signs no new contract after 1813, the cavalry being upon their way home.' : '',
     well:'£130 a year, as long as there is cavalry at Reading.', ill:'The contract binds you to deliver at the price agreed, in peace or war.', state:v => 'Under contract since ' + v.year,
     endLabel:'Give up the contract', end:() => `The forage contract is given up; and the commissary, it appears, has found a man at Theale.` },
-  thresher:{ fx:["+£50 a year in wages saved", "− Goodwill", "−£300 if the barn is fired"], risk:2, odds:{"well": 0.6, "dull": 0.2, "ill": 0.2}, effects:`Saves about £50 a year. Goodwill falls. From 1811, if the parish is ill disposed, the barn may be fired: £300 lost.`, name:'A threshing machine', line:'A Scotch machine of drum and beaters, turned by two horses in the great barn. It threshes what six men did with flails.', where:'The home farm', cost:120, no:() => F('thresher') ? 'There is one in the great barn already.' : S.year < 1803 ? 'Not before 1803, when the Reading foundry first undertakes to build one.' : '',
+  thresher:{ fx:["+£50 a year in wages saved", "− Goodwill", "−£300 if the barn is fired"], risk:2, odds:{"well": 0.6, "dull": 0.2, "ill": 0.2}, effects:`Saves about £50 a year. Goodwill falls. From 1811, if the parish is ill disposed, the barn may be fired: £300 lost.`, name:'A threshing machine', line:'A Scotch machine of drum and beaters, turned by two horses in the great barn. It threshes what six men did with flails.', where:'The home farm', cost:120, no:() => F('thresher') ? 'There is one in the great barn already, upon Mr Hartopp’s plan.' : S.year < 1803 ? 'Not before 1803, when the Reading foundry first undertakes to build one.' : '',
     well:'Saves about £50 a year in winter wages.', ill:'Six men thresh in your barn from Martinmas to Lady Day. They have no other work.',
     begin:() => { fl('thresher'); add({goodwill:-4}); }, state:v => 'In the great barn since ' + v.year },
   bank:{ fx:["+£150 a year", "+ Standing", "−£500 in a run", "−£2,500 to £5,000 if the bank breaks"], risk:4, odds:{"well": 0.45, "dull": 0.1, "ill": 0.45}, effects:`£150 a year and standing. A run on the bank may cost £500. If the bank breaks you lose the £1,000 and are called on for £1,500 to £4,000 more. You may withdraw only when money is easy.`, name:'A partner’s share in Tidmarsh’s Bank', line:'Mr Tidmarsh’s bank at Wyvern issues its own notes. You put in a thousand pounds and sign as a partner.', where:'The estate', cost:1000, begin:v => { v.paid = VENTURES.bank.cost; },
@@ -649,9 +649,12 @@ function ventureTick(line){ if (!S.vent) return; const y = S.year, q = S.season,
     if (y === 1802 || y === 1814) { line('Forage left on hand at the peace', -220); S.notes.push('The cavalry have marched out of Reading barracks. The hay bought for them is sold at Newbury for what it will fetch.'); if (y === 1814) stopVenture('forage', 'Ended with the war'); }
     else if (chance(0.1)) { line('Forage refused by the commissary', -60); S.notes.push('The commissary has refused two loads of hay as mouldy.'); }
     else earn('Forage contract, Reading barracks', 130); }
-  if (live('thresher') && q === 3) { earn('Wages saved by the threshing machine', 45 * wageIdx(y));
-    if (y >= 1811 && S.goodwill < 45 && chance(0.25)) { stopVenture('thresher', 'Broken and burnt'); line('The great barn, and the machine in it', -300); add({goodwill:-2});
+  if (live('thresher') && q === 3) { if (!F('steam')) earn('Wages saved by the threshing machine', 45 * wageIdx(y));
+    if (y >= 1811 && S.goodwill < 45 && chance(0.25)) { stopVenture('thresher', 'Broken and burnt'); fl('thresher', false); line('The great barn, and the machine in it', -300); add({goodwill:-2});
       S.notes.push('The threshing machine was broken up in the night and the great barn fired. Nobody in Hatherley saw anything.'); } }
+  /* The bank that stopped in 1797 (src/events1.js) pays no partner afterwards. A share taken later is in the house that came after it, and runs on. A save without v.t is left as it was. */
+  if (live('bank') && F('bankFailed') && vent('bank').t < (S.bankNew === undefined ? S.t : S.bankNew + 1)) { const v = vent('bank'); stopVenture('bank', 'The bank broke'); later('bankCall', 2);
+    S.notes.push(`The bank at Wyvern having stopped payment, your share of ${fmt(v.paid || 1000)} as a partner is lost in it.`); }
   if (live('bank')) { const v = vent('bank');
     if (q === 3) { earn('Share of profits, Tidmarsh’s Bank', 150); add({standing:1}); }
     if (q === 1 && ((y === 1797 && chance(0.2)) || (y === 1810 && chance(0.15))) && v.year < y) { line('Paid in to meet a run on Tidmarsh’s Bank', -500); S.notes.push('There was a run on Tidmarsh’s Bank on Saturday. Each partner has paid in £500 to meet it.'); }
@@ -665,8 +668,8 @@ function ventureTick(line){ if (!S.vent) return; const y = S.year, q = S.season,
 
 /* ---------- the establishment: what the Hall costs to keep, and what the county thinks of it ---------- */
 const EST = [
-  {id:'retrenched', name:'a retrenched household', cost:700, standing:25, line:`Half the rooms are shut and the carriage is put down. A cook, one maid and a boy.`},
-  {id:'plain', name:'a plain establishment', cost:1000, standing:42, line:`A cook, two maids, a man and a gardener. One joint a day, and company once a month.`},
+  {id:'retrenched', name:'a retrenched household', cost:700, standing:25, line:`Half the rooms are shut, and the horses are cut to a pair. A cook, one maid and a footman.`},
+  {id:'plain', name:'a plain establishment', cost:1000, standing:42, line:`A cook, two maids, a footman and a gardener. One joint a day, and company once a month.`},
   {id:'handsome', name:'a handsome establishment', cost:1400, standing:60, line:`A butler, a footman and a housekeeper. Two courses at dinner, a carriage and pair, and the county asked to dine.`},
   {id:'splendid', name:'a splendid establishment', cost:2000, standing:80, line:`Eleven indoor servants in livery and a French cook. Wax candles in every room and the house open to the county.`}
 ];
@@ -674,18 +677,19 @@ const estIdx = () => Math.max(0, EST.findIndex(e => e.id === (S.est || 'plain'))
 const priceRise = y => 1 + 0.032 * (y - FIRST_YEAR);
 const estCost = (i, y) => Math.round(EST[i].cost * priceRise(y) * (T('figures') ? 0.9 : 1) * (T('captain') && !F('crewGone') ? 0.9 : 1) / 10) * 10;
 function establishment(){ const i = estIdx(); return {id:EST[i].id, name:EST[i].name, cost:estCost(i, S.year), levels:EST.map((e, k) => ({id:e.id, name:e.name, cost:estCost(k, S.year), now:k === i}))}; }
+/* Said when the step is taken, so that each may look at who is at home and what is held in town. */
 const EST_DOWN = [
-  `The carriage is sold, and the horses with it; three servants are paid off at the month; and the family dines upon one course in the breakfast parlour. Henrietta returns such calls as may be returned on foot.`,
-  `The second footman goes, and the under-gardener with him; the claret is kept for company; and Henrietta, having gone through Mrs Bunce’s book line by line, strikes out the wax candles.`,
-  `The man cook is given his wages and his coach fare, and the house in Brook Street is given up at Lady Day; but there are still two footmen in the hall.`];
+  () => `Two of the carriage horses are sold; three servants are paid off at the month; and the family dines upon one course in the breakfast parlour. ${hh('Henrietta returns', 'You return')} such calls as may be returned on foot.`,
+  () => `The second footman goes, and the under-gardener with him; the claret is kept for company; and ${hh('Henrietta', 'you')}, having gone through Mrs Bunce’s book line by line, ${hh('strikes', 'strike')} out the wax candles.`,
+  () => `The man cook is given his wages and his coach fare, and ${inTown() ? 'two of the four carriage horses go to Reading fair' : 'the house in Brook Street is given up at Lady Day'}; but there are still two footmen in the hall.`];
 const EST_UP = [null,
-  `The shutters are opened in the dining room. A footman is hired at Wyvern, and a pair of carriage horses bought at Reading fair for sixty guineas.`,
-  `A second footman is hired, and put into livery; the carriage is new painted, with the arms upon the door; and Henrietta sends out cards for a dinner of sixteen.`,
-  `A man cook comes down from London at eighty guineas a year. There are four horses to the carriage and a house taken in Brook Street for the season. The Mercury notices the family’s arrival in town.`];
+  () => `The shutters are opened in the dining room. A footman is hired at Wyvern, and a pair of carriage horses bought at Reading fair for sixty guineas.`,
+  () => `A second footman is hired, and put into livery; the carriage is new painted, with the arms upon the door; and ${hh('Henrietta sends out cards', 'cards are sent out')} for a dinner of sixteen.`,
+  () => `A man cook comes down from London at eighty guineas a year. There are four horses to the carriage and ${inTown() ? 'the house in Brook Street is opened' : 'a house taken in Brook Street'} for the season. The Mercury notices the family’s arrival in town.`];
 const EST_SETUP = [0, 150, 250, 400];
 function stepEst(d){ const i = estIdx() + d; S.est = EST[i].id;
-  if (d < 0) { add({standing:-4, family:i === 0 ? -6 : -4}); reg('henrietta', -1, i === 0 ? 'You sold her carriage' : undefined); return EST_DOWN[i]; }
-  add({money:-EST_SETUP[i], standing:3, family:4}); reg('henrietta', 1); return EST_UP[i]; }
+  if (d < 0) { add({standing:-4, family:i === 0 ? -6 : -4}); reg('henrietta', -1, i === 0 ? 'You sold her carriage' : undefined); return EST_DOWN[i](); }
+  add({money:-EST_SETUP[i], standing:3, family:4}); reg('henrietta', 1); return EST_UP[i](); }
 /* The quarter's cost of the Hall, and the pull of the establishment on the county's opinion. */
 function householdQuarter(line){ const i = estIdx(), tgt = clamp(EST[i].standing + societyMark() - 6 * (S.settledSold || 0), 5, 95);
   if (S.annuities) line(S.annuities > 1 ? 'Annuities on your life, ' + numWords(S.annuities) : 'Annuity on your life', -25 * S.annuities);
@@ -729,7 +733,7 @@ function sellState(id){ const f = farm(id), open = S.phase !== 'end' && !S.dead,
   const why = !open ? 'The books are closed.' : S.farms.length <= 1 ? 'The last farm cannot be sold.' : f.tenant === 'Edmund' && !f.void ? 'Edmund farms it himself.' : settled && !F('edmundDead') && S.chars.edmund.r <= -3 ? 'Settled land. Edmund will not sign.' : '';
   const sp = settled ? splitSettled(salePrice(f), S.money, 0) : {free:salePrice(f), off:0, trust:0};
   return {canSell:!why, sellPrice:salePrice(f), sellGross:grossPrice(f), sellPayout:buyOut(f), sellToYou:sp.free, sellToMortgage:sp.off, sellToTrust:sp.trust, sellWhy:why, settled,
-    sellEffects:(buyOut(f) ? 'The tenant is paid ' + fmt(buyOut(f)) + ' to give up the lease. ' : '') + (settled ? 'Settled land: Edmund must sign. The price clears your debts and the mortgage. The rest goes to the trustees, who keep it in the Funds for Edmund and pay you the dividends. Standing and the household suffer, and the estate will carry ' + fmt(mortCap() - capWithout(f)) + ' less on mortgage.' : 'Your own to sell. The money is yours. Standing falls a little.')}; }
+    sellEffects:(buyOut(f) ? 'The tenant is paid ' + fmt(buyOut(f)) + ' to give up the lease. ' : '') + (settled ? 'Settled land: ' + (F('edmundDead') ? 'the trustees must sign' : 'Edmund must sign') + '. The price clears your debts and the mortgage. The rest goes to the trustees, who keep it in the Funds' + (F('edmundDead') ? '' : ' for Edmund') + ' and pay you the dividends. Standing and the household suffer, and the estate will carry ' + fmt(mortCap() - capWithout(f)) + ' less on mortgage.' : 'Your own to sell. The money is yours. Standing falls a little.')}; }
 /* Settled land is not the squire's to spend. Its price clears what he owes, then the mortgage, and the rest goes to the trustees of the settlement,
    who hold it in the Funds for Edmund and pay the squire the dividends. floor: the cash he is left holding when he was in debt. */
 function splitSettled(p, before, floor){ const free = Math.min(p, Math.max(0, floor - before)), off = Math.min(S.mortgage, p - free); return {free, off, trust:p - free - off}; }
@@ -879,15 +883,15 @@ const SOCIETY = {
   deputy:{ fx:["+ Standing", "+ Lord Cullerne"], effects:`Standing settles four higher. Lord Cullerne a little warmer. Nothing to keep.`, name:'A Deputy Lieutenant’s commission', line:'The Lord Lieutenant names gentlemen of the county to act under him. They raise the militia and sign its returns.', where:'The county', cost:90, mark:4, held:'In commission', verb:'Take it out', needs:() => [standNeed(50, 'The Lord Lieutenant names none but gentlemen of settled consequence in the county')],
     well:'A scarlet coat with silver lace, and your name in the list after the peers.', ill:'Fees to the Clerk of the Peace, and the uniform at your own charge.',
     begin:() => { reg('cullerne', 1); }},
-  knight:{ fx:["+ Standing", "+ Henrietta", "+ Household"], effects:`Standing settles six higher. Henrietta is Lady. Nothing to keep.`, name:'A knighthood', get line(){ return 'A knighthood is not to be bought: it falls to the gentleman whom the county sends up to the Levee with its loyal address, upon whose shoulder ' + (S && S.year >= 1811 ? 'the Prince Regent' : 'the King') + ' lays a sword; and it does not pass to Edmund.'; }, get where(){ return S && S.year >= 1811 ? 'Carlton House' : 'St James’s'; }, cost:110, mark:6, held:'Sir, and Lady', verb:'Carry up the address',
+  knight:{ fx:["+ Standing", "+ Henrietta", "+ Household"], effects:`Standing settles six higher. Henrietta is Lady. Nothing to keep.`, name:'A knighthood', get line(){ return 'A knighthood is not to be bought: it falls to the gentleman whom the county sends up to the Levee with its loyal address, upon whose shoulder ' + (S && S.year >= 1811 ? 'the Prince Regent' : 'the King') + ' lays a sword; and it ' + (S && S.flags && S.flags.edmundDead ? 'dies with him.' : 'does not pass to Edmund.'); }, get where(){ return S && S.year >= 1811 ? 'Carlton House' : 'St James’s'; }, cost:110, mark:6, held:'Sir, and Lady', verb:'Carry up the address',
     needs:() => [standNeed(58, 'The county must choose you to carry its address, and it chooses a man of whom it thinks well')].concat(held('baronet') ? [{t:'A baronet is Sir already, and cannot be knighted into the bargain.', ok:false}] : []),
     well:'You carry the county’s loyal address to the Levee and rise Sir. Henrietta is Lady from that day.', ill:'A hundred guineas in fees to the Heralds, the Lord Chamberlain’s office and eleven doorkeepers.',
     begin:() => { fl('knight'); add({family:5}); reg('henrietta', 2, 'You made her Lady'); }},
-  baronet:{ fx:["+ Standing, a great deal", "+ Henrietta", "+ Household", "+ Edmund"], effects:`Standing settles ten higher. Henrietta gets what she hoped for. Edmund inherits the title.`, name:'A baronetcy', get line(){ return 'A baronetcy is asked of ' + (S && S.year >= 1811 ? 'the Prince Regent by the' : 'the King by his') + ' Minister, who asks it for gentlemen whose names he has reason to know: a Member who votes with him, or one of the first men of a county. It passes under the Great Seal, upon vellum, in a red box; and Edmund is Sir after you.'; }, where:'The Patent Office', cost:1200, mark:10, held:'By patent, to heirs male', verb:'Pay the fees',
+  baronet:{ fx:["+ Standing, a great deal", "+ Henrietta", "+ Household", "+ Edmund"], get effects(){ return `Standing settles ten higher. Henrietta gets what she hoped for. ${S && S.flags && S.flags.edmundDead ? 'The title goes to heirs male.' : 'Edmund inherits the title.'}`; }, name:'A baronetcy', get line(){ return 'A baronetcy is asked of ' + (S && S.year >= 1811 ? 'the Prince Regent by the' : 'the King by his') + ' Minister, who asks it for gentlemen whose names he has reason to know: a Member who votes with him, or one of the first men of a county. It passes under the Great Seal, upon vellum, in a red box; and ' + (S && S.flags && S.flags.edmundDead ? 'it descends to the heirs male of your body.' : 'Edmund is Sir after you.'); }, where:'The Patent Office', cost:1200, mark:10, held:'By patent, to heirs male', verb:'Pay the fees',
     needs:() => { const n = Math.round(S.standing), poll = [1796, 1802, 1806, 1807, 1812].find(y => y > S.year);
       return [{ok:!!F('mp') || S.standing >= 68, t:F('mp') ? 'The Minister must know your name. You sit for Wyvern, and he counts your vote.' : S.standing >= 68 ? 'The Minister must know your name. Your standing in the county is ' + n + ', and at 68 he cannot help knowing it.'
         : 'The Minister must know your name, and does not. He would know it if you sat for Wyvern' + (poll ? ', which is next polled in ' + poll : '') + '; or if your standing in the county, which is ' + n + ', were 68.'}]; },
-    well:'Sir, by patent, and Edmund Sir after you.', ill:'The fees on the patent are near twelve hundred pounds. What the Minister expects besides is not written down.',
+    get well(){ return S && S.flags && S.flags.edmundDead ? 'Sir, by patent, to you and the heirs male of your body.' : 'Sir, by patent, and Edmund Sir after you.'; }, ill:'The fees on the patent are near twelve hundred pounds. What the Minister expects besides is not written down.',
     begin:() => { fl('baronet'); add({family:8}); reg('henrietta', 3, 'You made her a baronet’s lady'); reg('edmund', 1); }}
 };
 /* What an honour asks for beside its fees. Each row is a sentence and whether the squire answers it; the page prints them all, and the lot is refused while any is wanting. */
@@ -953,7 +957,7 @@ Hartopp, having had one too, brings it over folded in his hat.
 
 “I have been to Marlborough, sir. I know a cold collation when I read one.”
 
-Henrietta has read the list of Directors, in which there is a baronet, and two Members.`,
+${hh('Henrietta has read the list of Directors, in which there is a baronet, and two Members.', 'Another has gone to Gay Street; and Henrietta writes that she has read the list of Directors, in which there is a baronet, and two Members.')}`,
   choices:[
     {t:'Take ten shares.', note:'£500', go:() => { const b = S.bub; b.tipped = true; b.shares = 10; b.paid = 500; S.money -= 500; later('bubbleRise', 3);
       return `You write to Mr Quill for ten shares, and enclose a draft upon Tidmarsh’s for five hundred pounds.
@@ -992,7 +996,7 @@ Hartopp asks you at the Bench whether you are unwell.`; }},
 
 The new scrip has the same ship; but the native has been given a second cornucopia.${had ? '' : ' Hartopp says he is glad to see you come to your senses.'}`; }},
     {t:'Leave it alone.', if:() => !bub().shares, go:() => { S.bub.rose = true;
-      return `You leave it alone; and Henrietta, reading the share list aloud at breakfast on Saturdays, goes down to Brazils, and stops there.`; }}
+      return `${hh('You leave it alone; and Henrietta, reading the share list aloud at breakfast on Saturdays, goes down to Brazils, and stops there.', 'You leave it alone; and Henrietta, who has the Mercury sent on to Gay Street, cuts out the share list on Saturdays, and encloses it.')}`; }}
   ]});
 
 ev({ id:'bubbleCall', follow:true, cond:() => !!S.bub && S.bub.shares > 0 && !S.bub.called && !S.bub.done, title:'A Call of Ten Pounds',
@@ -1043,7 +1047,7 @@ He names the sum, and it is seventy pounds a share. You are upon the register fo
     {t:'Take the money.', note:() => '+' + fmt(250 * bub().shares), if:() => bub().fate === 'made', go:() => { const b = S.bub, p = 250 * b.shares; b.ended = true; b.shares = 0; fl('bubbleMade'); add({money:p, standing:3, family:4}); reg('henrietta', 1); reg('hartopp', 1);
       return `The draft is upon Smith, Payne and Smiths, and Mr Tidmarsh holds it up to the window before he enters it.
 
-Henrietta asks what a house in town costs; and Hartopp has a new prospectus in his hat, for lighting Reading with the smoke of coal.`; }},
+${hh('Henrietta asks what ', 'Henrietta, having the news at Gay Street by Tuesday, writes to ask what ')}${!inTown() ? 'a house in town' : !held('operabox') ? 'a box at the Opera' : 'a house at Brighton'} costs; and Hartopp has a new prospectus in his hat, for lighting Reading with the smoke of coal.`; }},
     {t:'Take it, and pay down the mortgage.', note:() => '+' + fmt(250 * bub().shares) + ', off the debt', if:() => bub().fate === 'made' && S.mortgage > 0, go:() => { const b = S.bub, p = 250 * b.shares, off = Math.min(S.mortgage, Math.floor(p / 100) * 100); b.ended = true; b.shares = 0; fl('bubbleMade'); S.mortgage -= off; add({money:p - off, standing:3, family:2}); reg('hartopp', 1);
       return `The draft is upon Smith, Payne and Smiths, and Mr Tidmarsh, writing off ${pounds(off)} of the mortgage with his own pen, blots it.
 
@@ -1051,9 +1055,9 @@ Henrietta asks what a house in town costs; and Hartopp has a new prospectus in h
     {t:'Sell at twenty.', note:() => '+' + fmt(20 * bub().shares), if:() => bub().fate === 'glut', go:() => { const b = S.bub, p = 20 * b.shares; b.ended = true; b.shares = 0; S.money += p;
       return `The agent sells at twenty, and ${pounds(p)} is passed to your account.
 
-The scrip goes to the buyer, though Kitty had asked for one sheet, for the ship.`; }},
+The scrip goes to the buyer, ${K() === 'free' ? 'though Kitty had asked for one sheet, for the ship' : 'with the ship upon every sheet of it'}.`; }},
     {t:'Keep them.', if:() => bub().fate === 'glut', go:() => { const b = S.bub; b.ended = true; b.kept = b.shares; b.shares = 0;
-      return `The scrip stays in the deed box, under the canal share; and in the autumn the Mercury drops Brazils from its list, to make room for the price of oats.`; }},
+      return `The scrip stays in the deed box, ${S.canal ? 'under the canal share' : 'under the land tax receipts'}; and in the autumn the Mercury drops Brazils from its list, to make room for the price of oats.`; }},
     {t:'Pay it.', note:() => fmt(70 * bub().shares), if:() => bub().fate === 'gone', go:() => { const b = S.bub, p = 70 * b.shares; b.ended = true; b.shares = 0; fl('bubbleBurnt'); add({money:-p, standing:-1});
       return `You pay ${pounds(p)} to the attorney in Bucklersbury, who sends a release upon stamped paper.
 
@@ -1101,7 +1105,8 @@ const rentLine = (id, gain) => gain > 0 ? ['+' + fmt(gain) + ' a year in rent' +
 const share = (id, part) => { const f = farm(id); return f ? five(lettingValue(f, S.year) * part) : 0; };
 const allRents = part => five(S.farms.reduce((a, f) => a + lettingValue(f, S.year), 0) * part);
 Object.assign(PROJECTS.enclosure, {fx:() => rentLine('church', share('church', 0.3)).concat(['+3 Standing', MINUS + (F('allotments') ? '6' : '16') + ' Goodwill', '+ The common, to fence into a farm'])});
-Object.assign(PROJECTS.drain, {fx:() => rentLine('kennet', rentGain('kennet', f => { f.cond = Math.max(f.cond, 2); }))});
+Object.assign(PROJECTS.drain, {fx:() => rentLine('kennet', rentGain('kennet', f => { f.cond = Math.max(f.cond, 2); })),
+  done:(was => () => farm('kennet') ? was() : `The draining is finished. The farm is no longer yours.`)(PROJECTS.drain.done)});   // the farm may be sold while the trenches are open, as at Church Farm and Long Barrow
 Object.assign(PROJECTS.fourcourse, {fx:() => ['+' + fmt(Math.round(140 * 0.06 * PRICES[S.year] / 20 / 5) * 5) + ' a year in home farm wheat', '+' + fmt(allRents(0.025)) + ' a year in rent, across the farms']});
 Object.assign(PROJECTS.mill, {fx:() => rentLine('kennet', share('kennet', 0.06)).concat(['+3 Goodwill'])});
 Object.assign(PROJECTS.cottages, {fx:['+9 Goodwill']});
@@ -1125,7 +1130,7 @@ const SOCIETY_FX = {
   plate:[MINUS + '4 Household if sold', MINUS + '2 Henrietta if sold'], hunters:[MINUS + '2 Household if sold'], library:[MINUS + '3 Household if sold', MINUS + '1 Kitty if sold'],
   chariot:['+2 Household', '+1 Henrietta'], portraits:['+3 Household', '+1 Henrietta'], harriers:[MINUS + '2 Goodwill'], townhouse:['+4 Household', '+2 Henrietta'], operabox:['+1 Henrietta'],
   presentation:['+3 Household', '+1 Kitty', '+1 Henrietta'], deputy:['+1 Lord Cullerne'], knight:['+5 Household', '+2 Henrietta'], baronet:['+8 Household', '+3 Henrietta', '+1 Edmund'] };
-function societyFx(id){ const d = SOCIETY[id], k = socKeep(id), x = SOCIETY_FX[id] || [];
+function societyFx(id){ const d = SOCIETY[id], k = socKeep(id), x = (SOCIETY_FX[id] || []).filter(s => !(F('edmundDead') && /Edmund/.test(s)));
   if (d.heir) return (d.sell ? ['+' + fmt(d.sell) + ' if sold'] : []).concat([MINUS + d.mark + ' Standing if sold'], x, k ? [MINUS + fmt(k) + ' a year to keep'] : []);
   return ['+' + d.mark + ' Standing'].concat(x, k ? [MINUS + fmt(k) + ' a year to keep'] : [], d.sell ? ['+' + fmt(d.sell) + ' if sold'] : []); }
 
@@ -1177,7 +1182,7 @@ function regardQuarter(line){ const m = marks(), q = S.season, d = {};
   if (S.goodwill < 38 && !F('sullen')) { fl('sullen'); S.notes.push(`No hat is touched in Hatherley street this morning; and the eleven men who stand at the door of the Bell, as you ride by, look at the road.`); }
   else if (S.goodwill >= 46 && F('sullen')) fl('sullen', false);
   if (F('sullen')) { if (S.goodwill < 28 && S.seen.rickFire === undefined && !S.queue.some(x => x.id === 'rickFire')) later('rickFire', 1);
-    if (q === 3 || (S.goodwill < 22 && q === 1)) { const [what, cost] = pick([['Gates lifted and hedges broken in the night', 35], ['A hayrick fired at the home farm', 95], ['Harness cut in the cart-house', 25], ['Two ewes found with their throats cut', 6], ['Young oaks barked in Hanger Wood', 40]]); line(what, -cost); } }
+    if (q === 3 || (S.goodwill < 22 && q === 1)) { const [what, cost] = pick([['Gates lifted and hedges broken in the night', 35], ['A hayrick fired at the home farm', 95], ['Harness cut in the cart-house', 25], ['Two ewes found with their throats cut', 6], ['Young oaks barked in Hanger Wood', 40]].filter(x => x[1] !== 40 || timberLeft() > 0 || F('oaks'))); line(what, -cost); } }
   // the county
   if (S.standing < 33 && !F('cut')) { fl('cut'); S.notes.push(`The Tamworths give a ball at Wyvern, for which no card comes to the Hall.`); }
   else if (S.standing >= 40 && F('cut')) fl('cut', false);
