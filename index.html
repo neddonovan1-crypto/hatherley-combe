@@ -20758,6 +20758,62 @@ shade('home-cellar', () => T('bottle') && !F('abstemious') ? `It is your own thr
 
 shade('home-aunt', () => T('jointure') && !F('jointureOut') && !F('jointureSold') && !F('auntMarried') ? `Her hundred and twenty pounds fall due at Lady Day and at Michaelmas; and upon the Thursday she walks down to the estate office before breakfast, which is two miles there and two back, to see with her own eyes in what book ${steward()} keeps her.` : '');
 
+/* ================= Batch four: the Castle, the suitors, Edmund's church, the town and the later ventures ================= */
+
+/* keep(): after() for a paper that says in its own right whether it belongs at the Hall; the answer is put back. */
+function keep(id, fn){ const e = byId(id); if (!e) return; const h = e.hen; after(id, fn); e.hen = h; }
+/* shadeVent(), shadeTown(): a closing paragraph on the pop-up paper for a venture or a purchase. They take the paper's own arguments. */
+function shadeVent(id, fn){ const p = VENT_PAPERS[id]; if (!p) return; const t0 = p.text; p.text = function(){ const t = t0.apply(this, arguments), a = fn(); return a ? t + '\n\n' + a : t; }; }
+function shadeTown(id, fn){ const p = TOWN_PAPERS[id]; if (!p) return; const t0 = p.text; p.text = function(){ const t = t0.apply(this, arguments), a = fn(); return a ? t + '\n\n' + a : t; }; }
+const joined = (...a) => a.filter(Boolean).join('\n\n');
+const abroadFred = () => T('brother') && !F('fredAbroad');
+
+/* The Castle */
+after('newmarket', () => T('debts') ? `You recollect the gentleman who came to your uncle’s funeral for seven hundred pounds, and stood through the sermon with his hat upon his knee; and the man with the paint-pot, who has not once looked at anybody, has the same way of looking at a tree.` : '');
+after('castleMortgage', () => T('second') ? `Mr Tidmarsh’s letter speaks of one deed. There are two; and the other, for two thousand pounds, which the attorneys found in a tin box behind a stuffed pike, lies with a retired surgeon at Newbury, who writes upon the quarter-day, and has not been assigned to anybody.` : '');
+after('courtBaron', () => T('bred') ? `The cow is a Devon of nine years old, as you may see across the room by her feet; and it is known to the agent, who is a judge of nothing else, that you can see it too.` : '');
+
+/* Kitty's suitors */
+after('suitPurefoy', () => T('hunt') ? `The father puts nothing in his letter that you would have looked for first. But you were at Marsh Benham in the year of the flood, when a Purefoy horse refused the Kennet and a Purefoy had the sense to be glad of it; and you do not need the letter to tell you what the young man is made of.` : '');
+after('suitLyde', () => T('oxford') ? `His card has M.A. upon it, and Christ Church under that; and when he asks you, upon the hearth-rug, in which branch your own reading at Oxford chiefly lay, you are obliged to answer that it was in pigs.` : '');
+after('suitPeverell', () => T('captain') ? `He has looked you out in the Navy List in the chaise. “The Dryad, sir,” he says, before he has said anything of Kitty; and you answer that she was thirty-six, and had a foremast like a church; and Captain Peverell, who has come twenty miles to ask for your daughter, forgets for a quarter of an hour that he did.` : '');
+
+/* Edmund in the Church. These four papers say for themselves that they are not of the Hall; keep() leaves it so. */
+keep('chStipend', () => T('dean') ? `It is in your mind, as you fold the letter, that a Dean who brings his own sherry for three weeks in August could mention a curate to a Bishop without having once interfered; and that a Bishop, so mentioned, would remember it.` : '');
+keep('chPresentation', () => T('trade') ? `You work the sum upon the back of the Chronicle before Mr Spurling has finished speaking: fourteen hundred pounds for four hundred and ten a year, upon a life of seventy-seven; and the figure is such as your father would have given for a ship.`
+  : T('dean') && !F('gallDead') ? `The Dean of Wells, who was asked at the Hall in August whether Edmund was designed for the Church, said that a presentation was a thing which a family ought to be able to find among its own; and nobody present could tell whether this was a hint or an excuse.` : '');
+keep('chInduction', () => T('bred') ? `While the Archdeacon is at the ring you look over the churchyard wall at the glebe, which has wheat upon it; and as you reckon the ears by the eye, you make the valuer of Devizes not far out.` : '');
+keep('chQueen', () => T('court') ? `You can see the pew as plainly as the page. You held that horse at Windsor; and you know what the King does with his hands when there is nothing in them.` : '');
+
+/* The pop-up papers for what the squire buys */
+shadeTown('annuity', () => gouty() ? `The left foot, which you had thought to keep in its shoe, is asked for last; and the surgeon, having turned it twice to the light, writes a second line under the first. It is, he says, a very fine gout, and one that his office has found to be longer lived than the patient.` : '');
+shadeTown('chariot', () => T('trade') ? `The painter, who has had the arms in writing, looks for some time at the third quartering, and asks whether a plain cipher upon the panel would not wear better.` : '');
+shadeTown('operabox', () => T('taste') && !F('henriettaAway') ? `Her list for the first Saturday is upon three sheets, in Henrietta’s hand. The opera stands third upon it, after the Frenchwoman and the glover.` : '');
+shadeTown('almacks', () => T('lovematch') && !F('henriettaAway') ? `At the foot of the room Henrietta takes your arm, and watches the Patronesses count the dances upon their fingers with a look which you last saw upon a Newbury floor, in the year ’73, above a fan.` : '');
+shadeTown('presentation', () => joined(
+  T('mother') && !F('henriettaAway') ? `Mrs Venn, who was presented to the Queen in the year ’62, has sent down from the yellow room six pages upon the hoop, none of which was asked for, and one of which Kitty has been seen to put into the fire.` : '',
+  T('dean') ? `The Dean of Wells, who has preached before the Queen, has written by the Bath mail that she takes snuff, that she will say it is a warm day, and that no young lady who has answered it with more than “Yes, ma’am” has been seen at Court since the year ’78.` : '',
+  T('connexions') ? `The Lord Chamberlain’s clerk, looking over the card, enquires whether Miss ${S.sur} is of the Marquess’s connexion; and is told, in a tone to which that side of the room is unaccustomed, that she is of the second cousin’s.` : ''));
+shadeTown('colonel', () => joined(
+  T('soldier') ? `Alone among the officers you do not look at the Adjutant when the word is given. You were an ensign at the Court House, and you know the voice that is about to give it; and from the third day the word comes from you first, by about the length of a breath.` : '',
+  abroadFred() ? `By the Colchester post there is a letter of congratulation from Captain Frederick Venn, who desires to know upon the second sheet whether a Colonel has the gift of a captaincy.` : ''));
+
+/* The ventures and the later lots */
+shadeVent('bull', () => T('bred') ? `You were bred to beasts; and when the pedigree has been put away, and Hartopp has taken the girth for the third time, you ask to see the teeth, and look at the hocks, and pronounce him sound.` : '');
+shadeVent('colt', () => T('bred') ? `You pick him out before the string has come to the first furze, by his hocks; and Dan Lockett, who has not spoken for a quarter of a mile, says “Sir,” and nothing more.` : '');
+shadeVent('cottage', () => T('beloved') ? `The miller’s mother, who is past eighty, and has it in her mind that she pulled you out of the mill pond, has been to the back door in her pattens, and has told the lady’s man in four words what the mill does on a Sunday.` : '');
+shadeVent('troopers', () => T('soldier') ? `You have heard that call at Guilford Court House, from your own side of the field; and you are the only man in the road who does not turn when it sounds.` : '');
+shadeVent('indiaman', () => T('trade') ? `The clerk who copies the bill of lading upon the quay is the same who copied your father’s; and he addresses you, before he has looked up, by your father’s name.` : '');
+shadeVent('hops', () => T('coldharbour') && farm('coldharbour') ? `${coldT()}, who has the rest of Coldharbour upon a lease, has walked behind the wagons for the twenty-five miles to see what the hill has made of itself, the hill having cost your uncle three thousand pounds of another man’s money; and he takes off his hat to the factor, and not to you.` : '');
+shadeVent('brewery', () => joined(
+  T('bottle') && !F('abstemious') ? `Your own taste is for the cellar, and a bin of the ’75, and not for a glass of beer; and Mr Vokins, who is let out by the garden door, remarks that the saccharometer has never yet been put into port, and that in his opinion it ought not to be.` : '',
+  T('figures') ? `You turn from the glasses to the ledger, and add the week downwards, and then upwards, and make it out by two shillings, and out in Pizzey’s favour; and Mr Vokins, who has been through the book four times, will not believe it until you show him the line.` : ''));
+shadeVent('gaslight', () => T('silver') ? `Hartopp whispers that you ought to speak; and you do, upon the annuity, for four minutes, with a hand upon the rail of the directors’ table, until the Governor passes down a slip that the call is before the Court.` : '');
+shadeVent('gallops', () => T('play') ? `You have your hand in your pocket before Mr Scaife is well through the offer. It is a known thing in this county that you cannot pass a furze bush with a hat in it; and the twenty guineas are laid, the luck being, by your reckoning, upon the very point of turning.` : '');
+shadeVent('spa', () => joined(
+  gouty() ? `The gentleman from Madras, who is wheeled, finds you with a foot upon a stool and asks, as one invalid to another, how long; and is told twenty years, and does not take it as an encouragement.` : '',
+  T('jointure') && !F('jointureOut') && !F('jointureSold') && !F('auntMarried') ? `Among the names in the book there is one that you had not looked for. Your uncle’s widow, who has a hundred and twenty pounds a year from the estate, and lives at Cheltenham, which has a spa of its own, has driven over to see whether you drink as good water; and she has a glass, and says that it is no worse.` : ''));
+
 /* ================= What the Mercury recollects of him in 1815 =================
    The last page already speaks of the sea officer, the card player and the pointer. It has room for two such paragraphs, and no more. */
 const TRAIT_NOTES = {
