@@ -1496,3 +1496,347 @@ Dr Ives recovers of his quinsy, and preaches upon the Sunday following for one-a
 
 Edmund gives the harvest sermon to his own people, with the turnips in it; and Farmer Twitchen, finding himself in the second head, stands up in his pew to hear it the better.`; }}
   ]});
+
+/* ================= The Navy, between the rungs =================
+   Seven papers for the years in which a sea officer is neither made nor paid off: the hot press of 1803, the Toulon blockade, Copenhagen,
+   Lord Gambier's court martial, a leave, a boy for the quarterdeck, and the American war. Each stands at any rank that the year allows.
+   Flags: navPress (backed, warned, refused, picked; backed puts Dan Pryor in the Thetis), navStove (hall, church, servants), navBasque (log, smoke, house, asked),
+   navYoungster (bligh, hartopp, bunce), navAmerica (hall, ten, reading, none). */
+
+const navMess = () => navRank() >= 1 ? 'gunroom' : 'berth';
+const unfriend = () => fl('edmFriend', edmFriend() - 1);
+
+ev({ id:'navPress', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1803, to:1804, cond:() => edmServes('navy') && !S.peril, title:'A Warrant Wanting a Name',
+  text:() => `Edmund is at the book-room door before breakfast, in his uniform coat, with a paper in his hand; and there are standing in the yard behind him a Midshipman of fourteen, and eleven seamen of the Thetis, each of whom has a cudgel under his arm, and is looking at the dairy.
+
+The paper is a press warrant. It is signed by three Lords of the Admiralty; it directs the bearer to take up seamen, seafaring men, and persons whose occupations and callings are to work in vessels and boats upon rivers; and it is of no force in this county until a magistrate has written his name upon the back of it.
+
+“Captain Holloway wants forty hands, sir, and Portsmouth is swept bare. He says that there are bargemen upon the Kennet who were never yet asked. I have been to Mr Tamworth, who signs nothing before noon, and nothing with the Navy in it at any hour.”
+
+There are eleven barges at Wyvern wharf this morning, as ${steward()} is able to tell you without looking out of the window; and in one of them, the Good Intent, now in his second summer upon the navigation, is Dan Pryor, who is Jem’s second boy, and nineteen.${T('captain') ? `
+
+You carried such a paper yourself in the year ’78, through the back lanes of Wapping; and you had it backed by an Alderman at his breakfast, who desired you, in return, to take his wife’s cousin.` : ''}
+
+Nobody at the Hall has been told anything. At nine o’clock, notwithstanding, Sukey Pryor is at the kitchen door with her youngest; and she has asked Mrs Bunce whether it is true that Mr Edmund is come home for the boys.`,
+  choices:[
+    {t:'Back it. The King wants men, and the law says where he may find them.', go:() => { fl('navPress', 'backed'); add({goodwill:-5, standing:2}); reg('pryor',-2,'His boy Dan was pressed upon your warrant'); reg('edmund',1);
+      return `You write your name upon the back of it, and the day; and Edmund blots it himself.
+
+They go down to the wharf at dusk, by the towing-path. Four of the bargemen are over the side and into the osiers before the Midshipman has his lantern open; seven are taken; and Dan Pryor is the fifth of the seven. He goes up the Reading road between two seamen, with his jacket over his arm; and being told that he may send a word to his mother, he sends it that the dog is tied up at the lock.
+
+On Sunday Jem Pryor is not in church. Sukey is there, with the children; and when the clerk comes, in the Litany, to all that travel by land or by water, her voice is heard above the clerk’s.`; }},
+    {t:'Back it on Thursday; and let the wharf hear of it on Wednesday.', go:() => { fl('navPress', 'warned'); add({goodwill:4}); reg('pryor',2,'The wharf was warned before the press came'); reg('edmund',-2,'You backed his warrant, and emptied the wharf');
+      return `You tell him that a magistrate signs in his justice room upon his justice day, which is Thursday; and on the Wednesday evening ${steward()} is seen, for the first time in the recollection of the landlord, to drink a pint of ale standing at the bar of the Barge.
+
+Edmund has his signature at ten on Thursday. He finds at the wharf eleven barges, moored head and stern; a kettle still warm upon the stove of the Good Intent; and, by way of seafaring men, a ferryman of seventy, a boy with a crutch, and a tailor of Wyvern, who had come down to be paid for a pair of breeches.
+
+He takes the tailor, that he may have something to show. Captain Holloway returns him by the wagon, at the King’s expense, and writes four lines.
+
+“Sir, You have brought me a tailor. Your father is a magistrate and I do not ask what he did. I ask what you told him. Holloway.”`; }},
+    {t:'Refuse. He may find another name for it than yours.', go:() => { fl('navPress', 'refused'); add({goodwill:3, standing:-2}); reg('pryor',1); reg('edmund',-1,'You would not back his press warrant');
+      return `“I am sorry for it, sir,” says Edmund; and he puts the warrant into his breast, and rides to the Castle.
+
+Lord Cullerne signs it upon the huntsman’s back, with a pencil.
+
+“Bargemen? Take the lot. Fellows poach.”
+
+But the Castle is nine miles there and back, and a gang of seamen cannot stand two hours in a stable-yard without its being remarked. When they come to the wharf they take three men, of whom one has a rupture; and Dan Pryor, who has been since noon in the loft over your own cart-house, by whose leave nobody afterwards enquires, is not among them.
+
+In the month following you have a printed letter from the Secretary of the Admiralty, addressed to the magistrates of the kingdom generally; and somebody at the Board has been at the pains to underline two sentences of it in ink.`; }},
+    {t:'Back it, and go down to the wharf with him.', if:() => T('captain'), go:() => { fl('navPress', 'picked'); befriend(); add({standing:1}); reg('edmund',2,'You went down to the wharf with his gang, and chose the men');
+      return `You have not pressed a man these twenty years. But a seaman is not to be hidden under a smock-frock from anybody who has paid off a frigate; and you walk the length of the wharf with Edmund’s lantern, and stop before three men out of thirty.
+
+The first you know by the way that he coils down a line; the second by his walk; and the third, on being spoken to suddenly from behind, puts his knuckle to his forehead. All three have the letter R against their names in the books of the Channel fleet.
+
+Dan Pryor, who has held the lantern for you, is asked his trade. He says that he is a bargeman’s boy, and was never upon salt water; and you tell him to go home to his mother.
+
+“Sir, Three prime hands. I had rather three such than thirty of the other. Who chose them. Holloway.”`; }}
+  ]});
+
+ev({ id:'navHamper', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1804, to:1805, cond:() => edmServes('navy') && !S.peril, title:'What the Fleet Is in Want of',
+  text:() => `A ship letter is brought up from the lodge, which has been five months upon its way, and was so thoroughly smoked at Gibraltar, against the plague, that the whole hall smells of vinegar before the seal is broken.
+
+“Off Toulon. My dear Father, We have kept this station through two winters, and since the day that we left Spithead I have not set my foot upon anything that did not move. The French lie within the mole with their yards crossed. When the wind is fair, and the afternoon fine, they come out as far as the point; and they go in again to supper.
+
+His Lordship feeds us as no fleet was ever fed before, and sends to Sardinia for bullocks, and to Sicily for lemons. But there are things that a Commissioner of the Victualling does not think of. Our mustard was out in March. We have one newspaper in the ${navMess()}, which is of August last, and of which I have by heart the price of oats at Mark Lane. And the Surgeon has this week offered the purser two guineas for an onion, and been refused.
+
+The Camel storeship sails from Portsmouth for the fleet next month, and Mr Tulk will see on board of her anything that is directed to me. I ask for nothing in particular. But if there should happen to be at Hatherley such a thing as a cheese, I believe that I could find it a home.
+
+Your affectionate son, Edmund.”${T('captain') ? `
+
+You lay nineteen weeks off Brest in the year ’80, and know to an ounce what a ship’s company is in want of at the end of them; nor was it ever mustard.` : ''}${hh(`
+
+Henrietta has the linen-press open before you are come to the subscription.`, '')}`,
+  choices:[
+    {t:'Send a hamper fit for the gunroom: two hams, a cheese, and six dozen of the port.', note:'£22', go:() => { add({money:-22}); befriend(); reg('edmund',2,'You sent a hamper out to the fleet off Toulon');
+      return `Two hams of the Hall’s own curing, a Berkshire cheese of forty pounds, six dozen of port, a stone jar of mustard, and the Reading Mercury for the twelvemonth past, are packed by Mrs Bunce in a hogshead with sawdust; and ${steward()} goes with it to Portsmouth in the cart, that he may see it into the Camel with his own eyes.
+
+It is eight months before you hear of it. The Camel, having missed the fleet off Toulon, followed it to Malta, to Palermo, and back to the Straits; and the hogshead came up the side of the Thetis at last in a swell off Cape Sicie, upon the very afternoon that her Captain was to dine with his officers.
+
+“The port has travelled eleven hundred leagues,” Edmund writes, “and is the better for every one of them. Captain Holloway was helped twice to the ham, and asked where it was cured; and upon my telling him, he said that I came of a family which understood salt. It is the longest speech that I have had from him in ${inWords(S.year - 1796)} years.”`; }},
+    {t:'Send what a ship wants: onions by the sack, and for all hands.', note:'£30', if:() => T('captain'), go:() => { add({money:-30, goodwill:2}); befriend(); reg('edmund',2,'You sent sixty bushels of onions to his ship’s company');
+      return `You have every onion in the kitchen garden pulled, and send ${steward()} round the cottages with ready money for the rest; so that Hatherley, which never before sold a vegetable to anybody further off than Newbury, sends sixty bushels to the Mediterranean at four shillings, and Sukey Pryor has eleven shillings of it in her apron.
+
+They go out in the Camel in sacks, directed to the Captain, for the use of the people.
+
+“Sir, Sixty bushels received and served out at a pound a man. My sick list was nineteen and is four. The people gave three cheers for Berkshire which I did not order. Holloway.”
+
+Edmund adds at the foot of his own letter that the officers had none, the Captain having counted the sacks; and that he never in his life went without a thing with so much satisfaction.`; }},
+    {t:'Give Henrietta the packing of it.', note:'£6', if:() => !F('henriettaAway'), go:() => { add({money:-6, family:3}); reg('henrietta',1); reg('edmund',1);
+      return `Henrietta is three days about it, and will have no help but Mrs Bunce’s. There go into the box six flannel waistcoats; a pot of calf’s-foot jelly; Dr James’s Powders, with the directions copied out fair; a plum cake of eleven pounds; a pair of worked slippers; and at the very bottom, where he must take out everything else to come at it, the prayer-book that he had at his confirmation.
+
+He thanks his mother for the whole of it, one article at a time. The cake was eaten in a single middle watch. The jelly he gave to a topman in the sick berth, who had fallen from the main yard, and who has since asked whether Mr ${S.sur}’s mother makes it often.
+
+The waistcoats he wears on Sundays, when the Captain goes round the ship; the Surgeon having given it as his opinion, with the thermometer upon the quarterdeck at eighty-four, that there is nothing like flannel next the skin for keeping out the heat.`; }},
+    {t:'Send him a year of the Mercury, and four sides of news.', go:() => { add({family:1}); reg('edmund',1);
+      return `You tie up two-and-fifty Mercuries with packthread, and write him four sides, crossed, upon the wheat, the new gate at the lodge, and who is dead.
+
+A newspaper, it appears by his answer, is not thrown away upon a frigate. The two-and-fifty have been read through in their order, at the rate of one a day, by every officer of the ship in his turn. The ${navMess()} has eleven dollars depending upon whether the trustees of the Wyvern turnpike will mend the bridge before it falls; and there was very nearly a meeting between the Purser and the Lieutenant of Marines, concerning the character of a Mr Budd, whom neither of them ever saw.
+
+The Master, who was not in Berkshire in his life, begs particularly to be informed whether the brown mare, STOLEN or STRAYED out of a close at Thatcham in February, with a star in her forehead, was ever heard of.`; }}
+  ]});
+
+ev({ id:'navStove', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1807, to:1808, cond:() => edmServes('navy') && !S.peril && (S.year === 1808 || S.season === 3), title:'A Stove from Copenhagen',
+  text:() => `The Reading wagon sets down at the lodge a deal case eight feet long, upon which there are eleven shillings to pay; and when ${steward()} has had the lid off with a crowbar, he finds within it, bedded in foreign hay, some six score pieces of white earthenware, each painted with a blue flower upon the face, and numbered in red chalk upon the back.
+
+Edmund’s letter is nailed to the under side of the lid.
+
+“Yarmouth Roads. My dear Father, This is a stove. Every house in Copenhagen has one in every room, as tall as a clock-case; and upon a basket of wood in the day it keeps the room so warm, that the Danes sit in January without their coats. I bought it of a widow in the Gothersgade, whose roof we had taken off upon the Thursday night; and I gave her nine dollars, which she counted twice.
+
+You will have read that we threw shells into the town for three nights together, and that they have since given up to us their whole fleet. I brought the Three Crowns, seventy-four, across the North Sea with forty men, and she steers like a haystack. Whether it was well done, to go to a people with whom we were not at war, and take their ships from them lest somebody else should, the ${navMess()} is of two opinions; and I have been of both, though never upon the same day.
+
+The mason has only to follow the numbers.
+
+Your affectionate son, Edmund.”
+
+${F('foxite') || T('whig') ? `Mr Hartopp, who has the Morning Chronicle in his pocket, and holds that there is a commandment upon the subject of other men’s ships, rides over to see what is come. He takes up one of the tiles, turns it about, and lays it back upon the hay with the flower downward.` : `At the George, where they have drunk Lord Gambier’s health upon every market day since the news, the landlord hears before night what is come to the Hall; and he sends his boy up to ask whether there is a tile to spare for the bar.`}`,
+  choices:[
+    {t:'Have it set up in the hall.', note:'£4 to the mason', go:() => { fl('navStove', 'hall'); add({money:-4, family:2, standing:1}); reg('edmund',1);
+      return `The mason of Wyvern, who in forty years has built nothing but chimneys and pigsties, is two days in laying out the tiles upon the hall floor by their numbers, and four in setting them up; at the end of which he has a white tower nine feet high, with a brass door to it, and three tiles over, which he puts into his pocket.
+
+It is lighted upon the first morning of the frost. By four in the afternoon the glass in the hall, which was never before known to stand above forty-eight between Michaelmas and Lady Day, is at sixty-six; the dogs have left the kitchen; and ${hh('Henrietta receives the Miss Tamworths without her shawl', 'the footman, who answers the door in January with a cold in his head, is observed to be in no hurry to shut it')}.
+
+Lord Cullerne, calling upon justice business, walks once round it with his hat on.
+
+“Fellow’s built a church in his hall. Warm, though.”`; }},
+    {t:'Give it to the church, which never had a fire.', go:() => { const p = parsonId(); fl('navStove', 'church'); add({goodwill:3, family:-1}); if (p && p !== 'edmund') reg(p,1,'You gave the church a stove');
+      return `There has been no fire in Hatherley church since it had a roof. The tower is set up at the west end, beside the font, by leave of the churchwardens; who ask only who is to find the wood, and are told.
+
+Upon the first Sunday of the frost it is lighted at seven. The free seats, which stand nearest to it, are full by ten; three families come down out of the gallery; and old Goody Mabbett, who has heard the sermon these eleven winters from under two cloaks, is seen to take off one of them. ${parson()}, having before him for the first time a congregation that is in no haste to be gone, preaches for fifty minutes.
+
+The Hall pew is at the east end, under the north window. You keep your greatcoat on.`; }},
+    {t:'Let Mrs Bunce have it, for the servants’ hall.', go:() => { fl('navStove', 'servants'); add({family:4, standing:-1});
+      return `Mrs Bunce is understood to have said that she never asked for it. It is built, nevertheless, against the north wall of the servants’ hall, where the damp came through; and from the first evening that it is lighted, the door of that room, which stood open in all weathers, is kept shut.
+
+There is thenceforward one room at Hatherley in which a person may sit in January without a shawl, and it is found out by degrees who knows it. The under-footman goes no more to the Plough. ${kittyHome() ? 'Kitty, who used to read in her bed-chamber with a blanket about her, has her book and her candle carried down after dinner. ' : ''}${hh('Henrietta has occasion to speak to the cook upon five evenings in the week', 'The curate, calling upon parish business, asks to be shown in by the back way')}.
+
+Upon Twelfth Night, the drawing-room chimney smoking, you carry the newspaper down yourself; and you are given the chair with arms.`; }}
+  ]});
+
+ev({ id:'navBasque', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1809, to:1809, cond:() => edmServes('navy') && navRank() === 1 && !S.peril && S.season >= 1, title:'The Signal Log',
+  text:() => `Edmund writes from the Thetis at Spithead, and has sealed his letter in two places.
+
+“My dear Father, You will have seen that Lord Gambier is to be tried, at his own desire, for what he did and what he left undone in Basque Roads; and that Lord Cochrane, who sits for Westminster, has said in his place that he will oppose the thanks of the House. I am summoned for a witness.
+
+On the night of the 11th of April Lord Cochrane took in the fire-ships. At daylight on the 12th the French were upon the Palles shoal, lying over on their bilges, with the tide leaving them; and the Admiral was at anchor with the fleet in the outer road. I had the signals in this ship. Lord Cochrane made, at twelve minutes before six, ‘Half the fleet can destroy the enemy’; at twenty minutes before seven, ‘Eleven on shore’; at twenty minutes before eight, ‘Only two afloat’. I wrote down every one of them, with the time, as I am paid to do. It was two in the afternoon before a ship was sent in; by which hour the flood had made, and the greater part had warped off.
+
+The log is in my chest. The Admiral’s secretary, who is a civil man, and has twice sent me tracts, tells me that upon a morning so thick with smoke no officer could be blamed who was not positive as to a flag. The court are the Admiral’s friends. Lord Cochrane has none, out of Westminster.
+
+Captain Holloway says that I am to say what I saw. He says likewise that he is eight-and-fifty, and has the gout, and wants nothing of anybody. What am I to say?
+
+Your affectionate son, Edmund.”${T('captain') ? `
+
+You have sat upon nine courts martial, and were President of two; and you never yet knew a court, that was ordered at an Admiral’s own desire, to find against the Admiral.` : F('mp') ? `
+
+The thanks will be moved in your own House when the court has done; and the Treasury has sent round already, to learn who means to be in town.` : F('signedPetition') ? `
+
+Lord Gambier, whom the fleet calls Dismal Jimmy upon account of his tracts, is Mr Wilberforce’s friend; and he gave his name to the cause to which you put your own in the year ’07.` : ''}`,
+  choices:[
+    {t:'Tell him to carry his log into court, and read it.', go:() => { fl('navBasque', 'log'); unfriend(); add({family:1}); reg('edmund',2,'You told him to read his signal log to the court');
+      return `He is called upon the fourth day, and is twenty minutes in the chair. He reads the three signals, with their times; and being asked by a member of the court whether, at such a distance, and through such a smoke, he will swear to the flags, he answers that he had a good glass, and nothing else that morning to look at.
+
+Lord Gambier is most honourably acquitted. The President returns him his sword with a speech; and the Captains of the fleet give him a dinner at the Crown.
+
+Lord Cochrane, meeting Edmund the next day upon the Hard, shakes him by the hand before forty people. “It was kindly meant,” Edmund writes; “and Mr Tulk, who saw it done from his window, has sent to ask whether I would wish to settle my account.”`; }},
+    {t:'It was a thick morning. Let him recollect the smoke.', go:() => { fl('navBasque', 'smoke'); befriend(); add({family:-1}); reg('edmund',-2,'You told him to be unsure of his own signals');
+      return `He is six minutes in the chair. He is asked whether the morning of the 12th was hazy, and says that there was smoke; he is asked whether a flag may be mistaken at such a distance, and says that flags have been; and the President thanks him.
+
+Lord Gambier is most honourably acquitted. His secretary sends a third tract, “The Swearer’s Prayer”, and with it a card for the Admiral’s table on Sunday; where Edmund is helped twice to the mutton, and is asked by his lordship whether he reads in his cabin.
+
+The signal log of the Thetis goes into store with her other books. Edmund’s letter upon the acquittal is of five lines; and he has signed it, “Your dutiful son.”`; }},
+    {t:'Let him read it; and say as much in your own place, when the thanks are moved.', if:() => F('mp'), go:() => { fl('navBasque', 'house'); unfriend(); add({standing:-3, goodwill:2}); reg('edmund',3,'You spoke for his signal log in the House'); reg('hartopp',1);
+      return `He reads his log to the court; and the court acquits the Admiral most honourably.
+
+In January the Chancellor of the Exchequer moves the thanks of the House to Lord Gambier. Lord Cochrane asks for the minutes of the court martial; and you get up behind him, without a note, to say that you have a son who can tell the time by a watch, and that he wrote down three signals which nobody has yet been at the trouble to explain to him. You are heard out. The thanks are carried, by a hundred and sixty-one to thirty-nine.
+
+The Mercury prints the thirty-nine. The Secretary of the Admiralty, meeting you in the lobby, bows to the wall behind you; and Edmund writes that he has cut the list out of the Courier, and keeps it between the leaves of his signal-book.`; }},
+    {t:'Go down, and sit in the court yourself; and let him answer what he is asked.', note:'£15', if:() => T('captain'), go:() => { fl('navBasque', 'asked'); add({money:-15}); reg('edmund',1,'You sat through Lord Gambier’s court martial beside him');
+      return `Any officer may hear a court martial who can find a seat at it; and you find one for eight days, in the great cabin of the Gladiator, upon a bench with the short-hand writer.
+
+You observe that the chart upon the table was drawn in the flag-ship since the action, and has a shoal in it where the Master of the Fleet never found one before; that the Judge Advocate puts his questions out of a paper in the secretary’s hand; and that no witness is asked anything that is not upon the paper.
+
+“Answer what you are asked, Edmund. Neither more nor less.”
+
+He is asked whether the Thetis had her anchors clear, and whether the night of the 11th was dark. What he wrote down he is not asked. He comes over the side of the Gladiator with the log under his arm, neither forsworn nor marked; and Lord Gambier is most honourably acquitted.`; }}
+  ]});
+
+const leaveDan = () => S.flags.navPress === 'backed';
+const leaveDone = () => { if (leaveDan()) reg('pryor',2,'His boy Dan came home with Edmund, captain of the foretop'); };
+ev({ id:'navLeave', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1810, to:1811, cond:() => edmServes('navy') && navRank() >= 1 && !S.peril, title:'Three Weeks’ Leave',
+  text:() => `${navRank() >= 2 ? 'The Sparrow is come home with the Halifax convoy, and lies at Sheerness to have her bottom looked at' : 'The Thetis is in dock at Portsmouth, with her copper off'}; and Edmund has three weeks’ leave, the first that he has asked for since the war began again.
+
+He comes by the Bath coach as far as Speenhamland, and walks the rest; so that the first notice the Hall has of him is from the yard dog, which does not know him. He is ${edmYears()}, and browner than the gardener. He stands upon the hearth-rug with his feet apart, as though it might heel; and at four in the morning, which is the hour at which he has gone on deck these ${inWords(S.year - 1796)} years, he is heard upon the terrace, walking eight paces and turning.
+
+${leaveDan() ? `His coxswain is with him, whom nobody knows until Sukey Pryor does. The boy who went up the Reading road between two seamen in the year ’${String(1795 + Math.floor((S.seen.navPress || 32) / 4)).slice(2)} is come down it captain of the foretop, with a pigtail to his waist, a silk handkerchief, and a canvas bag; in which there are one-and-forty pounds of prize money, or a year and a half of his father’s wages.` : `The seaman Lott is with him, and sleeps over the stable by his own choice. He has in two days spliced the well-rope, taught the stable-boy eleven knots, and been asked by Mrs Bunce, through the footman, whether anything can be done with the kitchen jack.`}
+
+${hh(`Henrietta has made a list of the three weeks, upon which there are nine dinners, two assemblies at Wyvern, and no day without a name against it.`, `Henrietta writes from Gay Street that she expects him for the second week, and has put his name down at both Rooms.`)} ${steward()} has another, of what the heir to two thousand acres ought to be shown before he goes to sea again. Edmund, being asked which he will have, says that he will do as he is ordered; and looks at you.`,
+  choices:[
+    {t:() => hh('Henrietta’s list. Let the county see him.', 'His mother’s list. Let Bath and the county see him.'), note:'£30', go:() => { leaveDone(); add({money:-30, standing:2, family:2}); reg('henrietta',1);
+      return `He dines out upon nine days of the one-and-twenty, and dances upon two. Old Mr Tamworth asks him what Bonaparte will do next; Lady Salt, whether sailors are as much addicted to swearing as she has been told; and three several mothers, how long an officer of his standing may expect to be kept at sea. He answers them all with the same civility, and cannot afterwards say which was which.
+
+Upon the last morning there are fourteen cards on the hall table.
+
+“I had rather take a convoy through the Belt, sir, than Lady Salt in to dinner. But I believe that I brought her to her chair without touching.”`; }},
+    {t:() => `${steward()}’s list. Show him what he is to have.`, go:() => { leaveDone(); add({goodwill:2, family:1}); reg('edmund',2,'You rode the estate with him upon his leave');
+      return `You ride the bounds with him in four days, he sitting his horse as a sailor does, a long way aft; and at every farm he gets down, and is shown the stock.
+
+He cannot tell wheat from barley until it is in the ear, and says so. But he asks each tenant how many hands the farm carries, what they are paid, and what they get to eat; and learning that the great barn has been going to be thatched since Michaelmas twelvemonth, he remarks to ${steward()}, that in a King’s ship it would have been done by Saturday noon, and the thatcher’s grog stopped until it was.
+
+${steward()} has the thatchers in upon the Monday. The tenants, having compared their notes at the George, are agreed that the young Squire is a very civil-spoken gentleman, and that they hope it may be a long war.`; }},
+    {t:'Neither. Let him sleep.', go:() => { leaveDone(); add({family:4}); reg('edmund',1);
+      return `Both lists are put behind the clock.
+
+He sleeps for the better part of three days. On the fourth he is found in the gun room, cleaning his own fowling-piece; on the fifth he walks with Mudge and both spaniels as far as the Down, and comes home at dusk with wet feet; and every morning afterwards he is out with a rod below the mill tail, where he catches nothing that Mudge will allow to be a fish.
+
+${hh(`In the evenings he sits between you and Henrietta, and is read to; and Henrietta, who has been reading aloud these five-and-thirty years, loses her place whenever he moves.`, `He goes for five days to Bath, and is taken by his mother to a concert of ancient music; of which he afterwards recollects only that he never slept sounder in a gale.`)}
+
+When the chaise comes round he has gained nine pounds by the steelyard in the granary, and he shakes hands with you twice.`; }},
+    {t:'Give him the book-room, the old charts, and yourself.', if:() => T('captain'), go:() => { leaveDone(); add({family:1}); reg('edmund',3,'You went over his service with him, as one officer with another');
+      return `You have the old charts down, and the decanter up; and for eleven evenings together the book-room door is shut upon the two of you.
+
+He takes you through everything that he has seen, upon the table-cloth, with the snuffers for the Thetis, and a walnut for whatever she was chasing. You find that you have an opinion upon each of his actions; and that he, who would hear nothing at nineteen, hears every one of them out. On the ninth evening he asks what he has wanted to ask you, he says, these ten years: what a Captain does when he is afraid.
+
+“He goes forward, Edmund, and finds fault with a gun. I never knew it fail.”${crewAboard() ? `
+
+Tarbuck, who has had his ear to the door upon every one of the eleven evenings, pipes him over the side at the lodge gate.` : ''}`; }}
+  ]});
+
+const boyPort = () => navRank() >= 2 ? 'to Falmouth, for the Halifax packet' : 'to Portsmouth';
+ev({ id:'navYoungster', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1811, to:1812, cond:() => edmServes('navy') && navRank() >= 1 && !S.peril, title:'One Place upon the Quarterdeck',
+  text:() => `Edmund writes upon a whole sheet, which is a thing he does when he wants something done for him.
+
+“${navRank() >= 2 ? 'Halifax' : 'Spithead'}. My dear Father, ${navRank() >= 2 ? `I have one place upon my quarterdeck that is not promised to an Admiral, and it is the only thing in the ${navShip()} which is mine to give` : `Captain Trefusis, having filled the quarterdeck of the Thetis with his cousins, finds that he has a place over; and as he knows no other boys, he has made me a present of it`}.
+
+I have had three letters from Hatherley within the month, by which I perceive that the thing is known. Lord Cullerne writes that he has a great-nephew, Master Augustus Bligh, who is twelve, and has been sent home from Eton for putting gunpowder into a master’s candle; and his lordship thinks that the sea would answer. Mr Hartopp writes, much against his will, as he tells me, that his youngest boy George cannot be got to look at a turnip, and has taught himself the use of the globes, and the half of Hamilton Moore, out of a book.
+
+The third is in a round hand, upon ruled lines, from Thomas Bunce, who cleans your knives. He is Mrs Bunce’s great-nephew, and fourteen. He says that he has heard my letters read out in the servants’ hall since he was eight, which I did not know was done; and that he can box the compass, and name every sail that a ship carries. Captain Holloway’s father, I may say, kept a chandler’s shop at Deal.
+
+I can take one. Whichever it is, I shall offend two houses by it; and as they are your neighbours, and not mine, I had rather that you chose.
+
+Your affectionate son, Edmund.”
+
+What Mrs Bunce thinks is not known. But your knives, this morning, have been cleaned twice.`,
+  choices:[
+    {t:'Master Bligh. An Earl’s great-nephew is ballast worth the carrying.', go:() => { fl('navYoungster', 'bligh'); befriend(); add({standing:1}); reg('cullerne',2,'Edmund took his great-nephew to sea'); reg('hartopp',-1,'His boy George was passed over for an Earl’s nephew');
+      return `Master Bligh goes ${boyPort()} in the Castle chariot, with a servant, three trunks, and a letter from his great-uncle to his Captain, of which Edmund sends you a copy.
+
+“Boy’s a nuisance. Don’t drown him. Cullerne.”
+
+In his first month at sea the young gentleman is sick for nine days, is sent to the mast-head for eleven several offences, and puts gunpowder into nothing, the Gunner having the key. In his third he can take the sun at noon, and work it; and Edmund writes that he would not change him now for the Admiral’s.
+
+His lordship, meeting you at the Sessions, asks whether the boy is alive. Being told that he is, and likely to do well, he says that it is more than Eton could manage; and there comes down from the Castle the next morning a haunch, with the keeper’s compliments.`; }},
+    {t:'George Hartopp. He has got it by himself, out of a book.', go:() => { fl('navYoungster', 'hartopp'); add({goodwill:1}); reg('hartopp',2,'Edmund took his boy George to sea'); reg('cullerne',-1,'His great-nephew was passed over for a farmer’s boy');
+      return `Mr Hartopp brings the boy over himself in the gig, to hear it from your own mouth; and having heard it, he tells him before your face that the sea has no capabilities whatever, that salt water never yet grew a blade of anything, and that he is to have forty pounds a year, and to write upon the first of every month.
+
+He writes upon the first of every month. Mr Hartopp, who was never known to read anything aloud but the Annals of Agriculture, reads these at his own table to whoever dines there: the variation of the compass off the Lizard; the weed that will grow upon a ship’s copper in eleven weeks; and the opinion of Mr George Hartopp, Midshipman, that a ship’s company of a hundred and twenty is fed without the smallest regard to a rotation.
+
+At the spring sowing he has four acres under ${navRank() >= 2 ? 'a Nova Scotia oat' : 'a Baltic rye'}, which came home to him in the foot of a stocking.`; }},
+    {t:'Thomas Bunce. He asked for himself.', go:() => { fl('navYoungster', 'bunce'); add({family:3, goodwill:3, standing:-2}); reg('cullerne',-1,'You sent your knife-boy to sea before his great-nephew'); reg('edmund',1);
+      return `The county has it within the week, that Mr ${S.sur} has refused an Earl’s nephew, and sent his knife-boy to be an officer; and at the Sessions dinner old Mr Tamworth desires to be told whether the scullion is to have the next vacancy upon the bench.
+
+Thomas Bunce goes ${boyPort()} outside the coach, in a jacket cut down from one of Edmund’s, with a sea-chest that the estate carpenter made in two nights, and would take no money for. He is entered as a Volunteer of the first class, and messes with the young gentlemen; who were disposed for a week, Edmund writes, to ask him about blacking, until he had fought two of them, upon which the subject was dropped.
+
+Of Mrs Bunce it is known only that a plum cake of nine pounds goes to the coach upon every quarter day, directed in the round hand of the still-room maid; and that the Navy List, which used to lie in the book-room, is now to be asked for at the housekeeper’s door.`; }}
+  ]});
+
+const boyLine = () => ({bunce:` Mr Bunce took her into port, as prize-master’s mate, and laid her alongside the wharf without starting a plank; which I mention that it may be told in the housekeeper’s room.`,
+  hartopp:` Young Hartopp has taken an inventory of her fish, and written to his father upon the value of it as a dressing for light land.`,
+  bligh:` Mr Bligh, who went in the boat, complains to me that the master has no respect for rank; and I have told him that he must expect to meet with a good deal of that upon this coast.`})[S.flags.navYoungster] || '';
+ev({ id:'navAmerica', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1812, to:1813, cond:() => edmServes('navy') && navRank() >= 1 && !S.peril && (S.year === 1813 || S.season === 3), title:'A Cousin from Newburyport',
+  text:() => `Two letters are brought up from the lodge together, of which one has been seven weeks at sea, and the other a day and a half upon the Reading road.
+
+The first is Edmund’s.
+
+“Halifax. My dear Father, We have taken the brig Prudence of Newburyport, with fish and staves for the Havannah; and her master, upon my going on board to take possession, asked my name, had it spelt to him, and gave me his hand. He is Captain Hezekiah ${S.sur}. His great-great-grandfather, he says, went out of Berkshire in the year 1635 with Mr Parker, the minister of Newbury; and they called the place Newbury, that nobody might have the trouble of learning a new name. He carries the pedigree in the lid of his sea-chest. I could find no fault in it; and the Court here has condemned his brig.${boyLine()}
+
+He goes to England in the convoy, a prisoner, and is to be upon his parole at Reading. I think that you will hear from him. He bears me no ill will whatever, and says that he would have done the same by me, only smarter.
+
+Your affectionate son, Edmund.”
+
+The second is upon a half-sheet, in a hand like print.
+
+“Reading, at Mrs Lovegrove’s, a baker. Sir, I take it that I am your cousin in the seventh degree. Your son has my brig, in the way of his business, and I do not write about her. The Agent allows me one shilling and sixpence a day, and to walk one mile upon the turnpike road, as far as a stone that says so. Hatherley, they tell me, is fourteen miles. There is in your church, if nobody has moved it, the book where Nathaniel ${S.sur} was christened in the year 1611; and I should like to read it. I ask nothing else. In my country a man does not sign himself anybody’s humble servant unless he is so; and I am therefore,
+
+Your kinsman, Hezekiah ${S.sur}.”${T('soldier') ? `
+
+You were two years in the Carolinas under Lord Cornwallis, and saw the backs of a good many of his countrymen, and upon one afternoon at Guilford their faces; but you never before had a letter from one.` : T('captain') ? `
+
+You took eleven of their privateers in the last war, and dined several of their masters in your own cabin; who were to a man the best seamen, and the worst prisoners, that you ever had in a ship.` : ''}`,
+  choices:[
+    {t:'Get him leave of the Agent, and have him to the Hall.', go:() => { fl('navAmerica', 'hall'); add({family:2, goodwill:2, standing:-2}); reg('edmund',1,'You had his American prisoner to the Hall, as a cousin');
+      return `The Agent for prisoners at Reading, upon a magistrate’s undertaking in writing, gives him fourteen days; and he walks the fourteen miles, with a bundle, in three hours and a half.
+
+He is a spare man of fifty, in a brown coat, who takes off his hat to ${hh('Henrietta', 'the church')}, and to nobody else. He shakes hands with the footman. He asks ${steward()} what the land lets for by the acre, and what it would fetch; and having worked the sum upon his thumb-nail, he informs the first tenant that he meets, that a man in Massachusetts who had paid so much rent for so many years would by this time own the farm.
+
+The register is fetched out of the parish chest. He finds Nathaniel in the year 1611, between a Pryor and a Mabbett; copies the entry into his pocket-book; and stands afterwards for some time in the churchyard with his hat on, reading the stones, upon which there is hardly a name, he says, that he has not left alive in Newburyport over a shop door.
+
+On the fourteenth day he walks back. He leaves behind him a receipt for a pudding of Indian corn, which Mrs Bunce is reported to have read through, and put into the fire; and in the under-footman a habit of shaking hands with the company, which it takes the house a month to break.`; }},
+    {t:'Send him a ten-pound note and a ham; and keep to your own side of the war.', go:() => { fl('navAmerica', 'ten');
+      return `You send him a ten-pound note of Tidmarsh’s bank, a ham, and a civil letter of one side, in which you regret that the times do not admit of more.
+
+The ham is acknowledged by return; and the note comes back, pinned to the acknowledgment.
+
+“Sir, I thank you for the ham, which was a present, and which Mrs Lovegrove has boiled. The money I return. A man may take victuals of his cousin in any war; but I find that I cannot take a subsidy from one of King George’s magistrates in this one. If you are ever a prisoner at Newburyport you shall have the same from me, and may send back the money likewise. Hezekiah ${S.sur}.”
+
+You lay the note in the drawer. ${steward()}, who has entered the ham under Charities, is told to strike it out, and to enter it under Family.`; }},
+    {t:'Ride to Reading, and see what manner of man it was that you fought.', if:() => T('soldier') || T('captain'), go:() => { fl('navAmerica', 'reading'); add({family:1, standing:1}); reg('edmund',2,'You rode to Reading, and sat down with his American prisoner');
+      return `You find him in the room over the baker’s shop, mending his own shoe; and he does not get up until he has finished the stitch.
+
+It appears within the quarter of an hour that his father ${T('soldier') ? 'stood at Guilford Court House, behind a rail fence, in front of your own regiment' : 'was master’s mate of a Salem privateer in the year ’79, and was taken off Cape Ann by a frigate which may very well have been the Dryad'}; and you sit down with him at the baker’s table, and ${T('soldier') ? 'fight the afternoon over again with a quartern loaf for the fence, and four rolls for the Guards' : 'run the chase over again with a quartern loaf for the frigate, and a roll for the privateer'}. He holds that ${T('soldier') ? 'the Militia stood for two fires' : 'she was outsailed, and never outfought'}. You hold otherwise. Mrs Lovegrove sends up twice, to know whether the gentlemen will have candles.
+
+You walk with him afterwards as far as his milestone, and a hundred yards beyond it, upon your own authority as a magistrate.
+
+“If they had sent you out to us in the year ’75, sir, to ask and not to order, I believe that we should be paying your taxes to this day. It was a mercy that they sent the others.”`; }},
+    {t:'Let it lie. He is the King’s enemy, and writes like one.', go:() => { fl('navAmerica', 'none'); add({standing:1}); reg('edmund',-1,'You would not answer his American prisoner');
+      return `You put the half-sheet behind the clock, and it is not answered.
+
+In the month following, a prisoner upon his parole at Reading is taken up by the constable of Theale, four miles beyond his stone, walking westward with a loaf in his pocket. Being carried before the nearest magistrate, he says only that he was going to read a book in a church; and he is sent to the hulks at Chatham.
+
+Old Mr Tamworth, who committed him, tells it at the Sessions dinner. He cannot recollect the fellow’s name, but believes that it was something like your own.`; }}
+  ]});
+
+/* ================= The rail =================
+   The papers of Edmund's service were left to the wandering pool; and that pool, as the game has grown, is reached in about one quarter out of eight,
+   the rest being taken by dated papers and by papers queued. So each paper of the service is now sent for within its own years: likelier every quarter,
+   and certain in the last three. A dated paper keeps its day, and the sale by order waits for nothing; whatever else was due is read the quarter after.
+   Nothing is kept on S, so a save made before the rail was laid picks it up at the next quarter day. */
+const RAIL = ['navCommission', 'navPress', 'navHamper', 'navPrize', 'navStove', 'navWound', 'navClarence', 'navBasque', 'navCommander', 'navLeave', 'navYoungster', 'navAmerica', 'navPost', 'navPeace', 'navBoney',
+  'armLieutenancy', 'armCompany', 'armYork', 'armWound', 'armBrevet', 'chStipend', 'chPresentation', 'chQueen'];
+function railDue(){
+  if ((FIXED[S.year + '-' + S.season] || []).some(e => !e.cond || e.cond())) return null;
+  if (S.queue.some(x => x.id === 'hammer' && x.at <= S.t)) return null;
+  let last = -9, best = null;
+  for (const id of RAIL){ const e = byId(id), was = S.seen[id]; if (!e) continue; if (was !== undefined) { last = Math.max(last, was); continue; }
+    if (S.year < e.from || S.year > e.to || (e.cond && !e.cond())) continue;
+    const left = (e.to - S.year) * 4 + 4 - S.season; if (!best || left < best.left) best = {id, left}; }
+  if (!best) return null;
+  if (best.left > 3 && (S.t - last < 2 || !chance(1 / (best.left - 2)))) return null;
+  return best.id; }
+/* His letters ride behind the papers: when nothing has come from him in two years, and nothing else is waiting, one is looked for. */
+function letterDue(){ const e = byId('edmundLetter'); if (!e || S.year < e.from || S.year > e.to || !e.cond()) return false;
+  if ((FIXED[S.year + '-' + S.season] || []).some(x => !x.cond || x.cond()) || S.queue.some(x => x.id === 'hammer' && x.at <= S.t)) return false;
+  let last = S.seen.edmundLetter === undefined ? -9 : S.seen.edmundLetter; for (const id of RAIL) if (S.seen[id] !== undefined) last = Math.max(last, S.seen[id]);
+  if (S.t - last < 8 || S.queue.some(x => x.at <= S.t)) return false;
+  return chance(0.4); }
+{ const pick = pickEvent; pickEvent = function(){ const id = railDue() || (letterDue() ? 'edmundLetter' : null); if (!id) return pick();
+    S.queue.forEach(x => { if (x.at <= S.t) x.at = S.t + 1; }); return id; }; }
