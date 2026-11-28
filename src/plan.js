@@ -54,18 +54,19 @@ function toDoAt(){ const w = new Set(), v = new Set(), b = new Set(), shut = S.p
 function goLease(id){ letUp(PLACES[id].farm); }
 /* The letting paper, held up over the plan when a lease is asked for: the tenant's paper and its woodcut, the terms as its answers, and what was said when one is signed. */
 let LETUP = null;
-function letUp(id){ if (!leaseTerms(id).length) return; LETUP = {id}; LEASING = ''; WHO = ''; drawPlan(); }
+const letTerms = x => x.hand ? handTerms(x.id) : leaseTerms(x.id);
+function letUp(id){ const hand = !leaseTerms(id).length && handTerms(id).length > 0; if (!hand && !leaseTerms(id).length) return; LETUP = {id, hand}; LEASING = ''; WHO = ''; drawPlan(); }
 function letDown(){ LETUP = null; drawPlan(); }
-function letSign(i){ const x = LETUP; if (!x || x.said) return; LETUP = null; const said = grantLease(x.id, i); LETUP = said ? {id:x.id, said} : null; drawPlan(); }
-function letHTML(){ const f = farm(LETUP.id), title = 'The Letting of ' + f.name, src = 'events/leaseFalls';
+function letSign(i){ const x = LETUP; if (!x || x.said) return; LETUP = null; const said = x.hand ? letHand(x.id, i) : grantLease(x.id, i); LETUP = said ? {id:x.id, said} : null; drawPlan(); }
+function letHTML(){ const f = farm(LETUP.id), title = 'The Letting of ' + f.name, src = LETUP.hand ? 'events/tenantGone-fled' : 'events/leaseFalls';
   if (LETUP.said) return `${printHTML(S.plates.length + 1, src, title, quarterDay(), '')}
     <div class="pside"><article class="sheet came"><p class="kicker">${esc(stamp())}</p><div class="prose lead">${paras(LETUP.said)}</div></article>
     <div class="answer"><div class="row"><button class="go" onclick="letDown()"><span>Carry on</span></button></div></div></div>`;
-  const terms = leaseTerms(LETUP.id), text = asLetting(LETUP.id, e => e.text());
+  const terms = letTerms(LETUP), text = LETUP.hand ? handText(LETUP.id) : asLetting(LETUP.id, e => e.text());
   return `${printHTML(S.plates.length + 1, src, title, quarterDay(), sayOf(text))}
     <div class="pside"><article class="sheet"><p class="kicker">${esc(stamp())}</p><div class="prose">${paras(text)}</div></article>
     <div class="answer"><p class="inhand"><span>Your purse <b class="${S.money < 0 ? 'neg' : ''}">${fmt(S.money)}</b></span><span>Outstanding mortgage <b class="neg">${fmt(S.mortgage)}</b></span></p>
-    <div class="choices">${terms.map(c => `<button class="choice" onclick="letSign(${c.i})"><span>${esc(c.label)}</span>${noteOf(c)}</button>`).join('')}<button class="choice" onclick="letDown()"><span>Leave things as they are.</span></button></div></div></div>`; }
+    <div class="choices">${terms.map(c => `<button class="choice" onclick="letSign(${c.i})" ${c.off ? 'disabled' : ''}><span>${esc(c.label)}</span>${noteOf(c)}</button>`).join('')}<button class="choice" onclick="letDown()"><span>${LETUP.hand ? 'Keep it in hand.' : 'Leave things as they are.'}</span></button></div></div></div>`; }
 const forSale = id => typeof farmsForSale === 'function' && farmsForSale().some(f => f.id === id);
 /* Whether a place has any paper to show. A place with none is only lettering on the sheet. */
 function placeHas(id){ const p = PLACES[id]; if (id === 'hall' || id === 'wyvern' || id === 'london') return true; if (p.farm && farmAt(p.farm)) return true;
@@ -226,7 +227,7 @@ function progressHTML(){ const P = S.plates, i = Math.max(0, Math.min(P.length -
       <div class="thumbs">${P.slice(from, from + per).map((q, k) => `<button aria-pressed="${from + k === i}" onclick="showProgress(${from + k})">${pic(q.src, q.title)}<span>${from + k + 1}</span></button>`).join('')}</div>
       <p class="leafs">${leaves > 1 ? `<button class="quiet" onclick="showProgress(${Math.max(0, from - per)})" ${leaf ? '' : 'disabled'}>Earlier</button><span>${from + 1} to ${Math.min(P.length, from + per)} of ${P.length}</span><button class="quiet" onclick="showProgress(${Math.min(P.length - 1, from + per)})" ${leaf < leaves - 1 ? '' : 'disabled'}>Later</button>` : `<span>${P.length} of 84</span>`}</p>
       <button class="inkbtn" onclick="shutProgress()">Put them away</button></div></div>`; }
-function drawPlate(){ if (LETUP && (!S || VIEW !== 'plan' || PROGRESS >= 0 || !farm(LETUP.id) || !(LETUP.said || leaseTerms(LETUP.id).length))) LETUP = null;
+function drawPlate(){ if (LETUP && (!S || VIEW !== 'plan' || PROGRESS >= 0 || !farm(LETUP.id) || !(LETUP.said || letTerms(LETUP).length))) LETUP = null;
   const el = $('plate'), up = S && (PROGRESS >= 0 || LETUP || (VIEW === 'plan' && PLATEUP && S.phase !== 'undertake'));
   el.hidden = !up; document.body.classList.toggle('plateup', !!up); if (!up) { el.innerHTML = ''; return; }
   const key = PROGRESS >= 0 ? 'p' : LETUP ? 'let' + LETUP.id + (LETUP.said ? 1 : 0) : PSTEP;
@@ -288,7 +289,7 @@ function landLblHTML(){
   const by = p => p.by ? ' by-' + p.by : '';
   const labels = Object.keys(PLACES).filter(placeOn).map(id => { const p = PLACES[id];
     if (caller !== id && !placeHas(id)) return `<span class="lbl mute${by(p)}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%"><span>${esc(p.n)}</span></span>`;
-    return `<button class="lbl tag${by(p)}${SHEET === id ? ' on' : ''}${caller === id ? ' called' : ''}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%" ${caller === id ? 'onclick="callOn()"' : p.farm && toLet(p.farm) ? `onclick="goLease('${id}')"` : `onclick="goPlace('${id}')"`}>${caller === id ? `<i class="fist${p.at[1] < 18 || p.by === 'b' || p.under ? ' under' : ''}"><img src="${artAt('plan/hand.webp')}" alt="You are wanted here"></i>` : free.has(id) ? `<i class="stir">${pic('icons/ride', '')}</i>` : ''}${p.farm && forSale(p.farm) ? '<em>For sale</em>' : p.farm && toLet(p.farm) && caller !== id ? '<em class="let">Negotiate lease</em>' : ''}<span>${esc(p.n)}</span>${todo.w.has(id) ? `<i class="todo" title="Works to be put in hand">${pic('icons/todo-works', 'Works to be put in hand')}</i>` : ''}${todo.v.has(id) ? `<i class="todo" title="Ventures untried">${pic('icons/todo-ventures', 'Ventures untried')}</i>` : ''}${todo.b.has(id) ? `<i class="todo" title="To be bought">${pic('icons/todo-buy', 'To be bought')}</i>` : ''}${heldAs(p.farm)}</button>`; }).join('');
+    return `<button class="lbl tag${by(p)}${SHEET === id ? ' on' : ''}${caller === id ? ' called' : ''}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%" ${caller === id ? 'onclick="callOn()"' : p.farm && toLet(p.farm) ? `onclick="goLease('${id}')"` : `onclick="goPlace('${id}')"`}>${caller === id ? `<i class="fist${p.at[1] < 18 || p.by === 'b' || p.under ? ' under' : ''}"><img src="${artAt('plan/hand.webp')}" alt="You are wanted here"></i>` : free.has(id) ? `<i class="stir">${pic('icons/ride', '')}</i>` : ''}${p.farm && forSale(p.farm) ? '<em>For sale</em>' : p.farm && toLet(p.farm) && caller !== id ? '<em class="let">Negotiate lease</em>' : p.farm && (heldFarm(p.farm) || {}).canLet && caller !== id ? '<em class="let">To let</em>' : ''}<span>${esc(p.n)}</span>${todo.w.has(id) ? `<i class="todo" title="Works to be put in hand">${pic('icons/todo-works', 'Works to be put in hand')}</i>` : ''}${todo.v.has(id) ? `<i class="todo" title="Ventures untried">${pic('icons/todo-ventures', 'Ventures untried')}</i>` : ''}${todo.b.has(id) ? `<i class="todo" title="To be bought">${pic('icons/todo-buy', 'To be bought')}</i>` : ''}${heldAs(p.farm)}</button>`; }).join('');
   return `${arms ? `<img class="arms ${armsOf()}" src="${arms}" alt="The arms of ${esc(S.sur || 'the family')}">` : ''}${cartoucheHTML()}${labels}${keyHTML()}`; }
 /* The surveyor's explanation of his marks, in the corner of the sheet where there is nothing but meadow. */
 function keyHTML(){ const row = (mark, words) => `<p>${mark}<span>${words}</span></p>`;
