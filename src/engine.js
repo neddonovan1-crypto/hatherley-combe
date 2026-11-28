@@ -126,7 +126,7 @@ function worksList(){ const busy = S.works.filter(w => !PROJECTS[w.id].hidden).l
       else if (S.money < per) why = 'The purse will not stand the first instalment of ' + fmt(per) + '.'; }
     return {id, name:p.name, blurb:p.blurb, line:p.line, gain:p.gain, effects:p.effects || p.gain, fx:typeof p.fx === 'function' ? p.fx() : p.fx, cost, seasons:p.seasons, per,
       note:fmt(cost) + (p.seasons > 1 ? ', in ' + p.seasons + ' quarterly instalments' : ''), state, off, left:w ? w.left : 0, can:state === 'open' && !why, why}; }); }
-function beginWork(id){ const w = worksList().find(x => x.id === id); if (!w || !w.can) return false;
+function beginWork(id){ const w = worksList().find(x => x.id === id); if (!w || !w.can) return false; S.laid = S.t;
   startProject(id); S.journal.unshift({when:stamp(), title:'Works', did:'Put in hand: ' + PROJECTS[id].name});
   save(); render(); return true; }
 
@@ -972,8 +972,8 @@ function reckoning(){
 let NOSAVE = false, SAVE_FAILED = false, ASKED_KEEP = false;
 const MENDS = {
   1: s => { if (!s.works) { s.works = s.project ? [s.project] : []; delete s.project; } },
-  // Rents went up a fifth on 28 Nov 2026. An estate already in hand has its farms lifted to match, lease or no lease.
-  2: s => { for (const f of s.farms || []) for (const k of ['base', 'rent', 'K']) if (f[k]) f[k] = Math.round(f[k] * 1.2 / 5) * 5; }
+  // Rents went up a fifth on 28 Nov 2026. An estate already in hand has its farms lifted to match, lease or no lease; and the clock of what was last laid out upon it starts from today.
+  2: s => { for (const f of s.farms || []) for (const k of ['base', 'rent', 'K']) if (f[k]) f[k] = Math.round(f[k] * 1.2 / 5) * 5; s.laid = s.t || 0; }
 };
 function save(){ if (NOSAVE || !S) return; S.v = SAVE_VERSION;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); SAVE_FAILED = false; } catch (err) { SAVE_FAILED = true; }
