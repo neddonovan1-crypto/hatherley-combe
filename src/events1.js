@@ -102,7 +102,7 @@ The barber shears the rest of you on Saturday. The younger John is found crying 
 ${hh(`At church Henrietta sits at the end of the pew with her head high and white, and everybody else in it has cold ears.`, `The certificate goes to Gay Street by the post; and on Sunday everybody in the Hall pew has cold ears.`)}`; }}
   ]});
 
-ev({ id:'fenn', fixed:'1795-3', title:'A Citizen at the Bell',
+ev({ id:'fenn', fixed:'1795-3', at:'turnpike', title:'A Citizen at the Bell',
   text:() => `There is a new man at the Bell: one Absalom Fenn, a shoemaker, who has walked down from London with a pack upon his back, and in the pack nothing but pamphlets.
 
 Every evening at seven he gets upon a settle and reads Tom Paine to the carters. He reads slowly; and whenever he comes to a long word he stops, and tells them what it means.
@@ -265,7 +265,7 @@ He has the figures upon a half-sheet, by which the creditors are to have seven s
 He goes out to his chaise; and upon the hall table, where he set it down as he came in, there is a pine-apple.`; }}
   ]});
 
-ev({ id:'nore', fixed:'1797-1', cond:() => E() === 'navy', title:'A Letter from the Nore',
+ev({ id:'nore', fixed:'1797-1', at:'hall', cond:() => E() === 'navy', title:'A Letter from the Nore',
   text:() => `The Mercury has it upon the front page: the fleet at the Nore has run up the red flag. The ships are printed in a column, and the Thetis is the ninth name down.
 
 ${hh(`Henrietta reads the column twice, and goes to the window; and at that window, with very little intermission, she remains for ten days.`, `You cut out the column and send it to Gay Street; and for ten days Henrietta writes by every post, each letter containing one question, and the same.`)} On the eleventh the post-boy brings a letter in Edmund’s hand, for which you pay eightpence at the door.

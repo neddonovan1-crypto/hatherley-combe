@@ -316,7 +316,7 @@ ${old} leaves with two wagons and a crate of fowls, and ${n[0]} signs for seven 
 ${f.tenant} asks to see the working, and signs.`; }}
   ]});
 
-ev({ id:'cannotPay', follow:true, cond:() => !!owing(),
+ev({ id:'cannotPay', follow:true, cond:() => !!owing(), cut:() => { const f = owing(); return !f || (S.t + f.acres) % 2 ? 'cannotPay' : 'cannotPay-note'; },   // the tenant at the table, or his boy with a note
   get title(){ const f = owing(); return f ? 'Arrears at ' + f.name : 'Arrears'; },
   text:() => { const f = owing(), p = pro(f), st = steward(), a = fmt(f.arrears);
     if (f.tenant === 'Mrs Thorne') meet('thorne');

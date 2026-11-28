@@ -232,7 +232,9 @@ function titleSay(s){ const t = typeof s === 'string' && S && S.sur && titled();
     .replace(new RegExp('\\bMrs ' + sur + '(?![A-Za-z])', 'g'), 'Lady ' + S.sur); }
 function bankDeep(o){ if (!bankIsNew() && !titled()) return o; if (typeof o === 'string') return bankSay(o); if (Array.isArray(o)) return o.map(bankDeep);
   if (o && typeof o === 'object') { for (const k of Object.keys(o)) { const d = Object.getOwnPropertyDescriptor(o, k); if (d && 'value' in d && d.writable) o[k] = bankDeep(o[k]); } } return o; }
-function bankWrap(e){ if (e.banked) return; e.banked = true; const plain = /^hon/.test(e.id); const w = v => typeof v === 'function' ? function(){ const was = PLAIN; PLAIN = PLAIN || plain; try { return bankSay(v.apply(this, arguments)); } finally { PLAIN = was; } } : typeof v === 'string' && /Tidmarsh/.test(v) ? () => bankSay(v) : v;
+/* The petition of 1807 is carried by the woman of Long Barrow, whoever holds it by then. */
+const RENAMED = {abolition:s => typeof s !== 'string' || thorneHolds() ? s : s.replace(/Mrs Thorne/g, wifeAt('longbarrow', 'Mrs Thorne'))};
+function bankWrap(e){ if (e.banked) return; e.banked = true; const plain = /^hon/.test(e.id), ren = RENAMED[e.id] || (s => s); const w = v => typeof v === 'function' ? function(){ const was = PLAIN; PLAIN = PLAIN || plain; try { return ren(bankSay(v.apply(this, arguments))); } finally { PLAIN = was; } } : typeof v === 'string' && /Tidmarsh/.test(v) ? () => bankSay(v) : v;
   if (typeof e.text === 'function') e.text = w(e.text);
   for (const c of e.choices || []) { c.t = w(c.t); if (c.note !== undefined) c.note = w(c.note); c.go = w(c.go); } }
 function bankSeason(){ const broke = F('bankFailed') || (typeof vent === 'function' && vent('bank') && vent('bank').how === 'The bank broke');
@@ -290,6 +292,12 @@ const called = f => /^Widow/.test(f.tenant) ? 'the ' + f.tenant : f.tenant;
 const Called = f => /^Widow/.test(f.tenant) ? 'The ' + f.tenant : f.tenant;
 const sheHe = f => f.she ? 'She' : 'He';
 // The Thornes hold Long Barrow of the squire: not sold, not let over their heads, not broken.
+/* A paper that names a tenant names whoever holds the farm now; and if it is in hand, a neighbour. */
+const holder = (id, was) => tenantOf(id) || (S.farms || []).find(x => !x.void && x.tenant !== 'Edmund') || {tenant:was};
+const holderName = (id, was) => called(holder(id, was));
+const holderSur = (id, was) => { const f = holder(id, was); return /^(Widow|Mrs)/.test(f.tenant) ? called(f) : f.tenant.split(' ').pop(); };
+const HolderSur = (id, was) => { const s = holderSur(id, was); return s.charAt(0).toUpperCase() + s.slice(1); };
+const wifeAt = (id, was) => 'Mrs ' + holder(id, was).tenant.split(' ').pop();
 const thorneHolds = () => { const f = tenantOf('longbarrow'); return !!f && /Thorne$/.test(f.tenant); };
 // Where the parish gathers: the common while it lies open, the green once it is inclosed.
 const ground = () => F('enclosed') ? 'the green' : 'the common';
