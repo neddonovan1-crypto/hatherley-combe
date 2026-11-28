@@ -254,6 +254,7 @@ function pieceAtHall(p){ if (p.hen === undefined) p.hen = HEN.test(String(p.x) +
 /* Papers that bring money in. If one is due in the quarter the writs are out, it is read first, and may save the sale. */
 const WINDFALLS = ['kingLetter', 'ventPrize', 'bubbleEnd'];
 function pickEvent(){
+  if (typeof paced === 'function' && PACE.on) return paced();   // the order of papers is kept in pacing.js; what follows is the old order, which the pacing report still measures against
   // A dated event keeps its date. Anything queued for the same season waits one.
   const dated = (FIXED[S.year + '-' + S.season] || []).find(e => !e.cond || e.cond());
   // The sale by order waits for nothing but a windfall: a dated paper that falls in the same quarter is read the quarter after.
