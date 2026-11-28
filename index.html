@@ -343,6 +343,13 @@ p.line{margin:0 0 6px;font-family:var(--display);font-style:italic;font-size:1.0
 .wipe button{background:rgba(255,255,255,.3);border:1px solid var(--madder);border-radius:4px;padding:5px 12px;min-height:34px;font-family:var(--caps);font-size:.82rem;letter-spacing:.09em;color:var(--madder);cursor:pointer}
 .wipe button:hover, .wipe button:focus-visible{background:var(--madder);color:var(--sheet)}
 .wipe .sure{font-family:var(--display);font-size:1rem;color:var(--ink)} .wipe .yes{background:var(--madder);color:var(--sheet)} .wipe .no{border-color:var(--ink);color:var(--ink)} .wipe .no:hover{background:var(--ink);color:var(--sheet)}
+/* A paper folded: the parts of the household under their ornamented heads, and each matter in them a line that opens. */
+.hh details.part > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:5px 0 3px} .hh details.part > summary::-webkit-details-marker{display:none}
+.hh details.part > summary h3.orn{flex:1;margin:0} .hh details.part > summary::after{content:"\25BE";color:var(--muted)} .hh details.part[open] > summary::after{content:"\25B4"}
+.hh details.part > div{display:flex;flex-direction:column;gap:6px;padding:2px 0 8px;min-width:0}
+.hh details.dial{display:block} .hh details.dial > summary b{font-family:var(--display);font-weight:400;font-size:1.02rem;min-width:0} .hh details.dial > summary span{white-space:nowrap}
+.hh details.dial > div{align-items:stretch;gap:4px} .hh details.dial.gone{opacity:.55} .hh details.dial.done > summary span{color:var(--muted)}
+.hh.castle{gap:0} .hh.castle > .hhsum{margin-bottom:4px}
 /* The plan: the survey sheet lies on the baize with the quarter's slips beside it. A place's paper is laid over one side. Plates are held up over everything. */
 body.planview{overflow:hidden} body.planview .desk{display:none} body.plateup{overflow:hidden}
 #plan[hidden], #plate[hidden], #sheet[hidden]{display:none}
@@ -18516,7 +18523,7 @@ function stockStep(dt){
 if (typeof requestAnimationFrame === 'function') requestAnimationFrame(stockTick);
 /* The plan of the estate. Between quarter days the squire is out of the book and on his land: the places on the plan are the menu,
    and whatever happens to him is struck off as a numbered plate. The book (ui.js) is opened on quarter day and at the end. */
-let VIEW = 'book', SHEET = '', PLATEUP = false, PROGRESS = -1, PSTEP = '', SEC = '', CALLKEY = '', CALLAT = '';
+let VIEW = 'book', SHEET = '', PLATEUP = false, PROGRESS = -1, PSTEP = '', SEC = '', SECAT = {}, CALLKEY = '', CALLAT = '';
 const isBuilt = id => typeof worksList === 'function' && worksList().some(w => w.id === id && w.state === 'done');
 const isLive = id => typeof venturesList === 'function' && venturesList().some(v => v.id === id && v.state === 'inHand');
 const isKept = id => typeof societyList === 'function' && societyList().some(v => v.id === id && v.state === 'inHand');
@@ -18626,7 +18633,10 @@ function planSync(){ if (!S) { VIEW = 'book'; SHEET = ''; PLATEUP = false; PROGR
   if (PLATEUP) strike(); }
 function shutBook(){ VIEW = 'plan'; WHO = ''; render(); }
 function openBook(t){ VIEW = 'book'; SHEET = ''; WHO = ''; TAB = t || 'accounts'; LEAFUP = !t; render(); window.scrollTo({top:0}); }
-function goPlace(id){ SHEET = SHEET === id && !WHO ? '' : id; WHO = ''; SEC = ''; drawPlan(); if (SHEET && PLACES[id]) showOnPlan(id); }
+function goPlace(id){ SHEET = SHEET === id && !WHO ? '' : id; WHO = ''; SEC = SECAT[id] || ''; drawPlan(); if (SHEET && PLACES[id]) showOnPlan(id); }
+/* Which section of a place's paper lies open is kept for each place while the page is up. '-' is a paper with every section shut. */
+const COMPACT = new Set(['hall', 'castle', 'wyvern', 'london']);
+function secTog(k, open){ if (open) SEC = k; else if (SEC === k || !SEC) SEC = '-'; if (SHEET) SECAT[SHEET] = SEC; }
 function shutSheet(){ SHEET = ''; WHO = ''; LEASING = ''; drawPlan(); }
 function callOn(){ PLATEUP = true; SHEET = ''; WHO = ''; drawPlan(); }
 function plateDown(){ PLATEUP = false; drawPlan(); }
@@ -18825,7 +18835,7 @@ function cartHTML(){ const vig = (icon, label, v, words) => `<div class="vig${v 
     ${typeof RESUMED !== 'undefined' && RESUMED ? `<p class="resumed"><b>Your estate, as you left it</b><span>${esc(QUARTER[S.season])} ${S.year}. Nothing is lost.</span></p>` : ''}
     ${cueHTML()}
     ${SAVE_FAILED ? '<p class="nosave">This browser will keep no copy of the book. Shut the page, and the estate is gone.</p>' : ''}
-    <div class="foot"><button onclick="openBook()">The ledger</button><button onclick="showProgress()" ${S.plates.length ? '' : 'disabled'}>The Progress${S.plates.length ? ` <small>${S.plates.length}</small>` : ''}</button></div>
+    <div class="foot"><button onclick="openBook()">The ledger</button></div>
     ${wipeHTML() ? `<div class="giveup">${wipeHTML()}</div>` : ''}`; }
 
 /* ---------- the paper of a place ---------- */
@@ -18856,19 +18866,19 @@ function sheetHTML(){ const id = SHEET, shut = `<button class="shut" onclick="sh
   if ((id === 'london' || id === 'wyvern') && typeof societyList === 'function') sec('soc', 'Figure and Consequence', lotsHTML(societyList().filter(r => !r.house && COUNTY_LOTS.has(r.id) === (id === 'wyvern')), true, 'beginSociety', 'endSociety', 'Pay for it'));
   if (id === 'wyvern') { sec('wheat', 'Wheat at Wyvern Market', chartHTML()); if (typeof creditList === 'function' && S.phase !== 'end') sec('bank', bankSay('Tidmarsh’s Bank'), `<dl class="bal"><div><dt>Owing, limit ${fmt(mortCap())}</dt><dd class="owe">${fmt(S.mortgage)}</dd></div>${creditHTML()}</dl>`); }
   if (folk.length) sec('folk', 'Persons', `<ul class="people">${folk.map(k => { const c = S.chars[k], q = PEOPLE[k]; return `<li><button onclick="showWho('${k}')">${medal(k)}<span class="pp"><b>${esc(q.name)}</b><small>${esc(q.role())}</small><span class="r r${c.r + 5}">${REGARD[c.r + 5]}</span></span></button></li>`; }).join('')}</ul>`);
-  const open = secs.some(s => s[0] === SEC) ? SEC : secs.length ? secs[0][0] : '';
+  const open = secs.some(s => s[0] === SEC) ? SEC : SEC === '-' ? '' : COMPACT.has(id) ? (secs.some(s => s[0] === 'under') ? 'under' : '') : secs.length ? secs[0][0] : '';
   const view = `<figure class="plate has">${platePic(p.pic && artURL(p.pic()) ? p.pic() : 'seasons/' + S.season, p.n)}</figure>`;
   return `${shut}<h2>${esc(p.n)}</h2>${view}
-    ${secs.map(([k, t, h]) => `<details class="sec" name="sec" ${k === open ? 'open' : ''} ontoggle="if(this.open)SEC='${k}'"><summary>${t}</summary><div>${h}</div></details>`).join('')}`; }
+    ${secs.map(([k, t, h]) => `<details class="sec" name="sec" ${k === open ? 'open' : ''} ontoggle="secTog('${k}', this.open)"><summary>${t}</summary><div>${h}</div></details>`).join('')}`; }
 /* What is owed at the Castle, and what may be had there: three standing matters set one of three ways, and the deeds his lordship will or will not sign. */
 function castleHTML(part){ const k = castleList(), fig = n => n ? amt(n, -1) : fmt(0), yr = n => n ? `<span class="yr">${amt(n, -1)} <small>a year</small></span>` : '';
   const whyOf = list => { const y = list.find(l => !l.now && l.why); return y ? `<p class="terms"><em>${tinted(y.why)}</em></p>` : ''; };
-  const dials = k.dials.map(d => d.off ? `<div class="dial off"><b>${esc(d.name)}</b><p class="terms"><em>${esc(d.gone)}</em></p></div>`
-    : `<div class="dial"><b>${esc(d.name)}</b><div class="seg n3">${d.levels.map(l => `<button type="button" class="rung${l.now ? ' now' : ''}" onclick="setCastle('${d.id}', '${l.id}')" ${l.can ? '' : 'disabled'}${l.why ? ` title="${esc(l.why)}"` : ''}><b>${esc(l.label)}</b>${yr(l.yearly)}<small>${tinted(l.name)}</small>${fxList(l.fx)}</button>`).join('')}</div>${whyOf(d.levels)}</div>`).join('');
+  const dials = k.dials.map(d => { const cur = d.off ? null : d.levels.find(l => l.now); return d.off ? fold('cs.' + d.id, 'dial gone', `<b>${esc(d.name)}</b><span></span>`, `<p class="terms"><em>${esc(d.gone)}</em></p>`)
+    : fold('cs.' + d.id, 'dial', `<b>${esc(d.name)}${cur ? ` <small>${esc(cur.label)}</small>` : ''}</b><span>${cur ? fig(cur.yearly) : ''}</span>`, `<div class="seg n3">${d.levels.map(l => `<button type="button" class="rung${l.now ? ' now' : ''}" onclick="setCastle('${d.id}', '${l.id}')" ${l.can ? '' : 'disabled'}${l.why ? ` title="${esc(l.why)}"` : ''}><b>${esc(l.label)}</b>${yr(l.yearly)}<small>${tinted(l.name)}</small>${fxList(l.fx)}</button>`).join('')}</div>${whyOf(d.levels)}`); }).join('');
   const lots = k.lots.map(v => { const what = `<div class="rung what">${v.line ? `<small>${tinted(v.line)}</small>` : ''}</div>`;
     const seg = v.state === 'done' ? `${what}<div class="rung what"><b>${tinted(v.note)}</b></div>`
       : `${what}<button type="button" class="rung" onclick="takeCastle('${v.id}')" ${v.can ? '' : 'disabled'}${v.why ? ` title="${esc(v.why)}"` : ''}><b>${esc(v.verb)}</b><span class="yr">${fig(v.cost)}</span>${fxList(v.fx)}</button>`;
-    return `<div class="dial"><b>${esc(v.name)}</b><div class="seg n2">${seg}</div>${v.state === 'open' && (v.why || v.note) ? `<p class="terms"><em>${tinted(v.why || v.note)}</em></p>` : ''}</div>`; }).join('');
+    return fold('cs.' + v.id, 'dial' + (v.state === 'done' ? ' done' : ''), `<b>${esc(v.name)}</b><span>${v.state === 'done' ? '<i class="tag">Done</i>' : `<i class="tag">${esc(v.verb)}</i>${fig(v.cost)}`}</span>`, `<div class="seg n2">${seg}</div>${v.state === 'open' && (v.why || v.note) ? `<p class="terms"><em>${tinted(v.why || v.note)}</em></p>` : ''}`); }).join('');
   return `<div class="hh lots flat castle"><p class="hhsum"><b>${esc(k.word)}</b><small>Lord Cullerne</small></p>${k.debt ? `<p class="terms"><em>His lordship holds your mortgage of ${fmt(k.owing)}.</em></p>` : ''}
     ${k.said ? `<div class="prose said">${paras(k.said)}</div>` : ''}${part === 'owed' ? dials : lots}</div>`; }
 /* The model of the Hall is fetched only when asked for. */
@@ -19226,22 +19236,27 @@ const DRAFT_SOCIETY = [
 function societyHTML(){ const live = typeof societyList === 'function'; return lotsHTML(live ? societyList().filter(r => !r.house || typeof householdList !== 'function') : DRAFT_SOCIETY, live, 'beginSociety', 'endSociety', 'Pay for it') + raiseHTML(['annuity', 'redeem']); }
 
 /* The Household: the footing the house is kept on, what its people are paid, and what is kept in it. */
+/* What lies open on a paper is remembered while the page is up, so that a paper redrawn after a purchase is found as it was left. Nothing of it goes into the save. */
+const FOLD = new Set();
+function fold(key, cls, head, body){ return `<details class="${cls}"${FOLD.has(key) ? ' open' : ''} ontoggle="FOLD[this.open?'add':'delete']('${key}')"><summary>${head}</summary><div>${body}</div></details>`; }
+const part = (key, title, body) => fold(key, 'part', `<h3 class="orn">${title}</h3>`, body);
 function householdHTML(){ const h = householdList(), yearly = t => /a year/.test(t), pounds = t => { const m = /^([+−-])£([\d,]+)/.exec(t); return m ? (m[1] === '+' ? 1 : -1) * +m[2].replace(/,/g, '') : 0; };
   const rest = fx => fxList((fx || []).filter(t => !yearly(t) && t !== 'No change')), fig = n => n > 0 ? amt(n, 1) : n < 0 ? amt(n, -1) : fmt(0);
   const whyOf = list => { const y = list.find(l => !l.now && l.why); return y ? `<p class="terms"><em>${tinted(y.why)}</em></p>` : ''; };
   const total = -(h.total === undefined ? h.cost : h.total);
   const est = `<div class="seg n${h.establishment.length}">${h.establishment.map(e => `<button type="button" class="rung${e.now ? ' now' : ''}" onclick="setEstablishment('${e.id}')" ${e.can ? '' : 'disabled'}${e.why ? ` title="${esc(e.why)}"` : ''}><b>${esc(e.name)}</b><span class="yr">${fig(-(e.table === undefined ? e.cost : e.table))}</span>${e.line ? `<small>${tinted(e.line)}</small>` : ''}${e.now ? '' : rest(e.fx)}</button>`).join('')}</div>${whyOf(h.establishment)}`;
   const wages = h.wages.map(w => { const cur = w.levels.find(l => l.now), money = l => pounds((l.fx || []).find(yearly) || '');
-    return `<div class="dial${w.off ? ' off' : ''}"><b>${esc(w.name)}</b><div class="seg n3">${w.levels.map(l => `<button type="button" class="rung${l.now ? ' now' : ''}" onclick="setHousehold('${w.id}', '${l.id}')" ${l.can ? '' : 'disabled'} ${l.why ? ` title="${esc(l.why)}"` : ''}><b>${esc(l.label)}</b><span class="yr">${fig(l.yearly === undefined ? money(l) : -l.yearly)}</span><small>${tinted(l.name)}</small>${rest(l.fx)}</button>`).join('')}</div>${whyOf(w.levels)}</div>`; }).join('');
+    return fold('hh.' + w.id, 'dial' + (w.off ? ' gone' : ''), `<b>${esc(w.name)}${cur ? ` <small>${esc(cur.label)}</small>` : ''}</b><span>${cur ? fig(cur.yearly === undefined ? money(cur) : -cur.yearly) : ''}</span>`, `<div class="seg n3">${w.levels.map(l => `<button type="button" class="rung${l.now ? ' now' : ''}" onclick="setHousehold('${w.id}', '${l.id}')" ${l.can ? '' : 'disabled'} ${l.why ? ` title="${esc(l.why)}"` : ''}><b>${esc(l.label)}</b><span class="yr">${fig(l.yearly === undefined ? money(l) : -l.yearly)}</span><small>${tinted(l.name)}</small>${rest(l.fx)}</button>`).join('')}</div>${whyOf(w.levels)}`); }).join('');
   const lots = h.lots.map(v => { const fx = rest(v.fx), keep = v.keep ? `<small>${fmt(v.keep)} a year to keep</small>` : '';
     const what = `<div class="rung what">${v.line ? `<small>${tinted(v.line)}</small>` : ''}${keep}</div>`;
     const seg = v.state === 'ended' ? `<div class="rung what"><b>${tinted(v.note || 'Sold')}</b></div>`
       : v.state === 'inHand' ? `${what}<button type="button" class="rung" onclick="endSociety('${v.id}')" ${v.canEnd ? '' : 'disabled'}><b>${v.sell ? 'Sell' : 'Give up'}</b>${v.sell ? `<span class="yr">${amt(v.sell, 1)}</span>` : ''}</button>`
       : `${what}<button type="button" class="rung" onclick="beginSociety('${v.id}')" ${v.can ? '' : 'disabled'}${v.why ? ` title="${esc(v.why)}"` : ''}><b>Buy</b><span class="yr">${v.cost ? amt(v.cost, -1) : fmt(0)}</span>${fx}</button>`;
-    return `<div class="dial"><b>${esc(v.name)}</b><div class="seg n2">${seg}</div>${v.state === 'open' && v.why ? `<p class="terms"><em>${esc(v.why)}</em></p>` : ''}</div>`; }).join('');
-  return `<div class="hh lots flat"><p class="hhsum"><b>${fig(total)}</b><small>A year</small></p>
-    <h3 class="orn">The footing of the house</h3>${est}<h3 class="orn">Wages and keep</h3>${wages}
-    ${h.lots.length ? `<h3 class="orn">Kept in the house</h3>${lots}` : ''}</div>`; }
+    const tag = v.state === 'ended' ? tinted(v.note || 'Sold') : v.state === 'inHand' ? (v.sell ? `<i class="tag">Sell</i>${amt(v.sell, 1)}` : '<i class="tag">Kept</i>') : `<i class="tag">Buy</i>${v.cost ? amt(v.cost, -1) : fmt(0)}`;
+    return fold('hh.' + v.id, 'dial' + (v.state === 'ended' ? ' done' : ''), `<b>${esc(v.name)}</b><span>${tag}</span>`, `<div class="seg n2">${seg}</div>${v.state === 'open' && v.why ? `<p class="terms"><em>${esc(v.why)}</em></p>` : ''}`); }).join('');
+  return `<div class="hh"><p class="hhsum"><b>${fig(total)}</b><small>A year</small></p>
+    ${part('hh:est', 'The footing of the house', `<div class="lots flat">${est}</div>`)}${part('hh:wages', 'Wages and keep', `<div class="lots flat">${wages}</div>`)}
+    ${h.lots.length ? part('hh:kept', 'Kept in the house', `<div class="lots flat">${lots}</div>`) : ''}</div>`; }
 
 const regardScale = c => `<span class="scale ${c.r > 0 ? 'pos' : c.r < 0 ? 'neg' : ''}" role="img" aria-label="Regard ${c.r + 6} of 11">${REGARD.map((_, i) => `<i class="${i <= c.r + 5 ? 'on' : ''}"></i>`).join('')}</span>`;
 function peopleHTML(){

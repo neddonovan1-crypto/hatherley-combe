@@ -339,3 +339,10 @@ p.line{margin:0 0 6px;font-family:var(--display);font-style:italic;font-size:1.0
 .wipe button{background:rgba(255,255,255,.3);border:1px solid var(--madder);border-radius:4px;padding:5px 12px;min-height:34px;font-family:var(--caps);font-size:.82rem;letter-spacing:.09em;color:var(--madder);cursor:pointer}
 .wipe button:hover, .wipe button:focus-visible{background:var(--madder);color:var(--sheet)}
 .wipe .sure{font-family:var(--display);font-size:1rem;color:var(--ink)} .wipe .yes{background:var(--madder);color:var(--sheet)} .wipe .no{border-color:var(--ink);color:var(--ink)} .wipe .no:hover{background:var(--ink);color:var(--sheet)}
+/* A paper folded: the parts of the household under their ornamented heads, and each matter in them a line that opens. */
+.hh details.part > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:5px 0 3px} .hh details.part > summary::-webkit-details-marker{display:none}
+.hh details.part > summary h3.orn{flex:1;margin:0} .hh details.part > summary::after{content:"\25BE";color:var(--muted)} .hh details.part[open] > summary::after{content:"\25B4"}
+.hh details.part > div{display:flex;flex-direction:column;gap:6px;padding:2px 0 8px;min-width:0}
+.hh details.dial{display:block} .hh details.dial > summary b{font-family:var(--display);font-weight:400;font-size:1.02rem;min-width:0} .hh details.dial > summary span{white-space:nowrap}
+.hh details.dial > div{align-items:stretch;gap:4px} .hh details.dial.gone{opacity:.55} .hh details.dial.done > summary span{color:var(--muted)}
+.hh.castle{gap:0} .hh.castle > .hhsum{margin-bottom:4px}

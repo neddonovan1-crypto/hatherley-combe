@@ -243,22 +243,27 @@ const DRAFT_SOCIETY = [
 function societyHTML(){ const live = typeof societyList === 'function'; return lotsHTML(live ? societyList().filter(r => !r.house || typeof householdList !== 'function') : DRAFT_SOCIETY, live, 'beginSociety', 'endSociety', 'Pay for it') + raiseHTML(['annuity', 'redeem']); }
 
 /* The Household: the footing the house is kept on, what its people are paid, and what is kept in it. */
+/* What lies open on a paper is remembered while the page is up, so that a paper redrawn after a purchase is found as it was left. Nothing of it goes into the save. */
+const FOLD = new Set();
+function fold(key, cls, head, body){ return `<details class="${cls}"${FOLD.has(key) ? ' open' : ''} ontoggle="FOLD[this.open?'add':'delete']('${key}')"><summary>${head}</summary><div>${body}</div></details>`; }
+const part = (key, title, body) => fold(key, 'part', `<h3 class="orn">${title}</h3>`, body);
 function householdHTML(){ const h = householdList(), yearly = t => /a year/.test(t), pounds = t => { const m = /^([+−-])£([\d,]+)/.exec(t); return m ? (m[1] === '+' ? 1 : -1) * +m[2].replace(/,/g, '') : 0; };
   const rest = fx => fxList((fx || []).filter(t => !yearly(t) && t !== 'No change')), fig = n => n > 0 ? amt(n, 1) : n < 0 ? amt(n, -1) : fmt(0);
   const whyOf = list => { const y = list.find(l => !l.now && l.why); return y ? `<p class="terms"><em>${tinted(y.why)}</em></p>` : ''; };
   const total = -(h.total === undefined ? h.cost : h.total);
   const est = `<div class="seg n${h.establishment.length}">${h.establishment.map(e => `<button type="button" class="rung${e.now ? ' now' : ''}" onclick="setEstablishment('${e.id}')" ${e.can ? '' : 'disabled'}${e.why ? ` title="${esc(e.why)}"` : ''}><b>${esc(e.name)}</b><span class="yr">${fig(-(e.table === undefined ? e.cost : e.table))}</span>${e.line ? `<small>${tinted(e.line)}</small>` : ''}${e.now ? '' : rest(e.fx)}</button>`).join('')}</div>${whyOf(h.establishment)}`;
   const wages = h.wages.map(w => { const cur = w.levels.find(l => l.now), money = l => pounds((l.fx || []).find(yearly) || '');
-    return `<div class="dial${w.off ? ' off' : ''}"><b>${esc(w.name)}</b><div class="seg n3">${w.levels.map(l => `<button type="button" class="rung${l.now ? ' now' : ''}" onclick="setHousehold('${w.id}', '${l.id}')" ${l.can ? '' : 'disabled'} ${l.why ? ` title="${esc(l.why)}"` : ''}><b>${esc(l.label)}</b><span class="yr">${fig(l.yearly === undefined ? money(l) : -l.yearly)}</span><small>${tinted(l.name)}</small>${rest(l.fx)}</button>`).join('')}</div>${whyOf(w.levels)}</div>`; }).join('');
+    return fold('hh.' + w.id, 'dial' + (w.off ? ' gone' : ''), `<b>${esc(w.name)}${cur ? ` <small>${esc(cur.label)}</small>` : ''}</b><span>${cur ? fig(cur.yearly === undefined ? money(cur) : -cur.yearly) : ''}</span>`, `<div class="seg n3">${w.levels.map(l => `<button type="button" class="rung${l.now ? ' now' : ''}" onclick="setHousehold('${w.id}', '${l.id}')" ${l.can ? '' : 'disabled'} ${l.why ? ` title="${esc(l.why)}"` : ''}><b>${esc(l.label)}</b><span class="yr">${fig(l.yearly === undefined ? money(l) : -l.yearly)}</span><small>${tinted(l.name)}</small>${rest(l.fx)}</button>`).join('')}</div>${whyOf(w.levels)}`); }).join('');
   const lots = h.lots.map(v => { const fx = rest(v.fx), keep = v.keep ? `<small>${fmt(v.keep)} a year to keep</small>` : '';
     const what = `<div class="rung what">${v.line ? `<small>${tinted(v.line)}</small>` : ''}${keep}</div>`;
     const seg = v.state === 'ended' ? `<div class="rung what"><b>${tinted(v.note || 'Sold')}</b></div>`
       : v.state === 'inHand' ? `${what}<button type="button" class="rung" onclick="endSociety('${v.id}')" ${v.canEnd ? '' : 'disabled'}><b>${v.sell ? 'Sell' : 'Give up'}</b>${v.sell ? `<span class="yr">${amt(v.sell, 1)}</span>` : ''}</button>`
       : `${what}<button type="button" class="rung" onclick="beginSociety('${v.id}')" ${v.can ? '' : 'disabled'}${v.why ? ` title="${esc(v.why)}"` : ''}><b>Buy</b><span class="yr">${v.cost ? amt(v.cost, -1) : fmt(0)}</span>${fx}</button>`;
-    return `<div class="dial"><b>${esc(v.name)}</b><div class="seg n2">${seg}</div>${v.state === 'open' && v.why ? `<p class="terms"><em>${esc(v.why)}</em></p>` : ''}</div>`; }).join('');
-  return `<div class="hh lots flat"><p class="hhsum"><b>${fig(total)}</b><small>A year</small></p>
-    <h3 class="orn">The footing of the house</h3>${est}<h3 class="orn">Wages and keep</h3>${wages}
-    ${h.lots.length ? `<h3 class="orn">Kept in the house</h3>${lots}` : ''}</div>`; }
+    const tag = v.state === 'ended' ? tinted(v.note || 'Sold') : v.state === 'inHand' ? (v.sell ? `<i class="tag">Sell</i>${amt(v.sell, 1)}` : '<i class="tag">Kept</i>') : `<i class="tag">Buy</i>${v.cost ? amt(v.cost, -1) : fmt(0)}`;
+    return fold('hh.' + v.id, 'dial' + (v.state === 'ended' ? ' done' : ''), `<b>${esc(v.name)}</b><span>${tag}</span>`, `<div class="seg n2">${seg}</div>${v.state === 'open' && v.why ? `<p class="terms"><em>${esc(v.why)}</em></p>` : ''}`); }).join('');
+  return `<div class="hh"><p class="hhsum"><b>${fig(total)}</b><small>A year</small></p>
+    ${part('hh:est', 'The footing of the house', `<div class="lots flat">${est}</div>`)}${part('hh:wages', 'Wages and keep', `<div class="lots flat">${wages}</div>`)}
+    ${h.lots.length ? part('hh:kept', 'Kept in the house', `<div class="lots flat">${lots}</div>`) : ''}</div>`; }
 
 const regardScale = c => `<span class="scale ${c.r > 0 ? 'pos' : c.r < 0 ? 'neg' : ''}" role="img" aria-label="Regard ${c.r + 6} of 11">${REGARD.map((_, i) => `<i class="${i <= c.r + 5 ? 'on' : ''}"></i>`).join('')}</span>`;
 function peopleHTML(){
