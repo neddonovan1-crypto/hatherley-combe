@@ -14,8 +14,8 @@
 /* ---------- the whiting works ---------- */
 LATE.whiting = { when:() => sinceQ(1797, 1),
   news:() => `The canal is open from Newbury to Kintbury, a barge of sixty tons having made the passage in two hours and a half, with the band of the 15th Dragoons playing upon her deck; so that Kintbury chalk, which never yet went further than a cart could draw it, may now go to London by water as whiting, at thirty shillings the ton.` };
-VENTURES.whiting = { fx:['+£45 a year', '+£20 after a wet summer', '+£230 if sold'], risk:1, odds:{"well": 0.75, "dull": 0.25, "ill": 0}, effects:`About £45 a year at Michaelmas, and £20 after a wet summer, when the lumps will not dry. The works sell for £230.`,
-  name:'A whiting works at Kintbury wharf', line:'Chalk out of the pit is ground under a stone, washed, and left to settle. What settles is dried in lumps, and goes to London by the canal, for putty and for whitewash.', where:'Kintbury', cost:400,
+VENTURES.whiting = { fx:['+£40 a year', '+£20 after a wet summer', '+£230 if sold'], risk:1, odds:{"well": 0.75, "dull": 0.25, "ill": 0}, effects:`About £40 a year at Michaelmas, and £20 after a wet summer, when the lumps will not dry. The works sell for £230.`,
+  name:'A whiting works at Kintbury wharf', line:'Chalk out of the pit is ground under a stone, washed, and left to settle. What settles is dried in lumps, and goes to London by the canal, for putty and for whitewash.', where:'Kintbury', cost:420,
   well:'Thirty shillings the ton in London, for what lies under every field in the parish.', ill:'It is dried by the wind, under an open shed; and in a wet summer it does not dry.', state:v => 'Making whiting since ' + v.year,
   endLabel:'Sell the works', end:() => { S.money += 230; return `The whiting works are sold to a Newbury colourman for £230, with the stone, the pits, the sheds and the horse.`; }};
 
@@ -153,7 +153,7 @@ const WORK_AFTER = { boxclub:{ev:'clubMower', wait:2, q:1}, oaks:{ev:'oakMice', 
   ventureTick = function(line){ tick(line); if (S.dead || S.phase === 'end') return; const y = S.year, q = S.season, f = S.flags;
     if (S.vent && live('whiting') && q === 2 && y > vent('whiting').year) {
       if (WEATHER[y] <= 0.85) { line('Whiting, after a wet summer', 20); S.yearIncome += 20; S.notes.push('It has rained at Kintbury upon forty days of the summer; and the whiting, which is dried by nothing but the wind, has stood upon its shelves since June as soft as it was laid there.'); }
-      else { line('Whiting from the Kintbury works', 45); S.yearIncome += 45; } }
+      else { line('Whiting from the Kintbury works', 40); S.yearIncome += 40; } }
     for (const id in WORK_AFTER) if (f[id] && f[id + 'T'] === undefined) f[id + 'T'] = S.t;   /* a work finished before this file was written is reckoned from to-day */
     if ((FIXED[y + '-' + q] || []).some(e => !e.cond || e.cond()) || S.queue.some(x => x.at <= S.t)) return;
     for (const id in WORK_AFTER) { const a = WORK_AFTER[id]; if (!f[id] || f[id + 'Told'] !== undefined || S.seen[a.ev] !== undefined) continue;
