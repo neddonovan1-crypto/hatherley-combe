@@ -522,6 +522,9 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
 }
 @media (max-width:1080px) and (orientation:landscape) and (max-height:520px){ #tabs{grid-template-columns:repeat(5, minmax(0,1fr))} }
 .purse .of{white-space:nowrap}
+/* the last lot of a section carries no rule under it: the next heading's own rule closes the list, and two rules with a gap between read as an empty row */
+#sheet .sec .lots > details:last-child:not([open]) > summary, #sheet .sec .lots > .lot:last-child, #sheet .sec .lots > details:last-child > div{border-bottom-color:transparent}
+#sheet .sec > div:has(> .lots:last-child){padding-bottom:4px}
 /* The last plate, held up over the book when the life ends. It borrows the card, print and side sheet of the other plates (plan.css). */
 #lastplate{--leaf:url(art/ui/book-leaf.jpg);position:fixed;inset:0;z-index:21;display:grid;place-items:center;padding:18px max(18px, env(safe-area-inset-right, 0px)) 18px max(18px, env(safe-area-inset-left, 0px));background:rgba(12,18,13,.86);overflow:auto;animation:heldup .25s ease-out}
 #lastplate[hidden]{display:none}
