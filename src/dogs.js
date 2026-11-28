@@ -29,6 +29,7 @@ SOCIETY.pointer = { house:true, name:'A pointer', where:'The stables', cost:26, 
 /* Tippoo is not bought. A new estate has him from the will; and an estate begun before that was so, which never sent for him, is not offered him now.
    One that did send to Holborn keeps the dog it bought, and the words it bought him under (PUG_BOUGHT). */
 const pugLeft = () => !!(S && soc('pug') && soc('pug').left);
+const OAK = 'Buried under the great oak', VISIT = 'Gone upon a visit to Marsh Court';
 const PUG_BOUGHT = { name:'A pug for Henrietta', held:'Tippoo, in your chair', endLabel:'Give him to Mrs Tamworth', fate:'Given to Mrs Tamworth',
   line:'A Dutch pug, fawn, with a black mask, from a person in Holborn who advertises in the Morning Post. Henrietta has the advertisement.',
   well:'Henrietta has wanted one since Mrs Tamworth had hers.', ill:'He will have a chair of his own, and it will be yours.',
@@ -38,7 +39,7 @@ SOCIETY.pug = { house:true, name:'Your uncle’s pug', where:'The drawing-room',
   line:'A Dutch pug, fawn, with a black mask, whom your uncle named in the year ’92 for the Sultan of Mysore. By the will he goes with the Hall, and the Hall with him.',
   well:'He knows the hours of the house better than the footman.', ill:'Henrietta did not ask for him; and each of the four cousins has heard the clause read.',
   effects:`Kept: £4 a year in cream and duty. Sent away: the household takes it hard, and Henrietta with them.`,
-  endLabel:'Send him upon a visit to Mrs Tamworth', sell:0, end:() => { const left = pugLeft(); S.soc.pug.fate = left ? 'Gone upon a visit to Marsh Court' : PUG_BOUGHT.fate; add({family:-3}); reg('henrietta', -2, 'You gave Tippoo away');
+  endLabel:'Send him upon a visit to Mrs Tamworth', sell:0, end:() => { const left = pugLeft(); S.soc.pug.fate = left ? VISIT : PUG_BOUGHT.fate; if (left && S.seen.tippooSuit === undefined) later('tippooSuit', 3); add({family:-3}); reg('henrietta', -2, 'You gave Tippoo away');
     return !left ? PUG_BOUGHT.end : `Mr Spurling, being asked, is of opinion that a dog who pays a visit has not been put out of the house, so long as his chair is kept for him. Tippoo accordingly goes over to Marsh Court in the gig, upon the footman’s knees, for a visit of which the length is not named; and Mrs Tamworth writes that he has bitten her spaniel, and is perfectly at home.
 
 ${hh('Henrietta, who desired, the day she came, that he might be carried to the stable, has read the letter twice. ', '')}The chair stands where it stood, upon the left of the fire, with his cushion in it; and the housemaids dust round the cushion.`; } };
@@ -149,14 +150,14 @@ At the first meet of the season ${master} takes off his hat to you from the far 
 /* ---------- Mr Dent's Act ---------- */
 
 ev({ id:'dogTax', follow:true, at:'hall', who:() => null, cond:() => (S.year > 1796 || (S.year === 1796 && S.season >= 1)) && Object.keys(DOG).some(dogHas), title:'Mr Dent’s Five Shillings',
-  text:() => { const n = dogCount(), here = [dogHas('pointer') ? 'in the stable, Don' : '', dogHas('pug') ? 'in the drawing-room, upon a chair, Tippoo' : '', dogHas('puppies') ? 'somewhere between the larder and the laundry, Rioter and Ransack' : ''].filter(Boolean);
+  text:() => { const n = dogCount(), left = dogHas('pug') && pugLeft(), here = [dogHas('pointer') ? 'in the stable, Don' : '', dogHas('pug') && !left ? 'in the drawing-room, upon a chair, Tippoo' : '', dogHas('puppies') ? 'somewhere between the larder and the laundry, Rioter and Ransack' : ''].filter(Boolean);
     return `Mr Hawkes, who keeps the school at Wyvern, and who assesses this parish for the windows, the horses, the carriages and the hair-powder, is shown into the justice room with a new paper; and as it is the paper of Mr Dent’s Act, which ${S.year === 1796 ? 'has passed this session' : 'has been law since the year ’96'}, he asks leave to read you the classes.
 
 “Every greyhound, hound, pointer, setting-dog, spaniel, lurcher or terrier, sir: five shillings.”
 
 For a dog of no such kind, where the house keeps but that one, the duty is three shillings; where it keeps two dogs or more, of whatever kinds, they are all at five; and the inhabitant of a house which is not assessed to the windows may keep his one dog, be it what it will, for nothing.
 
-Mr Hawkes has his pencil out. There are, in the kennel yard, the two old spaniels that were your uncle’s; ${here.join('; ')}: which Mr Hawkes makes ${numWords(n)} dogs, and ${shillings(5 * n)}.
+Mr Hawkes has his pencil out. ${left ? 'Your uncle left three dogs with the house, and they are all upon the premises: in the kennel yard, the two old spaniels; in the drawing-room, upon the chair which the will gives him, Tippoo' + (here.length ? '; ' : '') : 'There are, in the kennel yard, the two old spaniels that were your uncle’s; '}${here.join('; ')}: which Mr Hawkes makes ${numWords(n)} dogs, and ${shillings(5 * n)}.
 
 He wets the pencil, and waits to be told that he has counted right.`; },
   choices:[
@@ -374,7 +375,7 @@ The order goes out notwithstanding, under two other names, for every parish in t
 The pig is killed at Michaelmas, and is eaten. The beadle comes home from Southampton, dipped, with a bill for two pounds four shillings.`; }}
   ]});
 
-ev({ id:'dogDeath', follow:true, at:'hall', who:() => null, cond:() => !!dogFav(), cut:() => 'dogDeath-' + dogNow(), get title(){ return S && isPug() ? 'The Chair upon the Left' : 'The Stall next the Cob'; },
+ev({ id:'dogDeath', follow:true, at:'hall', who:() => null, cond:() => !!dogFav(), cut:() => soc('pug') && soc('pug').fate === OAK ? 'dogDeath-oak' : 'dogDeath-' + dogNow(), get title(){ return S && isPug() ? 'The Chair upon the Left' : 'The Stall next the Cob'; },
   text:() => isPug() ? !pugLeft() ? PUG_BOUGHT.death() : `The footman comes to the door of the breakfast-room with nothing in his hands, and does not come farther.
 
 “It is Tippoo, sir. His cream is not touched.”
@@ -393,7 +394,15 @@ He is lying in the wheat straw, in the stall next the cob, with his nose toward 
 
 Mudge asks where you will have him put.`,
   choices:[
-    {t:'Under the cedar, with a stone.', note:'£3', go:() => { const pug = isPug(), yrs = dogYears(); add({money:-3, family:-1}); if (pug && !F('henriettaAway')) reg('henrietta', 1, 'You gave Tippoo a stone under the cedar'); dogGone(dogNow(), 'Buried under the cedar');
+    {t:'Under the great oak in the park, with a fine headstone.', if:() => isPug() && pugLeft(), note:'£6', go:() => { const yrs = dogYears(); add({money:-6, family:-1}); if (!F('henriettaAway')) reg('henrietta', 1, 'You gave Tippoo a headstone under the great oak'); dogGone('pug', OAK);
+      return `He is carried down the park by the footman, upon his own cushion, to the oak that stands by itself below the ha-ha, and that was called the great oak in the survey of 1690; and the grave is dug between two of its roots, where no plough has come.
+
+The mason at Wyvern is a month about the stone. It is of Portland, three feet high, with a moulded head; and it is set upon the south side of the tree, where it may be read from the drawing-room window with a glass:
+
+“Here lies TIPPOO, a Dog of the Dutch Pug Kind, who came to this House in the Year 1792, and kept one Chair in it under two Masters. He bit a Bishop’s Chaplain, and no other Person without Cause. Died ${S.year}.”
+
+The chair is not moved. It is some months before anybody sits in it; and it is then observed that you sit, as you did for ${yrs}, upon the right.`; }},
+    {t:'Under the cedar, with a stone.', if:() => !(isPug() && pugLeft()), note:'£3', go:() => { const pug = isPug(), yrs = dogYears(); add({money:-3, family:-1}); if (pug && !F('henriettaAway')) reg('henrietta', 1, 'You gave Tippoo a stone under the cedar'); dogGone(dogNow(), 'Buried under the cedar');
       return `He is buried under the cedar, where the lawn is dry. The mason at Wyvern cuts a stone of two feet by one, and asks what is to go upon it; and when you have written four inscriptions, and torn up four, he is given the name, and the two years.
 
 ${pug ? 'The chair is not moved. It is some months before anybody sits in it; and it is then observed that you sit, as you did for ' + yrs + ', upon the right.' : 'Mudge takes the collar down from its nail in the saddle-room a month afterwards, oils it, and hangs it up again.'}`; }},
@@ -405,6 +414,33 @@ No stone is put. A hazel stick is set there, peeled; and when the stick has rott
       return `He goes to Reading in a hamper, and is six weeks away. The bird-stuffer, whose practice lies among owls and pike, returns him upon a mahogany board, ${pug ? 'sitting' : 'standing at his point'}, with a pair of glass eyes that were made for a fox.
 
 He is set ${pug ? 'in his chair' : 'in the library, beside the fender'}. The housemaids will not dust him; ${hh('Henrietta, having looked at him once, asks that he may be turned to the wall; ', '')}and at Christmas he is carried up to the lumber-room, under a sheet, by ${pug ? 'the footman' : 'Mudge'}.`; }}
+  ]});
+
+/* ---------- a cousin takes advantage ---------- */
+
+ev({ id:'tippooSuit', follow:true, at:'hall', who:() => null, cond:() => pugLeft() && soc('pug').fate === VISIT, title:'A Cushion, and No Dog',
+  text:() => `Your cousin Rudge, who had the pike out of your uncle’s will, and who has it now over his sideboard at Abingdon, was at the Hall upon Tuesday, when you were from home. He asked the footman for nothing but leave to warm himself; was a quarter of an hour alone in the drawing-room; and went away without leaving his name, which the footman, having carried the pike out to his chaise in the year ’95, did not require.
+
+A letter comes by the Friday’s post, at fivepence.
+
+“Abingdon. Sir, I am instructed by Mr Tobias Rudge to acquaint you, that upon Tuesday last he found the Chair named in the Will of your late Uncle standing in its Place, with a Cushion in it, and no Dog; and that he is informed the Animal has been for some Months past at Marsh Court. My Client conceives the Covenant to be broken, and will take such Advantage of the Breach as the Court shall allow him, unless the Dog be shewn to him in the said Chair within fourteen Days.
+
+“I am, Sir, your most obedient Servant, Jno. Peck.”
+
+Mr Spurling, to whom it is sent over, returns it the same evening with his opinion unaltered; and with a note, upon a separate half-sheet, that the last opinion of his which was tried in Chancery was confirmed in the eleventh year.`,
+  choices:[
+    {t:'Send the gig to Marsh Court, and have him in his chair by the fourteenth day.', note:'+Household', go:() => { fl('tippooSuit', 'home'); delete S.soc.pug.ended; delete S.soc.pug.fate; add({family:3}); if (!F('henriettaAway')) reg('henrietta', 1, 'You fetched Tippoo home from Marsh Court');
+      return `Mrs Tamworth gives him up with a basket, a list of what he will eat, and the farrier’s account for her spaniel, of nine shillings. He comes home upon the footman’s knees, as he went; walks into the drawing-room before the door can be opened wide; and is in the chair upon the left of the fire when the lamp is brought.
+
+Mr Rudge comes upon the fourteenth day, with Mr Peck. They are shown in together. Tippoo looks at the two of them as he looked at the four cousins in the spring of ’95, and does not get down; and Mr Peck, having been desired by his client to satisfy himself that it is the same dog, puts out a hand, and is satisfied.`; }},
+    {t:'Buy Mr Rudge’s release, at forty pounds.', note:'£40', go:() => { fl('tippooSuit', 'release'); add({money:-40});
+      return `Mr Spurling draws the release upon one skin, and Mr Peck reads it upon three mornings. Your cousin signs at the George, before two witnesses, for forty pounds, and for a new glass to the pike’s case, the old one having been cracked in the chaise in the year ’95.
+
+There are three cousins who have not signed. Mr Spurling mentions it as he sands the paper; and the footman is told that any person who asks leave to warm himself is to be shown into the library.`; }},
+    {t:'Stand upon Mr Spurling’s opinion, and let him file his bill.', note:'£15, −Standing', go:() => { fl('tippooSuit', 'chancery'); add({money:-15, standing:-1});
+      return `The bill is filed in the next term. It runs to forty sheets, at so much the sheet; it recites the will, the chair, the cushion, and the bite given to Mrs Tamworth’s spaniel; and it prays that the dog may be produced. Mr Spurling’s answer, which runs to thirty, has cost you fifteen pounds before a word of it is read.
+
+The cause stands in the paper as Rudge against ${S.sur}; and the Mercury, which has the list from London every term, prints it in the same column with a bankrupt’s commission and a stray heifer.`; }}
   ]});
 
 /* ---------- the puppies go home ---------- */

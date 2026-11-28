@@ -3842,7 +3842,7 @@ ${hh(`Henrietta has had the card nine times in her hand. A Court suit is a hundr
 
 The King comes down the Terrace with the Queen upon his arm, and five Princesses behind; and he stops.
 
-“${S.sur}! The turnips! How is my ram? Dead? What? They told me it would stand the wet.”
+${KING_TERRACE[kingMind()]()}
 
 It is heard by four hundred people; and Lord Cullerne, who stands further down the wall, where the King has not stopped, is one of them.`; }},
     {t:'Go in your Sunday coat.', go:() => { add({standing:2, goodwill:2, family:-2}); reg('henrietta',-1,'You went to Windsor in your brown coat');
@@ -3885,7 +3885,7 @@ The Colonel looks for a moment at the purse, and accepts it on His Royal Highnes
 
 No card comes at Christmas. But in the spring you hear that a horse named Fifty Guineas ran third at Brighton.`; }},
     {t:'Say that you are the King’s man.', go:() => { fl('bondAsked'); fl('kingsMan'); add({standing:-1, goodwill:2});
-      return `“I have had the honour to show His Majesty my turnips, sir. I had rather keep to the one acquaintance.”
+      return `“${{robinson:'His Majesty has hoed my turnips, sir', none:'I am the King’s man, sir, as my uncle was'}[kingMind()] || 'I have had the honour to show His Majesty my turnips, sir'}. I had rather keep to the one acquaintance.”
 
 The Colonel bows, and takes up the bond, and blows the sand off it.
 
