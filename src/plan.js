@@ -255,7 +255,7 @@ function piecesOn(){ const on = [], y = S.year, est = footing();
   /* the later years (PR 61) */
   for (const id of ['clock', 'tower', 'hermitage', 'modelfarm', 'park', 'lodge']) if (isBuilt(id)) on.push(id);
   if (isBuilt('modelfarm') && isBuilt('steam')) on.push('steam'); if (isBuilt('park') && isBuilt('obelisk')) on.push('obelisk');
-  for (const id of ['papermill', 'wharf', 'bridge', 'bellinn']) if (isLive(id)) on.push(id);
+  for (const id of ['papermill', 'wharf', 'bridge', 'bellinn', 'whiting']) if (isLive(id)) on.push(id);
   if (isLive('wharf') && isLive('barges')) on.push('barges');
   if (y < 1802 || (y >= 1803 && y <= 1813) || (y === 1815 && S.season < 2)) on.push('camp');
   if (F('volunteers') && !F('enclosed')) on.push('butts');

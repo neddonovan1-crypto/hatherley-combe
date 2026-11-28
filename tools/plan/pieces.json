@@ -145,5 +145,16 @@
 90.6
 ],
 0
+],
+"whiting": [
+"whiting-%d.png",
+"whitingground-%d.png",
+[
+2.8,
+60.5,
+13.5,
+70.5
+],
+0
 ]
 }
