@@ -16,7 +16,7 @@ const isPug = () => dogNow() === 'pug';
 const dogYears = () => { const n = Math.max(1, S.year - (soc(dogNow()) || {year:S.year}).year); return numWords(n) + (n === 1 ? ' year' : ' years'); };
 function dogGone(id, fate){ if (!soc(id)) return; S.soc[id].ended = S.year; S.soc[id].fate = fate; }
 const shillings = s => { const l = Math.floor(s / 20), r = s % 20; return l && r ? (l === 1 ? 'one pound ' : numWords(l) + ' pounds ') + numWords(r) + ' shillings' : l ? (l === 1 ? 'one pound' : numWords(l) + ' pounds') : numWords(r) + ' shillings'; };
-/* Dogs upon the assessor's paper: the two old spaniels in the kennel yard are always there. */
+/* Dogs upon the assessor's paper: the two old spaniels of the library hearth are always there. */
 const dogCount = () => 2 + (dogHas('pointer') ? 1 : 0) + (dogHas('pug') ? 1 : 0) + (dogHas('puppies') ? 2 : 0);
 const master = 'Mr Lydiard';
 const COUPLE_HOME = `Foote rides away with the baskets empty. Rioter is by that time asleep in the coal-scuttle; and Ransack, after the house has been searched for her from the garrets downward, is found by the cook in the larder, upon the second shelf.`;
@@ -157,7 +157,7 @@ ev({ id:'dogTax', follow:true, at:'hall', who:() => null, cond:() => (S.year > 1
 
 For a dog of no such kind, where the house keeps but that one, the duty is three shillings; where it keeps two dogs or more, of whatever kinds, they are all at five; and the inhabitant of a house which is not assessed to the windows may keep his one dog, be it what it will, for nothing.
 
-Mr Hawkes has his pencil out. ${left ? 'Your uncle left three dogs with the house, and they are all upon the premises: in the kennel yard, the two old spaniels; in the drawing-room, upon the chair which the will gives him, Tippoo' + (here.length ? '; ' : '') : 'There are, in the kennel yard, the two old spaniels that were your uncle’s; '}${here.join('; ')}: which Mr Hawkes makes ${numWords(n)} dogs, and ${shillings(5 * n)}.
+Mr Hawkes has his pencil out. ${left ? 'Your uncle left three dogs with the house, and they are all upon the premises: upon the library hearth, the two old spaniels; in the drawing-room, upon the chair which the will gives him, Tippoo' + (here.length ? '; ' : '') : 'There are, upon the library hearth, the two old spaniels that were your uncle’s; '}${here.join('; ')}: which Mr Hawkes makes ${numWords(n)} dogs, and ${shillings(5 * n)}.
 
 He wets the pencil, and waits to be told that he has counted right.`; },
   choices:[
@@ -170,7 +170,7 @@ She is the best dog for a hare in the hundred. He steps over her, and writes not
     {t:'Say nothing of the two spaniels.', note:'10s. saved', go:() => { const s = 5 * (dogCount() - 2) + 20; add({money:-Math.ceil(s / 20), standing:-1});
       return `Mr Hawkes writes down what he is told, and is paid upon it.
 
-His way out lies through the kennel yard. Both spaniels come to the length of their chains to look at him; he touches his hat to them, as to two persons with whom he has not the pleasure of being acquainted; and a fortnight afterwards there comes from the Surveyor at Newbury a surcharge, for two dogs omitted, at double duty, of one pound.`; }},
+His way out lies past the library door. Both spaniels come out upon the mat to look at him; he touches his hat to them, as to two persons with whom he has not the pleasure of being acquainted; and a fortnight afterwards there comes from the Surveyor at Newbury a surcharge, for two dogs omitted, at double duty, of one pound.`; }},
     {t:'Appeal for Tippoo, who never hunted anything.', if:() => dogHas('pug'), note:'A day at Wyvern', go:() => { const s = 5 * dogCount(); add({money:-Math.ceil(s / 20) - 1}); if (!F('henriettaAway')) reg('henrietta', 1, 'You went before the Commissioners for Tippoo');
       return `You pay for the rest, and give notice of appeal for the pug; and upon the day appointed you attend the Commissioners at the George, with Tippoo under the footman’s arm, to show them that he is of no kind named in the Act.
 
@@ -974,7 +974,7 @@ Junot has bitten in his time the footman, the cook, the apothecary and ${benchMa
 Ninepence a day, he mentions to the cook, over his beer, does not go a great way in London.`,
   choices:[
     {t:'Give him the cottage at the lower gate, and ten pounds a year.', note:'£10', go:() => { fl('daceyLodge'); add({money:-10, goodwill:2, family:1});
-      return `The cottage has stood empty since the old woman died in it. Dacey has it whitewashed by Michaelmas, and a row of cabbages behind; and he opens the lower gate with the one hand, and salutes with it afterwards, which has kept the Tamworths’ carriage standing in the road while he does both.
+      return `The cottage has stood empty since the old woman died in it. Dacey has it whitewashed by Michaelmas, and a row of cabbages behind; and as he opens the lower gate to no carriage that cannot give him the countersign, the Tamworths have been kept standing in the road until a footman could be sent up to the Hall to learn it.
 
 He walks up to the Hall every Sunday after church, in the red coat, to see the bird. They are an hour together; and the kitchen, by this time, can form line from column as well as any company in the Light Division.`; }},
     {t:'A guinea, his dinner, and the day with the bird.', note:'£1 1s.', go:() => { add({money:-1, family:1});
