@@ -1,6 +1,6 @@
 /* The engine: seasons, ledger, undertakings, and the reckoning. */
 let S = null;
-const SAVE_KEY = 'hatherley-combe-save-v1', SAVE_BACKUP = 'hatherley-combe-save-before', SAVE_VERSION = 2;   // the key keeps its old name so that estates begun on earlier builds are found
+const SAVE_KEY = 'hatherley-combe-save-v1', SAVE_BACKUP = 'hatherley-combe-save-before', SAVE_VERSION = 3;   // the key keeps its old name so that estates begun on earlier builds are found
 
 const F = k => S.flags[k];
 function fl(k, v = true){ S.flags[k] = v; }
@@ -154,6 +154,8 @@ function poorWhy(P){ const base = 130 * S.poorMult, corn = base * (P / 75 - 1), 
   const s = bits.join(', and ');
   return ['For the year.' + (s ? ' ' + s[0].toUpperCase() + s.slice(1) + '.' : ''), base + corn + scale >= 1.25 * 130]; }
 
+// The small receipts of an estate, which come in at the three quarters that are not Lady Day, and creep up with everything else while the war lasts.
+const sundry = n => Math.round(n * (typeof market === 'function' ? market(S.year) : 1) / 5) * 5;
 function beginSeason(){
   const y = S.year, q = S.season, P = PRICES[y], pi = P / 75;
   const L = []; S.notes = [];
@@ -163,8 +165,10 @@ function beginSeason(){
   if (q === 0 || q === 2) rentDay(line);
   ventureTick(line);
   if (q === 1) { const w = 100 + (F('merino') ? (y < 1811 ? 110 : 15) : 0) + (F('merinoRam') ? 15 : 0); line('The wool clip', w); S.yearIncome += w;
+    line('Oak bark sold to the tanner at Wyvern', sundry(90)); S.yearIncome += sundry(90);
     if (F('merino') && y === 1811) S.notes.push('The merino mania has burst. Rams bought at forty guineas go to the butcher at forty shillings.'); }
-  if (q === 2) { const qtrs = Math.round(140 * WEATHER[y] * (1 + 0.06 * S.improve) * (1 + houseOf('labour').wheat)); const v = qtrs * P / 20; line('Home farm wheat, ' + qtrs + ' qrs at ' + P + 's.', v); S.yearIncome += v; }
+  if (q === 2) { const qtrs = Math.round(140 * WEATHER[y] * (1 + 0.06 * S.improve) * (1 + houseOf('labour').wheat)); const v = qtrs * P / 20; line('Home farm wheat, ' + qtrs + ' qrs at ' + P + 's.', v); S.yearIncome += v;
+    line('Cottage rents and garden grounds, the year', sundry(80)); S.yearIncome += sundry(80); }
   if (S.canal && y >= 1810) { line('Kennet & Avon dividend', 7 * S.canal); }
   householdQuarter(line); homeFarmCosts(line);
   if (typeof castleQuarter === 'function') castleQuarter(line);
@@ -178,7 +182,7 @@ function beginSeason(){
   if (F('edmAllowance') && q === 0 && S.flags.edmund === 'church' && !F('edmundDead') && !F('edmundVicar') && !F('edmRector')) line('Edmund, his allowance', -50);
   for (const w of S.works.slice()) { line(PROJECTS[w.id].name, -w.per); w.left--;
     if (w.left <= 0) { S.works.splice(S.works.indexOf(w), 1); S.projectsDone[w.id] = 'done'; S.notes.push(PROJECTS[w.id].done()); S.journal.unshift({when:stamp(), title:'Works', did:'Finished: ' + PROJECTS[w.id].name}); } }
-  if (q === 3) {
+  if (q === 3) { line('Fat beasts sold at Newbury, the Christmas market', sundry(70)); S.yearIncome += sundry(70);
     { const [why, mark] = poorWhy(P); line('Poor rate', -130 * S.poorMult * pi * (F('speen') ? 1.6 : 1), why, mark); }
     line('Land tax', -110, 'For the year.');
     if (T('court') && !F('courtLost') && !F('courtSold')) line('Salary as Deputy Keeper of the Swans', 90);
@@ -967,7 +971,9 @@ function reckoning(){
    Add a step to MENDS and raise SAVE_VERSION only when something must be renamed or reshaped; a plain addition needs nothing. */
 let NOSAVE = false, SAVE_FAILED = false, ASKED_KEEP = false;
 const MENDS = {
-  1: s => { if (!s.works) { s.works = s.project ? [s.project] : []; delete s.project; } }
+  1: s => { if (!s.works) { s.works = s.project ? [s.project] : []; delete s.project; } },
+  // Rents went up a fifth on 28 Nov 2026. An estate already in hand has its farms lifted to match, lease or no lease.
+  2: s => { for (const f of s.farms || []) for (const k of ['base', 'rent', 'K']) if (f[k]) f[k] = Math.round(f[k] * 1.2 / 5) * 5; }
 };
 function save(){ if (NOSAVE || !S) return; S.v = SAVE_VERSION;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); SAVE_FAILED = false; } catch (err) { SAVE_FAILED = true; }

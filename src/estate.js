@@ -26,12 +26,15 @@ const MAX_FARMS = 8;
 const INCOMERS = [['Mr Lanfear', 'Lambourn'], ['Mr Wicks', 'Hungerford'], ['Mr Goddard', 'Aldbourne'], ['Mr Ilsley', 'Speen'], ['Mr Nalder', 'Chieveley'], ['Mr Chivers', 'Shefford'], ['Mr Tubb', 'Inkpen'], ['Mr Hazell', 'Boxford']];
 const five = n => Math.round(n / 5) * 5;
 
+/* Every farm lets a fifth higher than the first survey had it (Ned, 28 Nov 2026: the squire was ending too poor). RENT_RISE lifts the 1795 figures below, and those of farms bought later. */
+const RENT_RISE = 1.2;
+const risen = f => { for (const k of ['base', 'rent', 'K']) if (f[k]) f[k] = five(f[k] * RENT_RISE); return f; };
 function startFarms(){ return [
   // base: the 1795 rent the farm would bear in fair order.
   {id:'longbarrow', name:'Long Barrow', acres:600, base:590, cond:2, rent:540, lease:{type:'term', ends:1802, years:14}, level:'fair', K:700, arrears:0, tenant:'Mr Thorne'},
   {id:'kennet', name:'Kennet Bottom', acres:500, base:560, cond:1, rent:470, lease:{type:'will'}, level:'fair', K:200, arrears:0, tenant:'Widow Harris', she:true},
   {id:'church', name:'Church Farm', acres:550, base:610, cond:2, rent:610, lease:{type:'will'}, level:'fair', K:500, arrears:0, tenant:'Mr Froome', common:true}
-]; }
+].map(risen); }
 const NEW_FARMS = {
   coldharbour:{name:'Coldharbour', acres:400, base:420, cond:2, tenant:'Mr Buckeridge'},
   starveall:{name:'Starveall', acres:180, base:105, cond:1, tenant:'Mr Dewey'},
@@ -40,6 +43,7 @@ const NEW_FARMS = {
   withymead:{name:'Withy Mead', acres:220, base:300, cond:2, tenant:'Mr Puzey'},
   maddle:{name:'Maddle Farm', acres:700, base:480, cond:1, tenant:'Mr Spanswick'}
 };
+for (const id in NEW_FARMS) risen(NEW_FARMS[id]);
 const farm = id => S.farms.find(f => f.id === id);
 function incomer(){ const used = S.farms.map(f => f.tenant), free = INCOMERS.filter(n => !used.includes(n[0])); return pick(free.length ? free : INCOMERS); }
 function addFarm(id, o){ if (farm(id) || S.farms.length >= MAX_FARMS) return null;

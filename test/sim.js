@@ -39,6 +39,7 @@ console.log('land', JSON.stringify(land));
 console.log('society bought', JSON.stringify(socs));
 console.log('the bubble', JSON.stringify(bubs));
 cash.sort((a,b)=>a-b); console.log('cash in hand at the end, median', cash[Math.floor(cash.length/2)], '| standing, average', Math.round(stand.reduce((a,b)=>a+b,0)/stand.length));
+{ const at = (a, p) => a[Math.min(a.length - 1, Math.floor(a.length * p))]; stand.sort((a,b)=>a-b); console.log('cash, tenth / quarter / median / three quarters / nine tenths:', [.1,.25,.5,.75,.9].map(p => at(cash, p)).join(' / '), '| in debt at the end', Math.round(100 * cash.filter(c => c < 0).length / cash.length) + ' in 100', '| standing, same marks:', [.1,.25,.5,.75,.9].map(p => at(stand, p)).join(' / ')); }
 
 console.log('year: standing goodwill peace'); for (const y of Object.keys(trk).filter(y => y % 4 === 3 || y == 1815)) console.log(' ', y, Math.round(trk[y].s/trk[y].n), Math.round(trk[y].g/trk[y].n), Math.round(trk[y].f/trk[y].n));
 console.log('share of seasons under 30: standing', (low.standing/low.n).toFixed(2), 'goodwill', (low.goodwill/low.n).toFixed(2), 'peace', (low.family/low.n).toFixed(2));
