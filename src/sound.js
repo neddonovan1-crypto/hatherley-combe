@@ -5,7 +5,7 @@ const Sound = (() => {
   // Plain audio elements, one to a recording. Safari would not play the same files through the Web Audio API, and plays these.
   const DIR = 'sound/', VOL = .6, AIR = .45, KEY = 'hatherley-quiet';
   // The pen in three lengths: nib for a stroke, pen for a line, hand for a sentence.
-  const PENS = {nib:5, pen:6, hand:3};
+  const PENS = {nib:4, pen:6, hand:3};
   const NAMES = ['seal', 'page1', 'page2', 'page3', ...Object.keys(PENS).flatMap(k => Array.from({length:PENS[k]}, (x, i) => k + (i + 1))), 'coins', 'bell', 'toll', 'rook', 'rooks', 'larks', 'robin', 'rain', 'wind', 'fire', 'carriage', 'crowd', 'mob', 'shot', 'knocker', 'knock'];
   let muted = true; try { muted = localStorage.getItem(KEY) !== '0'; } catch (err) {}
   let blessed = false, airName = '', airWant = '', airEl = null;
