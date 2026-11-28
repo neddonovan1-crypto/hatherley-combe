@@ -698,7 +698,7 @@ Fined one shilling.
 The Bell runs dry by ten that night, and Jem Pryor proposes your health; but at the vicarage the blinds are down, and down they remain, every time you pass, for a year.`; }}
   ]});
 
-ev({ id:'enclosure', from:1797, to:1809, weight:3, cond:() => !F('enclosed') && !S.projectsDone.enclosure && !F('encloseRefused'), title:'The Common Question',
+ev({ id:'enclosure', from:1797, to:1809, weight:3, cond:() => !F('enclosed') && !S.projectsDone.enclosure && !S.projectsDone.covenant && !F('encloseRefused'), title:'The Common Question',
   text:() => `Lord Cullerne’s carriage is at the door, and ${F('gallDead') ? 'his man of business' : 'Dr Gall'} gets out of it after him; and before the wine is poured they have a plan of Hatherley Common unrolled upon your library table. It is four hundred acres, of gorse, geese, a pond, and forty cottagers’ cows.
 
 “Hedge it and let it,” says his lordship, “and you add a third to your rental. ${F('gallDead') ? 'The tithe is' : 'The Doctor’s tithe is'} commuted for land. A private Act. A surveyor. Three commissioners. Twelve hundred pounds, and it is done in a year.”
@@ -3842,7 +3842,7 @@ ${hh(`Henrietta has had the card nine times in her hand. A Court suit is a hundr
 
 The King comes down the Terrace with the Queen upon his arm, and five Princesses behind; and he stops.
 
-“${S.sur}! The turnips! How is my ram? Dead? What? They told me it would stand the wet.”
+${KING_TERRACE[kingMind()]()}
 
 It is heard by four hundred people; and Lord Cullerne, who stands further down the wall, where the King has not stopped, is one of them.`; }},
     {t:'Go in your Sunday coat.', go:() => { add({standing:2, goodwill:2, family:-2}); reg('henrietta',-1,'You went to Windsor in your brown coat');
@@ -3885,7 +3885,7 @@ The Colonel looks for a moment at the purse, and accepts it on His Royal Highnes
 
 No card comes at Christmas. But in the spring you hear that a horse named Fifty Guineas ran third at Brighton.`; }},
     {t:'Say that you are the King’s man.', go:() => { fl('bondAsked'); fl('kingsMan'); add({standing:-1, goodwill:2});
-      return `“I have had the honour to show His Majesty my turnips, sir. I had rather keep to the one acquaintance.”
+      return `“${{robinson:'His Majesty has hoed my turnips, sir', none:'I am the King’s man, sir, as my uncle was'}[kingMind()] || 'I have had the honour to show His Majesty my turnips, sir'}. I had rather keep to the one acquaintance.”
 
 The Colonel bows, and takes up the bond, and blows the sand off it.
 

@@ -75,7 +75,7 @@ He cuts the seals off with a pair of scissors, yours first and then the office�
 
 The surgeon is upon the stairs as you go down. He looks at you with some attention, and wishes you your health.` }
 };
-function townPaper(id, cost){ const p = TOWN_PAPERS[id]; if (!p) return; const text = p.text();
+function townPaperPlain(id, cost){ const p = TOWN_PAPERS[id]; if (!p) return; const text = p.text();
   if (typeof document === 'undefined' || typeof printHTML !== 'function') return;
   if (!S.plates) S.plates = [];
   const src = artURL('london/' + id) ? 'london/' + id : placeCut('london');
@@ -84,4 +84,87 @@ function townPaper(id, cost){ const p = TOWN_PAPERS[id]; if (!p) return; const t
 const beginSocietyTown = beginSociety;
 beginSociety = function(id){ const ok = beginSocietyTown(id); if (ok && TOWN_PAPERS[id]) townPaper(id, SOCIETY[id].cost); return ok; };
 const takeCreditTown = takeCredit;
-takeCredit = function(id){ const ok = takeCreditTown(id); if (ok && TOWN_PAPERS[id]) townPaper(id, id === 'redeem' ? 800 : 0); return ok; };
+takeCredit = function(id){ const ok = takeCreditTown(id); if (ok && TOWN_PAPERS[id]) townPaper(id, id === 'redeem' ? 800 : id === 'repay' ? 500 : 0); return ok; };
+
+/* ---------- the county, the house, the bank and the land ---------- */
+/* Whatever else the purse is opened for holds up a paper likewise. Where the game had words for the thing already (the household raised or reduced,
+   a notice to quit, a lot sold or given up) those words are held up as they stand; the rest are written here. Plates: art/spend/<id>.jpg.
+   Borrowing and repaying are done five hundred pounds at a time, and often several times together: their papers are shown once in a quarter. */
+const buyers = ['a Mr Jephson, who was a factor in the Baltic trade', 'a Mr Oldacre, who had the contract for the biscuit at Portsmouth', 'a Mr Sim, who was nineteen years at Madras'];
+Object.assign(TOWN_PAPERS, {
+  cup:{ title:'Silver Gilt, with a Cover',
+    text:() => `The cup is had of Mr Rundell upon Ludgate Hill, by a letter and a drawing; and it comes down in a deal box filled with bran, of silver gilt, with two handles, a cover, a horse upon the cover, and your name round the foot in letters which the stewards at Newbury are a full minute in finding.
+
+It is run for upon the second day, in heats of two miles, by five horses, of which three belong to one gentleman. He wins it. He is a brewer at Reading, who came into the county in the year ’89; and he receives the cup from your hand upon the stand, before the whole course, with a bow which is thought by those nearest to be sufficient.
+
+The clerk of the course takes occasion to mention, as you go down the steps, that the cup is in the bills for next August.` },
+  harriers:{ title:'Twenty Couple',
+    text:() => `The hounds come from a gentleman in Wiltshire who is giving up, at fifteen guineas the couple, and are walked the thirty miles by their own huntsman, a spare man in a green coat named Tarrant, who comes with them at twenty-five pounds a year and his cottage. They are in the new kennels at the home farm by dusk, twenty couple, of the old southern blood crossed with the beagle, blue-mottled, and not one of them above nineteen inches.
+
+Tarrant boils the first copper of oatmeal that night, with a horse in it which he has bought of the Wyvern knacker for nine shillings.
+
+They are taken out upon the Thursday. A hare is found in Mr Hartopp’s turnips at ten; she runs a ring of two miles by the Down, and across forty acres of Mr Hartopp’s young wheat; and she is killed at twenty minutes past eleven in Mr Hartopp’s rick-yard, with Mr Hartopp looking on from the gate.` },
+  mortgage:{ title:'Five Hundred upon the Land',
+    text:() => `Mr Spurling has a client at Reading, a maltster’s widow, with five hundred pounds which she will not trust to the Funds; and she is willing to lay it out upon land at five per cent., provided that the land be within a ride of her own door.
+
+The deeds are fetched from the muniment chest in the steward’s room, forty-one skins of them, the eldest in Latin, and are carried over to Wyvern in a clothes-basket. Mr Spurling reads the abstract aloud; you sign in two places, and put your finger upon two wafers; and the widow’s money is paid across his table in notes of Tidmarsh’s bank.
+
+The basket comes home empty. The deeds are to lie at Wyvern, in a tin box with your name upon the lid, until she is paid.` },
+  repay:{ title:'Written upon the Deed',
+    text:() => `You ride into Wyvern with a draft upon Tidmarsh’s for five hundred pounds, and are shown up to Mr Spurling, who has the mortgage deed out upon the table before you are well seated, having heard of the draft, it would appear, from Mr Tidmarsh.
+
+He turns the skin over, and writes upon the back of it, under three such entries in his father’s hand which concern your uncle, that so much of the principal within mentioned was this day received. The clerk witnesses it. Mr Spurling sands it, and lets you read it; and he observes, as he folds the skin, that it is a species of writing in which he has had very little practice.${S.mortgage ? '' : `
+
+The clothes-basket goes over to Wyvern upon the Saturday, and comes home full.`}` },
+  timber:{ title:'Two Hundred Oaks',
+    text:() => `Mr Blandy, timber merchant, of Reading, walks Hanger Wood for the whole of one morning with a scribing iron and a boy, and says nothing in it; but he lays his hand upon a good many trees, as a man does upon a horse, and the boy, wherever the hand has been, takes off a square of bark with a hatchet.
+
+He bids at the gate. The price is for the oaks as they stand, to be felled by his own men, barked for the tanners at Wantage, and drawn out by the green ride before it is soft; and it is paid in a draft upon a London house, which Mr Tidmarsh looks at upon both sides, and accepts.
+
+The sawyers have their pit dug by Thursday. From the terrace, where your great-grandfather set a seat that he might watch them grow, the first can be heard to fall a little after seven.` },
+  buyfarm:{ title:'In the Long Room at the George',
+    text:x => { const f = x.f, p = pro(f); return `${f.name} is sold at the George at Wyvern, in the long room, at two in the afternoon, by Mr Faithfull the auctioneer; who reads the particulars from a table, describes ${f.acres} acres, of which eleven lie upon the far side of a road, as within a ring fence, and declares, with his eye upon you, that a gentleman whose land marches with a lot has never yet been known to see it go to a stranger.
+
+There is against you an attorney from Newbury, bidding for a client whom he will not name. He leaves off at ${fmt(x.price - 50)}; and the hammer comes down upon your nod at ${fmt(x.price)}${x.borrowed ? `, of which ${fmt(x.borrowed)} is to be found upon mortgage` : ''}.
+
+${f.tenant}, who has stood at the back of the room throughout with ${p.his} hat on, comes forward when the company is gone down; says that ${p.he} supposes the rent will be looked into; and is told by ${steward()}, before you can answer, that everything will be looked into.`; } },
+  sellfarm:{ title:'A Line in the Rent Book',
+    text:x => { const f = x.f, p = pro(f), st = steward(); return `The particulars of ${f.name} are printed at Wyvern upon a half-sheet, and are in the window of the George, and upon the door of the corn market, ${x.tenant ? `before ${f.tenant} has been told; ${st}, who had undertaken to tell ${p.him} upon the Monday, rides down upon the Thursday` : 'within the week'}.
+
+It is bought by private contract, for ${fmt(x.price)}, by ${buyers[x.n % buyers.length]}, and who has been two years looking for land that he could see from a road. He comes over it once in a post-chaise, with a surveyor; asks whether the rooks go with it; and signs.
+
+${x.edmund ? 'Edmund signs after him, the land being in the settlement, and says nothing while he does it. ' : ''}${st} rules a line in the rent book under ${f.name}, and writes against it the word Sold; and at the next audit dinner there is a chair fewer.`; } }
+});
+function holdUp(title, text, src, cost){ if (!text || typeof document === 'undefined' || typeof printHTML !== 'function') return;
+  if (!S.plates) S.plates = [];
+  S.plates.push({key:'paid:' + S.t + ':' + S.plates.length, title, src, did:(S.journal[0] || {}).did || '', pub:quarterDay(), say:''}); save();
+  VENTUP = {text, n:S.plates.length, cost:cost || 0}; showVentPaper(); }
+const onPage = () => typeof document !== 'undefined' && typeof artURL === 'function' && typeof placeCut === 'function';
+const spendCut = (id, place) => !onPage() ? '' : artURL('spend/' + id) ? 'spend/' + id : placeCut(place || 'hall');
+/* the county's two lots, and the three matters of credit */
+function townPaper(id, cost){ const p = TOWN_PAPERS[id]; if (!p || !onPage()) return;
+  if (artURL('london/' + id)) return townPaperPlain(id, cost);
+  if (id === 'mortgage' || id === 'repay') { S.shown = S.shown || {}; if (S.shown[id] === S.t) return; S.shown[id] = S.t; }
+  holdUp(p.title, bankSay(p.text()), spendCut(id, id === 'timber' ? 'hanger' : 'wyvern'), cost); }
+/* the household raised or reduced: the words it had already */
+const setEstablishmentPlain = setEstablishment;
+setEstablishment = function(id){ const was = estIdx(), ok = setEstablishmentPlain(id); if (!ok || !onPage()) return ok; const now = estIdx(), e = EST[now];
+  holdUp(e.name.replace(/^a /, 'A '), S.notes[S.notes.length - 1], artURL('spend/' + e.id) ? 'spend/' + e.id : now < was ? 'spend/retrenched' : placeCut('hall'), now > was ? EST_SETUP[now] : 0); S.notes.pop(); return ok; };
+/* a notice to quit */
+const evictTenantPlain = evictTenant;
+evictTenant = function(id, quiet){ const f = farm(id), name = f && f.name, paid = f ? evictCost(id).buy || 0 : 0, said = evictTenantPlain(id, quiet); if (said && !quiet && typeof said === 'string') holdUp('Notice to Quit at ' + name, said, spendCut('evict', 'hall'), paid); return said; };
+/* land bought and sold */
+const buyFarmPlain = buyFarm;
+buyFarm = function(id){ const x = farmsForSale().find(r => r.id === id), ok = buyFarmPlain(id); if (ok && x) holdUp(TOWN_PAPERS.buyfarm.title, bankSay(TOWN_PAPERS.buyfarm.text({f:farm(id), price:x.price, borrowed:x.borrowed})), spendCut('buyfarm', 'wyvern'), x.purse); return ok; };
+const sellFarmPlain = sellFarm;
+sellFarm = function(id){ const f0 = farm(id), st = f0 && sellState(id), x = f0 && {f:Object.assign({}, f0), price:st.sellPrice, tenant:!f0.void && !!f0.tenant, edmund:!f0.own && !F('edmundDead'), n:S.soldN || 0}, ok = sellFarmPlain(id);
+  if (ok && x) { S.soldN = x.n + 1; holdUp(TOWN_PAPERS.sellfarm.title, bankSay(TOWN_PAPERS.sellfarm.text(x)), spendCut('sellfarm', 'wyvern'), 0); } return ok; };
+/* a lot sold or given up: what was said of it */
+const endSocietyPlain = endSociety, endVenturePlain = endVenture;
+const endSaid = label => { const d = (S.journal[0] || {}).did || ''; return d.indexOf(label + '. ') === 0 ? d.slice(label.length + 2) : ''; };
+endSociety = function(id){ const d = SOCIETY[id], label = d && d.endLabel, ok = endSocietyPlain(id); if (ok && label && onPage()) holdUp(d.name, endSaid(label), ['london/', 'dogs/', 'honours/', 'spend/'].map(k => k + id).find(artURL) || placeCut('hall'), 0); return ok; };
+endVenture = function(id){ const d = VENTURES[id], label = d && d.endLabel, ok = endVenturePlain(id); if (ok && label && onPage()) holdUp(d.name, endSaid(label), artURL('ventures/' + id) ? 'ventures/' + id : placeCut(typeof ventAt === 'function' ? ventAt(id) : 'hall'), 0); return ok; };
+/* the Castle's letter, and the mortgage taken out of his lordship's hands: what was said there, held up. The copse and the manor have their own papers. */
+if (typeof takeCastle === 'function') { const takeCastlePlain = takeCastle;
+  takeCastle = function(id){ const x = (id === 'letter' || id === 'redeem') && onPage() ? castleList().lots.find(l => l.id === id) : null, ok = takeCastlePlain(id);
+    if (ok && x && castle().said) holdUp(x.name, castle().said, placeCut('castle'), x.cost || 0); return ok; }; }

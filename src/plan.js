@@ -33,8 +33,8 @@ const PLACES = {
   starveall:{n:'Starveall', at:[86, 60], by:'b', farm:'starveall', if:() => farmAt('starveall'), pic:() => 'places/starveall'}
 };
 /* Every work, venture, undertaking and person belongs to one place. What is not named here is found at the Hall, or for ventures at Wyvern. */
-const WORK_AT = {drain:'kennet', meadows:'kennet', fourcourse:'home', mill:'mill', cottages:'lane', road:'lane', school:'vestry', oaks:'hanger', timber:'hanger', barns:'church', chalk:'longbarrow', lbfold:'longbarrow', churchhouse:'church', coldyards:'coldharbour', coldclover:'coldharbour', starveburn:'starveall', starvepond:'starveall', cplime:'common', cpcloses:'common', rookdrain:'rooksnest', rookgranary:'rooksnest', withybank:'withymead', withybarn:'withymead', maddlehouse:'maddle', maddlesainfoin:'maddle', homeyards:'home', enclosure:'common', commonpiece:'common', pound:'common', cricket:'common', vaccine:'vestry', clock:'vestry', lodge:'turnpike', modelfarm:'home', tower:'down', hermitage:'copse', bells:'vestry', churchroof:'vestry', pew:'vestry', monument:'vestry', steam:'home', conservatory:'hall', obelisk:'hall'};
-const VENT_AT = {dairy:'church', hops:'coldharbour', limekiln:'starveall', potatoes:'common', cherries:'rooksnest', osiers:'withymead', gallops:'maddle', gravel:'common', sheepfair:'common', warren:'common', plough:'longbarrow', merino:'down', thresher:'home', peat:'kennet', brickkiln:'kennet', spa:'hall', turnpike:'turnpike', racecourse:'down', telegraph:'down', tithes:'vestry', funds:'london', brazil:'london', gaslight:'london', southdown:'down', coach:'turnpike', plait:'lane', papermill:'mill', wharf:'mill', bellinn:'turnpike', barges:'mill', hamburg:'london', remounts:'turnpike', bridge:'mill'};
+const WORK_AT = {boxclub:'turnpike', drain:'kennet', meadows:'kennet', fourcourse:'home', mill:'mill', cottages:'lane', road:'lane', school:'vestry', oaks:'hanger', timber:'hanger', barns:'church', chalk:'longbarrow', lbfold:'longbarrow', churchhouse:'church', coldyards:'coldharbour', coldclover:'coldharbour', starveburn:'starveall', starvepond:'starveall', cplime:'common', cpcloses:'common', rookdrain:'rooksnest', rookgranary:'rooksnest', withybank:'withymead', withybarn:'withymead', maddlehouse:'maddle', maddlesainfoin:'maddle', homeyards:'home', enclosure:'common', commonpiece:'common', pound:'common', cricket:'common', covenant:'common', vaccine:'vestry', clock:'vestry', lodge:'turnpike', modelfarm:'home', tower:'down', hermitage:'copse', bells:'vestry', churchroof:'vestry', pew:'vestry', monument:'vestry', steam:'home', conservatory:'hall', obelisk:'hall'};
+const VENT_AT = {whiting:'lane', dairy:'church', hops:'coldharbour', limekiln:'starveall', potatoes:'common', cherries:'rooksnest', osiers:'withymead', gallops:'maddle', gravel:'common', sheepfair:'common', warren:'common', plough:'longbarrow', merino:'down', thresher:'home', peat:'kennet', brickkiln:'kennet', spa:'hall', turnpike:'turnpike', racecourse:'down', telegraph:'down', tithes:'vestry', funds:'london', brazil:'london', gaslight:'london', southdown:'down', coach:'turnpike', plait:'lane', papermill:'mill', wharf:'mill', bellinn:'turnpike', barges:'mill', hamburg:'london', remounts:'turnpike', bridge:'mill'};
 const UNDER_AT = {ride:'lane', sessions:'wyvern', town:'london', fishing:'mill', shooting:'hanger', underwood:'hanger'};
 const LIVES_AT = {gall:'vestry', oakes:'vestry', cullerne:'castle', pryor:'common', thorne:'longbarrow', vane:'wyvern', hartopp:'wyvern', pinch:'turnpike', dubreuil:'turnpike', purefoy:'wyvern', wray:'london', lyde:'turnpike', peverell:'turnpike'};
 const COUNTY_LOTS = new Set(['cup', 'harriers', 'deputy']);
@@ -44,25 +44,29 @@ const heldFarm = id => id && typeof farmsList === 'function' ? farmsList().find(
 const toLet = id => { const f = heldFarm(id); return !!f && f.canOffer; };
 const heldAs = id => { const f = heldFarm(id); return !f || f.state === 'will' ? '' : `<small>${f.board ? esc(f.board) : f.state === 'hand' ? 'In hand' : (f.state === 'corn' ? 'Corn rent to ' : 'Lease to ') + f.ends}</small>`; };
 /* Where a work is not yet built, or a venture not yet tried, a small roundel of each stands beside the name. */
-function toDoAt(){ const w = new Set(), v = new Set(), shut = S.phase === 'end' || S.dead; if (shut) return {w, v};
+function toDoAt(){ const w = new Set(), v = new Set(), b = new Set(), shut = S.phase === 'end' || S.dead; if (shut) return {w, v, b};
   if (typeof worksList === 'function') for (const x of worksList()) if (x.state === 'open' && !x.off) w.add(workAt(x.id));
   if (typeof venturesList === 'function') for (const x of venturesList()) if (x.state === 'open' && !x.off && !x.notYet) v.add(ventAt(x.id));
-  return {w, v}; }
+  /* and a pile of money where London or the Castle has a thing to sell that is not yet bought */
+  if (typeof societyList === 'function' && societyList().some(r => !r.house && !COUNTY_LOTS.has(r.id) && r.state === 'open' && !r.off)) b.add('london');
+  if (typeof castleList === 'function' && castleList().lots.some(l => l.state === 'open' && l.cost > 0 && (l.can || S.money < l.cost))) b.add('castle');
+  return {w, v, b}; }
 function goLease(id){ letUp(PLACES[id].farm); }
 /* The letting paper, held up over the plan when a lease is asked for: the tenant's paper and its woodcut, the terms as its answers, and what was said when one is signed. */
 let LETUP = null;
-function letUp(id){ if (!leaseTerms(id).length) return; LETUP = {id}; LEASING = ''; WHO = ''; drawPlan(); }
+const letTerms = x => x.hand ? handTerms(x.id) : leaseTerms(x.id);
+function letUp(id){ const hand = !leaseTerms(id).length && handTerms(id).length > 0; if (!hand && !leaseTerms(id).length) return; LETUP = {id, hand}; LEASING = ''; WHO = ''; drawPlan(); }
 function letDown(){ LETUP = null; drawPlan(); }
-function letSign(i){ const x = LETUP; if (!x || x.said) return; LETUP = null; const said = grantLease(x.id, i); LETUP = said ? {id:x.id, said} : null; drawPlan(); }
-function letHTML(){ const f = farm(LETUP.id), title = 'The Letting of ' + f.name, src = 'events/leaseFalls';
+function letSign(i){ const x = LETUP; if (!x || x.said) return; LETUP = null; const said = x.hand ? letHand(x.id, i) : grantLease(x.id, i); LETUP = said ? {id:x.id, said} : null; drawPlan(); }
+function letHTML(){ const f = farm(LETUP.id), title = 'The Letting of ' + f.name, src = LETUP.hand ? 'events/tenantGone-fled' : 'events/leaseFalls';
   if (LETUP.said) return `${printHTML(S.plates.length + 1, src, title, quarterDay(), '')}
     <div class="pside"><article class="sheet came"><p class="kicker">${esc(stamp())}</p><div class="prose lead">${paras(LETUP.said)}</div></article>
     <div class="answer"><div class="row"><button class="go" onclick="letDown()"><span>Carry on</span></button></div></div></div>`;
-  const terms = leaseTerms(LETUP.id), text = asLetting(LETUP.id, e => e.text());
+  const terms = letTerms(LETUP), text = LETUP.hand ? handText(LETUP.id) : asLetting(LETUP.id, e => e.text());
   return `${printHTML(S.plates.length + 1, src, title, quarterDay(), sayOf(text))}
     <div class="pside"><article class="sheet"><p class="kicker">${esc(stamp())}</p><div class="prose">${paras(text)}</div></article>
     <div class="answer"><p class="inhand"><span>Your purse <b class="${S.money < 0 ? 'neg' : ''}">${fmt(S.money)}</b></span><span>Outstanding mortgage <b class="neg">${fmt(S.mortgage)}</b></span></p>
-    <div class="choices">${terms.map(c => `<button class="choice" onclick="letSign(${c.i})"><span>${esc(c.label)}</span>${noteOf(c)}</button>`).join('')}<button class="choice" onclick="letDown()"><span>Leave things as they are.</span></button></div></div></div>`; }
+    <div class="choices">${terms.map(c => `<button class="choice" onclick="letSign(${c.i})" ${c.off ? 'disabled' : ''}><span>${esc(c.label)}</span>${noteOf(c)}</button>`).join('')}<button class="choice" onclick="letDown()"><span>${LETUP.hand ? 'Keep it in hand.' : 'Leave things as they are.'}</span></button></div></div></div>`; }
 const forSale = id => typeof farmsForSale === 'function' && farmsForSale().some(f => f.id === id);
 /* Whether a place has any paper to show. A place with none is only lettering on the sheet. */
 function placeHas(id){ const p = PLACES[id]; if (id === 'hall' || id === 'wyvern' || id === 'london') return true; if (p.farm && farmAt(p.farm)) return true;
@@ -223,7 +227,7 @@ function progressHTML(){ const P = S.plates, i = Math.max(0, Math.min(P.length -
       <div class="thumbs">${P.slice(from, from + per).map((q, k) => `<button aria-pressed="${from + k === i}" onclick="showProgress(${from + k})">${pic(q.src, q.title)}<span>${from + k + 1}</span></button>`).join('')}</div>
       <p class="leafs">${leaves > 1 ? `<button class="quiet" onclick="showProgress(${Math.max(0, from - per)})" ${leaf ? '' : 'disabled'}>Earlier</button><span>${from + 1} to ${Math.min(P.length, from + per)} of ${P.length}</span><button class="quiet" onclick="showProgress(${Math.min(P.length - 1, from + per)})" ${leaf < leaves - 1 ? '' : 'disabled'}>Later</button>` : `<span>${P.length} of 84</span>`}</p>
       <button class="inkbtn" onclick="shutProgress()">Put them away</button></div></div>`; }
-function drawPlate(){ if (LETUP && (!S || VIEW !== 'plan' || PROGRESS >= 0 || !farm(LETUP.id) || !(LETUP.said || leaseTerms(LETUP.id).length))) LETUP = null;
+function drawPlate(){ if (LETUP && (!S || VIEW !== 'plan' || PROGRESS >= 0 || !farm(LETUP.id) || !(LETUP.said || letTerms(LETUP).length))) LETUP = null;
   const el = $('plate'), up = S && (PROGRESS >= 0 || LETUP || (VIEW === 'plan' && PLATEUP && S.phase !== 'undertake'));
   el.hidden = !up; document.body.classList.toggle('plateup', !!up); if (!up) { el.innerHTML = ''; return; }
   const key = PROGRESS >= 0 ? 'p' : LETUP ? 'let' + LETUP.id + (LETUP.said ? 1 : 0) : PSTEP;
@@ -251,12 +255,12 @@ function piecesOn(){ const on = [], y = S.year, est = footing();
   /* the later years (PR 61) */
   for (const id of ['clock', 'tower', 'hermitage', 'modelfarm', 'park', 'lodge']) if (isBuilt(id)) on.push(id);
   if (isBuilt('modelfarm') && isBuilt('steam')) on.push('steam'); if (isBuilt('park') && isBuilt('obelisk')) on.push('obelisk');
-  for (const id of ['papermill', 'wharf', 'bridge', 'bellinn']) if (isLive(id)) on.push(id);
+  for (const id of ['papermill', 'wharf', 'bridge', 'bellinn', 'whiting']) if (isLive(id)) on.push(id);
   if (isLive('wharf') && isLive('barges')) on.push('barges');
-  if (isBuilt('wing')) { on.push(isBuilt('front') ? 'wing' : 'wing-old'); if (isBuilt('conservatory')) on.push(isBuilt('front') ? 'conservatory' : 'conservatory-old'); }
   if (y < 1802 || (y >= 1803 && y <= 1813) || (y === 1815 && S.season < 2)) on.push('camp');
   if (F('volunteers') && !F('enclosed')) on.push('butts');
-  on.push(isBuilt('front') ? 'hall-front' : 'hall-old'); const lay = Object.keys(PLAN_BOX); return on.sort((a, b) => lay.indexOf(a) - lay.indexOf(b)); }
+  /* The Hall is one drawing for each state of the house: brick or stone, and each of those plain, with the new wing, or with the wing and its conservatory. */
+  on.push((isBuilt('front') ? 'hall-front' : 'hall-old') + (!isBuilt('wing') ? '' : isBuilt('conservatory') ? '-cons' : '-wing')); const lay = Object.keys(PLAN_BOX); return on.sort((a, b) => lay.indexOf(a) - lay.indexOf(b)); }
 const pieceURL = id => { const q = S.season; for (const p of ['plan/f/' + id + '-' + q, 'plan/f/' + id, 'plan/' + id + '-' + q, 'plan/' + id.replace('hall-', '') + '-' + q]) { const u = artURL(p); if (u) return u; } return ''; };
 const armsOf = () => isKept('baronet') ? 'baronet' : isKept('knight') ? 'knight' : 'esquire';
 /* The sheet is laid in three layers, each redrawn only when its own contents change, so that the moving things do not start again at every touch. */
@@ -285,11 +289,11 @@ function landLblHTML(){
   const by = p => p.by ? ' by-' + p.by : '';
   const labels = Object.keys(PLACES).filter(placeOn).map(id => { const p = PLACES[id];
     if (caller !== id && !placeHas(id)) return `<span class="lbl mute${by(p)}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%"><span>${esc(p.n)}</span></span>`;
-    return `<button class="lbl tag${by(p)}${SHEET === id ? ' on' : ''}${caller === id ? ' called' : ''}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%" ${caller === id ? 'onclick="callOn()"' : p.farm && toLet(p.farm) ? `onclick="goLease('${id}')"` : `onclick="goPlace('${id}')"`}>${caller === id ? `<i class="fist${p.at[1] < 18 || p.by === 'b' || p.under ? ' under' : ''}"><img src="${artAt('plan/hand.webp')}" alt="You are wanted here"></i>` : free.has(id) ? `<i class="stir">${pic('icons/ride', '')}</i>` : ''}${p.farm && forSale(p.farm) ? '<em>For sale</em>' : p.farm && toLet(p.farm) && caller !== id ? '<em class="let">Negotiate lease</em>' : ''}<span>${esc(p.n)}</span>${todo.w.has(id) ? `<i class="todo" title="Works to be put in hand">${pic('icons/todo-works', 'Works to be put in hand')}</i>` : ''}${todo.v.has(id) ? `<i class="todo" title="Ventures untried">${pic('icons/todo-ventures', 'Ventures untried')}</i>` : ''}${heldAs(p.farm)}</button>`; }).join('');
+    return `<button class="lbl tag${by(p)}${SHEET === id ? ' on' : ''}${caller === id ? ' called' : ''}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%" ${caller === id ? 'onclick="callOn()"' : p.farm && toLet(p.farm) ? `onclick="goLease('${id}')"` : `onclick="goPlace('${id}')"`}>${caller === id ? `<i class="fist${p.at[1] < 18 || p.by === 'b' || p.under ? ' under' : ''}"><img src="${artAt('plan/hand.webp')}" alt="You are wanted here"></i>` : free.has(id) ? `<i class="stir">${pic('icons/ride', '')}</i>` : ''}${p.farm && forSale(p.farm) ? '<em>For sale</em>' : p.farm && toLet(p.farm) && caller !== id ? '<em class="let">Negotiate lease</em>' : p.farm && (heldFarm(p.farm) || {}).canLet && caller !== id ? '<em class="let">To let</em>' : ''}<span>${esc(p.n)}</span>${todo.w.has(id) ? `<i class="todo" title="Works to be put in hand">${pic('icons/todo-works', 'Works to be put in hand')}</i>` : ''}${todo.v.has(id) ? `<i class="todo" title="Ventures untried">${pic('icons/todo-ventures', 'Ventures untried')}</i>` : ''}${todo.b.has(id) ? `<i class="todo" title="To be bought">${pic('icons/todo-buy', 'To be bought')}</i>` : ''}${heldAs(p.farm)}</button>`; }).join('');
   return `${arms ? `<img class="arms ${armsOf()}" src="${arms}" alt="The arms of ${esc(S.sur || 'the family')}">` : ''}${cartoucheHTML()}${labels}${keyHTML()}`; }
 /* The surveyor's explanation of his marks, in the corner of the sheet where there is nothing but meadow. */
 function keyHTML(){ const row = (mark, words) => `<p>${mark}<span>${words}</span></p>`;
-  return `<div class="key" data-k="key"><b>Explanation</b>${row(`<i>${pic('icons/todo-works', '')}</i>`, 'Works not yet in hand')}${row(`<i>${pic('icons/todo-ventures', '')}</i>`, 'Ventures not yet tried')}${row(`<i>${pic('icons/ride', '')}</i>`, 'Business for the season')}${row('<em>For sale</em>', 'Land to be bought')}${row('<em class="let">Negotiate lease</em>', 'A farm without a lease')}</div>`; }
+  return `<div class="key" data-k="key"><b>Explanation</b>${row(`<i>${pic('icons/todo-works', '')}</i>`, 'Works not yet in hand')}${row(`<i>${pic('icons/todo-ventures', '')}</i>`, 'Ventures not yet tried')}${row(`<i>${pic('icons/todo-buy', '')}</i>`, 'To be bought there')}${row(`<i>${pic('icons/ride', '')}</i>`, 'Business for the season')}${row('<em>For sale</em>', 'Land to be bought')}${row('<em class="let">Negotiate lease</em>', 'A farm without a lease')}</div>`; }
 
 const SEASON_ICON = ['lady-day', 'midsummer', 'michaelmas', 'christmas'];
 function cueHTML(){ const cue = (line, label, act) => `<div class="next"><p>${line}</p><button class="act" onclick="${act}"><span>${label}</span></button></div>`;
