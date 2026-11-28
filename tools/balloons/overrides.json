@@ -49,8 +49,8 @@
  },
  "events/edmund-christening": {
   "m": [
-   52.8,
-   50.8
+   50.3,
+   39.9
   ]
  },
  "events/edmund-cold-letter": {
@@ -163,8 +163,8 @@
  },
  "events/henrietta-portrait": {
   "m": [
-   40.5,
-   33
+   13.5,
+   47.4
   ]
  },
  "events/henrietta-tea": {
@@ -223,8 +223,8 @@
  },
  "events/kitty-telescope": {
   "m": [
-   23.5,
-   56
+   45.9,
+   57.0
   ]
  },
  "events/kitty-vane-bailiff": {
@@ -270,10 +270,6 @@
   ]
  },
  "events/paris": {
-  "m": [
-   78.1,
-   50.5
-  ]
  },
  "events/parish-harvest": {
   "m": [
@@ -442,10 +438,6 @@
   ]
  },
  "undertakings/dine-partridge": {
-  "m": [
-   35.8,
-   47.5
-  ]
  },
  "undertakings/dine-snow": {
   "m": [
@@ -544,10 +536,6 @@
   ]
  },
  "undertakings/sessions-drum": {
-  "m": [
-   37.2,
-   45.4
-  ]
  },
  "undertakings/sessions-hassock": {
   "m": [
@@ -581,8 +569,8 @@
  },
  "undertakings/town-burdett": {
   "m": [
-   31.6,
-   54.6
+   63.6,
+   55.1
   ]
  },
  "undertakings/town-partners": {
@@ -611,14 +599,14 @@
  },
  "events/edmund-ram": {
   "m": [
-   22.5,
-   38
+   43.4,
+   45.1
   ]
  },
  "events/edmund-gun": {
   "m": [
-   61,
-   54
+   44.1,
+   46.6
   ]
  },
  "events/edmundDuel": {
@@ -746,17 +734,8 @@
  },
  "events/captainHalfPay": {
   "m": [
-   65.9,
-   29.5
-  ],
-  "p": [
-   [
-    "c",
-    45.9,
-    25.1,
-    54.1,
-    31.2
-   ]
+   59.0,
+   32.9
   ]
  },
  "events/captainTakes": {
@@ -779,8 +758,8 @@
  },
  "events/edmund-skaw": {
   "m": [
-   43.0,
-   52.5
+   66.5,
+   32.7
   ]
  },
  "events/kingGone": {
@@ -790,10 +769,6 @@
   ]
  },
  "events/mirzaComes": {
-  "m": [
-   53.6,
-   51.6
-  ]
  },
  "events/rajahGoes": {
   "m": [
@@ -862,38 +837,11 @@
   ]
  },
  "events/tenantGone-dead": {
-  "m": [
-   81.1,
-   44.4
-  ],
-  "p": [
-   [
-    "b",
-    42.5,
-    32,
-    46,
-    40
-   ],
-   [
-    "b",
-    64,
-    25.5,
-    68.5,
-    34
-   ],
-   [
-    "c",
-    71,
-    6.3,
-    97,
-    31
-   ]
-  ]
  },
  "events/tenantGone-fled": {
   "m": [
-   59.0,
-   54.0
+   41.2,
+   60.2
   ]
  },
  "undertakings/ride-neglect": {
@@ -982,8 +930,8 @@
  },
  "undertakings/shooting-deputation": {
   "m": [
-   49.6,
-   39.0
+   43.7,
+   58.5
   ]
  },
  "events/suitWray": {
