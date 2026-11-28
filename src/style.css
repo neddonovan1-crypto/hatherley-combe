@@ -36,13 +36,10 @@ button:focus-visible, input:focus-visible, select:focus-visible{outline:2px soli
 #tabs button[aria-pressed="true"]{width:calc(var(--edge) * .78);background:linear-gradient(90deg, rgba(60,40,15,.2), transparent 18%), var(--grain), #efe6cb;box-shadow:inset 0 -3px 0 var(--madder), inset 0 0 0 1px rgba(80,55,20,.3), 3px 3px 6px rgba(0,0,0,.45)}
 #tabs button:hover{width:calc(var(--edge) * .7)} #tabs button[aria-pressed="true"]:hover{width:calc(var(--edge) * .78)}
 #verso::after{content:"";flex:none;height:92px;margin-top:auto;background:url(art/ui/tailpiece.png) center/contain no-repeat;opacity:.8}
-body.intro #verso::after, body.reading #verso::after{content:none}
+body.reading #verso::after{content:none}
 .bal.slim{border-bottom:3px double var(--ink);padding-bottom:8px} .bal.slim dd{font-size:1.7rem}
 @media (max-height:980px){ #verso::after{content:none} }
 
-/* the flyleaf: marbled endpaper facing the title page */
-body.intro #tabs, body.intro #ribbon{display:none}
-body.intro .page{min-height:0;gap:10px}
 
 /* plates, tipped in */
 .plate{position:relative;margin:0;border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:3px;background:#dcd8c4;overflow:hidden;line-height:0}
@@ -202,31 +199,6 @@ details:not([open]) > :not(summary){display:none}
 .daybook time{font-family:var(--caps);letter-spacing:.06em;color:var(--muted);font-size:.84rem}
 .daybook b{font-weight:400;font-style:italic}
 
-/* taking possession: the title page */
-.titlepage::before{content:"";display:block;height:clamp(70px,7vw,104px);margin-bottom:6px;background:url(art/ui/headpiece.png) center/contain no-repeat}
-.titlepage{margin:0 0 6px;padding-bottom:12px;border-bottom:3px double var(--ink);text-align:center;font-family:var(--hand);font-size:clamp(2.4rem,4.6vw,3.4rem);line-height:1}
-.titlepage small{display:block;font-family:var(--caps);font-size:.9rem;letter-spacing:.14em;color:var(--muted);padding-top:8px}
-.opening{display:flex;flex-direction:column;gap:9px}
-.opening h2{margin:0}
-.plate.band{aspect-ratio:4.2;flex:none} .plate.band svg{position:absolute;inset:0;width:100%;height:100%} .plate.band img{object-position:50% 78%}
-body.intro .names{margin-top:2px} body.intro .traits{margin-top:8px;padding-top:8px} body.intro .pickrow{margin-top:7px} body.intro .traits .fine{margin:4px 0 0}
-.opening > p:not(.kicker){margin:0;max-width:64ch;font-size:1.02rem}
-.opening > p:nth-of-type(2)::first-letter{font-family:var(--display);font-size:3.3em;float:left;line-height:.8;padding:.08em .1em 0 0;color:var(--madder)}
-.names{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;margin-top:10px}
-.names label{font-family:var(--caps);letter-spacing:.08em;font-size:.9rem;color:var(--muted)}
-.names > label{max-width:10rem} .names > input{max-width:18rem}
-.names input{font:inherit;font-family:var(--hand);font-size:1.9rem;line-height:1.1;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ink);padding:0 2px;min-width:0;width:100%}
-.names .row{grid-column:1/-1}
-.traits{grid-column:1/-1;border:0;border-top:3px double var(--ink);margin:14px 0 0;padding:12px 0 0;min-width:0}
-.traits legend{font-family:var(--display);font-size:1.45rem;padding:0 10px 0 0}
-.traits h3{margin:16px 0 8px}
-.traits .fine{font-size:.95rem;max-width:60ch} #pts{font-family:var(--display);font-size:1.5rem;font-style:normal;color:var(--madder);padding:0 .1em} #pts.neg{color:var(--bad);text-decoration:underline wavy}
-.pickrow{display:grid;grid-template-columns:9rem minmax(0,26rem);gap:2px 14px;align-items:baseline;margin-top:12px}
-.pickrow label{font-family:var(--caps);letter-spacing:.08em;font-size:.9rem;color:var(--muted)}
-.pickrow select{font:inherit;font-family:var(--display);font-size:1.12rem;color:var(--ink);background:rgba(255,255,255,.35);border:0;border-bottom:1px solid var(--ink);padding:4px 2px;min-height:40px;min-width:0;width:100%;cursor:pointer}
-.pickblurb{grid-column:2;margin:4px 0 0;font-style:italic;font-size:.93rem;line-height:1.45;color:var(--muted);max-width:26rem}
-.pickblurb:empty{display:none}
-.pickblurb span{display:block;font-family:var(--caps);font-style:normal;font-size:.78rem;letter-spacing:.06em;color:var(--gold);margin-top:2px}
 
 /* motion: a leaf turning, a paper laid down */
 @keyframes leaf{from{transform:perspective(1800px) rotateY(-38deg);filter:brightness(.78);opacity:.3}to{transform:perspective(1800px) rotateY(0);filter:none;opacity:1}}
@@ -234,15 +206,15 @@ body.intro .names{margin-top:2px} body.intro .traits{margin-top:8px;padding-top:
 @keyframes inked{from{opacity:0}to{opacity:1}}
 #stage.turn{transform-origin:left center;animation:leaf .55s cubic-bezier(.2,.7,.2,1) both}
 /* the turning leaf swings below the boards for a moment; kept from lengthening the window */
-body:not(.intro) .desk{overflow:clip}
+.desk{overflow:clip}
 .page > .sheet{animation:laid .4s ease-out both}
 #stage .choice{animation:inked .35s ease-out both} #stage .choice:nth-child(2){animation-delay:.07s} #stage .choice:nth-child(3){animation-delay:.14s} #stage .choice:nth-child(n+4){animation-delay:.2s}
 
 @media (min-width:1081px) and (min-height:600px){
-  body:not(.intro) .book{height:min(calc(100vh - 30px), 940px)}
+  .book{height:min(calc(100vh - 30px), 940px)}
   .page > .sheet{flex:0 1 auto;min-height:9rem;overflow-y:auto}
   .page > .runhead{flex:none}
-  body:not(.intro) .page{min-height:0;overflow-y:auto}
+  .page{min-height:0;overflow-y:auto}
 }
 /* a short window, such as a 768-line laptop: the season's seven choices are set closer so the last is not under the fold */
 @media (min-width:1081px) and (min-height:600px) and (max-height:840px){
@@ -251,12 +223,12 @@ body:not(.intro) .desk{overflow:clip}
   #stage{gap:9px}
 }
 /* a small laptop with the browser's bars: the whole book is drawn smaller, so that the page, its buttons and the cutting are within the glass */
-@media (min-width:1081px) and (min-height:600px) and (max-height:760px){ body:not(.intro) .desk{zoom:.82} body:not(.intro) .book{height:min(calc((100vh - 30px) / .82), 940px)} }
+@media (min-width:1081px) and (min-height:600px) and (max-height:760px){ .desk{zoom:.82} .book{height:min(calc((100vh - 30px) / .82), 940px)} }
 /* where a page still runs on below its foot, the last lines fade, and come up as it is drawn down */
 .page.more, .page > .sheet.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 54px), transparent);mask-image:linear-gradient(#000 calc(100% - 54px), transparent)}
 /* the left page, set closer on anything under 960 lines so the whole account and the memoranda are seen together */
 @media (min-width:1081px) and (min-height:600px) and (max-height:960px){
-  body:not(.intro) .page{padding-block:18px 16px} #verso{gap:9px} #verso .qtitle{font-size:2.3rem}
+  .page{padding-block:18px 16px} #verso{gap:9px} #verso .qtitle{font-size:2.3rem}
   #verso table.acct td{padding-block:1px} #verso table.acct td:first-child{padding-block:3px 2px;font-size:1rem} #verso table.acct .n{padding-bottom:3px}
   #verso .bal dd{font-size:2rem} #verso .memo{gap:5px} #verso .lots summary{padding-block:5px 4px}
 }
@@ -273,19 +245,16 @@ html::-webkit-scrollbar{width:13px} html::-webkit-scrollbar-track{background:#17
 #tabs .phone{display:none}
 @media (max-width:1080px){
   body{padding:26px 6px calc(112px + env(safe-area-inset-bottom, 0px))}
-  body.intro{padding-bottom:30px}
   body #hush{position:absolute;top:1px;right:8px;font-size:.68rem}
   html{scroll-padding-bottom:120px}
   /* no filter or clip here: either would pin the fixed tabs to the book instead of the glass */
   .desk{max-width:760px;filter:none}
   .book{grid-template-columns:minmax(0,1fr);border-width:12px clamp(16px,5vw,40px) 16px 7px;border-image:url(art/ui/book-leaf.jpg) 5.4% 20.5% 5.6% 2.5% fill stretch;clip-path:none;box-shadow:0 14px 24px rgba(0,0,0,.5)}
-  .page{min-height:0;padding:16px clamp(10px,3.4vw,30px) 20px;gap:11px}
-  body:not(.intro) .page{min-height:calc(100vh - 158px);min-height:calc(100svh - 158px)}
-  body:not(.intro).leafup:not(.reading) #verso{display:none}
-  body:not(.intro):not(.leafup) #stage{display:none}
+  .page{min-height:calc(100vh - 158px);min-height:calc(100svh - 158px);padding:16px clamp(10px,3.4vw,30px) 20px;gap:11px}
+  body.leafup:not(.reading) #verso{display:none}
+  body:not(.leafup) #stage{display:none}
   body.reading.leafup .page{min-height:0} body.reading.leafup #verso{padding-bottom:4px} body.reading.leafup #stage{padding-top:4px}
   body.reading.leafup #stage .runhead{display:none}
-  body.intro #verso{order:0}
   #tabs:empty{display:none}
   #tabs{position:fixed;z-index:20;left:0;right:0;top:auto;bottom:0;width:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;padding:1px 0 env(safe-area-inset-bottom, 0px);background:#2a1c10;box-shadow:0 -6px 16px rgba(0,0,0,.5)}
   #tabs .phone{display:flex}
@@ -303,7 +272,6 @@ html::-webkit-scrollbar{width:13px} html::-webkit-scrollbar-track{background:#17
   html::-webkit-scrollbar{width:0}
 }
 @media (max-width:520px){
-  .pickrow{grid-template-columns:minmax(0,1fr)} .pickblurb{grid-column:1}
   .memo{gap:12px}
   .daybook li{grid-template-columns:minmax(0,1fr);gap:0}
   table.acct .n{width:2.1rem;padding-inline:5px} table.acct .n.l{width:3.6rem}
@@ -313,22 +281,8 @@ html::-webkit-scrollbar{width:13px} html::-webkit-scrollbar-track{background:#17
 
 /* Choosing the squire: favours as pips, each row a list that drops over the page. */
 .favours{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:4px 0 2px} .favours > span{font-family:var(--caps);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.favours #pts{font-weight:400;font-size:1.4rem;letter-spacing:.18em;color:var(--good);text-decoration:none;padding:0;font-family:var(--body)} .favours small{flex-basis:100%;font-size:.88rem;color:var(--muted)}
+.favours #pts{font-weight:400;font-style:normal;font-size:1.4rem;letter-spacing:.18em;color:var(--good);text-decoration:none;padding:0;font-family:var(--body)} .favours small{flex-basis:100%;font-size:.88rem;color:var(--muted)}
 .fav{flex:none;font-size:1.05rem;letter-spacing:.12em;white-space:nowrap} .fav.pos{color:var(--good)} .fav.neg{color:var(--bad)}
-.plabel{font-family:var(--caps);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);align-self:center}
-details.pick{position:relative;min-width:0}
-details.pick > summary{display:flex;justify-content:space-between;align-items:baseline;gap:10px;list-style:none;cursor:pointer;padding:5px 30px 5px 12px;border:1px solid rgba(42,35,32,.5);border-radius:5px;background:rgba(255,255,255,.35);position:relative}
-details.pick > summary::-webkit-details-marker{display:none} details.pick > summary::after{content:"\25BE";position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted)}
-details.pick > summary b{font-family:var(--display);font-weight:400;font-size:1.12rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-details.pick[open] > summary{border-color:var(--ink);background:var(--sheet)}
-details.pick .opts{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 3px);display:flex;flex-direction:column;background:#f3ecd6;border:1px solid var(--ink);box-shadow:3px 8px 18px rgba(30,20,10,.4);max-height:19rem;overflow-y:auto}
-details.pick .opts button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:7px 12px 6px;color:inherit;font:inherit;cursor:pointer}
-details.pick .opts button:last-child{border-bottom:0} details.pick .opts button b{font-family:var(--display);font-weight:400;font-size:1.05rem;line-height:1.2}
-details.pick .opts button small{grid-column:1/-1;font-size:.82rem;line-height:1.3;color:var(--muted)}
-details.pick .opts button:hover:not(:disabled), details.pick .opts button:focus-visible{background:rgba(255,255,255,.6)}
-details.pick .opts button[aria-selected="true"] b::before{content:"\261E\FE0E  ";color:var(--madder)}
-details.pick .opts button:disabled{opacity:.42;cursor:not-allowed}
-details.pick.up .opts{top:auto;bottom:calc(100% + 3px)}
 details.meter{display:block} details.meter > summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:1px 12px;list-style:none;cursor:pointer} details.meter > summary::-webkit-details-marker{display:none}
 details.meter > summary:hover span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .meter s{position:absolute;bottom:-1px;width:0;height:11px;border-left:2px solid var(--madder);text-decoration:none} .meter span em{font-family:var(--caps);font-style:normal;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--bad);margin-left:9px}
@@ -343,11 +297,6 @@ table.acct tbody tr:not(.neg) td.n{color:var(--good)}
 .bal.purse{gap:8px 20px;flex-wrap:nowrap} .bal.purse dd{font-size:clamp(1.7rem,2.6vw,2.4rem);white-space:nowrap} .bal .creditbox button{font-size:.94rem;white-space:nowrap;padding:3px 8px}
 @media (max-width:520px){ .bal.purse{flex-wrap:wrap} }
 .people small{white-space:normal;overflow:visible;text-overflow:clip}
-details.pick .opts button small i{display:block;font-style:normal;font-family:var(--display);font-size:.92rem;line-height:1.25} details.pick .opts button small i.pos{color:var(--good)} details.pick .opts button small i.neg{color:var(--bad)}
-/* advantages down the left, burdens down the right, so six are seen without scrolling */
-details.pick .opts{max-height:min(30rem, 80vh);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);left:auto;width:min(35rem, calc(100vw - 60px))} details.pick .opts > button{grid-column:1/-1;border-bottom:1px solid var(--rule)!important}
-details.pick .opts > div{display:flex;flex-direction:column;min-width:0} details.pick .opts > div + div{border-left:1px solid var(--rule)} details.pick .opts > div button:last-child{border-bottom:0}
-@media (max-width:1080px){ details.pick .opts{left:0;width:auto;grid-template-columns:minmax(0,1fr)} details.pick .opts > div + div{border-left:0;border-top:1px solid var(--rule)} }
 .lots .rung{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:rgba(255,255,255,.3);border:1px solid rgba(42,35,32,.5);border-radius:4px;padding:6px 9px;color:var(--ink);cursor:pointer;transition:background .12s, box-shadow .12s}
 .lots .rung b{font-family:var(--caps);font-size:.82rem;letter-spacing:.08em} .lots .rung small{font-size:.8rem;line-height:1.25;color:var(--muted)} .lots .rung .fx{font-size:.9rem;line-height:1.25}
 .lots .rung:hover:not(:disabled):not(.what):not(.now), .lots button.rung:focus-visible{background:var(--sheet);border-color:var(--ink);box-shadow:1px 3px 7px rgba(40,30,20,.25)}
