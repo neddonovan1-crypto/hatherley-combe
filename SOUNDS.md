@@ -3,7 +3,7 @@
 Every recording in `sound/` comes from [Freesound](https://freesound.org) and every one was released by its maker under
 [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/), the public-domain dedication. No credit is owed. It is given here anyway.
 
-Licences were read off each sound's own page on 27 November 2026. All are real recordings but the quill, which its uploader made with a machine and which the owner preferred to a hissy real one.
+Licences were read off each sound's own page on 27 November 2026. All are real recordings but the pen and the airs of summer and autumn, which were made by machine for the game through Magnific on 28 November 2026.
 
 | File | Heard when | Recording | By | Cut |
 |---|---|---|---|---|
@@ -11,14 +11,16 @@ Licences were read off each sound's own page on 27 November 2026. All are real r
 | `page1.mp3` | A leaf turned: new quarter, tabs, handbills | [Book Turn Page 1.wav](https://freesound.org/people/esperri/sounds/119126/) | esperri | whole |
 | `page2.mp3` | The same | [Book Turn Page 2.wav](https://freesound.org/people/esperri/sounds/119127/) | esperri | whole |
 | `page3.mp3` | The same | [Book Turn Page 3.wav](https://freesound.org/people/esperri/sounds/119128/) | esperri | whole |
-| `quill.mp3` | A choice written down | [Ink Quill Writing on Parchment ASMR](https://freesound.org/people/brktkrgll/sounds/856167/) | brktkrgll | first 4.4 s. Machine-generated (ElevenLabs), by the uploader's account |
+| `nib1.mp3` to `nib4.mp3`, `pen1.mp3` to `pen6.mp3`, `hand1.mp3` to `hand3.mp3` | The pen: a choice written down | Made for the game with Magnific's sound-effect maker (ElevenLabs), 28 November 2026 | none; the owner's own | Three six-second takes of one asking: "A goose-feather quill pen writing a line of script on rough laid paper, close microphone, dry scratching of the nib, short pauses between words, no room sound, no voice, no music". Take two: nib1 3.18 to 4.02 s, nib2 1.02 to 1.62, pen1 2.02 to 3.10, pen2 4.22 to 5.68, hand3 2.02 to 4.02. Take three: nib3 3.48 to 4.25, pen3 0.03 to 1.72, pen4 4.72 to 5.95, pen6 2.00 to 3.45, hand1 2.00 to 4.28. Take four: nib4 4.95 to 5.62, pen5 3.33 to 4.52, hand2 0.03 to 2.72. Take one was an even hiss and was left out. The owner heard these beside the Freesound quill the game had before and kept only these |
 | `coins.mp3` | A choice that moves money | [change on table.mp3](https://freesound.org/people/rightpurdy/sounds/243517/) | rightpurdy | whole |
 | `bell.mp3` | Quarter day | [Church Clock Strikes 2.wav](https://freesound.org/people/JarredGibb/sounds/219051/) | JarredGibb | whole, tail faded |
 | `toll.mp3` | A death; a ruin | [St Peters Church, Kinver - Distant Tolling Bell](https://freesound.org/people/TicAshfield/sounds/824588/) | TicAshfield | first 9 s |
 | `rook.mp3` | Spare: a single rook | [Rook (Corvus frugilegus)](https://freesound.org/people/Walking.With.Microphones/sounds/556221/) | Walking.With.Microphones | first 3.9 s |
-| `rooks.mp3` | Air of spring and summer, and the title page | [Nesting Rooks](https://freesound.org/people/mike_stranks/sounds/434847/) | mike_stranks | 2 to 22 s |
+| `rooks.mp3` | Air of spring, and the title page | [Nesting Rooks](https://freesound.org/people/mike_stranks/sounds/434847/) | mike_stranks | 2 to 22 s |
+| `larks.mp3` | Air of summer | Made for the game with Magnific's sound-effect maker, 28 November 2026 | none; the owner's own | whole, 22 s, made to lap. Asked for as: "English farmland on a still summer afternoon: a skylark singing high overhead, a wood pigeon cooing in an elm, swallows twittering past, faint hum of bees, open air, steady ambience with no wind noise, no voices, no music, no machinery" |
+| `robin.mp3` | Air of autumn | The same, the same day | none; the owner's own | whole, 22 s, made to lap. Asked for as: "English parkland in late autumn: a robin's thin sweet song close by, jackdaws and rooks calling far off, a light wind in dry leaves, open air, steady ambience, no voices, no music, no machinery" |
 | `rain.mp3` | Air of a ruined harvest | [rain against window](https://freesound.org/people/bastipictures/sounds/243774/) | bastipictures | 1 to 19 s |
-| `wind.mp3` | Air of autumn | [Howling wind through window in tower](https://freesound.org/people/tomhannen/sounds/486599/) | tomhannen | 1 to 21 s |
+| `wind.mp3` | Spare: was the air of autumn | [Howling wind through window in tower](https://freesound.org/people/tomhannen/sounds/486599/) | tomhannen | 1 to 21 s |
 | `fire.mp3` | Air of winter | [Fireplace wood crackling](https://freesound.org/people/Sadiquecat/sounds/707262/) | Sadiquecat | 5 to 25 s |
 | `carriage.mp3` | Callers who come on wheels; a journey to town | [old horse drawn carriage drives past](https://freesound.org/people/Garuda1982/sounds/631829/) | Garuda1982 | 7 to 19 s |
 | `crowd.mp3` | Elections and victories | [small crowd cheering](https://freesound.org/people/HowardV/sounds/264377/) | HowardV | 9.5 to 16 s |
@@ -29,13 +31,14 @@ Licences were read off each sound's own page on 27 November 2026. All are real r
 
 ## How they were made
 
-Taken from Freesound's high-quality mp3 previews, cut as above, mixed to mono and encoded as mp3 (the short ones levelled to a peak of -3 dB, the four airs to -24 LUFS). The whole folder is about 1.1 MB. Nothing is loaded until it is first wanted.
+Taken from Freesound's high-quality mp3 previews, cut as above, mixed to mono and encoded as mp3 (the short ones levelled to a peak of -3 dB, the airs to -24 LUFS). The whole folder is about 1.6 MB. Nothing is loaded until it is first wanted.
 
 ## How they are played
 
 `src/sound.js`, stitched in last by `build.sh`. It wraps `render`, `start`, `resume`, `choose`, `undertake`, `showTab` and `showWho` and changes nothing inside them. It plays each file through a plain `<audio>` element. The Web Audio API was tried first and Safari on the Mac would not sound it, so do not go back to it without a Safari to test on.
 
 - `Sound.play(name, volume, delay)` plays a file once. `Sound.air(name)` sets the long recording under everything, lapped over itself.
+- `Sound.pen(kind, volume)` is the quill. There are three lengths: `nib` (a stroke, under a second) for the small ink buttons and a choice of three words or fewer, `pen` (a line) for most choices, `hand` (two or three seconds) for a choice of ten words or more. Each length is dealt like a pack of cards, so none comes twice running; each is played between 0.9 and 1.12 of its speed, which shifts the pitch with it, and between 0.8 and 1.2 of its volume. A second stroke within a second of the last is dropped. Buttons that only open or shut a paper are silent. To add a recording, save it as the next number and raise the count in `PENS`.
 - Which paper makes which noise is the `ARRIVES` table. An event not named there knocks; a handbill turns a leaf.
 - Master volume is `VOL` (0.6). The airs sit at `AIR` (0.45) of that.
 - Turning sound on strikes the church clock once, so the reader knows it has taken.

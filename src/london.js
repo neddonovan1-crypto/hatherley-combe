@@ -164,3 +164,7 @@ const endSocietyPlain = endSociety, endVenturePlain = endVenture;
 const endSaid = label => { const d = (S.journal[0] || {}).did || ''; return d.indexOf(label + '. ') === 0 ? d.slice(label.length + 2) : ''; };
 endSociety = function(id){ const d = SOCIETY[id], label = d && d.endLabel, ok = endSocietyPlain(id); if (ok && label && onPage()) holdUp(d.name, endSaid(label), ['london/', 'dogs/', 'honours/', 'spend/'].map(k => k + id).find(artURL) || placeCut('hall'), 0); return ok; };
 endVenture = function(id){ const d = VENTURES[id], label = d && d.endLabel, ok = endVenturePlain(id); if (ok && label && onPage()) holdUp(d.name, endSaid(label), artURL('ventures/' + id) ? 'ventures/' + id : placeCut(typeof ventAt === 'function' ? ventAt(id) : 'hall'), 0); return ok; };
+/* the Castle's letter, and the mortgage taken out of his lordship's hands: what was said there, held up. The copse and the manor have their own papers. */
+if (typeof takeCastle === 'function') { const takeCastlePlain = takeCastle;
+  takeCastle = function(id){ const x = (id === 'letter' || id === 'redeem') && onPage() ? castleList().lots.find(l => l.id === id) : null, ok = takeCastlePlain(id);
+    if (ok && x && castle().said) holdUp(x.name, castle().said, placeCut('castle'), x.cost || 0); return ok; }; }

@@ -67,8 +67,8 @@
  },
  "events/edmund-huddersfield": {
   "m": [
-   28.2,
-   43.9
+   68,
+   41
   ]
  },
  "events/edmund-ordained": {
@@ -91,8 +91,8 @@
  },
  "events/edmund-thirty": {
   "m": [
-   34.5,
-   47.9
+   65,
+   35
   ]
  },
  "events/edmund-vestry": {
@@ -597,12 +597,6 @@
    39
   ]
  },
- "events/edmund-huddersfield": {
-  "m": [
-   68,
-   41
-  ]
- },
  "events/edmund-hunter": {
   "m": [
    42,
@@ -645,12 +639,6 @@
    43
   ]
  },
- "events/edmund-thirty": {
-  "m": [
-   65,
-   35
-  ]
- },
  "events/edmund-outfit": {
   "m": [
    27,
@@ -665,17 +653,8 @@
  },
  "events/suitPurefoy": {
   "m": [
-   41.5,
-   34
-  ],
-  "p": [
-   [
-    "b",
-    38,
-    26,
-    46,
-    38
-   ]
+   55.0,
+   47.4
   ]
  },
  "events/lydeReturns": {
@@ -695,8 +674,8 @@
  },
  "events/suitPeverell": {
   "m": [
-   38,
-   20
+   28.3,
+   28.4
   ]
  },
  "events/hoax1814": {
@@ -998,18 +977,6 @@
    41.6
   ]
  },
- "events/suitPurefoy": {
-  "m": [
-   55.0,
-   47.4
-  ]
- },
- "events/suitPeverell": {
-  "m": [
-   28.3,
-   28.4
-  ]
- },
  "events/apeSpy": {
   "m": [
    25,
@@ -1074,6 +1041,18 @@
   "m": [
    8.5,
    20.3
+  ]
+ },
+ "events/ventCoach": {
+  "m": [
+   49.5,
+   43.5
+  ]
+ },
+ "works/boxclub": {
+  "m": [
+   33.5,
+   37
   ]
  }
 }
