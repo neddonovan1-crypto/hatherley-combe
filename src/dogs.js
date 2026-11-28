@@ -657,8 +657,8 @@ const BEAST_LATE = [
   {ev:'parrotNews', on:parrotKept, hot:true}, {ev:'parrotWill', on:parrotKept, hot:true},
   {ev:'parrotDacey', on:parrotKept}, {ev:'parrotEgg', on:parrotKept}, {ev:'parrotOrder', on:parrotKept}, {ev:'parrotParole', on:parrotKept} ];
 const BEAST_ODDS = {ape:0.045, parrot:0.05};
-const ventureTickLate = ventureTick;
-ventureTick = function(line){ ventureTickLate(line);
+const ventureTickOldBeasts = ventureTick;
+ventureTick = function(line){ ventureTickOldBeasts(line);
   const mine = x => APE_IDS.includes(x.id) || PARROT_IDS.includes(x.id) || x.id === 'apeDeath' || x.id === 'parrotDeath';
   if (parrotKept() && F('edmundDead') && S.seen.parrotVoice === undefined && !S.queue.some(x => x.id === 'parrotVoice') && S.t - (F('parrotT') || 0) >= 1) later('parrotVoice', 1);
   /* the winter's chance; it is thrown whatever else the season holds, and the queue finds it a day */
