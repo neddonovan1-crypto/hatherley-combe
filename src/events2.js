@@ -698,7 +698,7 @@ Fined one shilling.
 The Bell runs dry by ten that night, and Jem Pryor proposes your health; but at the vicarage the blinds are down, and down they remain, every time you pass, for a year.`; }}
   ]});
 
-ev({ id:'enclosure', from:1797, to:1809, weight:3, cond:() => !F('enclosed') && !S.projectsDone.enclosure && !F('encloseRefused'), title:'The Common Question',
+ev({ id:'enclosure', from:1797, to:1809, weight:3, cond:() => !F('enclosed') && !S.projectsDone.enclosure && !S.projectsDone.covenant && !F('encloseRefused'), title:'The Common Question',
   text:() => `Lord Cullerne’s carriage is at the door, and ${F('gallDead') ? 'his man of business' : 'Dr Gall'} gets out of it after him; and before the wine is poured they have a plan of Hatherley Common unrolled upon your library table. It is four hundred acres, of gorse, geese, a pond, and forty cottagers’ cows.
 
 “Hedge it and let it,” says his lordship, “and you add a third to your rental. ${F('gallDead') ? 'The tithe is' : 'The Doctor’s tithe is'} commuted for land. A private Act. A surveyor. Three commissioners. Twelve hundred pounds, and it is done in a year.”
