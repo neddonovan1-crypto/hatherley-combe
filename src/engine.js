@@ -249,9 +249,15 @@ const HEN = /Henrietta/;
 function atHall(e){ if (e.hen === undefined) e.hen = e.id !== 'gayStreet' && (e.id === 'henrietta' || e.id === 'bath' || HEN.test(String(Object.getOwnPropertyDescriptor(e, 'text').value || '') + e.choices.map(c => String(c.go)).join('')));
   return e.hen; }
 function pieceAtHall(p){ if (p.hen === undefined) p.hen = HEN.test(String(p.x) + ['a', 'b', 'c'].map(k => String(p[k] || '')).join('') + (p.o || []).map(c => String(c.go)).join('')); return p.hen; }
+/* Papers that bring money in. If one is due in the quarter the writs are out, it is read first, and may save the sale. */
+const WINDFALLS = ['kingLetter', 'ventPrize', 'bubbleEnd'];
 function pickEvent(){
   // A dated event keeps its date. Anything queued for the same season waits one.
   const dated = (FIXED[S.year + '-' + S.season] || []).find(e => !e.cond || e.cond());
+  // The sale by order waits for nothing but a windfall: a dated paper that falls in the same quarter is read the quarter after.
+  { const stands = x => { const e = byId(x.id); return x.at <= S.t && !!e && (!e.cond || e.cond()); }, ham = S.queue.find(x => x.id === 'hammer' && stands(x));
+    if (ham) { const take = S.queue.find(x => WINDFALLS.includes(x.id) && stands(x) && (x.id !== 'bubbleEnd' || S.bub.fate === 'made')) || ham;
+      S.queue.splice(S.queue.indexOf(take), 1); if (dated) S.queue.push({id:dated.id, at:S.t + 1}); S.queue.forEach(x => { if (x.at <= S.t) x.at = S.t + 1; }); return take.id; } }
   if (dated) { S.queue.forEach(x => { if (x.at <= S.t) x.at = S.t + 1; }); return dated.id; }
   const due = S.queue.filter(x => x.at <= S.t);
   for (const d of due){ S.queue.splice(S.queue.indexOf(d), 1); const e = byId(d.id); if (e && (!e.cond || e.cond())) { S.queue.forEach(x => { if (x.at <= S.t) x.at = S.t + 1; }); return e.id; } }

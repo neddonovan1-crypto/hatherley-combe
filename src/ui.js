@@ -58,7 +58,7 @@ function render(){
   if (typeof drawPlan === 'function') drawPlan();
   const n = (LAST_YEAR - FIRST_YEAR + 1) * 4; $('ribbon').style.height = Math.round(60 + 420 * Math.min(S.t + 1, n) / n) + 'px';
 }
-function drawBook(){ $('verso').innerHTML = versoHTML(); $('bookx').hidden = !!S.dead || S.phase === 'end';
+function drawBook(){ requestAnimationFrame(() => moreCue()); $('verso').innerHTML = versoHTML(); $('bookx').hidden = !!S.dead || S.phase === 'end';
   document.body.classList.toggle('reading', TAB === 'paper'); document.body.classList.toggle('leafup', LEAFUP);
   const leaf = ['leaf', S.phase === 'end' ? 'Finis' : 'The Quarter'];
   $('tabs').innerHTML = [leaf].concat(TABS).map(([id, n]) => `<button class="${id === 'leaf' || id === 'paper' ? 'leaf' : ''}${id === 'leaf' ? ' phone' : ''}" aria-pressed="${TAB === id}" onclick="showTab('${id}')">${pic('icons/' + id)}${n}</button>`).join(''); }
@@ -292,6 +292,10 @@ function keepEstate(b){ b.parentNode.innerHTML = WIPE_ASK; }
 
 /* A reader who comes back, or whose telephone has reloaded the page behind him, is set down where he left off. The opening page is for a new estate only. */
 let RESUMED = false;
+/* A page that holds more than is seen says so by its fading foot. */
+function moreCue(el){ for (const x of el ? [el] : document.querySelectorAll('.page, .page > .sheet')) if (x.classList) x.classList.toggle('more', x.scrollHeight - x.clientHeight - x.scrollTop > 12); }
+document.addEventListener('scroll', e => { if (e.target.matches && e.target.matches('.page, .page > .sheet')) moreCue(e.target); }, true);
+addEventListener('resize', () => moreCue());
 function boot(data){ indexEvents(); if (data && data.S) S = data.S; else { S = load(); RESUMED = !!S; }
   /* A save that will not draw is put by under another name, and the opening shown, so that a bad one cannot shut the reader out for good. */
   try { render(); } catch (err) { if (!RESUMED) throw err; try { localStorage.setItem(SAVE_KEY + '-unreadable', localStorage.getItem(SAVE_KEY)); localStorage.removeItem(SAVE_KEY); } catch (e) {} S = null; RESUMED = false; render(); } }
