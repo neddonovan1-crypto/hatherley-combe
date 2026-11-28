@@ -145,8 +145,9 @@ const onPage = () => typeof document !== 'undefined' && typeof artURL === 'funct
 const spendCut = (id, place) => !onPage() ? '' : artURL('spend/' + id) ? 'spend/' + id : placeCut(place || 'hall');
 /* the county's two lots, and the three matters of credit */
 function townPaper(id, cost){ const p = TOWN_PAPERS[id]; if (!p || !onPage()) return;
+  /* borrowing upon the land and paying it off: one paper between them, held up the first time either is done, and never after */
+  if (id === 'mortgage' || id === 'repay') { S.shown = S.shown || {}; if (S.shown.loan) return; S.shown.loan = 1; }
   if (artURL('london/' + id)) return townPaperPlain(id, cost);
-  if (id === 'mortgage' || id === 'repay') { S.shown = S.shown || {}; if (S.shown[id] === S.t) return; S.shown[id] = S.t; }
   holdUp(p.title, bankSay(p.text()), spendCut(id, id === 'timber' ? 'hanger' : 'wyvern'), cost); }
 /* the household raised or reduced: the words it had already */
 const setEstablishmentPlain = setEstablishment;
