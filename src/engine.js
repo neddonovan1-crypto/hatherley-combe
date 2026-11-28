@@ -849,9 +849,8 @@ function outcome(kind){ let all = OUTCOMES[kind].filter(o => !o.w || o.w()); S.d
   if (F('henriettaAway')) { const here = all.filter(o => !HEN.test(String(o.x))); if (here.length) all = here; }
   const fresh = all.filter(o => S.did[o.id] === undefined);
   const pool = fresh.length ? fresh : all.slice().sort((a, b) => S.did[a.id] - S.did[b.id]).slice(0, Math.max(1, Math.ceil(all.length / 3)));
-  // a piece that needs something particular (a season, a trait, a farm) is three times as likely as one that could happen any year
-  const bag = []; for (const o of pool) { bag.push(o); if (o.w) bag.push(o, o); }
-  const o = pick(bag); S.did[o.id] = S.t; LAST_CUT = o.id; return o.x(); }
+  // a fresh piece that needs something particular (a season, a trait, a farm) is drawn before one that could happen any year, which keeps for a season that has nothing else new
+  const nice = fresh.filter(o => o.w), o = pick(nice.length ? nice : pool); S.did[o.id] = S.t; LAST_CUT = o.id; return o.x(); }
 
 const UNDERTAKINGS = [
   { id:'ride', t:'Ride round the tenancies', hint:'Goodwill', go:() => { duty('ride'); add({goodwill: T('gout') && !F('goutEased') ? pick([1, 2]) : 2}); return outcome('ride'); }},
