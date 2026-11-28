@@ -135,7 +135,9 @@ function newGame(first, sur, traits){
     money:1500, mortgage:4000, standing:40, goodwill:50, family:60,
     improve:0, rentPolicy:1, rentAdj:1, poorMult:1, game:3, canal:0, yearIncome:0,
     farms:startFarms(), letQueue:[], payQueue:[], flags:{}, chars:{}, queue:[], seen:{}, journal:[], works:[], projectsDone:{}, dead:null,
-    ledger:[], notes:[], pending:null, vignette:null, outcome:null, priceSeen:[] };
+    ledger:[], notes:[], pending:null, vignette:null, outcome:null, priceSeen:[],
+    /* Tippoo, the uncle's pug, goes with the Hall by the will (opening.js, dogs.js). Nothing is paid for him, and no meter moves. */
+    soc:{pug:{year:FIRST_YEAR, t:0, left:true}} };
   for (const id in PEOPLE) S.chars[id] = {r:PEOPLE[id].r, met:PEOPLE[id].met, notes:[]};
   S.traits = (traits || []).filter(id => traitById(id));
   for (const id of S.traits) traitById(id).apply();
@@ -1004,6 +1006,8 @@ function save(){ if (NOSAVE || !S) return; S.v = SAVE_VERSION;
 function freshState(){ const keep = S, was = NOSAVE; let f = null; NOSAVE = true; try { newGame('Thomas', 'Merridew', []); f = S; } catch (err) {} S = keep; NOSAVE = was; return f; }
 function mend(s){ const from = s.v || 1;
   for (let v = from; v < SAVE_VERSION; v++) if (MENDS[v]) MENDS[v](s);
+  /* A new estate begins with the uncle's pug in S.soc. One begun before that was so, and which never held anything there, is not to find him in the drawing-room mid-life. */
+  if (s.soc === undefined) s.soc = {};
   const f = freshState(); if (!f) return s;
   for (const k in f) if (s[k] === undefined) s[k] = f[k];
   for (const id in f.chars) { if (!s.chars[id]) s.chars[id] = f.chars[id]; else for (const k in f.chars[id]) if (s.chars[id][k] === undefined) s.chars[id][k] = f.chars[id][k]; }
