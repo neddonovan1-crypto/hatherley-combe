@@ -1,8 +1,10 @@
 /* Papers for the occasions on which the ranks sat down together, and for foreign things come into the parish.
    Wandering papers, each tied to its season. The smith has no name anywhere in the game, and has none here. */
 
+/* Where Hatherley plays: upon the Down, until two acres by the pond are levelled for it (common.js). */
+const pitch = () => F('cricket') ? 'the new ground' : 'the Down';
 ev({ id:'cricket', from:1796, to:1814, weight:3, cond:() => S.season === 1, who:() => null, title:'Eleven of Hatherley',
-  text:() => `There is to be a match upon the Down on Monday, eleven of Hatherley against eleven of Wyvern, for a barrel of the Bell’s strong beer and the right to mention it for a twelvemonth; and on Saturday evening the smith, who has been captain of Hatherley since your uncle’s time, walks up to the Hall in his Sunday coat.
+  text:() => `There is to be a match upon ${pitch()} on Monday, eleven of Hatherley against eleven of Wyvern, for a barrel of the Bell’s strong beer and the right to mention it for a twelvemonth; and on Saturday evening the smith, who has been captain of Hatherley since your uncle’s time, walks up to the Hall in his Sunday coat.
 
 He is a man short, the wheelwright having put an adze into his own foot.
 
@@ -24,14 +26,14 @@ For five hours you do as the smith bids you. “Squarer, sir.” “Not there, s
 Hatherley wants four to win when you go in, with the smith at the other end. The first ball you do not see. The second strikes you upon the shin, and runs away down the hill among the sheep; and the smith, who has run three before you have set out, is heard as far as the church desiring you to come on.
 
 The barrel goes down to the Bell upon a hurdle, with the cowman sitting on it. You are not suffered to pay for anything that night; and until Michaelmas, when he thinks you cannot hear him, the cowman calls you Long Stop.`; }},
-    {t:'Play, and take the captaincy, the Down being yours.', go:() => { add({goodwill:-1, standing:-1});
-      return `The smith hears you out, and agrees that the Down is yours.
+    {t:() => 'Play, and take the captaincy, ' + pitch() + ' being yours.', go:() => { add({goodwill:-1, standing:-1});
+      return `The smith hears you out, and agrees that ${pitch()} is yours.
 
 You place the field by a diagram in the Sporting Magazine; you go in first; and the under-gardener’s second ball, which you are still looking for, takes your middle stump out of the ground and lays it at the feet of the parish clerk. Wyvern wins by sixty notches.
 
 Nobody says a word of it. The smith himself brings you your coat, and holds it for you; and at the Bell, when Wyvern has done cheering, he stands up and gives your health, “as the gentleman that found us the ground.”`; }},
     {t:'Find the dinner and the tent, and sit by the scorer.', note:'£12', go:() => { add({money:-12, goodwill:3}); reg('cullerne',1);
-      return `Mrs Bunce sends up to the Down two rounds of cold beef, nine pies, and a cheese, which with the tent and the ale come to twelve pounds; and you sit in the mouth of it beside the parish clerk, who keeps the score as it has always been kept in Hatherley, by cutting a notch for every run upon a hazel stick.
+      return `Mrs Bunce sends ${F('cricket') ? 'down to the new ground' : 'up to the Down'} two rounds of cold beef, nine pies, and a cheese, which with the tent and the ale come to twelve pounds; and you sit in the mouth of it beside the parish clerk, who keeps the score as it has always been kept in Hatherley, by cutting a notch for every run upon a hazel stick.
 
 Wyvern keeps a stick also. At six o’clock, the last man being out, Hatherley’s stick makes Hatherley the winner by two, and Wyvern’s makes Wyvern the winner by three; and as there is a magistrate upon the ground, both sticks are laid before you upon Mrs Bunce’s tablecloth, among the crumbs.
 

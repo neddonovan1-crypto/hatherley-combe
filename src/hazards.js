@@ -33,7 +33,7 @@ const lotNo = () => (1000 + Math.floor(Math.random() * 18999)).toLocaleString('e
     if (y === 1814 && q === 0 && !F('hoaxDue')) { S.flags.hoaxDue = true; later('hoax1814', 0); }
     if (!S.vent) return;
     if (live('lottery')) { const v = vent('lottery'), r = Math.random(), n = lotNo(), won = r < 0.0005 ? 20000 : r < 0.003 ? 2000 : r < 0.013 ? 300 : r < 0.21 ? 12 : 0, drawn = `Upon the fourth day of the drawing the Bluecoat boy put his arm into the wheel, and brought out No. ${n}, which is yours; and the boy at the other wheel, who draws what each number shall have, held up `;
-      if (won) { line('A prize in the State Lottery', won); if (won >= 300 && won >= (S.flags.lotWon || 0)) { S.flags.lotWon = won; S.flags.lotYear = y; } }
+      if (won) { line('A prize in the State Lottery', won); S.flags.lotAny = true; if (won >= 300 && won >= (S.flags.lotWon || 0)) { S.flags.lotWon = won; S.flags.lotYear = y; } }
       S.notes.push(won === 20000 ? `There were two prizes of twenty thousand pounds in the wheel, and No. ${n}, which is yours, has drawn the second of them. Mr Bish has printed your name upon a bill, with the number, and posted it in every town between London and Bath; and by Thursday eleven persons had written to the Hall, of whom nine are cousins.`
         : won === 2000 ? `No. ${n}, which is yours, has come up a capital prize of two thousand pounds. The barber at Wyvern has had the number painted over his door, in figures a foot high; and he sold forty sixteenths in the week after.`
         : won === 300 ? drawn + `a prize of three hundred pounds. The barber at Wyvern, who sold it, has chalked the number upon his shutter.`
@@ -123,7 +123,7 @@ Hatherley bells begin at ten minutes past six; and when the chaise goes through 
 /* ---------- what the Mercury recollects of it in 1815 ---------- */
 function hazardNotes(){ const P = [], f = S.flags;
   if (f.lotWon >= 2000) P.push(`He drew a prize of ${fmt(f.lotWon)} in the State Lottery of ${f.lotYear}. The barber at Wyvern, who sold him the ticket, has sold eleven hundred since.`);
-  else if (f.lotTickets >= 3 && !f.lotWon) P.push(`He had ${numWords(f.lotTickets)} tickets in the State Lottery. All were blanks.`);
+  else if (f.lotTickets >= 3 && !f.lotWon && !f.lotAny) P.push(`He had ${numWords(f.lotTickets)} tickets in the State Lottery. All were blanks.`);
   if (f.contractFate === 'peace') P.push(`He was a partner in army greatcoats when the peace was signed. Some of the coats are worn in Hatherley now, at the plough, with the King’s button cut off.`);
   else if (f.contractFate === 'sold') P.push(`He made greatcoats for the army in Spain, and sold his share while the war lasted. Reading called him timid that winter.`);
   if (f.remountFate === 'early') P.push(`He landed forty horses at Ostend nine days before the battle. The Commissary paid forty pounds a head.`);

@@ -12,7 +12,7 @@ function later(id, delay){ S.queue.push({id, at: S.t + delay}); }
 /* How the prints style him: an esquire, until he is knighted or made a baronet. */
 const styled = () => { const h = id => typeof held === 'function' && typeof SOCIETY === 'object' && !!SOCIETY[id] && held(id); return h('baronet') ? 'Sir ' + S.name + ', Bart.' : h('knight') ? 'Sir ' + S.name + ', Knt.' : S.name + ', Esquire'; };
 function kittyRole(){ const k = S.flags.kitty || 'free';
-  if (k === 'vane') return 'Mrs Vane, wherever the regiment is';
+  if (k === 'vane') return F('vaneGone') && F('kittyAllowance') ? 'Mrs Vane, over the stationer’s at Wyvern' : F('vaneGone') && F('kittyNorthampton') ? 'Mrs Vane, at Northampton' : 'Mrs Vane, wherever the regiment is';
   if (k === 'pinch') return F('kittyWidow') ? 'Mr Pinch’s widow, and rich' : 'Mrs Pinch, at Clifton';
   if (k === 'oakes') return F('oakesVicar') ? 'Mrs Oakes, at the vicarage' : 'Mrs Oakes, over the schoolhouse';
   if (k === 'dubreuil') return 'Madame Dubreuil, near Saint-Malo';
@@ -24,7 +24,7 @@ function edmundRole(){ const e = S.flags.edmund, y = S.year;
   if (e === 'navy') return NAVY_RANK[navRank()] + ', Royal Navy';
   if (e === 'church') return churchRole();
   if (e === 'militia') return 'Captain, Berkshire Militia';
-  if (e === 'farmer') return 'Farming Kennet Bottom';
+  if (e === 'farmer') return edmundAtKennet() ? 'Farming Kennet Bottom' : 'Late of Kennet Bottom';
   if (e === 'prisoner') return 'A prisoner of war, at ' + (F('edmBitche') ? 'Bitche' : 'Verdun');
   if (e === 'home' && S.flags.edmWas && S.flags.edmWasHow !== 'early') return S.flags.edmWasRank + (S.flags.edmWas === 'navy' ? ', Royal Navy, on half-pay' : S.flags.edmWasHow === 'peace' ? ', late of the 52nd' : ', half-pay') + '; at home';
   return 'At home, learning the estate'; }
@@ -91,7 +91,7 @@ The carrier, who used to come when he could, calls upon Tuesdays and Fridays; an
     blurb:`A portico, a pediment and six columns across the park front.`, gain:'Standing; Henrietta',
     done:() => { fl('newFront'); add({standing:9, family:4}); reg('henrietta',2,'You gave the Hall a front she could ask people to'); return `The scaffolding is struck; and the Hall, which had nothing to show the park but red brick and a row of sashes, shows it a front of Bath stone, with six Ionic columns, and a pediment in which your arms are cut a yard high. Behind the pediment the old chimneys smoke as they did.
 
-Henrietta has the Tamworths to dinner upon the Thursday, and receives them on the steps.`; }},
+${F('henriettaAway') ? 'You have the Tamworths to dinner upon the Thursday, and receive them on the steps.' : 'Henrietta has the Tamworths to dinner upon the Thursday, and receives them on the steps.'}`; }},
   pinery:{ fx:["+ Standing", "+ Household"], effects:`Standing rises. The household pleased.`, name:'Build a pinery and raise pine-apples', line:'A heated glass house in the kitchen garden for growing pine-apples. The fruit goes to table at your own dinners.', seasons:1, cost:() => 200,
     blurb:`A glass house, a pit of tanner’s bark and a Scotch gardener. A pine-apple takes two years.`, gain:'Standing; the household',
     done:() => { fl('pinery'); add({standing:4, family:2}); return `The first pine-apple is cut, having had to itself two years, forty loads of tanner’s bark, and a Scotchman.
@@ -108,7 +108,7 @@ You ride home at a walk.`; }},
     blurb:`A brick egg under ground, filled from the carp pond in a hard frost.`, gain:'The household',
     done:() => { fl('icehouse'); add({family:5}); reg('henrietta',1); return `The ice-house is sunk in the north shrubbery, a brick egg under a mound of earth, with its door to the north; and the men have orders to fill it from the carp pond upon the first morning that the ice will bear a barrow.
 
-Henrietta, who has written to Gunter’s in Berkeley Square for a receipt for lemon ice, has asked the Tamworths for August.`; }}
+${F('henriettaAway') ? 'You have asked the Tamworths for August.' : 'Henrietta, who has written to Gunter’s in Berkeley Square for a receipt for lemon ice, has asked the Tamworths for August.'}`; }}
 };
 const projCost = id => Math.round(PROJECTS[id].cost() * (T('bred') ? 0.85 : 1) / 10) * 10;
 function startProject(id){ const p = PROJECTS[id]; S.works.push({id, left:p.seasons, per:Math.round(projCost(id) / p.seasons)}); S.projectsDone[id] = 'begun'; }
@@ -177,11 +177,11 @@ function beginSeason(){
   householdQuarter(line); homeFarmCosts(line);
   if (typeof castleQuarter === 'function') castleQuarter(line);
   if (S.mortgage > 0) line('Interest on the mortgage', -S.mortgage * (F('cheapCredit') ? 0.04 : 0.05) / 4);
-  if (F('skrine')) line('Miss Skrine’s sixth per cent', -5);
+  if (F('skrine') && S.mortgage > 0) line('Miss Skrine’s sixth per cent', -5);
   if (F('pompey') && q === 0 && y <= 1799) S.notes.push('Mr Stroud of Bath has viewed the pug Pompey and found him alive.');
   if (F('wages')) line('Home farm wages above the common rate', -30);
   if (F('crabbeSkims') && !F('crabbeGone') && !T('figures')) line('“Sundries” (Mr Crabbe)', -45);
-  if (F('mp') && q === 0) line('Lodgings in Half Moon Street for the session', -160, 'Standing rises a point each quarter while you sit.');
+  if (F('mp') && q === 0) inTown() ? line('The session, sat out from Upper Brook Street', -40, 'Standing rises a point each quarter while you sit.') : line('Lodgings in Half Moon Street for the session', -160, 'Standing rises a point each quarter while you sit.');
   if (F('kittyAllowance') && q === 0) line('Mrs Vane, her allowance', -80);
   if (F('edmAllowance') && q === 0 && S.flags.edmund === 'church' && !F('edmundDead') && !F('edmundVicar') && !F('edmRector')) line('Edmund, his allowance', -50);
   for (const w of S.works.slice()) { line(PROJECTS[w.id].name, -w.per); w.left--;
@@ -241,13 +241,13 @@ function bankWrap(e){ if (e.banked) return; e.banked = true; const plain = /^hon
   for (const c of e.choices || []) { c.t = w(c.t); if (c.note !== undefined) c.note = w(c.note); c.go = w(c.go); } }
 function bankSeason(){ const broke = F('bankFailed') || (typeof vent === 'function' && vent('bank') && vent('bank').how === 'The bank broke');
   if (broke && S.bankNew === undefined) { S.bankNew = S.t - 1;
-    S.notes.push(`The shutters are down again at the bank in Wyvern, with a new name in gilt above the door; Mr Slocock of Newbury having bought the lease, the counter, the iron chest, and your mortgage.`); } }
+    S.notes.push(`The shutters are down again at the bank in Wyvern, with a new name in gilt above the door; Mr Slocock of Newbury having bought the lease, the counter, ${S.mortgage > 0 && !F('castleDebt') ? 'the iron chest, and your mortgage' : 'and the iron chest'}.`); } }
 const lab = c => typeof c.t === 'function' ? c.t() : c.t;
 const byId = id => EVENTS.find(e => e.id === id);
 
 /* While Henrietta is at Bath, a wandering paper that has her in it at the Hall is not drawn. The test reads the
    event's own source, so new papers need no marking. Letters from Gay Street are exempt. */
-const HEN = /Henrietta/;
+const HEN = /Henrietta|My Wife/;
 function atHall(e){ if (e.hen === undefined) e.hen = e.id !== 'gayStreet' && (e.id === 'henrietta' || e.id === 'bath' || HEN.test(String(Object.getOwnPropertyDescriptor(e, 'text').value || '') + e.choices.map(c => String(c.go)).join('')));
   return e.hen; }
 function pieceAtHall(p){ if (p.hen === undefined) p.hen = HEN.test(String(p.x) + ['a', 'b', 'c'].map(k => String(p[k] || '')).join('') + (p.o || []).map(c => String(c.go)).join('')); return p.hen; }
@@ -316,6 +316,8 @@ const wheatNow = () => PRICES[S.year] || 76;
 const dear = () => wheatNow() >= 100, cheap = () => wheatNow() < 60;
 const kittyHome = () => (S.flags.kitty || 'free') === 'free';
 const edmundAt = () => F('edmundDead') ? 'dead' : (S.flags.edmund || 'home');
+/* He farms Kennet Bottom until his father turns him out of it, distrains upon him, or gives him notice (estate.js, edmundOut). */
+const edmundAtKennet = () => { const f = (S.farms || []).find(x => x.id === 'kennet'); return edmundAt() === 'farmer' && !!f && !f.void && !f.edmundOut; };
 const crewAboard = () => T('captain') && !F('crewGone');
 const gouty = () => T('gout') && !F('goutEased');
 const swans = () => T('court') && !F('courtLost') && !F('courtSold');
@@ -364,7 +366,7 @@ It is taken within the week, at a hundred pounds, by two brothers in the Russia 
     {id:'underwood-hurdles', x:() => `Eleven acres of hazel in Cuckoo Copse, being of twelve years’ growth, are sold standing to a hurdle-maker of Hungerford for eighty pounds; and he brings six men, who cut it to the stool, and tie up everything thicker than a finger.
 
 The women of the lane have had their firing out of that copse by leave of three squires. They come upon the Monday with their aprons, and find it in faggots, counted, and marked with raddle; and the hurdle-maker’s price, which he tells them very civilly, is four shillings the hundred.`},
-    {id:'underwood-poles', x:() => `The ash poles under the oaks in Hanger Wood go to a hop-planter from Farnham, at eighty pounds for the fall; and he sends for them, in the first week of a wet December, three waggons of four horses each.
+    {id:'underwood-poles', x:() => `The ash poles ${S.timber === 0 ? 'in Hanger Wood' : 'under the oaks in Hanger Wood'} go to a hop-planter from Farnham, at eighty pounds for the fall; and he sends for them, in the first week of a wet December, three waggons of four horses each.
 
 They go out by the Kintbury lane, loaded, nine times in the fortnight. When they have done, the lane is such that Mudge leads his pony along the top of the bank; and the Kintbury carrier, having looked at it from his seat, sets down the parish’s parcels a mile and a half off, at the turnpike.`}],
   ride:[
@@ -499,7 +501,7 @@ You touch your own hat, not having meant to.`},
 The mistress has the biggest boy read to you; who reads the Tenth Commandment with his finger under the words, and gets as far as the ox.
 
 “Nor his ass,” says a girl of six, from the back.`},
-    {id:'ride-edmund', w:() => edmundAt() === 'farmer', x:() => `You ride to Edmund’s last, and find him in the yard in his shirt, drenching a cow.
+    {id:'ride-edmund', w:() => edmundAtKennet(), x:() => `You ride to Edmund’s last, and find him in the yard in his shirt, drenching a cow.
 
 “Hold her head, sir.”
 
@@ -508,7 +510,7 @@ You hold her head, and the cow treads upon your foot.
 Sophia brings out beer for two.`}
   ],
   dine:[
-    {id:'dine-turbot', x:() => `There are three removes, for sixteen; and the Bishop’s chaplain is helped twice to the turbot, and three times to the saddle.
+    {id:'dine-turbot', earl:true, x:() => `There are three removes, for sixteen; and the Bishop’s chaplain is helped twice to the turbot, and three times to the saddle.
 
 “Your turbot is very brave,” says Lady Cullerne.
 
@@ -522,7 +524,7 @@ At eleven old Mrs Loveday sits down upon the first fiddler’s bow. A new bow, 7
     {id:'dine-magistrates', x:() => `There is venison, for nine magistrates and a colonel.
 
 At the second bottle the Colonel takes Paris, and at the third the Chairman gets the harvest in; and at the fourth Mr Tamworth walks into the china closet, and wishes the company good night.`},
-    {id:'dine-nopastry', w:() => dear(), x:() => `Wheat is at ${wheatNow()} shillings; and you give the county a dinner with no flour in it, having no pies, and no puddings, and rice in place of bread.
+    {id:'dine-nopastry', earl:true, w:() => dear(), x:() => `Wheat is at ${wheatNow()} shillings; and you give the county a dinner with no flour in it, having no pies, and no puddings, and rice in place of bread.
 
 Lord Cullerne looks down the table for the tart.
 
@@ -537,7 +539,7 @@ Mr Loveday has the billiard table, and says at breakfast that he never slept bet
     {id:'dine-partridge', w:() => S.season === 2, x:() => `You have forty brace of partridge hanging, and the county dines upon them, in a soup, and roasted, and in a pie.
 
 Old Mr Tamworth finds a shot in his, and lays it upon the edge of his plate; and by the cheese he has eleven in a row.`},
-    {id:'dine-wasps', w:() => S.season === 1, x:() => `It being too hot for the dining-room, you dine the county upon the lawn, under an awning, on cold fowls, a salmon, and syllabubs.
+    {id:'dine-wasps', earl:true, w:() => S.season === 1, x:() => `It being too hot for the dining-room, you dine the county upon the lawn, under an awning, on cold fowls, a salmon, and syllabubs.
 
 With the second course come the wasps.
 
@@ -557,10 +559,10 @@ At midnight the footman clears France into a napkin.`},
 Fourteen sit down, the chair upon Henrietta’s right being filled by the apothecary from Wyvern.
 
 He is very good company. Henrietta does not hear a word he says.`},
-    {id:'dine-earl', w:() => S.chars.cullerne.r >= 2 && keepsCarriage(), x:() => `Lord Cullerne takes Henrietta in, and stays until one.
+    {id:'dine-earl', earl:true, w:() => S.chars.cullerne.r >= 2 && keepsCarriage(), x:() => `Lord Cullerne takes Henrietta in, and stays until one.
 
 In the hall he says that he has not laughed so much since the Regency Bill; and both footmen hearing him, it is all over Wyvern by breakfast.`},
-    {id:'dine-swans', w:() => swans(), x:() => `Somebody asks after the swans.
+    {id:'dine-swans', earl:true, w:() => swans(), x:() => `Somebody asks after the swans.
 
 “There are none at present,” you say.
 
@@ -579,7 +581,7 @@ You lose the price of the dinner over again; and the widow asks when you next di
 The Bishop’s chaplain, taking it for a ragoût, is helped twice, and asks for the receipt.
 
 “Salt beef, biscuit, onions,” says Tarbuck, from behind his chair. “And slush, your reverence.”`},
-    {id:'dine-ice', w:() => F('icehouse') && S.season === 1, x:() => `It is July, and you give them lemon ice in the blue glasses.
+    {id:'dine-ice', earl:true, w:() => F('icehouse') && S.season === 1, x:() => `It is July, and you give them lemon ice in the blue glasses.
 
 “From Gunter’s?” says Lady Cullerne.
 
@@ -763,14 +765,14 @@ Henrietta takes up her work at “It was a wet morning”; at “the colours” 
 She has put the servants’ hall upon barley bread two days in the week, and the parlour too.
 
 You eat it at dinner, and say that it is very good.`},
-    {id:'home-swing', w:() => edmundAt() === 'farmer' && S.year >= 1809, x:() => `Edmund’s children are at the Hall for the week, and you have a swing put up on the cedar.
+    {id:'home-swing', w:() => edmundAtKennet() && S.year >= 1809, x:() => `Edmund’s children are at the Hall for the week, and you have a swing put up on the cedar.
 
 The eldest goes too high, and is sick; the second falls off; and the youngest bites the gardener.
 
 Henrietta has not been so happy since the wedding.`}
   ],
   town:[
-    {id:'town-siddons', x:() => `You take a house in Upper Brook Street for ten weeks. You see Mrs Siddons in Lady Macbeth, and for a fortnight after sleep with a candle.
+    {id:'town-siddons', x:() => `${inTown() ? 'The house in Upper Brook Street is opened for ten weeks.' : 'You take a house in Upper Brook Street for ten weeks.'} You see Mrs Siddons in Lady Macbeth, and for a fortnight after sleep with a candle.
 
 Henrietta goes to the Drawing Room in a hoop and feathers; and for three days she comes through every door sideways.`},
     {id:'town-duke', x:() => `You are in London; where a man treads upon you at the Opera, and Tattersall’s sells you a bay with a spavin.
@@ -790,7 +792,7 @@ Eleven.`},
 
 On Monday night there are candles in every window of Brook Street, and a crowd goes down the street breaking the dark ones.
 
-Your landlady has put six candles to a pane; and she puts them on your bill. £2.`},
+${inTown() ? 'The woman who keeps your house has put six candles to a pane; and they are in her book upon the Saturday. £2.' : 'Your landlady has put six candles to a pane; and she puts them on your bill. £2.'}`},
     {id:'town-burdett', w:() => S.year === 1810, x:() => `Sir Francis Burdett is to go to the Tower, and the crowd holds Piccadilly; and your hackney coach is stopped at Albemarle Street, where a man puts his head in at the window.
 
 “Burdett for ever?”
@@ -836,7 +838,7 @@ In the next room a Mr Turner has painted a storm at sea.
 “It wants finishing,” says a lady beside you.
 
 Henrietta stands before it a long while, and says nothing in the coach.`},
-    {id:'town-prices', w:() => dear(), x:() => `You are in London in a dear year. The quartern loaf is one and tenpence at the baker’s in Mount Street; and your landlady has a notice in the hall, that lodgers find their own bread.
+    {id:'town-prices', w:() => dear(), x:() => `You are in London in a dear year. The quartern loaf is one and tenpence at the baker’s in Mount Street; ${inTown() ? 'and the woman who keeps your house, being upon board wages, has given up toast' : 'and your landlady has a notice in the hall, that lodgers find their own bread'}.
 
 At Lady Salt’s there are four hundred to supper, and rolls at every plate.
 
@@ -847,18 +849,20 @@ let LAST_CUT = null;
 /* Draws an outcome that fits the season and has not been seen, or was seen longest ago. */
 function outcome(kind){ let all = OUTCOMES[kind].filter(o => !o.w || o.w()); S.did = S.did || {};
   if (F('henriettaAway')) { const here = all.filter(o => !HEN.test(String(o.x))); if (here.length) all = here; }
+  if (F('crimcon')) { const here = all.filter(o => !o.earl); if (here.length) all = here; }   // after the action in the King’s Bench, neither the Earl nor his Countess sits at this table
   const fresh = all.filter(o => S.did[o.id] === undefined);
   const pool = fresh.length ? fresh : all.slice().sort((a, b) => S.did[a.id] - S.did[b.id]).slice(0, Math.max(1, Math.ceil(all.length / 3)));
-  // a piece that needs something particular (a season, a trait, a farm) is three times as likely as one that could happen any year
-  const bag = []; for (const o of pool) { bag.push(o); if (o.w) bag.push(o, o); }
-  const o = pick(bag); S.did[o.id] = S.t; LAST_CUT = o.id; return o.x(); }
+  // a fresh piece that needs something particular (a season, a trait, a farm) is drawn before one that could happen any year, which keeps for a season that has nothing else new
+  const nice = fresh.filter(o => o.w), o = pick(nice.length ? nice : pool); S.did[o.id] = S.t; LAST_CUT = o.id; return o.x(); }
 
+/* He holds the lease of a house in Upper Brook Street (estate.js), and has no occasion to hire another. */
+const inTown = () => typeof held === 'function' && typeof SOCIETY === 'object' && !!SOCIETY.townhouse && held('townhouse');
 const UNDERTAKINGS = [
   { id:'ride', t:'Ride round the tenancies', hint:'Goodwill', go:() => { duty('ride'); add({goodwill: T('gout') && !F('goutEased') ? pick([1, 2]) : 2}); return outcome('ride'); }},
   { id:'dine', t:'Dine the county', note:'£35', hint:'Standing', go:() => { duty('county'); add({money:-35, standing:2}); return outcome('dine'); }},
   { id:'sessions', t:'Sit on the bench at Quarter Sessions', hint:'Standing', go:() => { duty('county'); const g = pick([-1, 0, 0, 1]); add({standing: T('silver') ? 3 : 2, goodwill:g}); return outcome('sessions'); }},
   { id:'home', t:'Keep at home with the family', hint:'Household', go:() => { duty('home'); add({family:3}); return outcome('home'); }},
-  { id:'town', t:'Go up to London for the Season', note:'£350', hint:'Standing, Household', if:() => S.season === 0, go:() => { duty('county'); duty('home'); add({money:-350, standing:3, family:3}); reg('henrietta',1); return outcome('town'); }},
+  { id:'town', t:'Go up to London for the Season', note:() => inTown() ? '£200' : '£350', hint:'Standing, Household', if:() => S.season === 0, go:() => { duty('county'); duty('home'); add({money:inTown() ? -200 : -350, standing:3, family:3}); reg('henrietta',1); return outcome('town'); }},
   /* Four ways of raising a little money off the estate, one to each season, and each paid for in somebody's good opinion. */
   { id:'fishing', t:'Let the fishing in the Kennet', note:'+£60', hint:'Costs Standing and Goodwill', if:() => S.season === 0, go:() => { add({money:60, standing:-1, goodwill:-2}); return outcome('fishing'); }},
   { id:'grazing', t:'Let the grass of the park', note:'+£70', hint:'Costs Household', if:() => S.season === 1, go:() => { add({money:70, family:-3}); return outcome('grazing'); }},
@@ -911,7 +915,7 @@ function reckoning(){
   if (S.dead === 'duel') { P.push(`DIED, on Thursday last, on Hatherley Down, of a pistol ball, ${styled()}, of Hatherley Combe in this county, in the ${nth(S.year - 1795 + 46)} year of his age. The Coroner’s jury sat one quarter of an hour. Verdict, Misadventure while shooting rooks.`);
     P.push(`Captain Vane has gone abroad for his health. The estates pass to the widow. She is reported to have said that she told him so.`);
     return {title:end.title, P, score:null, end}; }
-  if (S.dead === 'ruin') { P.push(`TO BE SOLD BY AUCTION, by Mr Skinner, at the George Inn, Wyvern, by order of the Mortgagees: the capital Freehold Estate of HATHERLEY COMBE, comprising a Mansion House of fifty-four windows, ${['no','one','two','three','four','five','six','seven','eight','nine'][(S.farms || []).length] || 'several'} Farm${(S.farms || []).length === 1 ? '' : 's'}, a Water Corn Mill${F('enclosed') ? ', and four hundred acres of newly inclosed Land' : ', with Rights over an extensive Common'}. Particulars of Mr Spurling, Attorney, Wyvern.`);
+  if (S.dead === 'ruin') { P.push(`TO BE SOLD BY AUCTION, by Mr Skinner, at the George Inn, Wyvern, by order of the Mortgagees: the capital Freehold Estate of HATHERLEY COMBE, comprising a Mansion House of fifty-four windows, ${(S.farms || []).length ? (['no','one','two','three','four','five','six','seven','eight','nine'][(S.farms || []).length] || 'several') + ' Farm' + ((S.farms || []).length === 1 ? '' : 's') + ', ' : ''}a Water Corn Mill${F('enclosed') ? ', and four hundred acres of newly inclosed Land' : ', with Rights over an extensive Common'}. Particulars of Mr Spurling, Attorney, Wyvern.`);
     P.push(end.news);
     P.push(`The Earl of Cullerne is expected to bid.`);
     return {title:end.title, P, score:null, end}; }
@@ -922,7 +926,7 @@ function reckoning(){
   if (T('enemy')) P.push(S.chars.cullerne.r >= 1 ? `He and Lord Cullerne now speak. The matter of the pointer lay between them near fifty years.` : `Lord Cullerne has not forgiven the pointer. The dog has been dead forty years.`);
   P.push(net > 4000 ? `He is a richer man than his uncle was. The estate stands clear by some ${fmt(net)}.`
     : net > -1500 ? `His affairs balance. Set the mortgage against the purse and there is ${net >= 0 ? fmt(net) + ' to the good' : fmt(-net) + ' wanting'}. Few landed gentlemen can show as much at the end of this war.`
-    : `His debts are put at ${fmt(-net)}, secured upon every acre. The clerks at Tidmarsh’s take off their hats when he passes the Bank.`);
+    : `His debts are put at ${fmt(-net)}${S.mortgage > 0 ? ', secured upon every acre' : ''}. The clerks at Tidmarsh’s take off their hats when he passes the Bank.`);
   if (typeof hazardNotes === 'function') P.push(...hazardNotes());
   P.push(S.goodwill >= 68 ? `In Hatherley they call him a fair man. We could not learn that they say it of any other gentleman living.`
     : S.goodwill >= 42 ? `In Hatherley hats are touched to him. We heard no harm of him there and no great good.`
@@ -931,7 +935,7 @@ function reckoning(){
   else P.push(F('covenant') ? `Hatherley Common lies open still; and by a deed under his hand it is to lie open for ever. Some forty cows are turned out upon it. Their owners can show a skin of parchment for every one.` : `Hatherley Common lies open still. Some forty cows are turned out upon it.`);
   if (F('speen')) P.push(`He was of the party at the Pelican in ’95. The Speenhamland scale is cursed today by the men who pay it. It is cursed by the men who draw it.`);
   if (F('wages')) P.push(`He paid his labourers nine shillings when his neighbours paid seven. Most of his neighbours speak to him again.`);
-  P.push(S.standing >= 70 ? `Among the gentry he is a man of weight. Lord Cullerne calls him “a coming man”. His Lordship first said so in 1796.`
+  P.push(S.standing >= 70 ? `Among the gentry he is a man of weight.${F('crimcon') ? '' : ' Lord Cullerne calls him “a coming man”. His Lordship first said so in 1796.'}`
     : S.standing >= 40 ? `Among the gentry he is received everywhere. His opinion is not much asked.`
     : `Among the gentry he is asked to the large parties.`);
   if (F('mp')) P.push(`He sits for the borough of Wyvern. He has spoken in the House twice. The second time he had risen to leave.`);
@@ -944,7 +948,7 @@ function reckoning(){
   P.push(kl[k] || (typeof KITTY_END === 'object' && KITTY_END[k] ? KITTY_END[k]() : kl.free));
   if (F('privyChamber')) P.push(`He is a Gentleman of the Privy Chamber to the Prince Regent. There is no salary and no duty.`);
   else if (F('princeLoan')) P.push(`The Prince Regent owes him a thousand pounds.`);
-  if (F('crimcon')) P.push(`The case of ${S.sur} against the Earl of Cullerne is in the law reports. Mrs ${S.sur} lives at Hatherley. They dine together.`);
+  if (F('crimcon')) P.push(`The case of ${S.sur} against the Earl of Cullerne is in the law reports. Mrs ${S.sur} lives at ${F('henriettaAway') ? 'Bath.' : 'Hatherley. They dine together.'}`);
   if (S.flags.heir === 'kitty') P.push(`The land is settled on his daughter.`);
   if (S.flags.heir === 'cousin') P.push(`The heir is a button-maker of Birmingham. He has asked twice about the chimneys.`);
   if (F('edmundDead') && S.flags.edmundTomb) P.push(S.flags.edmundTomb);
@@ -960,7 +964,7 @@ function reckoning(){
   else if (e === 'navy') P.push(`His son commands a sloop of war. She is laid up. He is ashore at Hatherley. He walks the terrace eight paces each way.`);
   else if (e === 'church' && F('edmRector')) P.push(F('edmundVicar') ? `His son is vicar of the parish, and Rector of Upton Monachorum besides. He keeps a curate there at ${S.flags.chCurate === 75 ? 'seventy-five' : 'fifty'} pounds. His sermons are twelve minutes.` : `His son is Rector of Upton Monachorum, in Wiltshire. He farms his own glebe. He tolled the bell three times.`);
   else if (e === 'church') P.push(F('edmundVicar') ? `His son is vicar of the parish. His sermons are twelve minutes.` : `His son is in orders, in Hampshire. He writes on Sundays.`);
-  else if (e === 'farmer') P.push(`His son farms Kennet Bottom. There are three grandchildren. One of them bites.`);
+  else if (e === 'farmer') P.push(`His son ${edmundAtKennet() ? 'farms' : 'farmed'} Kennet Bottom. There are three grandchildren. One of them bites.`);
   else if (e === 'militia') P.push(`His son came home from the Militia a captain. He brought a wife with him from Dover.`);
   else P.push(`His son is at home still. He is forty. He manages everything. He waits.`);
   if (S.flags.edmWife && !F('edmundDead')) P.push(`His son married ${S.flags.edmWife}${/Houzelle/.test(S.flags.edmWife) ? ', the daughter of a clock-maker of Verdun' : ''}.${S.flags.edmSon ? ` There is a grandson, ${S.flags.edmSon}. The button-maker of Birmingham has left off asking about the chimneys.` : ''}`);

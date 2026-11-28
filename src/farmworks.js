@@ -21,7 +21,7 @@ worthWork('lbfold', 'longbarrow', 220, 0.07, { name:'A sheep-house and lambing y
 worthWork('churchhouse', 'church', 300, 0.07, { seasons:2, name:'A new farmhouse at Church Farm',
   line:'The old house is of timber and plaster, with the dairy under the same thatch as the kitchen. A square house of brick and slate is built beside it, and the old one left to the carter.',
   blurb:`A tenant with capital looks at the house before he looks at the land; and the house at Church Farm has a prop under the parlour beam.`,
-  said:() => `The new house at Church Farm has its slates on, a parlour with a sash window, and a bell-pull that rings in the kitchen; which last the farmer’s wife has had tried by every one of her acquaintance.` });
+  said:f => `The new house at Church Farm has its slates on, a parlour with a sash window, and a bell-pull that rings in the kitchen; which last ${f.void ? 'the carter’s wife' : f.she ? called(f) : 'the farmer’s wife'} has had tried by every one of her acquaintance.` });
 /* Coldharbour */
 orderWork('coldyards', 'coldharbour', 320, { name:'New yards and a cart-lodge at Coldharbour',
   line:'Walled yards for the cattle to winter in, an open lodge of six bays for the wagons, and a tank under all, to keep what runs from the dung.',
@@ -44,11 +44,11 @@ worthWork('starvepond', 'starveall', 60, 0.12, { name:'A dew-pond and a well at 
 orderWork('cplime', 'commonpiece', 180, { name:'Grub the furze and lime Common Piece',
   line:'The furze stools are stocked up by the roots and burnt, and lime is laid on at three wagon-loads to the acre. Old common is sour ground until it has had both.',
   blurb:`The plough at Common Piece turns up a furze root at every second yard, and the wheat that follows it comes yellow.`,
-  said:f => `The furze at Common Piece is stocked up and burnt, to the last root, and the lime is harrowed in. The tenant has ploughed a furrow from hedge to hedge without once stopping his horses; and ${entered(f)}.` });
+  said:f => `The furze at Common Piece is stocked up and burnt, to the last root, and the lime is harrowed in. ${f.void ? steward() + '’s man' : f.she ? f.tenant + '’s carter' : 'The tenant'} has ploughed a furrow from hedge to hedge without once stopping his horses; and ${entered(f)}.` });
 worthWork('cpcloses', 'commonpiece', 120, 0.1, { name:'Divide Common Piece into six closes',
   line:'Three hundred acres within one ring fence are parted by quickset hedges and ditches into six fields, with a gate to each, and a pond where three of them meet.',
   blurb:`There is not a hedge inside the ring fence at Common Piece; and stock turned into the clover at morning are found by evening in the wheat.`,
-  said:() => `Common Piece lies in six closes, each with a white gate and a name. The tenant’s wife had the naming of them; and the furthest from the house is Botany Bay.` });
+  said:f => `Common Piece lies in six closes, each with a white gate and a name. ${f.void ? 'The hedger' : f.she ? f.tenant : 'The tenant’s wife'} had the naming of them; and the furthest from the house is Botany Bay.` });
 /* Rooksnest */
 orderWork('rookdrain', 'rooksnest', 260, { name:'Drain the wet fields at Rooksnest',
   line:'The springs break out along the foot of the hanger, and sour forty acres below it. A deep drain is cut across the slope to take them at the source, upon the plan of Mr Elkington, to whom Parliament has voted a thousand pounds for it.',
