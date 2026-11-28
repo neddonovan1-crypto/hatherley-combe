@@ -30,6 +30,7 @@ src/events3.js     one paper for each choice made at the inheritance
 src/events4.js     the Post-Captain at the Grange
 src/events5.js     the squire's past and character, made to tell
 src/ventpapers.js  the papers a venture opens (with ventpapers.css)
+src/america.js     the American war of 1812: five papers, and what the privateers do to a share at sea
 src/swindles.js    two swindles kept for a rich squire: Georgia land grants, and a silver mine in Peru
 src/honours.js     the knighthood and the baronetcy: a paper and a plate each, and two papers after
 src/endings.js     how the life ends, and its last plate (with endings.css)
