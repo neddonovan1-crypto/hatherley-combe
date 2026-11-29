@@ -1,6 +1,6 @@
 // Plays many random lives straight through the engine, to shake out runtime errors.
 const fs = require('fs'), vm = require('vm'), path = require('path');
-const src = ['data','traits','engine','events1','events2','events3','estate','common','farmworks','events4','events5','career','humour','castle','endings','ventpapers','honours','king','dogs','later','suitors','hazards','swindles','prince','east','lotpapers','ventpapers2','newlots','midlots','ventpapers3','ventpapers4','london','midtown','seasonwork','echoes','pacing','persons'].map(f => fs.readFileSync(path.join(__dirname,'../src',f+'.js'),'utf8')).join('\n');
+const src = ['data','traits','engine','events1','events2','events3','estate','common','farmworks','events4','events5','career','humour','castle','endings','ventpapers','honours','king','dogs','later','suitors','hazards','swindles','prince','east','lotpapers','ventpapers2','newlots','midlots','ventpapers3','ventpapers4','london','midtown','seasonwork','family','echoes','pacing','persons'].map(f => fs.readFileSync(path.join(__dirname,'../src',f+'.js'),'utf8')).join('\n');
 const ctx = {console, Math, JSON, localStorage:{setItem(){},getItem(){return null},removeItem(){}}, window:{scrollTo(){}}};
 ctx.render = () => {}; vm.createContext(ctx);
 vm.runInContext(src + '\nindexEvents(); this.api={setS(x){S=x},pendingStands,leaseTerms,grantLease,handTerms,handText,letHand,mend,castleList,setCastle,takeCastle,householdList,setHousehold,setEstablishment,trustFund,creditList,takeCredit,societyList,beginSociety,endSociety,ownLandValue,farmsForSale,buyFarm,sellFarm,establishment,venturesList,beginVenture,endVenture,farmsList,evictTenant,evictCost,ridesLeft,rentRoll,setLevel,offerLease,worksList,beginWork,worksInHand,worksDone,TRAITS,TRAIT_GROUPS,pointsLeft,newGame,next,choose,undertake,undertakingOptions,byId,reckoning,get S(){return S},EVENTS,personsList,PEOPLE};', ctx);
@@ -38,6 +38,7 @@ for (let i = 0; i < runs; i++){
 console.log('endings', ends); const fin=A.S;  console.log('avg net', Math.round(stats.money/stats.n), 'avg score', Math.round(stats.sc/stats.n));
 console.log('sales by order', seen.hammer||0, '| meetings at the George', seen.georgeMeeting||0, 'in', runs, 'lives');
 const never = A.EVENTS.filter(e => !seen[e.id]).map(e => e.id); console.log('never seen:', never.join(', ') || 'none');
+if (process.env.SEEN) console.log('seen in ' + runs + ' lives: ' + process.env.SEEN.split(',').map(k => k + ' ' + (seen[k] || 0)).join(' | '));   // SEEN=meKeys,kitGrief node test/sim.js 500
 console.log('events per life', (Object.values(seen).reduce((a,b)=>a+b,0)/runs).toFixed(1));
 
 console.log('farms held, average', (farms.count/farms.n).toFixed(2), '| rental at Michaelmas 1813, average', Math.round(rent13.reduce((a,b)=>a+b,0)/Math.max(1,rent13.length)));
