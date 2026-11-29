@@ -15,7 +15,14 @@ const quarterDay = () => QUARTER[S.season] + ' ' + S.year;
    for a telephone or a small laptop, which are sent nothing larger than they can show. Opened from the folder, the page takes them from art/ as they are. */
 const PRESSED = typeof PRESS === 'object' && PRESS ? PRESS : null;
 const SMALLART = Math.max(screen.width, screen.height) * Math.min(window.devicePixelRatio || 1, 2) < 1900;
-const artAt = (rel, small = SMALLART) => { const v = PRESSED && PRESSED.f[rel]; return v ? 'p/' + rel.replace(/\.\w+$/, '.') + (v.includes('.') ? v : v + (small && !rel.startsWith('ui/') ? '.s.webp' : '.webp')) : 'art/' + rel; };
+/* A plate is shown some 560 wide upon a desk, so the desk size of one is kept for a sharp screen; the plan, the endings and the portraits fill what they are given.
+   The pictures are AVIF. A browser too old to read it (found out at once by a picture of one dot) is given the small size in WebP. */
+const DULL = (window.devicePixelRatio || 1) < 1.5, WIDE = /^(plan|endings|opening|portraits|arms)\//;
+let OLDEYE = false; { const t = new Image(); t.onerror = () => { OLDEYE = true; }; t.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKW1kYXQSAAoIGAAGiAhoNCAyExxHh4Xd0000wsAAAJA1jjx9F1A='; }
+const artAt = (rel, small, old = OLDEYE) => { const v = PRESSED && PRESSED.f[rel]; if (!v) return 'art/' + rel; const stem = 'p/' + rel.replace(/\.\w+$/, '.');
+  if (v.includes('.')) return stem + v; if (rel.startsWith('ui/')) return stem + v + '.webp';
+  if (small === undefined) small = SMALLART || (DULL && !WIDE.test(rel));
+  return stem + v + (old ? '.s.webp' : small ? '.s.avif' : '.avif'); };
 const artURL = p => { for (const x of ['.jpg', '.webp', '.png']) if (ART.has(p + x)) return artAt(p + x); return ''; };
 /* A page left open while a new edition is laid out still holds the old table, and asks the host for a redrawn picture under a name the host has thrown away.
    So a picture that fails sends once for the table now in force (press.json, which press.py lays beside the page) and is asked for again by its new name.
@@ -23,10 +30,11 @@ const artURL = p => { for (const x of ['.jpg', '.webp', '.png']) if (ART.has(p +
 let FRESH = null, WHERE = null;
 function lostPic(img){ const was = img.getAttribute('src') || '', gone = () => { if (!img.isConnected) return; const w = img.closest('.cutwrap'); if (w) w.classList.add('nocut'); if (img.parentNode.classList.contains('plate')) img.parentNode.classList.remove('has'); if (!img.classList.contains('base')) img.remove(); };
   if (!PRESSED || img.dataset.again || !was.startsWith('p/')) return gone();
-  if (!WHERE) { WHERE = {}; for (const r in PRESSED.f) for (const small of [false, true]) WHERE[artAt(r, small)] = r; }
+  if (!WHERE) { WHERE = {}; for (const r in PRESSED.f) for (const small of [false, true]) for (const old of [false, true]) WHERE[artAt(r, small, old)] = r; }
   const rel = WHERE[was]; if (!rel) return gone();
   FRESH = FRESH || fetch('press.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(t => { if (t && t.f) Object.assign(PRESSED.f, t.f); if (t && t.i && ICONS && String(t.i.n) === String(ICONS.n)) ICONS.u = t.i.u; }).catch(() => {});
-  FRESH.then(() => { const now = artAt(rel); if (now === was) return gone(); img.dataset.again = 1; img.src = now; }); }
+  FRESH.then(() => { let now = artAt(rel); if (now === was) now = artAt(rel, true, true);   // the same name still: then perhaps it is the AVIF that this browser cannot read
+    if (now === was) return gone(); img.dataset.again = 1; img.src = now; }); }
 addEventListener('error', e => { if (e.target && e.target.tagName === 'IMG') lostPic(e.target); }, true);
 /* The age ladder. A cut that may come in any year is drawn once for each rung of the family's age it can fall on, and filed as name@1 to name@5
    (tools/ageing/BRIEF.md); aged() gives the drawing for the year in hand, or the nearest rung there is, or the plain cut. bareCut() takes the mark off again,

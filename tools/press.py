@@ -15,15 +15,17 @@ from PIL import Image
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 ART, KEEP = os.path.join(ROOT, 'art'), os.path.join(ROOT, '.press')
-MARK = 'press-1'      # change this to press everything afresh
-PLAIN, CLEAR = 70, 84  # WebP quality: a picture without transparency, and one with
+MARK = 'press-2'      # change this to press everything afresh
+PLAIN, CLEAR = 62, 84  # WebP quality: a picture without transparency, and one with. WebP is now only the second string, for a browser that cannot read AVIF
+AVIF, AVIF_CLEAR, SPEED = 52, 58, 6  # AVIF quality likewise, and how long the press may think (0 slowest, 10 quickest)
 CELL = 128             # an icon on the sheet, in pixels
 
 # pattern, widest on a desk, widest in the small size. A whole number is a width in pixels; a fraction is a share of the picture's own width; None leaves it be.
 RULES = [
     ('plan/s/*',       .65, .4),     # strips of frames, drawn half as large again as the sheet can show them
     ('plan/*',         None, .6),    # the sheet and everything laid on it
-    ('events/*',       900, 720), ('undertakings/*', 900, 720), ('ventures/*', 900, 720), ('honours/*', 900, 720), ('frontispiece.*', 900, 720),
+    # a plate is shown about 560 wide on a desk and 330 on a telephone: the desk size is for sharp screens only (PLATES in src/ui.js)
+    ('events/*',       900, 640), ('undertakings/*', 900, 640), ('ventures/*', 900, 640), ('honours/*', 900, 640), ('frontispiece.*', 900, 640),
     ('endings/*',      1500, 1000), ('opening/*', 1500, 1000),
     ('places/*',       1000, 720),
     ('seasons/*',      1000, 720),
@@ -49,10 +51,11 @@ def width(w, r, rel=''):
     n = FRAMES.get(os.path.basename(rel).split('-walk.')[0], 1) if '-walk.' in rel else 1
     return min(w, r if r >= 1 else max(1, round(w / n * r)) * n)
 
-def encode(im, w):
+def encode(im, w, avif=True):
     if w != im.width: im = im.resize((w, max(1, round(im.height * w / im.width))), Image.LANCZOS)
     b = io.BytesIO()
-    if im.mode == 'RGBA': im.save(b, 'WEBP', quality=CLEAR, alpha_quality=92, method=6, exact=False)
+    if avif: im.save(b, 'AVIF', quality=AVIF_CLEAR if im.mode == 'RGBA' else AVIF, speed=SPEED)
+    elif im.mode == 'RGBA': im.save(b, 'WEBP', quality=CLEAR, alpha_quality=92, method=6, exact=False)
     else: im.save(b, 'WEBP', quality=PLAIN, method=6)
     return b.getvalue()
 
@@ -60,7 +63,7 @@ def press(rel):
     """Returns (rel, value for the PRESS table, [file names under p/]). Writes into the keeping folder only what is not already there."""
     src = os.path.join(ART, rel); raw = open(src, 'rb').read()
     stem, ext = os.path.splitext(rel); desk, small = rule(rel)
-    h = hashlib.sha1(raw + repr((MARK, PLAIN, CLEAR, desk, small, FRAMES if '-walk.' in rel else 0)).encode()).hexdigest()[:8]
+    h = hashlib.sha1(raw + repr((MARK, PLAIN, CLEAR, AVIF, AVIF_CLEAR, desk, small, FRAMES if '-walk.' in rel else 0)).encode()).hexdigest()[:8]
     def put(name, make):
         f = os.path.join(KEEP, name)
         if not os.path.exists(f):
@@ -70,13 +73,18 @@ def press(rel):
         return name
     if ext.lower() not in PICTURES:
         return rel, h + ext, [put(f'{stem}.{h}{ext}', lambda: raw)]
-    im = Image.open(io.BytesIO(raw)); im.load()
+    im = Image.open(io.BytesIO(raw))
+    if getattr(im, 'is_animated', False): return rel, h + ext, [put(f'{stem}.{h}{ext}', lambda: raw)]   # a picture that moves goes as it is
+    im.load()
     if im.mode not in ('RGB', 'RGBA'): im = im.convert('RGBA' if im.mode in ('LA', 'PA') or 'transparency' in im.info else 'RGB')
     wd, ws = width(im.width, desk, rel), width(im.width, small, rel)
-    def big():
-        if ext.lower() == '.webp' and wd == im.width: return raw   # already pressed: a second pressing would only wear it
-        return encode(im, wd)
-    return rel, h, [put(f'{stem}.{h}.webp', big), put(f'{stem}.{h}.s.webp', lambda: encode(im, ws) if ws != wd else open(os.path.join(KEEP, f'{stem}.{h}.webp'), 'rb').read())]
+    if rel.startswith('ui/'):   # the stylesheet names these, and cannot ask what the browser reads: WebP, one size
+        return rel, h, [put(f'{stem}.{h}.webp', lambda: raw if ext.lower() == '.webp' else encode(im, wd, False))]
+    # AVIF in both sizes; and the small size once more in WebP for a browser that cannot read AVIF. That one is laid down twice, the second time under
+    # the name a page from before this press would ask for (.webp), so that a page left open through the change still finds its pictures.
+    old = put(f'{stem}.{h}.s.webp', lambda: encode(im, ws, False))
+    return rel, h, [put(f'{stem}.{h}.avif', lambda: encode(im, wd)), put(f'{stem}.{h}.s.avif', lambda: encode(im, ws) if ws != wd else open(os.path.join(KEEP, f'{stem}.{h}.avif'), 'rb').read()),
+                    old, put(f'{stem}.{h}.webp', lambda: open(os.path.join(KEEP, old), 'rb').read())]
 
 def sheet(icons):
     """The icons side by side on one strip. Returns (file name under p/, their names in order)."""
@@ -119,7 +127,7 @@ def main(site):
     # the table once more, beside the page: a page that was open before this laying-out sends for it when a picture fails (lostPic in src/ui.js)
     json.dump(press_js, open(os.path.join(site, 'press.json'), 'w', encoding='utf-8'), separators=(',', ':'))
     size = lambda pick: sum(os.path.getsize(os.path.join(out, n)) for n in files if pick(n)) / 1048576
-    print(f'pressed {len(rels)} pictures: art/ {sum(os.path.getsize(os.path.join(ART, r)) for r in rels) / 1048576:.1f} MB, desk size {size(lambda n: not n.endswith(".s.webp")):.1f} MB, small size {size(lambda n: n.endswith(".s.webp") or not n.endswith(".webp")):.1f} MB')
+    print(f'pressed {len(rels)} pictures: art/ {sum(os.path.getsize(os.path.join(ART, r)) for r in rels) / 1048576:.1f} MB, desk size {size(lambda n: n.endswith(".avif") and not n.endswith(".s.avif")):.1f} MB, small size {size(lambda n: n.endswith(".s.avif")):.1f} MB, the WebP second string {size(lambda n: n.endswith(".s.webp")):.1f} MB')
 
 if __name__ == '__main__':
     if len(sys.argv) != 2: sys.exit(__doc__)
