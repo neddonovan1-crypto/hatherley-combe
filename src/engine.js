@@ -134,7 +134,7 @@ function newGame(first, sur, traits){
   S = { name:(first + ' ' + sur).trim(), sur, t:0, year:FIRST_YEAR, season:0, phase:'ledger',
     money:1500, mortgage:4000, standing:40, goodwill:50, family:60,
     improve:0, rentPolicy:1, rentAdj:1, poorMult:1, game:3, canal:0, yearIncome:0,
-    farms:startFarms(), letQueue:[], payQueue:[], flags:{}, chars:{}, queue:[], seen:{}, journal:[], works:[], projectsDone:{}, dead:null,
+    farms:startFarms(), letQueue:[], payQueue:[], laid:0, flags:{}, chars:{}, queue:[], seen:{}, journal:[], works:[], projectsDone:{}, dead:null,
     ledger:[], notes:[], pending:null, vignette:null, outcome:null, priceSeen:[],
     /* Tippoo, the uncle's pug, goes with the Hall by the will (opening.js, dogs.js). Nothing is paid for him, and no meter moves. */
     soc:{pug:{year:FIRST_YEAR, t:0, left:true}} };
@@ -291,6 +291,7 @@ function choose(i){ if (!S || S.phase !== 'event') return;
   const title = e.title;
   S.seen[e.id] = S.t;
   const text = ch.go();
+  if (e.id === 'abatement' && typeof ordersDue === 'function') ordersDue(true);   // the tenants have had their answer in a body: the steward asks for a rule (src/estate.js)
   S.journal.unshift({when:stamp(), title, did});
   S.outcome = {title, text, d:deltas(b)}; S.phase = 'outcome'; save(); render();
 }
