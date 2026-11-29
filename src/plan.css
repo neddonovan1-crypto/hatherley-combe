@@ -109,7 +109,7 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
 #land .wheel{position:absolute;left:59.44%;top:78.99%;width:1.6%;height:2.58%;pointer-events:none;transform:rotate(-6deg)} #land .wheel img{display:block;width:100%;height:100%;animation:millwheel 9s linear infinite} #land .wheel.calm img{animation:none}
 @keyframes millwheel{to{transform:rotate(360deg)}}
 /* what is said, in a balloon over the cut */
-.cutwrap{position:relative} .balloon{position:absolute;inset:0;quotes:none;pointer-events:none;filter:drop-shadow(1px 2px 2px rgba(0,0,0,.3));container-type:inline-size}
+.cutwrap{position:relative} .cutwrap.nocut .balloon{display:none} .balloon{position:absolute;inset:0;quotes:none;pointer-events:none;filter:drop-shadow(1px 2px 2px rgba(0,0,0,.3));container-type:inline-size}
 .balloon b{position:absolute;display:grid;place-items:center;font-weight:400;background:url(art/ui/balloon.png) center/100% 100% no-repeat;visibility:hidden}
 .balloon svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible} .balloon path.tf{fill:#ead9bd;stroke:none} .balloon path.tl{fill:none;stroke:#3a2a1c;stroke-width:1.3px;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:butt}
 /* the words keep their size and the balloon is drawn about them: fitBalloons() in plan.js finds both */
