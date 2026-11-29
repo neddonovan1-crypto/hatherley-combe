@@ -19,7 +19,7 @@
    the slip under the seal, the Levee and the hamper. From memory: that the Regent, in his first year, could grant places only during pleasure. princeLoan is put down when the bond is given up. */
 const prAge = () => ['seven-and-thirty', 'eight-and-thirty', 'nine-and-thirty', 'forty'][clamp(S.year - 1799, 0, 3)];
 /* An outcome in which he is in the room has its own cut, where one is drawn. */
-const prCut = k => { if (typeof artURL === 'function' && artURL('events/' + k)) S.plateCut = 'events/' + k; };
+const prCut = k => { if (typeof artURL === 'function' && artURL('events/' + k)) S.plateCut = aged('events/' + k); };
 const prBondYear = () => S.seen.royalBond === undefined ? 1806 : FIRST_YEAR + Math.floor(S.seen.royalBond / 4);
 
 /* The papers are sent for by the calendar, so that the luck of the draw cannot lose them. One that is put off by a dated paper, and has missed its season, is sent for again the next year. */
