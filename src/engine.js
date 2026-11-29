@@ -5,8 +5,8 @@ const SAVE_KEY = 'hatherley-combe-save-v1', SAVE_BACKUP = 'hatherley-combe-save-
 const F = k => S.flags[k];
 function fl(k, v = true){ S.flags[k] = v; }
 function add(d){ for (const k in d){ if (k === 'money') S.money += d[k]; else S[k] = clamp(S[k] + d[k], 0, 100); } }
-function meet(id){ S.chars[id].met = true; }
-function reg(id, n, note){ const c = S.chars[id]; c.met = true; c.r = clamp(c.r + n, -5, 5); if (note) c.notes.push(note + ', ' + S.year); }
+function meet(id){ const c = S.chars[id]; c.met = true; c.at = S.t; }
+function reg(id, n, note){ const c = S.chars[id]; c.met = true; c.at = S.t; c.r = clamp(c.r + n, -5, 5); if (note) c.notes.push(note + ', ' + S.year); }
 function later(id, delay){ S.queue.push({id, at: S.t + delay}); }
 
 /* How the prints style him: an esquire, until he is knighted or made a baronet. */
@@ -300,6 +300,7 @@ function choose(i){ if (!S || S.phase !== 'event') return;
   const title = e.title;
   S.seen[e.id] = S.t;
   const text = ch.go();
+  if (e.id === 'abatement' && typeof ordersDue === 'function') ordersDue(true);   // the tenants have had their answer in a body: the steward asks for a rule (src/estate.js)
   S.journal.unshift({when:stamp(), title, did});
   S.outcome = {title, text, d:deltas(b)}; S.phase = 'outcome'; save(); render();
 }
@@ -977,6 +978,7 @@ function reckoning(){
   if (S.flags.edmCuckoo === 'kept' || S.flags.edmCuckoo === 'told') P.push(`His son has a daughter, Lucy, born at Michaelmas. Nobody at Hatherley has ever counted upon his fingers in her hearing.`);
   if (S.flags.edmCuckoo === 'apart') P.push(`His son’s wife lives at her father’s, upon sixty pounds a year.`);
   if (S.flags.edmWife && F('edmundDead')) P.push(S.flags.edmWidow === 'hall' ? `His son’s widow keeps the keys of Hatherley.${S.flags.edmSon ? ' Her boy, ' + S.flags.edmSon + ', is the heir, and has been round the farms upon the cob.' : ' The button-maker of Birmingham has been shown the chimneys by her, and has not come again.'}` : S.flags.edmWidow === 'board' ? `His son’s widow lives upon her pension.${S.flags.edmSon ? ' The heir of Hatherley, ' + S.flags.edmSon + ', is brought up in another man’s house.' : ' She does not write.'}` : S.flags.edmSon ? `His son left a widow, and a boy named ${S.flags.edmSon}, upon whom the land is settled.${S.flags.edmWidow === 'funds' ? ' He is at Hatherley every August.' : ''}` : `His son left a widow, who is at her father’s.`);
+  if (typeof familyNotes === 'function') P.push(...familyNotes());
   if (F('oaks')) P.push(`He planted forty acres of oak on Gallows Piece for the Navy. The trees do not yet reach the keeper’s shoulder.`);
   if (F('soldLiving')) P.push(`He sold the living of Hatherley to a wine merchant. The Bishop has not dined at the Hall since.`);
   if (F('vaccinated')) P.push(`He had his arm scratched for the cow-pox on a kitchen chair on the green, before the whole parish. There has been no smallpox in Hatherley since.`);

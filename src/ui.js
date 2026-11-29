@@ -249,9 +249,12 @@ function farmsHTML(only){ const live = typeof farmsList === 'function', list = l
     <span class="acts">${f.canOffer ? `<button class="inkbtn lease" onclick="leaseOn('${f.id}')">Negotiate a lease</button>` : ''}${f.canLet ? `<button class="inkbtn lease" onclick="leaseOn('${f.id}')">Let to a new tenant</button>` : ''}${f.sellPrice ? `<button class="inkbtn" onclick="sellFarm('${f.id}')" ${f.canSell ? '' : 'disabled'}>Sell for ${sum(f)}</button>` : ''}</span>
     ${f.evict && f.evict.can ? `<details class="evict"><summary>Notice to quit</summary>${fxList(f.evict.fx)}<button class="inkbtn" onclick="evictTenant('${f.id}')">Serve it</button></details>` : ''}`}</div></details>`; };
   const lot = f => `<details name="lot"><summary><b>${esc(f.name)}</b><span><i class="tag">Buy</i>${amt(f.price, -1)}</span></summary><div><p>${esc(f.land)}, ${f.acres} acres.${f.order ? ' ' + esc(f.order) + '.' : ''}</p>${f.value ? `<ul class="fx"><li class="neg">−${fmt(f.price)} to buy</li><li class="pos">+${fmt(f.value)} a year in rent</li>${f.borrowed ? `<li class="neg">−${fmt(f.interest)} a year in interest</li>` : ''}</ul>` : ''}<p class="terms">${f.down !== undefined ? (f.purse || !f.borrowed ? amt(f.purse, -1) + ' from the purse' : 'Nothing from the purse') + (f.borrowed ? ', ' + amt(f.borrowed, -1) + ' on mortgage' : '') + '.' : ''}${f.why ? ` <em>${esc(f.why)}</em>` : ''}</p><button class="inkbtn" onclick="buyFarm('${f.id}')" ${f.can ? '' : 'disabled'}>${f.more ? 'Buy on mortgage' : 'Buy it'}</button></div></details>`;
-  if (only) { const f = list.find(x => x.id === only), s = sale.find(x => x.id === only); return `<div class="lots flat">${f ? held(f) : s ? lot(s) : ''}</div>`.replace(/<details name="lot"( open)?/, '<details name="lot" open'); }
+  /* The steward's rule for arrears (src/estate.js, ordersNow): what stands, and a button to send for him. */
+  const o = live && typeof ordersNow === 'function' ? ordersNow() : null;
+  const rule = !o || !o.can ? '' : `<p class="terms rule">${o.line ? esc(o.who) + '’s rule for arrears. ' + esc(o.line) + '.' : esc(o.who) + ' has no rule for arrears. Every man who is behind comes up to you.'} ${o.sent ? '<em>He is sent for, and comes up next quarter.</em>' : `<button class="quiet" onclick="ordersAsk()">${o.line ? 'Change the rule' : 'Give him a rule'}</button>`}</p>`;
+  if (only) { const f = list.find(x => x.id === only), s = sale.find(x => x.id === only); return `<div class="lots flat">${f ? held(f) : s ? lot(s) : ''}</div>`.replace(/<details name="lot"( open)?/, '<details name="lot" open') + (f ? rule : ''); }
   return `<dl class="bal slim"><div><dt>The rental</dt><dd>${amt(list.reduce((a, f) => a + f.rent, 0), 1)}</dd></div><div><dt>Acres let</dt><dd>${list.reduce((a, f) => a + f.acres, 0).toLocaleString('en-GB')}</dd></div><div><dt>Farms</dt><dd>${list.length} of 8</dd></div></dl>
-    <div class="lots flat">${list.map(held).join('')}</div>${sale.length ? `<h3 class="orn">To be had</h3><div class="lots">${sale.map(lot).join('')}</div>` : ''}`; }
+    ${rule}<div class="lots flat">${list.map(held).join('')}</div>${sale.length ? `<h3 class="orn">To be had</h3><div class="lots">${sale.map(lot).join('')}</div>` : ''}`; }
 /* One list serves Ventures and Society: a name and a price, opened one at a time. */
 function lotsHTML(list, live, begin, end, verb){
   const row = v => v.state === 'ended' ? `<div class="lot done"><b>${esc(v.name)}</b><span>${esc(v.note || 'Ended')}</span></div>`
@@ -299,7 +302,7 @@ function peopleHTML(){
       ${p.bio ? `<p class="bio">${esc(typeof p.bio === 'function' ? p.bio() : p.bio)}</p>` : ''}
       ${notes.length ? `<ul class="dealings">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : `<p class="role">No dealings entered.</p>`}
       <button class="inkbtn" onclick="showWho('')">All persons</button></div></div>`; }
-  return `<ul class="people">${Object.keys(S.chars).filter(id => S.chars[id].met).map(id => { const c = S.chars[id], p = PEOPLE[id];
+  return `<ul class="people">${personsList().map(id => { const c = S.chars[id], p = PEOPLE[id];
     return `<li><button onclick="showWho('${id}')">${medal(id)}<span class="pp"><b>${esc(p.name)}</b><small>${esc(p.role())}</small><span class="r r${c.r + 5}">${REGARD[c.r + 5]}</span>${regardScale(c)}</span></button></li>`; }).join('')}</ul>`; }
 
 function chartHTML(){ const W = 300, H = 110, pad = 18, n = LAST_YEAR - FIRST_YEAR + 1, bw = (W - pad) / n; let bars = '';
