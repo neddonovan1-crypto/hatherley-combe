@@ -90,7 +90,7 @@ takeCredit = function(id){ const owed = S.mortgage, ok = takeCreditTown(id); if 
 /* ---------- the county, the house, the bank and the land ---------- */
 /* Whatever else the purse is opened for holds up a paper likewise. Where the game had words for the thing already (the household raised or reduced,
    a notice to quit, a lot sold or given up) those words are held up as they stand; the rest are written here. Plates: art/spend/<id>.jpg.
-   Borrowing and repaying are done five hundred pounds at a time, and often several times together: their papers are shown once in a quarter. */
+   Borrowing and repaying are done five hundred pounds at a time, and often several times together: one paper serves them both, and is shown once in a game. */
 const buyers = ['a Mr Jephson, who was a factor in the Baltic trade', 'a Mr Oldacre, who had the contract for the biscuit at Portsmouth', 'a Mr Sim, who was nineteen years at Madras'];
 Object.assign(TOWN_PAPERS, {
   cup:{ title:'Silver Gilt, with a Cover',
@@ -145,8 +145,9 @@ const onPage = () => typeof document !== 'undefined' && typeof artURL === 'funct
 const spendCut = (id, place) => !onPage() ? '' : artURL('spend/' + id) ? 'spend/' + id : placeCut(place || 'hall');
 /* the county's two lots, and the three matters of credit */
 function townPaper(id, cost){ const p = TOWN_PAPERS[id]; if (!p || !onPage()) return;
+  /* borrowing upon the land and paying it off: one paper between them, held up the first time either is done, and never after */
+  if (id === 'mortgage' || id === 'repay') { S.shown = S.shown || {}; if (S.shown.loan) return; S.shown.loan = 1; }
   if (artURL('london/' + id)) return townPaperPlain(id, cost);
-  if (id === 'mortgage' || id === 'repay') { S.shown = S.shown || {}; if (S.shown[id] === S.t) return; S.shown[id] = S.t; }
   holdUp(p.title, bankSay(p.text()), spendCut(id, id === 'timber' ? 'hanger' : 'wyvern'), cost); }
 /* the household raised or reduced: the words it had already */
 const setEstablishmentPlain = setEstablishment;
