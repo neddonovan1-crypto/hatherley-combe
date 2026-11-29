@@ -24,7 +24,7 @@ The new steward is a Scotchman of six-and-twenty, named Lark. On his first morni
     {t:'Let it pass. He knows where everything is.', go:() => { fl('crabbeSkims'); reg('crabbe',2,'You overlooked the three hundred pounds');
       return `You shut the ledger; and Crabbe bows, and carries it away.
 
-At Lady Day there is a new line in the quarter’s accounts, written in his best hand: “Sundries. £4. 10s.” At Midsummer it is there again: “Sundries. £6.”`; }}
+At Lady Day there is a new line in the quarter’s accounts, written in his best hand: “Sundries. £45.” At Midsummer it is there again, and at Michaelmas, in the same figure.`; }}
   ]});
 
 ev({ id:'thorneLease', from:1795, to:1800, weight:4, cond:() => thorneHolds(), title:'The Widow of Long Barrow',
@@ -51,7 +51,7 @@ At harvest Long Barrow threshes out four bushels an acre above any other farm yo
 The new man is fond of a market: Newbury on Thursday, Reading on Saturday, and Wyvern between. By July there are docks in the wheat at Long Barrow; and by August there are thistles in the docks.
 
 The hundred pounds stands in the book under Casual Profits.`; }},
-    {t:'Renew to her, at twenty pounds a year more.', go:() => { S.rentAdj *= 1.01; add({goodwill:-1}); reg('thorne',1,'You gave her the lease, and raised the rent on a widow');
+    {t:'Renew to her, at twenty pounds a year more.', go:() => { const lb = tenantOf('longbarrow'); if (lb) lb.rent += 20; add({goodwill:-1}); reg('thorne',1,'You gave her the lease, and raised the rent on a widow');
       return `You name the new rent: twenty pounds more.
 
 She looks at you for as long as it takes; and then she signs.
@@ -698,7 +698,7 @@ Fined one shilling.
 The Bell runs dry by ten that night, and Jem Pryor proposes your health; but at the vicarage the blinds are down, and down they remain, every time you pass, for a year.`; }}
   ]});
 
-ev({ id:'enclosure', from:1797, to:1809, weight:3, cond:() => !F('enclosed') && !S.projectsDone.enclosure && !S.projectsDone.covenant && !F('encloseRefused'), title:'The Common Question',
+ev({ id:'enclosure', from:1797, to:1809, weight:3, cond:() => !F('enclosed') && !F('covenant') && !S.projectsDone.enclosure && !S.projectsDone.covenant && !F('encloseRefused') && S.works.filter(w => !PROJECTS[w.id].hidden).length < MAX_WORKS, title:'The Common Question',
   text:() => `Lord Cullerne’s carriage is at the door, and ${F('gallDead') ? 'his man of business' : 'Dr Gall'} gets out of it after him; and before the wine is poured they have a plan of Hatherley Common unrolled upon your library table. It is four hundred acres, of gorse, geese, a pond, and forty cottagers’ cows.
 
 “Hedge it and let it,” says his lordship, “and you add a third to your rental. ${F('gallDead') ? 'The tithe is' : 'The Doctor’s tithe is'} commuted for land. A private Act. A surveyor. Three commissioners. Twelve hundred pounds, and it is done in a year.”
@@ -1109,6 +1109,8 @@ const edmR = () => S.chars.edmund.r;
 const yr = (a, b) => S.year >= a && S.year <= b;
 const at = (...w) => w.includes(edmWhere());
 const lbAtStake = () => farm('longbarrow') && !F('soldLongBarrow') && !F('lbWord') && (S.mortgage >= 6000 || S.money < 0);
+/* Long Barrow sold in the teeth of the word given to Edmund. */
+{ const sell = sellFarm; sellFarm = function(id){ const word = id === 'longbarrow' && !!farm(id) && F('lbWord'), ok = sell.apply(this, arguments); if (ok && word) { if (!F('edmundDead')) reg('edmund', -3, 'You sold Long Barrow upon your word that you would not'); add({family:-3}); } return ok; }; }
 
 const EDMUND = [
   /* ---------- the Army: 52nd Foot ---------- */
@@ -1845,7 +1847,7 @@ She has measured the wall between the windows, and has the measure in her hand.`
 Kitty plays until eleven, and plays the same sonata nine times; and at the tenth you know it.
 
 Henrietta sits with her eyes shut, counting the Tamworths’ instruments, of which they have one.`,
-    b:() => `You send to Reading for a man to mend the spinet, who is a day about it, and charges seventeen pounds, with new quills.
+    b:() => `You send to Reading for a man to mend the spinet, who is a day about it, and charges eighteen pounds, with new quills.
 
 All the keys now speak, though two of them speak the same note.
 
@@ -1945,7 +1947,7 @@ On Thursday there is Hyson again. You do not ask.`},
 Henrietta comes down in the first of them, through which you can see the shape of both her knees.
 
 “It is what is worn,” she says; and she takes a shawl.`,
-    b:() => `The Reading woman cuts down four of the old gowns, for twenty-two pounds.
+    b:() => `The Reading woman cuts down four of the old gowns, for twenty-three pounds.
 
 But the brocade, having been made to stand out upon a hoop, will not hang, and stands out; and at the Assembly Henrietta keeps her back to the wall.`,
     c:() => `“Hoops will come in again.”
@@ -2690,7 +2692,7 @@ The ring lays three to one against Smallhopes, and two to one Jannette; and ther
 But the Stewards are sent for. The owner of Smallhopes has not paid his stake; and the horse is struck out, and the Cup goes to Jannette.
 
 The man upon the stool keeps your twenty, and says that he is sorry for it, laughing.`; }},
-    {t:'Twenty pounds on Jannette.', note:'£20', go:() => { add({money:40});
+    {t:'Twenty pounds on Jannette.', note:'+£40', go:() => { add({money:40});
       return `Jannette is beaten a length by Smallhopes, and you tear your ticket across.
 
 But the Stewards are sent for; and the owner of Smallhopes never having paid his stake, the Cup is given to Jannette.
@@ -2751,7 +2753,7 @@ There are thirty thousand people upon the hill. The cheese goes down the Manger 
 
 On Monday the stables are empty by five; and the men are back on Tuesday at noon, and nobody says where he has been. But Boxer has a ribbon plaited in his tail, which the carter, seeing you look at it, takes out.`; }}]},
 
-  {id:'county-flood', hot:true, once:true, title:'The Water Out', w:() => S.year === 1809 && S.season === 0, x:() => `The frost broke on the twenty-fourth of January, and the snow went in a day.
+  {id:'county-flood', hot:true, once:true, title:'The Water Out', w:() => S.year === 1809 && S.season === 0 && !!farm('kennet'), x:() => `The frost broke on the twenty-fourth of January, and the snow went in a day.
 
 The Kennet is half a mile wide at Kennet Bottom, where ${kenMan()} is at an upper window, and the cows are swimming in the yard.
 
@@ -2783,7 +2785,7 @@ Forty militiamen have grounded their arms, of whom fourteen are Hatherley men. M
     o:[{t:'Go among the Hatherley men.', go:() => { add({standing:2, goodwill:1});
       return `You walk across the grass. You know the fourteen by name, and you say each name.
 
-“Pick it up, Will Tubb.”
+“Pick it up, Tom Siddons.”
 
 He picks it up, and thirteen more after him; so that the Woodley Cavalry, riding in at five with swords drawn, find fourteen men standing to attention, and twenty-six sitting down.`; }},
     {t:'Pay the fourteen their guineas yourself.', note:'£29', go:() => { add({money:-29, goodwill:3});
@@ -2804,7 +2806,7 @@ Lord Liverpool writes that such conduct cannot go unpunished; and it is the Volu
 He walks in a flannel jacket, with pistols in his belt, along a course lit by lamps upon poles; and the lamps are shot at. On the twenty-sixth day he fell asleep walking, and his man beat him awake with a stick.
 
 At the Bell they lay two to one that he drops, and the landlord holds the stakes in a tea-pot.`,
-    o:[{t:'Fifty pounds that he does it.', note:'£50', go:() => { add({money:100});
+    o:[{t:'Fifty pounds that he does it.', note:'+£100', go:() => { add({money:100});
       return `You put fifty pounds into the tea-pot.
 
 He walks his thousandth mile on the twelfth of July, at three in the afternoon, thirty-two pounds lighter; and having slept seventeen hours, he joins his regiment for Walcheren.
@@ -2880,7 +2882,7 @@ The rope slips a yard, and you are heard in the village. Henrietta has watched f
 It is the twenty-fifth of June. Two Southdowns were shorn at five this morning, and there are five thousand people in the mill yard.
 
 By noon the wool is spun, and upon the loom; and at the gate they lay even money that the coat is upon his back by seven.`,
-    o:[{t:'Twenty pounds on the coat.', note:'£20', go:() => { add({money:20});
+    o:[{t:'Twenty pounds on the coat.', note:'+£20', go:() => { add({money:20});
       return `The cloth is off the loom by four, and is dyed, dried and pressed; and Mr White and nine tailors sit down to it, cross-legged upon a table.
 
 At twenty past six Sir John puts it on. It is damson-coloured, and still warm.
@@ -3209,10 +3211,10 @@ There is a letter upon the pincushion. “I am at Richmond. ${K() === 'free' ? '
 Lord Cullerne has taken a house on Richmond Hill by the quarter; and this is known in Wyvern by noon, and will be known in Reading by Sunday.`,
   choices:[
     {t:'Bring an action for criminal conversation.', note:'£400', go:() => { fl('henMended'); fl('henBack'); fl('crimcon'); add({money:-400, standing:-8, family:-22}); reg('henrietta',-4,'You had her letters read out in the King’s Bench'); reg('cullerne',-5,'You had him before a jury for criminal conversation'); reg('kitty',-1);
-      const won = chance(0.7); if (won) add({money:2000});
+      const won = chance(0.7); if (won) add({money:500});
       return `Serjeant Best opens for you in the King’s Bench, the fees being four hundred pounds. Your own servants are sworn; and the footman tells the court what he saw through the window of the keeper’s lodge, and counsel reads her letters aloud, and does the voice.
 
-${won ? 'The jury gives two thousand pounds against the Earl.' : 'The jury finds for you, with damages of one shilling; the foreman holds a farm under the Castle.'} The Mercury gives it nine columns.
+${won ? 'The jury gives five hundred pounds against the Earl.' : 'The jury finds for you, with damages of one shilling; the foreman holds a farm under the Castle.'} The Mercury gives it nine columns.
 
 A divorce wants an Act of Parliament and a second fortune, and you do not move for one; and at the quarter the Earl gives up the Richmond house.
 
@@ -4379,15 +4381,15 @@ In the morning he is gone, and so are the footman’s shoes, and a loaf.
 
 He is taken at Hungerford on Thursday, asking the way to France; and the Hungerford magistrate, who has the ten shillings, writes to ask how the lad came by a Hatherley loaf.`; }}]},
 
-  {id:'war-remount', once:true, title:'Oats for Portugal', w:() => yr(1808, 1813) && held('hunters'), x:() => `A Mr Deputy-Commissary Fisk is at the George, who buys for the army in the Peninsula, and wants oats, hay and horses, and pays in Treasury bills at ninety days.
+  {id:'war-remount', once:true, title:'Oats for Portugal', w:() => yr(1808, 1813) && held('hunters') && keepsCarriage(), x:() => `A Mr Deputy-Commissary Fisk is at the George, who buys for the army in the Peninsula, and wants oats, hay and horses, and pays in Treasury bills at ninety days.
 
 Having looked at your stables through the gate, he offers forty pounds apiece for the two carriage bays and the brown hunter; and he will take every quarter of oats in the granary, at a shilling over the Reading price.
 
 “They go by the Kennet to Bristol, sir, and they are in Lisbon in a month. Lord Wellington’s horses are eating chopped straw.”
 
 Henrietta drives to church behind the bays.`,
-    o:[{t:'Sell him the oats and the three horses.', note:'+£190 to you', go:() => { add({money:190, family:-4, standing:1}); reg('henrietta',-1,'You sold her carriage horses to the army');
-      return `It is a hundred and twenty for the horses, and seventy for the oats; and the Treasury bills are paid to the day.
+    o:[{t:'Sell him the oats and the three horses.', note:'+£100 to you', go:() => { S.soc = S.soc || {}; S.soc.hunters = Object.assign(S.soc.hunters || {year:FIRST_YEAR}, {ended:S.year}); if (held('harriers') && soc('harriers')) S.soc.harriers.ended = S.year; add({money:100, family:-4, standing:1}); reg('henrietta',-1,'You sold her carriage horses to the army');
+      return `It is a hundred pounds for the lot, the Commissary’s valuer finding the horses sadly out of condition; and the Treasury bills are paid to the day.
 
 The bays go down the drive behind Mr Fisk’s man, and at the lodge one of them looks round.
 

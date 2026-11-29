@@ -167,7 +167,7 @@ He wets the pencil, and waits to be told that he has counted right.`; },
 He is two days in going round the parish. Mr Hartopp returns a sheep-dog, and disputes it; ${F('gallDead') ? 'the churchwarden' : 'Dr Gall'} returns nothing, having given his terrier to the sexton upon Lady Day; and at the last cottage upon ${ground()}, which has two windows, and is assessed to neither, Mr Hawkes finds Jem Pryor’s lurcher bitch lying across the door.
 
 She is the best dog for a hare in the hundred. He steps over her, and writes nothing.`; }},
-    {t:'Say nothing of the two spaniels.', note:'10s. saved', go:() => { const s = 5 * (dogCount() - 2) + 20; add({money:-Math.ceil(s / 20), standing:-1});
+    {t:'Say nothing of the two spaniels.', note:() => '−£' + Math.ceil((5 * (dogCount() - 2) + 20) / 20), go:() => { const s = 5 * (dogCount() - 2) + 20; add({money:-Math.ceil(s / 20), standing:-1});
       return `Mr Hawkes writes down what he is told, and is paid upon it.
 
 His way out lies past the library door. Both spaniels come out upon the mat to look at him; he touches his hat to them, as to two persons with whom he has not the pleasure of being acquainted; and a fortnight afterwards there comes from the Surveyor at Newbury a surcharge, for two dogs omitted, at double duty, of one pound.`; }},
