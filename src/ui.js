@@ -15,8 +15,19 @@ const quarterDay = () => QUARTER[S.season] + ' ' + S.year;
    for a telephone or a small laptop, which are sent nothing larger than they can show. Opened from the folder, the page takes them from art/ as they are. */
 const PRESSED = typeof PRESS === 'object' && PRESS ? PRESS : null;
 const SMALLART = Math.max(screen.width, screen.height) * Math.min(window.devicePixelRatio || 1, 2) < 1900;
-const artAt = rel => { const v = PRESSED && PRESSED.f[rel]; return v ? 'p/' + rel.replace(/\.\w+$/, '.') + (v.includes('.') ? v : v + (SMALLART && !rel.startsWith('ui/') ? '.s.webp' : '.webp')) : 'art/' + rel; };
+const artAt = (rel, small = SMALLART) => { const v = PRESSED && PRESSED.f[rel]; return v ? 'p/' + rel.replace(/\.\w+$/, '.') + (v.includes('.') ? v : v + (small && !rel.startsWith('ui/') ? '.s.webp' : '.webp')) : 'art/' + rel; };
 const artURL = p => { for (const x of ['.jpg', '.webp', '.png']) if (ART.has(p + x)) return artAt(p + x); return ''; };
+/* A page left open while a new edition is laid out still holds the old table, and asks the host for a redrawn picture under a name the host has thrown away.
+   So a picture that fails sends once for the table now in force (press.json, which press.py lays beside the page) and is asked for again by its new name.
+   One that is still not to be had is taken out of its frame, and takes its balloon with it: nothing speaks over an empty cut. */
+let FRESH = null, WHERE = null;
+function lostPic(img){ const was = img.getAttribute('src') || '', gone = () => { if (!img.isConnected) return; const w = img.closest('.cutwrap'); if (w) w.classList.add('nocut'); if (img.parentNode.classList.contains('plate')) img.parentNode.classList.remove('has'); if (!img.classList.contains('base')) img.remove(); };
+  if (!PRESSED || img.dataset.again || !was.startsWith('p/')) return gone();
+  if (!WHERE) { WHERE = {}; for (const r in PRESSED.f) for (const small of [false, true]) WHERE[artAt(r, small)] = r; }
+  const rel = WHERE[was]; if (!rel) return gone();
+  FRESH = FRESH || fetch('press.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(t => { if (t && t.f) Object.assign(PRESSED.f, t.f); if (t && t.i && ICONS && String(t.i.n) === String(ICONS.n)) ICONS.u = t.i.u; }).catch(() => {});
+  FRESH.then(() => { const now = artAt(rel); if (now === was) return gone(); img.dataset.again = 1; img.src = now; }); }
+addEventListener('error', e => { if (e.target && e.target.tagName === 'IMG') lostPic(e.target); }, true);
 /* The age ladder. A cut that may come in any year is drawn once for each rung of the family's age it can fall on, and filed as name@1 to name@5
    (tools/ageing/BRIEF.md); aged() gives the drawing for the year in hand, or the nearest rung there is, or the plain cut. bareCut() takes the mark off again,
    for the balloon tables, which are kept under the plain name. */
@@ -29,7 +40,7 @@ const bareCut = src => src ? src.replace(/@\d$/, '') : src;
 const ICONS = PRESSED && PRESSED.i, BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const pic = (p, alt) => { const k = ICONS && p.startsWith('icons/') ? ICONS.n.indexOf(p.slice(6)) : -1, n = k < 0 ? 0 : ICONS.n.length;
   if (n) return `<img src="${BLANK}" alt="${esc(alt || '')}" style="background:url(p/${ICONS.u}) ${n > 1 ? (k / (n - 1) * 100).toFixed(3) : 0}% 0/${n * 100}% 100% no-repeat">`;
-  const u = artURL(p); return u ? `<img src="${u}" alt="${esc(alt || '')}" onerror="this.remove()">` : ''; };
+  const u = artURL(p); return u ? `<img src="${u}" alt="${esc(alt || '')}">` : ''; };
 function medal(id, big){ const n = PEOPLE[id].name; return `<span class="medal${big ? ' big' : ''}"><span aria-hidden="true">${esc(n.split(' ').pop()[0])}</span>${pic(agedFace(id), n)}</span>`; }
 function whoOf(text){ let best = null, at = Infinity;
   for (const id in PEOPLE){ if (!S.chars[id]) continue; const i = text.indexOf(PEOPLE[id].name.split(' ').pop()); if (i >= 0 && i < at) { at = i; best = id; } }
@@ -47,7 +58,7 @@ function sceneSVG(q){ const C = [['#cddfdd','#b6cc9c','#98b97f','#7c9f69'], ['#c
     <path d="M0 192C160 166 300 186 430 179S620 170 700 186V260H0Z" fill="${C[2]}" stroke="${k}" stroke-width="1"/>
     <path d="M40 214c120-14 220 6 330-2s200-16 300-4" fill="none" stroke="${k}" stroke-width=".8" stroke-dasharray="2 5"/>
     ${tree(112, 206, 1.6)}${tree(176, 196, 1.1)}${tree(528, 192, 1.25)}${tree(612, 208, 1.75)}</svg>`; }
-const platePic = (src, cap) => { const u = artURL(src); return u ? `<img src="${u}" alt="${esc(cap || '')}" onerror="this.parentNode.classList.remove('has');this.remove()">` : ''; };
+const platePic = (src, cap) => { const u = artURL(src); return u ? `<img src="${u}" alt="${esc(cap || '')}">` : ''; };
 function plateHTML(q, src, cap){ const i = platePic(src, cap); return `<figure class="plate${i ? ' has' : ''}">${sceneSVG(q)}${i}</figure>`; }
 
 let STEP = '', LEAFUP = true;
