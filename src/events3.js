@@ -60,7 +60,7 @@ A tailor in Reading will make the coat for nineteen guineas; and a week at Winds
 
 On the Thursday the King is rowed out from Datchet, in a blue coat, with his own hat in his hand.
 
-“What, what? ${S.sur}! The mangel-wurzel man. How do they do in Berkshire? Hey? Do the sheep eat ’em?”
+“What, what? ${byName()}! The mangel-wurzel man. How do they do in Berkshire? Hey? Do the sheep eat ’em?”
 
 “They do, sir.”
 
@@ -70,7 +70,7 @@ The Reading Mercury prints it on the Monday.`; }},
     {t:'Plead the harvest and stay at home.', go:() => { if (chance(0.4)) { fl('courtLost'); add({standing:-4});
         return `You write that the harvest cannot spare you.
 
-Mr Meux replies by return. “His Majesty has been pleased to appoint Colonel Disbrowe to be Deputy Keeper of the Swans, vice ${S.sur}, who has business.”
+Mr Meux replies by return. “His Majesty has been pleased to appoint Colonel Disbrowe to be Deputy Keeper of the Swans, vice ${viceName()}, who has business.”
 
 The salary stops at Michaelmas.`; }
       add({standing:-1});
@@ -660,7 +660,7 @@ His lordship is upon the steps, in a shooting jacket; and he looks at the bitch,
 
 It is the first time that you have been inside the house.`}`; }},
     {t:'Send her home with Mudge, and a note.', go:() => { reg('cullerne',1);
-      return `“Mr ${S.sur}’s compliments, and he returns Lord Cullerne’s pointer, found straying.”
+      return `“${inFull()}’s compliments, and he returns Lord Cullerne’s pointer, found straying.”
 
 Mudge is given a shilling at the stable door.
 
