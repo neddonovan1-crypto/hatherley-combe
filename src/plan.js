@@ -342,6 +342,7 @@ function sheetHTML(){ const id = SHEET, shut = `<button class="shut" onclick="sh
   if (works) sec('works', 'Works', worksHTML(w => workAt(w) === id));
   if (vents.length) sec('vents', id === 'london' ? 'The Funds' : 'Ventures', lotsHTML(vents, true, 'beginVenture', 'endVenture', 'Venture it'));
   if (id === 'london' && typeof creditList === 'function' && S.phase !== 'end') sec('ann', 'Life Annuities', raiseHTML(['annuity', 'redeem'], true));
+  if (id === 'london' && typeof parlList === 'function' && F('mp')) sec('parl', 'The House of Commons', parlHTML());
   /* What is bought in town is found in London; what is bought in the county, at Wyvern. */
   if ((id === 'london' || id === 'wyvern') && typeof societyList === 'function') sec('soc', 'Figure and Consequence', lotsHTML(societyList().filter(r => !r.house && COUNTY_LOTS.has(r.id) === (id === 'wyvern')), true, 'beginSociety', 'endSociety', 'Pay for it'));
   if (id === 'wyvern') { sec('wheat', 'Wheat at Wyvern Market', chartHTML()); if (typeof creditList === 'function' && S.phase !== 'end') sec('bank', bankSay('Tidmarsh’s Bank'), `<dl class="bal"><div><dt>Owing, limit ${fmt(mortCap())}</dt><dd class="owe">${fmt(S.mortgage)}</dd></div>${creditHTML()}</dl>`); }
@@ -361,6 +362,17 @@ function castleHTML(part){ const k = castleList(), fig = n => n ? amt(n, -1) : f
     return fold('cs.' + v.id, 'dial' + (v.state === 'done' ? ' done' : ''), `<b>${esc(v.name)}</b><span>${v.state === 'done' ? '<i class="tag">Done</i>' : `<i class="tag">${esc(v.verb)}</i>${fig(v.cost)}`}</span>`, `<div class="seg n2">${seg}</div>${v.state === 'open' && (v.why || v.note) ? `<p class="terms"><em>${tinted(v.why || v.note)}</em></p>` : ''}`); }).join('');
   return `<div class="hh lots flat castle"><p class="hhsum"><b>${esc(k.word)}</b><small>Lord Cullerne</small></p>${k.debt ? `<p class="terms"><em>His lordship holds your mortgage of ${fmt(k.owing)}.</em></p>` : ''}
     ${k.said ? `<div class="prose said">${paras(k.said)}</div>` : ''}${part === 'owed' ? dials : lots}</div>`; }
+/* The Member's business: three standing matters and what may be had once, folded as the Castle's are. */
+function parlHTML(){ const k = parlList(), fig = n => n ? amt(n, -1) : fmt(0), yr = n => n ? `<span class="yr">${amt(n, -1)} <small>a year</small></span>` : '';
+  const whyOf = list => { const y = list.find(l => !l.now && l.why); return y ? `<p class="terms"><em>${tinted(y.why)}</em></p>` : ''; };
+  const dials = k.dials.map(d => { const cur = d.levels.find(l => l.now);
+    return fold('pl.' + d.id, 'dial', `<b>${esc(d.name)} <small>${esc(cur.label)}</small></b><span>${fig(cur.yearly)}</span>`, `<div class="seg n3">${d.levels.map(l => `<button type="button" class="rung${l.now ? ' now' : ''}" onclick="setParl('${d.id}', '${l.id}')" ${l.can ? '' : 'disabled'}${l.why ? ` title="${esc(l.why)}"` : ''}><b>${esc(l.label)}</b>${yr(l.yearly)}<small>${tinted(l.name)}</small>${fxList(l.fx)}</button>`).join('')}</div>${whyOf(d.levels)}`); }).join('');
+  const lots = k.lots.map(v => { const what = `<div class="rung what">${v.line ? `<small>${tinted(v.line)}</small>` : ''}</div>`;
+    const seg = v.state === 'done' ? `${what}<div class="rung what"><b>${tinted(v.note)}</b></div>`
+      : `${what}<button type="button" class="rung" onclick="takeParl('${v.id}')" ${v.can ? '' : 'disabled'}${v.why ? ` title="${esc(v.why)}"` : ''}><b>${esc(v.verb)}</b><span class="yr">${fig(v.cost)}</span>${fxList(v.fx)}</button>`;
+    return fold('pl.' + v.id, 'dial' + (v.state === 'done' ? ' done' : ''), `<b>${esc(v.name)}</b><span>${v.state === 'done' ? '<i class="tag">Done</i>' : `<i class="tag">${esc(v.verb)}</i>${fig(v.cost)}`}</span>`, `<div class="seg n2">${seg}</div>${v.state === 'open' && v.why ? `<p class="terms"><em>${tinted(v.why)}</em></p>` : ''}`); }).join('');
+  return `<div class="hh lots flat castle"><p class="terms"><em>Member for Wyvern since ${k.since}. ${esc(k.minister)} has the Treasury.</em></p>
+    ${k.said ? `<div class="prose said">${paras(k.said)}</div>` : ''}${dials}${lots}</div>`; }
 /* The model of the Hall is fetched only when asked for. */
 
 let LANDKEY = '';
