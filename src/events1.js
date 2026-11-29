@@ -174,7 +174,7 @@ He rides the farms; he learns to know a sound ewe from a rotten one, and a tenan
 In the evenings he is in the gun room. You look in at eight, and find him cleaning a fowling piece; you look in again at ten, and it is the same fowling piece, with the Gazette lying open upon the bench beside it.`; }}
   ]});
 
-function electionWin(){ return chance(clamp((T('silver') ? 0.5 : 0.3) + (S.standing - 40) / 110 + (S.goodwill - 50) / 250, 0.1, 0.85)); }
+function electionWin(){ return chance(clamp((T('silver') ? 0.5 : 0.3) + (S.standing - 40) / 110 + (S.goodwill - 50) / 250 + (typeof parlPoll === 'function' ? parlPoll() : 0), 0.1, 0.85)); }
 
 ev({ id:'election96', fixed:'1796-1', title:'Burgage Votes',
   text:() => `A cart from Cullerne Castle stands at the kitchen door, with a haunch of venison in it under a cloth, and a groom beside it with a note.
