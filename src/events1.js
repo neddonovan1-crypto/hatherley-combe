@@ -1116,11 +1116,14 @@ At the Castle they have a new name for you. ${hh(`Mrs Tamworth lets it out to He
   ]});
 
 ev({ id:'waterloo', fixed:'1815-1', title:'The Gazette Extraordinary',
-  text:() => `It is the twenty-second of June when a post-chaise and four comes up the Bath road with a man standing in it, shouting: a battle near Brussels; three days of it; and the French army destroyed.
+  /* The officer's breakfast (waterloo1815, in hazards.js) is read before this in the same quarter: where it has been, the Gazette takes up from it, and the news is not brought twice. */
+  text:() => `${S.seen.waterloo1815 !== undefined ? `The Captain was as good as his word. He went through Wyvern ${S.flags.waterloo === 'known' || S.flags.waterloo === 'bought' ? 'a little after noon' : 'that morning'}, standing up in his chaise; ${S.flags.waterloo === 'bells' ? 'the ringers there, who had heard Hatherley an hour before him, were at their ropes already' : 'the ringers ran to the tower'}; and the bells of that town, which were hung in the year of Blenheim, have been rung since until the tenor is cracked.
+
+It is Saturday before the Gazette Extraordinary itself comes down, by the mail, with laurel round the coachman’s hat, and the guard holding up the sheet at every door. The Duke’s despatch has the first page; and the killed and wounded, in small type, fill nine columns after it.` : `It is the twenty-second of June when a post-chaise and four comes up the Bath road with a man standing in it, shouting: a battle near Brussels; three days of it; and the French army destroyed.
 
 Wyvern rings its bells until the tenor cracks.
 
-The Gazette follows two days after, with the killed and wounded filling nine columns of small type.${E() === 'army' && !F('edmundDead') ? `
+The Gazette follows two days after, with the killed and wounded filling nine columns of small type.`}${E() === 'army' && !F('edmundDead') ? `
 
 The 52nd was in the line. ${hh(`Henrietta met the post-boy at the gate; and she is standing in the hall with the paper in both hands, unopened, and holding it out to you.`, `Under your own Gazette lies a second packet, come by express from Gay Street. It is Henrietta’s copy; and she has not broken the wrapper.`)}` : ''}`,
   choices:[
@@ -1152,7 +1155,7 @@ Henrietta cuts up his meat; and he lets her.`; }
 ${hh(`Henrietta sits down upon the hall floor.`, `You send a groom to Bath with one line, and he is there by dark.`)}
 
 His letter comes nine days after. “Two horses killed under me and a ball through my hat. I am perfectly well. Pray send a hat.”`; }},
-    {t:() => `Ring the bells and broach a hogshead on ${ground()}.`, note:'£50', if:() => !(E() === 'army' && !F('edmundDead')), go:() => { add({money:-50, goodwill:5, standing:1});
+    {t:() => S.flags.waterloo === 'bells' ? `Pay the ringers for Thursday, and broach a hogshead on ${ground()}.` : S.seen.waterloo1815 !== undefined ? `Have Hatherley bells rung with Wyvern’s, and broach a hogshead on ${ground()}.` : `Ring the bells and broach a hogshead on ${ground()}.`, note:'£50', if:() => !(E() === 'army' && !F('edmundDead')), go:() => { add({money:-50, goodwill:5, standing:1});
       return `You have a hogshead rolled out upon ${ground()}, at fifty pounds for that and the ringers; and by dusk it is empty.
 
 Two old soldiers are carried round ${ground()} in kitchen chairs, of whom one left a leg at Alexandria, and the other at Talavera; and they dispute the whole way which was the worse place to leave it.
