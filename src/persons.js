@@ -57,11 +57,12 @@ PEOPLE.rajah.bio = () => { const r = S.raj || {}, back = !!S.seen && S.seen.raja
   return `${who} ${now}${ranee() && !rajDead() ? ' Kitty is his second Ranee.' : ''}${deed}`; };
 
 PEOPLE.firooz.bio = () => { const a = agha(), pay = F('aghaSixty') ? 'sixty' : 'forty';
-  const who = `He kept the Persian Envoy’s house at Shiraz for twelve years, and his purse in London; and as he fears the sea more than he fears God, he would not go home in the ship. Of his four languages he had French in five months, and has as yet no English.`;
+  const who = `He kept the Persian Envoy’s house at Shiraz for twelve years, and his purse in London; and as he fears the sea more than he fears God, he would not go home in the ship. Of his four languages he had French in five months${S.flags.aghaEnglish === 'two' ? '; and he has now two sorts of English, the curate’s and Hatherley’s' : F('aghaEnglish') ? '; and he has now a fifth, which is the English of Hatherley' : ', and has as yet no English'}.`;
   const now = a === 'house' ? `He has the charge of the Hall for ${pay} pounds by the year, a room with a fire in it, and leave to keep his own fasts; and Hatherley, which cannot say his name, calls him Mr Furze.`
     : a === 'office' ? `He sits in the estate office for ${pay} pounds by the year, with a book of his own ruling, in which the figures run from right to left; and the carters, who cannot say his name, call him Mr Furze.`
     : `You told him that he was nobody’s to give; and he lodges over Mr Budd the saddler’s at Wyvern, where young gentlemen intended for Bengal have Persian of him at a guinea the quarter, and call him Mr Furze.`;
-  return `${who} ${now}${S.flags.rajDeed ? ' It was he who read you the Rajah’s grant.' : ''}`; };
+  const land = !aghaIn() ? '' : S.flags.aghaLand === 'denizen' ? ' He is a free denizen, and has bought the cottage beyond the south wall.' : S.flags.aghaLand === 'rose' ? ' He holds the cottage beyond the south wall for his life, at the rent of one rose.' : S.flags.aghaLand === 'room' ? ' His room and his fire are in your will.' : '';
+  return `${who} ${now}${land}${S.flags.rajDeed ? ' It was he who read you the Rajah’s grant.' : ''}`; };
 
 /* A person who came before this file did, or who comes by a paper that enters nothing, is entered here. */
 function personsSync(){ if (typeof S !== 'object' || !S || !S.chars) return;
@@ -113,6 +114,8 @@ const PERSON_DEALS = {
   aghaKeys:[['firooz', -1, 'You had his nineteen keys brought to you'], ['firooz', 1, 'You let his keys stand beside Mrs Bunce’s'], ['firooz', 0, 'You gave him the house above the baize door']],
   aghaBooks:[['firooz', 0, 'You had him learn English figures'], ['firooz', 1, 'You let him keep his own book'], ['firooz', 1, 'You sat down with him, and learnt the fish-hooks']],
   aghaReads:[['firooz', 1, 'He read you the Rajah’s grant, and you wrote to the India House'], ['firooz', 1, 'He read you the Rajah’s grant, and you sent the hawk'], ['firooz', 1, 'He read you the Rajah’s grant, and you hung it in the justice room']],
+  aghaEnglish:[['firooz', 1, 'You had the curate to him for an hour a day'], ['firooz', 1, 'You let his English alone'], ['firooz', 1, 'You asked what he had heard from people who took him to be deaf']],
+  aghaCottage:[['firooz', 2, 'You paid for his letters of denization, and sold him the cottage'], ['firooz', 2, 'You granted him the cottage for his life, at the rent of one rose'], ['firooz', 1, 'You put his room and his fire into your will']],
   'county-furze':[['firooz', 1, 'You gave him sixty, Mr Tamworth having fixed the price'], ['firooz', 1, 'You told him that he was free to go, and he stayed'], ['firooz', 0, 'You rode to Marsh Court about him']],
   edmBride:[['mrsEdmund', 2, 'You had her to Hatherley, to lie in at the Hall'], ['mrsEdmund', 1, 'You sent her eighty pounds, for which she had not asked'], () => ['mrsEdmund', -2, 'You told her that she had married a ' + (E() === 'navy' ? 'sailor' : 'soldier')]],
   edmHeir:[['mrsEdmund', 1, 'You stood godfather to her son'], null, ['mrsEdmund', 1, 'You let her father have the naming of the boy']],
