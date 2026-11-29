@@ -56,7 +56,7 @@ let LETUP = null;
 const letTerms = x => x.hand ? handTerms(x.id) : leaseTerms(x.id);
 function letUp(id){ const hand = !leaseTerms(id).length && handTerms(id).length > 0; if (!hand && !leaseTerms(id).length) return; LETUP = {id, hand}; LEASING = ''; WHO = ''; drawPlan(); }
 function letDown(){ LETUP = null; drawPlan(); }
-function letSign(i){ const x = LETUP; if (!x || x.said) return; LETUP = null; const said = x.hand ? letHand(x.id, i) : grantLease(x.id, i); LETUP = said ? {id:x.id, said} : null; drawPlan(); }
+function letSign(i){ const x = LETUP; if (!x || x.said) return; LETUP = null; let said = null; try { said = x.hand ? letHand(x.id, i) : grantLease(x.id, i); } finally { LETUP = said ? {id:x.id, said} : null; drawPlan(); } }
 function letHTML(){ const f = farm(LETUP.id), title = 'The Letting of ' + f.name, src = LETUP.hand ? 'events/tenantGone-fled' : 'events/leaseFalls';
   if (LETUP.said) return `${printHTML(S.plates.length + 1, src, title, quarterDay(), '')}
     <div class="pside"><article class="sheet came"><p class="kicker">${esc(stamp())}</p><div class="prose lead">${paras(LETUP.said)}</div></article>
@@ -102,7 +102,7 @@ function warmQuarter(){ if (!S || S.phase === 'end') return; const q = (S.season
   const cut = e ? eventCut(e) : '';
   warm([artURL(cut), artURL('ui/balloon'), artURL('seasons/' + S.season)].concat(Object.keys(PLACES).filter(placeOn).map(id => artURL(PLACES[id].pic())), [artURL('plan/' + q)],
     piecesOn().map(id => { for (const p of ['plan/f/' + id + '-' + q, 'plan/f/' + id, 'plan/' + id + '-' + q, 'plan/' + id.replace('hall-', '') + '-' + q]) { const u = artURL(p); if (u) return u; } return ''; }))); }
-function planSync(){ if (!S) { VIEW = 'book'; SHEET = ''; PLATEUP = false; PROGRESS = -1; PSTEP = ''; whenIdle(warmIntro); return; }
+function planSync(){ if (!S) { VIEW = 'book'; SHEET = ''; PLATEUP = false; PROGRESS = -1; PSTEP = ''; const lp = document.getElementById('lastplate'); if (lp) { lp.hidden = true; lp.innerHTML = ''; } document.body.classList.remove('plateup'); whenIdle(warmIntro); return; }
   if (!S.plates) S.plates = [];
   const k = S.t + ':' + S.phase + ':' + S.pending; if (k === PSTEP) return; if (PSTEP && typeof RESUMED !== 'undefined') RESUMED = false; PSTEP = k;
   VIEW = (S.phase === 'ledger' && S.dead) || S.phase === 'end' ? 'book' : 'plan'; PLATEUP = S.phase === 'outcome' || S.phase === 'undone'; PROGRESS = -1;
@@ -202,7 +202,7 @@ function fitBalloons(){ for (const q of document.querySelectorAll('.balloon')) {
     const d = balloonTail(at[0], at[1], best.x, best.y, best.bw, best.bh), n = ++TAILS, box3 = `x="${(best.x * 3).toFixed(1)}" y="${(best.y * 2).toFixed(1)}" width="${(best.bw * 3).toFixed(1)}" height="${(best.bh * 2).toFixed(1)}"`;
     q.lastElementChild.innerHTML = d ? `<defs><filter id="tk${n}"><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter><mask id="tm${n}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="420" height="320"><rect x="-60" y="-60" width="420" height="320" fill="#fff"/><image href="${artAt('ui/balloon.png')}" ${box3} preserveAspectRatio="none" filter="url(#tk${n})"/></mask></defs><path class="tf" d="${d}"/><path class="tl" d="${d}" mask="url(#tm${n})"/>` : ''; } }
 let TAILS = 0;
-addEventListener('resize', () => requestAnimationFrame(fitBalloons)); /* the italic is fetched when first set, and is broader than what stood in for it */
+{ let pending = false; addEventListener('resize', () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; fitBalloons(); }); }); } /* the italic is fetched when first set, and is broader than what stood in for it */
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => requestAnimationFrame(fitBalloons));
 function printHTML(n, src, title, pub, say){ return `<figure class="print"><div class="mark"><span class="pn">Plate ${n}</span><div class="cutwrap">${pic(src, title)}${balloonHTML(src, say)}</div><figcaption><b>${esc(title)}</b><small>${imprint(pub)}</small></figcaption></div></figure>`; }
 function plateViewHTML(){
@@ -403,4 +403,9 @@ function drawPlan(){ const on = !!S && VIEW === 'plan'; document.body.classList.
     sheet.hidden = !SHEET; $('plan').classList.toggle('sheeton', !!SHEET);
     if (was && !SHEET && w._at && pane()) { const [x, y] = w._at; w.scrollLeft = x; w.scrollTop = y; } } sheet.className = p && p.at[0] > 56 ? 'left' : 'right';
   const sh = SHEET ? sheetHTML() : ''; if (sheet._h !== sh) { sheet._h = sh; sheet.innerHTML = sh; } sheet.dataset.key = now; sheet.scrollTop = was === now ? top : 0; }
-addEventListener('keydown', e => { if (e.key !== 'Escape' || !S) return; if (PROGRESS >= 0) shutProgress(); else if (SHEET && VIEW === 'plan' && !PLATEUP) shutSheet(); });
+/* The smoke and the rooks run only while the plan is in view and nothing is held over it. */
+function motion(){ const go = !document.hidden && !!S && VIEW === 'plan' && !PLATEUP;
+  for (const v of document.querySelectorAll('video.mot')) { try { if (go) { if (v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } } else if (!v.paused) v.pause(); } catch (err) {} } }
+{ const drawPlanBare = drawPlan; drawPlan = function(){ drawPlanBare.apply(this, arguments); motion(); }; }
+document.addEventListener('visibilitychange', motion);
+addEventListener('keydown', e => { if (e.key !== 'Escape' || !S) return; if (LETUP) letDown(); else if (PROGRESS >= 0) shutProgress(); else if (SHEET && VIEW === 'plan' && !PLATEUP) shutSheet(); });

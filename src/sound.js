@@ -6,7 +6,7 @@ const Sound = (() => {
   const DIR = 'sound/', VOL = .6, AIR = .45, KEY = 'hatherley-quiet';
   // The pen in three lengths: nib for a stroke, pen for a line, hand for a sentence.
   const PENS = {nib:4, pen:6, hand:3};
-  const NAMES = ['seal', 'page1', 'page2', 'page3', ...Object.keys(PENS).flatMap(k => Array.from({length:PENS[k]}, (x, i) => k + (i + 1))), 'coins', 'bell', 'toll', 'rook', 'rooks', 'larks', 'robin', 'rain', 'wind', 'fire', 'carriage', 'crowd', 'mob', 'shot', 'knocker', 'knock'];
+  const NAMES = ['seal', 'page1', 'page2', 'page3', ...Object.keys(PENS).flatMap(k => Array.from({length:PENS[k]}, (x, i) => k + (i + 1))), 'coins', 'bell', 'toll', 'rooks', 'larks', 'robin', 'rain', 'fire', 'carriage', 'crowd', 'mob', 'shot', 'knocker'];
   let muted = true; try { muted = localStorage.getItem(KEY) !== '0'; } catch (err) {}
   let blessed = false, airName = '', airWant = '', airEl = null;
   const els = {}, tally = {ok:0, bad:0, err:''};
@@ -18,9 +18,9 @@ const Sound = (() => {
   // A browser lets an element play unasked only after it has once been played inside a touch. So at the first touch
   // with sound on, every element is played muted for an instant and stopped. After that they answer to the game.
   function wake(){ if (muted) return; blessed = true;
-    for (const n of NAMES) { const a = el(n); if (a.ok || a.asking || a.live) continue; a.asking = true; a.muted = true;
+    for (const n of NAMES) { const a = el(n); if (a.ok || a.asking || a.live || a.refused) continue; a.asking = true; a.muted = true;
       const done = () => { a.ok = true; a.asking = false; if (!a.live) { a.pause(); try { a.currentTime = 0; } catch (err) {} } a.muted = false; };
-      const no = err => { a.asking = false; a.muted = false; fail(n, err); };
+      const no = err => { a.asking = false; a.refused = true; a.muted = false; fail(n, err); };
       try { const p = a.play(); if (p && p.then) p.then(done, no); else done(); } catch (err) { no(err); } }
     air(airWant); }
 
@@ -103,7 +103,7 @@ const Sound = (() => {
   const show = () => { b.textContent = Sound.muted ? 'Sound off' : 'Sound on'; b.setAttribute('aria-pressed', String(!Sound.muted)); };
   b.onclick = () => { Sound.quiet(!Sound.muted); show(); if (!Sound.muted) Sound.ring(); }; b.onpointerenter = () => { b.title = Sound.report(); }; show();
   const st = document.createElement('style');
-  st.textContent = '#hush{position:fixed;top:6px;right:10px;z-index:5;background:none;border:0;padding:4px 6px;cursor:pointer;font-family:var(--caps);font-size:.72rem;letter-spacing:.12em;color:#d9c9a3;opacity:.8}#hush:hover,#hush:focus-visible{opacity:1}#hush[aria-pressed="false"]{text-decoration:line-through}';
+  st.textContent = '#hush{position:fixed;top:6px;right:10px;z-index:30;background:none;border:0;padding:4px 6px;cursor:pointer;font-family:var(--caps);font-size:.72rem;letter-spacing:.12em;color:#d9c9a3;opacity:.8}#hush:hover,#hush:focus-visible{opacity:1}#hush[aria-pressed="false"]{text-decoration:line-through}';
   document.head.appendChild(st); document.body.appendChild(b);
   heard();
 })();

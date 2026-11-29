@@ -15,7 +15,7 @@ const quarterDay = () => QUARTER[S.season] + ' ' + S.year;
    for a telephone or a small laptop, which are sent nothing larger than they can show. Opened from the folder, the page takes them from art/ as they are. */
 const PRESSED = typeof PRESS === 'object' && PRESS ? PRESS : null;
 const SMALLART = Math.max(screen.width, screen.height) * Math.min(window.devicePixelRatio || 1, 2) < 1900;
-const artAt = rel => { const v = PRESSED && PRESSED.f[rel]; return v ? 'p/' + rel.replace(/\.\w+$/, '.') + (v.includes('.') ? v : v + (SMALLART ? '.s.webp' : '.webp')) : 'art/' + rel; };
+const artAt = rel => { const v = PRESSED && PRESSED.f[rel]; return v ? 'p/' + rel.replace(/\.\w+$/, '.') + (v.includes('.') ? v : v + (SMALLART && !rel.startsWith('ui/') ? '.s.webp' : '.webp')) : 'art/' + rel; };
 const artURL = p => { for (const x of ['.jpg', '.webp', '.png']) if (ART.has(p + x)) return artAt(p + x); return ''; };
 /* The age ladder. A cut that may come in any year is drawn once for each rung of the family's age it can fall on, and filed as name@1 to name@5
    (tools/ageing/BRIEF.md); aged() gives the drawing for the year in hand, or the nearest rung there is, or the plain cut. bareCut() takes the mark off again,
@@ -164,7 +164,7 @@ function versoHTML(){
   return head + `<h2 class="qtitle">${esc(QUARTER[S.season])} Quarter, ${S.year}</h2>
     ${accountHTML()}
     <dl class="bal purse"><div><dt>In hand</dt><dd class="${S.money < 0 ? 'neg' : ''}">${fmt(S.money)}</dd></div><div><dt>Owing${typeof mortCap === 'function' ? `, limit ${fmt(mortCap())}` : ' on the mortgage'}</dt><dd class="owe">${fmt(S.mortgage)}</dd></div>
-      ${over || typeof creditList === 'function' ? '' : `<div class="mort" role="group" aria-label="Mortgage"><button class="inkbtn" onclick="mortgage(-1)" ${S.mortgage > 0 && S.money >= Math.min(500, S.mortgage) ? '' : 'disabled'}>Pay off ${fmt(Math.min(500, S.mortgage) || 500)}</button><button class="inkbtn" onclick="mortgage(1)" ${(typeof canBorrow === 'function' ? canBorrow() : S.mortgage < 9000) ? '' : `disabled title="${esc(typeof borrowWhy === 'function' ? borrowWhy() : '')}"`}>Borrow £500</button></div>`}${over || typeof creditList !== 'function' ? '' : creditHTML()}</dl>
+      ${over ? '' : creditHTML()}</dl>
     <div class="wheatbox"><h3 class="orn">Wheat at Wyvern Market</h3><div>${chartHTML()}</div></div>
     <div class="memo"><h3 class="orn">${esc('Mr ' + steward())}’s memoranda</h3>
       ${meter('Standing in the county', S.standing, STANDING_W, 'standing', 'cut', 'Cut by the county')}
@@ -315,7 +315,7 @@ let RESUMED = false;
 /* A page that holds more than is seen says so by its fading foot. */
 function moreCue(el){ for (const x of el ? [el] : document.querySelectorAll('.page, .page > .sheet')) if (x.classList) x.classList.toggle('more', x.scrollHeight - x.clientHeight - x.scrollTop > 12); }
 document.addEventListener('scroll', e => { if (e.target.matches && e.target.matches('.page, .page > .sheet')) moreCue(e.target); }, true);
-addEventListener('resize', () => moreCue());
+{ let pending = false; addEventListener('resize', () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; moreCue(); }); }); }
 function boot(data){ indexEvents(); if (data && data.S) S = data.S; else { S = load(); RESUMED = !!S; }
   /* A save that will not draw is put by under another name, and the opening shown, so that a bad one cannot shut the reader out for good. */
   try { render(); } catch (err) { if (!RESUMED) throw err; try { localStorage.setItem(SAVE_KEY + '-unreadable', localStorage.getItem(SAVE_KEY)); localStorage.removeItem(SAVE_KEY); } catch (e) {} S = null; RESUMED = false; render(); } }

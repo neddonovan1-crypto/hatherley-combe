@@ -264,7 +264,7 @@ ${kingSig()}
 
 “I have priced it, sir, all but the last, at a hundred and forty pounds; and I do not know what the ringers will ask for leaving off.”`; },
   choices:[
-    {t:'Have it all done; and speak to the ringers.', note:'£140', go:() => { S.king.works = 'all'; add({money:-140, goodwill:-3});
+    {t:'Have it all done; and speak to the ringers.', note:'£140', if:() => S.money >= 140, go:() => { S.king.works = 'all'; add({money:-140, goodwill:-3});
       return `The smith is nine days about the bars, and the plumber from Newbury a fortnight about the bath; which holds, when it is filled, four hundred gallons of pump water, and into which Mr Robinson is put at six every morning.
 
 The ringers are harder to deal with than the plumber. They have rung at Hatherley for every wedding, every burying and every Fifth of November since King Charles’s time, and desire to know who it is that cannot bear a bell; and being told that it is a gentleman from Lincolnshire, they answer that there are bells in Lincolnshire.
@@ -388,7 +388,7 @@ ${held('knight') ? `As it was at a Levee that you were knighted, with the addres
 
 Of ${kingDoc()} the equerry writes nothing. It is said at Windsor that the name is not to be spoken there.`,
   choices:[
-    {t:'Go up to the Levee, and kneel.', if:() => !kingTitled(), note:'£105', go:() => { S.soc = S.soc || {}; S.soc.knight = {year:S.year, t:S.t}; add({money:-105, standing:3}); SOCIETY.knight.begin();
+    {t:'Go up to the Levee, and kneel.', if:() => !kingTitled() && S.money >= 105, note:'£105', go:() => { S.soc = S.soc || {}; S.soc.knight = {year:S.year, t:S.t}; add({money:-105, standing:3}); SOCIETY.knight.begin();
       return `You kneel upon a red cushion at St James’s. The King, having come out without a sword, borrows the Lord in Waiting’s; and he lays it upon your left shoulder, and then, having considered, upon your right.
 
 “Rise, Sir ${firstName()}. What? ${swans() ? 'Count ’em twice' : 'Hoe ’em twice'}.”
@@ -405,7 +405,7 @@ Upon the Friday a groom comes down from Windsor with a box. There is in it a snu
       return `The King stops before you in the circle at St James’s, which he does for nobody else below an earl, and holds you by a button for six minutes, upon the subject of the Swedish turnip.
 
 Upon the Friday a groom comes down from Windsor with a box. There is in it a snuff-box of gold, with a cypher upon the lid; and inside the lid, cut small, “For the Express. G. R.”`; }},
-    {t:'Send your duty, and stay at home.', go:() => { add({goodwill:2, standing:1, money:1.575}); fl('merinoRam');
+    {t:'Send your duty, and stay at home.', go:() => { add({goodwill:2, standing:1, money:2}); fl('merinoRam');
       return `Your answer to the equerry is that you rode with a letter to the post-house at Speen, as any man would who had a horse; that the express cost you one pound eleven and sixpence, and nothing else; and that you are His Majesty’s dutiful subject.
 
 No card comes back. But within the month a groom in the Windsor livery walks up the avenue leading a ram of the Spanish breed, and has in his other hand a small packet, sealed, which he will give up to nobody but yourself. There are in it a guinea and a half-guinea; and round them, in pencil, upon the back of a seedsman’s bill: “For the Express. Paid. G. R.”`; }}

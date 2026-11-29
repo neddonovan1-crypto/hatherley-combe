@@ -32,7 +32,7 @@ const kittyYears = () => { const a = kittyAge(); return a % 10 ? `${ONES[a % 10]
 const rajNext = () => later(kittyHome() && S.raj.ease >= 3 ? 'rajahKitty' : 'rajahGoes', 1);
 const ranee = () => S.flags.kitty === 'rajah';
 const raneeOut = () => ranee() && !!S.raj && S.raj.st === 'gone' && S.t - (S.raj.out || 0) >= 4 && !F('raneeSent');
-const rajBack = () => S.raj.ease < 0 ? rajQs() * (S.raj.paid ? RAJ_PAY : 45) : 0;
+const rajBack = () => S.raj.paid ? 0 : S.raj.ease < 0 ? rajQs() * (S.raj.paid ? RAJ_PAY : 45) : 0;
 
 const ventureTickEast = ventureTick;
 ventureTick = function(line){ ventureTickEast(line); eastTick(line); };
