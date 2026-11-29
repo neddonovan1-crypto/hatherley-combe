@@ -336,6 +336,18 @@ ev({ id:'leaseFalls', follow:true, cond:() => !!letting(),
 ${p.He} comes up to the Hall on Saturday in ${p.his} market coat, by which time ${st} has the valuation ready upon a half sheet; and this puts the farm at ${fmt(val)} upon a lease, though a stranger, he says, would give ${fmt(five(val * 1.13))}.
 
 “What term, sir?” says ${f.tenant}.`;
+    /* Leases that are out together are settled at one sitting, the tenants coming in one after another (pacing.js, next). The second and the later ones are let in by these. Ned, 29 Nov 2026. */
+    const sat = S.sitting && S.sitting.t === S.t ? S.sitting.n : 0;
+    if (sat === 1 || (sat > 1 && S.letQueue.length > 1)) return `${capYoung(f.tenant)} of ${f.name} has waited in the passage through the whole of the last, and comes in as the door is held; ${p.his} lease of the ${f.acres} acres, at ${fmt(f.rent)} a year, being out upon the same Lady Day.
+
+${st} turns his half sheet over. Upon this side of it he has ${f.name} at ${fmt(val)} to a good tenant upon a lease, and against that, in pencil, the ${fmt(five(val * 1.13))} which a stranger has offered by letter.
+
+${capYoung(f.tenant)} has brought the old lease in ${f.she ? 'her basket' : 'his hat'}.`;
+    if (sat > 1) return `There remains ${f.name}, of ${f.acres} acres, which ${f.tenant} has had at ${fmt(f.rent)}; and ${f.tenant}, having been the last to come up the drive, is the last to be called in.
+
+${st}, who has by this time no need of his half sheet, puts the farm at ${fmt(val)} upon a lease, and has a letter in his pocket for ${fmt(five(val * 1.13))}.
+
+The old lease is laid upon the table, and ${f.tenant} stands back from it.`;
     return `The lease of ${f.name} ${S.season === 0 ? 'is out this Lady Day' : 'ran out at Lady Day'}, ${f.tenant} having had the ${f.acres} acres at ${fmt(f.rent)} a year.
 
 ${st} has walked the farm, and brings his valuation upon a half sheet, by which he puts it at ${fmt(val)} to a good tenant upon a lease; and he has two letters in his pocket from men who would give ${fmt(five(val * 1.13))}.

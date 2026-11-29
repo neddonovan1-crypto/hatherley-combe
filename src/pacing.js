@@ -137,8 +137,11 @@ let HUSH = false, SNAP = null;
 
   const go = next; next = function(){ const P = S && S.pace && S.pace.t === S.t ? S.pace : null;
     if (PACE.on && P && !S.dead) {
+      // Leases that are out together are settled at one sitting: the next tenant comes in as the last goes out, and the cap does not count them. Ned, 29 Nov 2026.
+      if (S.phase === 'outcome' && S.outcome && /^The Letting of /.test(S.outcome.title) && typeof letting === 'function' && letting()) {
+        S.sitting = {t:S.t, n:(S.sitting && S.sitting.t === S.t ? S.sitting.n : 0) + 1}; S.pending = 'leaseFalls'; S.phase = 'event'; save(); render(); window.scrollTo({top:0, behavior:'smooth'}); return; }
       // An undertaking that had its own say first: now its paper.
-      if (S.phase === 'undone' && P.bring) { const id = P.bring; delete P.bring; delete P.snap; S.pending = id; if (pendingStands()) { S.phase = 'event'; save(); render(); if (typeof callOn === 'function') callOn(); return; } S.pending = null; }
+      else if (S.phase === 'undone' && P.bring) { const id = P.bring; delete P.bring; delete P.snap; S.pending = id; if (pendingStands()) { S.phase = 'event'; save(); render(); if (typeof callOn === 'function') callOn(); return; } S.pending = null; }
       // A paper brought by the season's business is answered: back to the season.
       else if (S.phase === 'outcome' && P.from === 'biz') { delete P.from; S.phase = 'undone'; return go(); }
       // 2. The second paper of the quarter.
