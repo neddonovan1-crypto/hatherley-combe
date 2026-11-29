@@ -134,7 +134,7 @@ The adventure is in sixty-four parts, upon the cost-book, at five hundred pounds
 
 He leaves you the stone. The button he puts back into the bag.`; }},
     {t:() => `Take ${numWords(silverParts())} sixty-fourths, and stand first in the book.`, note:() => 'Lays out ' + fmt(500 * silverParts()), if:() => silverParts() >= 8, go:() => { const n = silverParts(); S.swin.silver.seen = true; silverBuy(n, true); add({family:-3});
-      return `He has, as it falls out, exactly ${numWords(n)} parts not yet spoken for. Your name goes into the book at the head of a clean page, with “Esquire” after it, and ${pounds(500 * n)} against it; and as Tidmarsh has not so much paper in the house, his clerk is two days fetching it from Reading. The Captain waits at the George, at your charge, and has a fowl each day to his dinner.
+      return `He has, as it falls out, exactly ${numWords(n)} parts not yet spoken for. Your name goes into the book at the head of a clean page, with “${styleAfter()}” after it, and ${pounds(500 * n)} against it; and as Tidmarsh has not so much paper in the house, his clerk is two days fetching it from Reading. The Captain waits at the George, at your charge, and has a fowl each day to his dinner.
 
 He leaves you the stone, which Mrs Bunce is forbidden to move, and a receipt signed “T. Nankivell, for the Adventurers.”`; }},
     {t:'Keep the button, and send it to a refiner in London before you answer.', go:() => { const w = S.swin.silver; w.seen = true; w.assay = S.t;

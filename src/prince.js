@@ -56,7 +56,7 @@ ${hh(`Henrietta, who heard the horse from the morning-room, is at the head of th
 
 His Royal Highness is ${prAge()}, and something over seventeen stone; he has the finest bow in Europe, and makes it to the curate. He eats of everything. He sends his compliments down the table to whoever bred the mutton; he sings, when the cloth is drawn, the bass part in a glee, and sings it true; and towards two in the morning, a gentleman of his suite having named the Lord Chancellor, he becomes the Lord Chancellor, with a napkin for a wig, until Lord Cullerne is obliged to be helped from his chair. A small man with a red face, who sits at the foot of the table and drinks nothing, has by that hour written the name of every gentleman present into a pocket-book.
 
-${F('royalKnown') || swans() ? `${F('royalKnown') ? `“${S.sur}? ${PRINCE_APES[kingMind()][0]}” He looks at you with his head upon one side, and his chin drawn in. “What? What? ${PRINCE_APES[kingMind()][1]}”` : `“${S.sur}? You are my father’s swan-keeper, who held the horse.” He looks at you with his head upon one side, and his chin drawn in. “What? What? Shown you a swan yet, hey?”`}
+${F('royalKnown') || swans() ? `${F('royalKnown') ? `“${byName()}? ${PRINCE_APES[kingMind()][0]}” He looks at you with his head upon one side, and his chin drawn in. “What? What? ${PRINCE_APES[kingMind()][1]}”` : `“${byName()}? You are my father’s swan-keeper, who held the horse.” He looks at you with his head upon one side, and his chin drawn in. “What? What? Shown you a swan yet, hey?”`}
 
 It is the King to the life; and the whole of that end of the table waits to see whether the King’s friend will laugh.` : `“Hatherley. I shall remember Hatherley.” He says it across four people, with his glass lifted; and the small man at the foot of the table turns back a leaf.`}
 
@@ -140,7 +140,7 @@ He looks you over. “You’ve ${F('prPlate') ? 'dined with him' : 'had him to b
 
 The county, it appears, is to address the Regent upon his coming to the government, and to hope that he will call to his councils men who have his confidence. The address lies at the Castle, with his lordship’s name to it, and forty lines ruled beneath; and the friends of the new Ministry are putting down two hundred pounds apiece towards a dinner at the Crown and Anchor.
 
-“There’ll be a list of baronets. There always is. I’ll want names for it.”
+“There’ll be ${held('baronet') ? 'an Irish peerage or two' : 'a list of baronets'}. There always is. I’ll want names for it.”
 
 ${steward()}, when the chariot is gone, observes that Mr Perceval has not yet been seen to pack.`,
   choices:[
@@ -230,7 +230,7 @@ ${steward()} has had the bond out of the deed chest, and has worked a sum upon t
 
 ${steward()} enters it under the head of Bad Debts Recovered, where it is the first entry, and has the page to itself.
 
-At Christmas there is a card. “The Prince Regent to Mr ${S.sur}.” The words “his friend”, which stood upon the last, have been left out by the engraver.`; }},
+At Christmas there is a card. “The Prince Regent to ${inFull()}.” The words “his friend”, which stood upon the last, have been left out by the engraver.`; }},
     {t:'Take the portrait.', note:'£42', go:() => { fl('princeLoan', false); fl('prPaid'); fl('prPortrait'); add({money:-42, standing:4, family:3}); reg('henrietta', 1);
       return `The picture comes in March by Pickford’s wagon, in a case nine feet high, which will not pass the hall door until the carpenter has taken the door off.
 
@@ -365,7 +365,7 @@ It is known in Wyvern by market day what was written, ${steward()} having been a
 
 In November a hamper comes by the Windsor carrier, with no letter in it. There are two swans, plucked and trussed; and a ticket is tied to the leg of one. “By desire of the Queen.”`; }},
     {t:'Resign in the Captain’s favour.', note:'+£630', go:() => { fl('prSwans', 'sold'); fl('courtSold'); add({money:630, standing:-3});
-      return `Six hundred guineas are paid in at the bank by a Mr Cox, of Craig’s Court, upon the day that your resignation is entered; and the Gazette has Captain Bloomer, of the Tenth Hussars, to be Deputy Keeper of the Swans, vice ${S.sur}, resigned.
+      return `Six hundred guineas are paid in at the bank by a Mr Cox, of Craig’s Court, upon the day that your resignation is entered; and the Gazette has Captain Bloomer, of the Tenth Hussars, to be Deputy Keeper of the Swans, vice ${viceName()}, resigned.
 
 The Captain goes down to Windsor with the barge the July following. He is the first Deputy Keeper in forty years to be bitten; and he writes to you from the Castle Inn, with his left hand, to enquire whether the scarlet coat was included.`; }}
   ]});
