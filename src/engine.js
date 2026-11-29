@@ -182,6 +182,7 @@ function beginSeason(){
   if (F('wages')) line('Home farm wages above the common rate', -30);
   if (F('crabbeSkims') && !F('crabbeGone') && !T('figures')) line('“Sundries” (Mr Crabbe)', -45);
   if (F('mp') && q === 0) inTown() ? line('The session, sat out from Upper Brook Street', -40, 'Standing rises a point each quarter while you sit.') : line('Lodgings in Half Moon Street for the session', -160, 'Standing rises a point each quarter while you sit.');
+  if (F('parrotWill') === 'charge' && q === 0 && typeof parrotKept === 'function' && parrotKept()) line('The parrot’s keep', -5);
   if (F('kittyAllowance') && q === 0) line('Mrs Vane, her allowance', -80);
   if (F('edmAllowance') && q === 0 && S.flags.edmund === 'church' && !F('edmundDead') && !F('edmundVicar') && !F('edmRector')) line('Edmund, his allowance', -50);
   for (const w of S.works.slice()) { line(PROJECTS[w.id].name, -w.per); w.left--;
