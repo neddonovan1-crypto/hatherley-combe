@@ -125,7 +125,7 @@ function showOnPlan(id){ if (!pane()) return; const w = $('landwrap'), l = $('la
 const eventCut = e => (e.cut && artURL('events/' + e.cut()) && 'events/' + e.cut()) || (artURL('events/' + e.id) && 'events/' + e.id) || '';
 const placeCut = at => { const p = PLACES[at]; return (p && p.pic && artURL(p.pic()) && p.pic()) || 'seasons/' + S.season; };
 /* An outcome is struck off once, with its number, and kept for the Progress. */
-function strike(){ const key = S.t + ':' + S.phase + (S.phase === 'undone' ? ':' + (S.rides || 0) : ''); if (S.plates.length && S.plates[S.plates.length - 1].key === key) return;
+function strike(){ const key = S.t + ':' + S.phase + (S.phase === 'undone' ? ':' + (S.rides || 0) : ':' + (S.pending || '')); /* a quarter can hold a second paper, so the paper's own id is part of the key */ if (S.plates.length && S.plates[S.plates.length - 1].key === key) return;
   const o = S.outcome, j = S.journal[0] || {}, under = S.phase === 'undone';
   const src = under ? (o.cut && artURL('undertakings/' + o.cut) ? 'undertakings/' + o.cut : placeCut('hall')) : (S.plateCut || placeCut('hall'));
   S.plates.push({key, title:o.title, src, did:j.did || '', pub:quarterDay(), say:sayOf(o.text)}); delete S.plateCut; save(); }
