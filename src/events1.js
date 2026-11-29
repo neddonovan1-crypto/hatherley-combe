@@ -453,8 +453,8 @@ On Sunday three cottage children stand in the lane under the kitchen chimney wit
 It makes two hundred quarts a day. The children come at noon with jugs; and Abigail Thorne, who comes on the second day, stays to ladle.
 
 Dr Gall preaches against it. “Teach a poor man to expect soup, and he will expect it.” On Monday his housekeeper is at the brewhouse door with a quart jug.`; }},
-    {t:'Sell the home farm wheat while the price holds.', note:'+£460', go:() => { fl('hoarder'); add({money:460, goodwill:-11}); reg('pryor',-1,'Counted your wheat wagons leaving in the dearth'); later('rickFire', 2);
-      return `A corn factor comes out from Reading, and offers a hundred and fifteen shillings; which you take, and which comes to four hundred and sixty pounds.
+    {t:'Sell the home farm wheat while the price holds.', note:'+£90', go:() => { fl('hoarder'); add({money:90, goodwill:-11}); reg('pryor',-1,'Counted your wheat wagons leaving in the dearth'); later('rickFire', 2);
+      return `A corn factor comes out from Reading, and offers a hundred and fifteen shillings; which you take, and which comes to ninety pounds more than the quarter’s price would have paid.
 
 His three wagons load at the great barn at ten in the morning; and the only road out lies through the village.
 
@@ -871,10 +871,11 @@ Two men lift it back, and Mr Bligh is returned without your votes.
 
 At dinner Mrs Bunce brings up the Hatherley cheese, of the bigness of a hat; sets it in the middle of the table; and waits.`}
 };
-const poll = () => POLLS[S.year] || POLLS[1802];
+const pollYear = () => Math.max(1802, ...Object.keys(POLLS).map(Number).filter(y => y <= S.year));   // a paper put off a year keeps the poll nearest before it
+const poll = () => POLLS[pollYear()];
 
 ev({ id:'election', fixed:['1802-2','1806-2','1807-1','1812-3'], title:'The Writ for Wyvern',
-  cut:() => 'election-' + (POLLS[S.year] ? S.year : 1802) + (F('mp') ? '-member' : ''),
+  cut:() => 'election-' + pollYear() + (F('mp') ? '-member' : ''),
   text:() => (F('mp') ? poll().mp() : poll().out()).replace(/\n\n\n+/g, '\n\n').replace(/ +\n/g, '\n'),
   choices:[
     {t:'Fight the seat.', note:'£700', if:() => F('mp'), go:() => { add({money:-700});
@@ -973,7 +974,7 @@ There is a paper under the door of the estate office. It is a leaf torn out of a
 
 You know the hand; for Jem Pryor makes his G backwards.`,
   choices:[
-    {t:() => luddHas() ? 'Take the machine down.' : 'Cancel the order.', go:() => { const had = luddHas(); if (had) { S.improve = Math.max(0, S.improve - 1); if (live('thresher')) stopVenture('thresher', 'Taken down'); } if (F('thresher')) fl('thresher', false); add({goodwill:7, standing:-1}); reg('hartopp',-2,'Thinks you surrendered to a hymn book'); reg('pryor',2,'You gave up the threshing machine');
+    {t:() => luddHas() ? 'Take the machine down.' : 'Cancel the order.', go:() => { const had = luddHas(); if (had) { if (live('thresher')) stopVenture('thresher', 'Taken down'); } if (F('thresher')) fl('thresher', false); add({goodwill:7, standing:-1}); reg('hartopp',-2,'Thinks you surrendered to a hymn book'); reg('pryor',2,'You gave up the threshing machine');
       return `${had ? 'The machine is unbolted, and carted to Newbury to be sold.' : 'You write to the maker, and cancel the order.'}
 
 All that winter there are twelve flails going in the great barn, and you can hear them from the library.
@@ -981,13 +982,13 @@ All that winter there are twelve flails going in the great barn, and you can hea
 Hartopp rides over to tell you that you have put farming back thirty years; and he does not get down from his horse to say it.
 
 On Sunday the hymn book in the third pew has a leaf pasted back into it.`; }},
-    {t:'Keep the machine and set a guard on the barn.', note:'£60', go:() => { if (!luddHas()) { fl('thresher'); S.improve++; } add({money:-60, goodwill:-10, standing:2}); reg('pryor',-2,'You set a guard over the machine'); later('rickFire', 2);
+    {t:'Keep the machine and set a guard on the barn.', note:'£60', go:() => { if (!luddHas()) { fl('thresher'); } add({money:-60, goodwill:-10, standing:2}); reg('pryor',-2,'You set a guard over the machine'); later('rickFire', 2);
       return `Mudge sits up in the great barn with two men from Wyvern, two blunderbusses and a dog, at sixty pounds for the winter.
 
 The machine threshes forty quarters in a day, and may be heard at the church.
 
 In the cottages twelve flails hang upon their nails; and at the corner by the Bell, from morning till dark, twelve men stand with their hands in their pockets, and watch the barn.`; }},
-    {t:'Keep the machine, and keep the twelve men on at winter wages.', note:'£180', go:() => { if (!luddHas()) { fl('thresher'); S.improve++; } add({money:-180, goodwill:4}); reg('hartopp',1); reg('pryor',1);
+    {t:'Keep the machine, and keep the twelve men on at winter wages.', note:'£180', go:() => { if (!luddHas()) { fl('thresher'); } add({money:-180, goodwill:4}); reg('hartopp',1); reg('pryor',1);
       return `The machine threshes; and you keep the twelve men on at winter wages, at a cost of a hundred and eighty pounds.
 
 They hedge; they ditch; and they mend the Kintbury road, where there have been two ruts and a pond ever since your uncle was a boy.

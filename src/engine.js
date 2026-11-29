@@ -287,10 +287,11 @@ function stamp(){ return SEASONS[S.season] + ' ' + S.year; }
 
 function choose(i){ if (!S || S.phase !== 'event') return;
   const e = byId(S.pending); const ch = e.choices.filter(c => !c.if || c.if())[i]; const b = snapshot(); const did = lab(ch);
+  const title = e.title;
   S.seen[e.id] = S.t;
   const text = ch.go();
-  S.journal.unshift({when:stamp(), title:e.title, did});
-  S.outcome = {title:e.title, text, d:deltas(b)}; S.phase = 'outcome'; save(); render();
+  S.journal.unshift({when:stamp(), title, did});
+  S.outcome = {title, text, d:deltas(b)}; S.phase = 'outcome'; save(); render();
 }
 
 /* What a season's undertaking returns. Each outcome has a stable id (a woodcut may be hung on it at art/undertakings/<id>),
@@ -887,7 +888,7 @@ function undertake(i){ if (!S || S.phase !== 'undertake' || ridesLeft() <= 0) re
   S.outcome = {title:u.t, text, d:deltas(b), cut:LAST_CUT}; S.phase = 'undone'; save(); render(); }
 
 /* A paper waits from quarter day until it is answered, and the squire may sell the farm or clear the debt it speaks of in the meantime. A paper that has lost its occasion is withdrawn. */
-function pendingStands(){ const e = S.pending && byId(S.pending); if (!e) return false; if (e.follow && e.cond && !e.cond()) return false;
+function pendingStands(){ const e = S.pending && byId(S.pending); if (!e) return false; if (e.cond && !e.cond()) return false;
   try { e.text(); e.choices.filter(c => !c.if || c.if()).forEach(c => { lab(c); if (typeof c.note === 'function') c.note(); }); } catch (err) { return false; } return true; }
 function next(){
   if (S.phase === 'ledger') { if (S.dead) return finish(); if (S.pending && !pendingStands()) S.pending = null; S.phase = S.pending ? 'event' : 'undertake'; }

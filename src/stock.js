@@ -117,3 +117,5 @@ function stockStep(dt){
     if (!up) { el.style.visibility = 'hidden'; continue; }
     if (road) roadShow(el, o.v, o.p[0], o.p[1], o.f || 0, o.size, o.fade); else stockShow(el, t, o.p[0], o.p[1], o.f || 0, o.left, stockFar(o.p[1]), 1); } }
 if (typeof requestAnimationFrame === 'function') requestAnimationFrame(stockTick);
+
+if (typeof wrapWorkPapers === "function") wrapWorkPapers(); /* every project is defined by now (lotpapers.js) */

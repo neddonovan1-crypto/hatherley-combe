@@ -98,7 +98,7 @@ The first half-year’s dividend he lays out upon a glass by Dollond; with which
 Edmund asks in his next whether it has bought a field, and which.
 
 It has bought none. But you take the estate map into the book-room with ${steward()}, and choose him one: the Nine Acres under the Down, which has the spring in it; and you write his initials upon it in pencil.`; }},
-    {t:'Have Mr Tulk send up his account, with the vouchers to it.', if:() => T('captain'), go:() => { const big = navRank() >= 1; add({standing:1, family:1}); reg('edmund',2,'You went through his prize agent’s vouchers');
+    {t:'Have Mr Tulk send up his account, with the vouchers to it.', if:() => T('captain'), go:() => { const big = navRank() >= 1; add({money:big ? 84 : 19, standing:1, family:1}); reg('edmund',2,'You went through his prize agent’s vouchers');
       return `You write to Mr Tulk for the account, and for every voucher to it; and they come up by the wagon in a deal box, which is carried into the book-room by ${crewAboard() ? 'Tarbuck' : 'two of the men'}.
 
 It takes you three evenings. The Proctor has been paid twice, once under his own name, and once under that of his clerk; a pilot is charged at Plymouth for a ship that came in upon the flood without one; and under contingencies there are nineteen guineas for a dinner given at Plymouth to a Judge who has not stirred from Doctors’ Commons since the war began.
@@ -613,6 +613,7 @@ const outRoll = () => { if (S.flags.edmOut) return S.flags.edmOut; const k = S.f
   if (!ok) { add({family:-6}); if (S.year < 1813 && !F('edmHeldPapers')) { fl('edmHeldPapers'); later('edmHeldHen', 3); later('edmHeldLove', 5); later('edmHeldBill', 7); } } else { fl('edmFreeAt', S.year); add({family:8}); }
   return S.flags.edmOut; };
 const backToIt = () => fl('edmund', wasIn());
+const edmWaited = () => { if (S.flags.edmClem === 'wait' && !S.flags.edmWife) wed('Mademoiselle Clémence Houzelle', true); };
 const hisCorps = () => wasIn() === 'navy' ? 'his ship' : 'the regiment';
 
 ev({ id:'edmTaken', weight:3, hen:false, at:'hall', who:() => 'edmund', from:1804, to:1812, title:'A Letter from Verdun',
@@ -728,25 +729,25 @@ ev({ id:'edmOut', follow:true, hen:false, at:'hall', who:() => 'edmund', cond:()
   text:() => { const o = outRoll(), t = o === 'free' ? OUT_FREE() : o === 'parole' ? OUT_PAROLE() : OUT_HELD();
     return o !== 'held' && frenchWife() ? t + `\n\nHe is come alone. Madame is to follow by the next cartel, the Commandant having kept back her passport for a second fee.` : t; },
   choices:[
-    {t:() => `Let him go back to ${hisCorps()}.`, if:() => S.flags.edmOut === 'free', go:() => { backToIt(); befriend(); add({family:-1, standing:2}); reg('edmund',2,'You let him go back, after Verdun');
+    {t:() => `Let him go back to ${hisCorps()}.`, if:() => S.flags.edmOut === 'free', go:() => { edmWaited(); backToIt(); befriend(); add({family:-1, standing:2}); reg('edmund',2,'You let him go back, after Verdun');
       return `He is at home for five weeks, in which he eats, and sleeps, and is measured for a coat.
 
 ${wasIn() === 'navy' ? `Their Lordships, who have had four officers out of France in as many years, desire to see this one; and he is an hour at the Admiralty, drawing the citadel upon the back of a chart. He is appointed to the Thetis again within the month.` : `The Horse Guards, who have had four officers out of France in as many years, desire to see this one; and he is an hour with the Quartermaster-General’s people, drawing the citadel upon the back of a map. He sails for Lisbon with the next draft.`}${/jenner|exchange/.test(S.flags.edmPlan) ? '' : `
 
 The wooden shoes he leaves behind him. ${hh(`Henrietta has them upon the chimney-piece in her dressing-room.`, `They go to Gay Street by the carrier, by desire.`)}`}`; }},
-    {t:'He has done enough. Keep him.', if:() => S.flags.edmOut === 'free', go:() => { comeHome(wasIn(), 'prisoner'); add({family:4}); reg('henrietta',2); reg('edmund',-1);
+    {t:'He has done enough. Keep him.', if:() => S.flags.edmOut === 'free', go:() => { edmWaited(); comeHome(wasIn(), 'prisoner'); add({family:4}); reg('henrietta',2); reg('edmund',-1);
       return `“You have been ${inWords(Math.max(1, S.year - S.flags.edmHeldAt))} ${S.year - S.flags.edmHeldAt > 1 ? 'years' : 'year'} out of the world, Edmund, and the world has got on. Stay, and look at the farms.”
 
 He does not answer at once. He has not, he says, been asked what he would like since the morning that he was taken; and he finds that he is out of the way of it.
 
 By the spring he has the home farm. He walks it every evening, to the boundary and back; and ${steward()} has remarked that at the boundary he always stops, and puts a hand upon the gate.`; }},
-    {t:'Hold him to his paper, and give him the home farm.', if:() => S.flags.edmOut === 'parole', go:() => { comeHome(wasIn(), 'parole'); add({family:4}); reg('henrietta',2); reg('edmund',-1,'Bought out of Verdun, and bound not to serve');
+    {t:'Hold him to his paper, and give him the home farm.', if:() => S.flags.edmOut === 'parole', go:() => { edmWaited(); comeHome(wasIn(), 'parole'); add({family:4}); reg('henrietta',2); reg('edmund',-1,'Bought out of Verdun, and bound not to serve');
       return `“You have signed it, and it was bought with my money. You will keep it.”
 
 He keeps it. He will not so much as dine with the Volunteers; and when ${wasIn() === 'navy' ? 'a Captain of the Navy' : 'Colonel Tamworth'}, at the Tamworths’ table, gives “Confusion to the French,” he drinks it in water, as a man not at liberty to wish them any.
 
 He has the home farm by Lady Day, and reads Mr Young in the evenings, with a pencil.`; }},
-    {t:'Work for his exchange, that he may serve again.', if:() => S.flags.edmOut === 'parole', go:() => { backToIt(); add({standing:-1, family:-1}); reg('edmund',2,'You got his parole discharged');
+    {t:'Work for his exchange, that he may serve again.', if:() => S.flags.edmOut === 'parole', go:() => { edmWaited(); backToIt(); add({standing:-1, family:-1}); reg('edmund',2,'You got his parole discharged');
       return `It is seven months’ work. The Transport Board must find a Frenchman of his rank who is willing to go home; the Frenchman must be sent over; and Paris must acknowledge to have received him.
 
 One is found at Thame, who has married there, and is not willing. A second, at Wincanton, is willing, and sails in October.
@@ -965,7 +966,7 @@ Edmund’s next is to his mother. He says nothing of the matter in it, and it is
 const heirHere = () => S.flags.edmWifeAt === 'hall' || !edmAway() || (frenchWife() && S.year >= 1814);
 const heirAbroad = () => !heirHere() && (frenchWife() || /Tremain|Harbord/.test(S.flags.edmWife || ''));
 const sonNames = () => { const f = S.name.split(' ')[0]; return [f, at('navy') || S.flags.edmWas === 'navy' ? 'Horatio' : at('army') || S.flags.edmWas === 'army' ? 'Arthur' : 'Edmund', brideSur()]; };
-ev({ id:'edmHeir', follow:true, at:'hall', who:() => null, cond:() => F('edmundMarried') && !!S.flags.edmWife && !F('edmundDead') && !at('farmer') && E() !== 'prisoner' && !S.flags.edmSon, title:'The Name of the Child',
+ev({ id:'edmHeir', follow:true, at:'hall', who:() => null, cond:() => F('edmundMarried') && !!S.flags.edmWife && !F('edmundDead') && !at('farmer') && S.flags.edmCuckoo !== 'apart' && !S.flags.edmSon, title:'The Name of the Child',
   text:() => { const away = at('navy', 'army') && S.flags.edmWifeAt !== 'hall', here = heirHere();
     return `${here ? `Mr Ferris is in the house from Tuesday night; and at four upon the Wednesday morning Mrs Edmund is brought to bed of a boy, who is carried down to you in a flannel, and observed to have the ${S.sur} nose.` : `An express comes in from ${frenchWife() ? 'Verdun, by the cartel' : at('navy', 'army') ? BRIDE_AT() : 'the parsonage'}: Mrs Edmund was brought to bed of a boy upon the Wednesday, at four in the morning, and both are well.`}
 

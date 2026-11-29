@@ -307,7 +307,7 @@ let RESUMED = false;
 /* A page that holds more than is seen says so by its fading foot. */
 function moreCue(el){ for (const x of el ? [el] : document.querySelectorAll('.page, .page > .sheet')) if (x.classList) x.classList.toggle('more', x.scrollHeight - x.clientHeight - x.scrollTop > 12); }
 document.addEventListener('scroll', e => { if (e.target.matches && e.target.matches('.page, .page > .sheet')) moreCue(e.target); }, true);
-addEventListener('resize', () => moreCue());
+{ let pending = false; addEventListener('resize', () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; moreCue(); }); }); }
 function boot(data){ indexEvents(); if (data && data.S) S = data.S; else { S = load(); RESUMED = !!S; }
   /* A save that will not draw is put by under another name, and the opening shown, so that a bad one cannot shut the reader out for good. */
   try { render(); } catch (err) { if (!RESUMED) throw err; try { localStorage.setItem(SAVE_KEY + '-unreadable', localStorage.getItem(SAVE_KEY)); localStorage.removeItem(SAVE_KEY); } catch (e) {} S = null; RESUMED = false; render(); } }

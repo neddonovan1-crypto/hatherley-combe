@@ -45,6 +45,7 @@ function incomer(){ const used = S.farms.map(f => f.tenant), free = INCOMERS.fil
 function addFarm(id, o){ if (farm(id) || S.farms.length >= MAX_FARMS) return null;
   const d = NEW_FARMS[id], f = Object.assign({id, name:d.name, acres:d.acres, base:d.base, cond:d.cond, level:'fair', arrears:0, own:true, lease:{type:'will'}, tenant:d.tenant || incomer()[0]}, o || {});
   if (!f.rent) f.rent = five(0.95 * lettingValue(f, S.year)); if (f.K === undefined) f.K = 0.5 * f.rent;
+  if (f.paid === undefined && id === 'starveall') { f.paid = o && o.paid || 1500; f.boughtT = S.t; }
   S.farms.push(f); return f; }
 /* What the land will carry on mortgage moves with the land. Settled farms carry a little over a quarter of twenty years' purchase of their letting value, since a life tenant can charge only so much;
    a farm bought outright carries two thirds. Sell a farm and the ceiling comes down; buy one, drain one or see rents rise and it goes up. */
@@ -168,13 +169,13 @@ const spared = (f, last, sum) => { f.past = {who:f.tenant, n:pastOf(f).n + 1, la
 const chances = f => { const h = pastOf(f); return h.again && f.arrears >= 1 ? h.n : 0; };
 const blame = (f, full) => { const n = chances(f); return n >= 2 ? 0 : n === 1 ? Math.ceil(full / 4) : full; };
 function evictCost(id){ const f = farm(id), open = S.phase !== 'end' && !S.dead; if (!f) return {can:false, fx:[]};
-  const can = open && !f.void && !!f.tenant && !S.letQueue.some(x => x.id === id), buy = f.lease.type === 'will' ? 0 : five(rentDue(f) / 2), who = TENANT_IS(f);
+  const buy = f.lease.type === 'will' ? 0 : five(rentDue(f) / 2), can = open && !f.void && !!f.tenant && !S.letQueue.some(x => x.id === id) && S.money >= buy, who = TENANT_IS(f);
   const had = chances(f), g = blame(f, f.she ? 15 : 12), st = blame(f, 4), h = pastOf(f);
   const fx = had ? [g ? MINUS + g + ' Goodwill' : '', st ? MINUS + st + ' Standing' : '', had >= 2 ? 'Given time ' + (had === 2 ? 'twice' : numWords(had) + ' times') + ', and behind again. Nobody will blame you' : (h.last === 'stood' ? 'Given time' : 'Forgiven') + ' in ' + h.year + ', and behind again', MINUS + ' In hand a year, then let in worse order'].filter(Boolean)
     : [MINUS + (f.she ? '15' : '12') + ' Goodwill', MINUS + '4 Standing', MINUS + ' The parish remembers it', MINUS + ' In hand a year, then let in worse order'];
   if (buy) fx.push(MINUS + fmt(buy) + ' to buy out the lease'); if (f.arrears >= 1) fx.push(MINUS + fmt(f.arrears) + ' of arrears lost');
   if (who === 'thorne') fx.push(MINUS + ' Abigail Thorne'); if (who === 'edmund') fx.push(MINUS + ' Edmund', MINUS + ' Henrietta', MINUS + '8 Household'); if (who === 'crabbe') fx.push(MINUS + ' Mr Crabbe');
-  return {can, fx, buy, why:can ? '' : !open ? 'The books are closed.' : f.void || !f.tenant ? 'There is no tenant to turn out.' : 'Terms are being settled this quarter.'}; }
+  return {can, fx, buy, why:can ? '' : !open ? 'The books are closed.' : f.void || !f.tenant ? 'There is no tenant to turn out.' : S.money < buy ? 'The purse will not stand ' + fmt(buy) + ' to buy out the lease.' : 'Terms are being settled this quarter.'}; }
 function evictTenant(id, quiet){ const c = evictCost(id); if (!c.can) return false; const f = farm(id), p = pro(f), who = TENANT_IS(f), was = f.tenant, st = steward();
   const had = chances(f);
   S.money -= c.buy; add({goodwill:-blame(f, f.she ? 15 : 12), standing:-blame(f, 4)}); if (!had) S.evicted = (S.evicted || 0) + 1;
@@ -284,7 +285,7 @@ ${f.name} is in hand.`; }},
       return `The wheat is valued as it stands, and sold with the dung to the next farm; the mare makes four pounds at Wyvern, to a man who has not seen her walk; and the whole comes to ${pounds(got)}.
 
 ${st} puts a man in. ${f.name} is in hand.`; }},
-    {t:'Send Mr Spurling’s clerk to Bristol after the wagons.', if:() => goneNow().kind === 'fled', note:'£25 to the attorney. The half-year, if the man is found', go:() => { const {f, owed, who} = goneNow(), p = pro(f), found = chance(0.45); goneDone(); quit(f); add({money:-25 + (found ? owed : 0)});
+    {t:'Send Mr Spurling’s clerk to Bristol after the wagons.', if:() => goneNow().kind === 'fled' && S.money >= 25, note:'£25 to the attorney. The half-year, if the man is found', go:() => { const {f, owed, who} = goneNow(), p = pro(f), found = chance(0.45); goneDone(); quit(f); add({money:-25 + (found ? owed : 0)});
       return found ? `The clerk is ten days about it, and finds the wagons in the yard of an inn upon the Welsh Back, with ${who} at breakfast in the parlour, and a passage taken for Philadelphia.
 
 ${p.He} pays ${pounds(owed)} upon the breakfast table, in notes, sooner than be taken up for it; and Mr Spurling’s account, which comes by the same post, is twenty-five pounds.
@@ -457,7 +458,7 @@ PROJECTS.meadows = { fx:["+ Kennet Bottom worth a twelfth more to let"], effects
   done:() => { fl('meadows'); if (!farm('kennet')) return `The floating is finished. The farm is no longer yours.`; return `The hatches are drawn at Kennet Bottom for the first time, upon a frosty morning; and by noon the river lies an inch deep over forty acres of grass, and runs off at the bottom into its own bed. The shepherd reckons upon a bite for the ewes by the first week of March.`; }};
 PROJECTS.commonpiece = { fx:["+ A new farm of 300 acres", "+£250 a year or so in rent"], effects:`A sixth, seventh or eighth farm of 300 acres, let at about £250 a year to begin.`, name:'Fence Common Piece and build a farmhouse', line:'Your allotment of the old common, as the award left it. It is hedged with quick, and a house and barn are built.', seasons:2, cost:() => 1000, if:() => F('enclosed') && !farm('commonpiece') && S.farms.length < MAX_FARMS,
   blurb:`Three hundred acres of the old common, staked out by the award. No hedge, no barn, no house.`, gain:'A new farm to let',
-  done:() => { const f = addFarm('commonpiece', {own:false}); if (!f) return `The quick is planted round Common Piece, and the land laid to Church Farm.`;
+  done:() => { const f = addFarm('commonpiece', {own:false}); if (!f) { S.money += projCost('commonpiece'); return `The quick is planted round Common Piece, and the land laid to Church Farm. The money for the house is returned to you.`; }
     return `The quick is planted round Common Piece, the farmhouse has its roof on, and ${f.tenant} has taken the three hundred acres from year to year at ${fmt(f.rent)}; and before there is a stick of furniture in the house, the furze is burning.`; }};
 /* The church. Three works for the vestry, and the tithe lease among the ventures. */
 const parson = () => !F('gallDead') ? 'Dr Gall' : F('oakesVicar') ? 'Mr Oakes' : F('edmundVicar') ? 'Edmund' : F('spragg') ? 'Mr Spragg' : 'The Vicar';
@@ -505,7 +506,8 @@ const kingsHouse = f => typeof kingHeld === 'function' && kingHeld() && S.king.i
 const boughtFarm = () => S.farms.length > 1 ? S.farms.filter(f => f.own && !kingsHouse(f)).sort((a, b) => b.base - a.base)[0] : null;
 const settledFarm = () => S.farms.length > 1 ? S.farms.filter(f => !f.own && f.tenant !== 'Edmund' && !kingsHouse(f)).sort((a, b) => b.base - a.base)[0] : null;
 const edmundSigns = () => settledFarm() && (F('edmundDead') || S.chars.edmund.r > -3);
-function conveyFarm(f){ if (live('plough') && VENTURES.plough.of === f.id) delete f.mult; const p = salePrice(f); S.farms.splice(S.farms.indexOf(f), 1);
+function conveyFarm(f){ for (const w of S.works.slice()) { const P = PROJECTS[w.id], of = P && (P.of || {barns:'church', meadows:'kennet', commonpiece:'commonpiece'}[w.id]); if (of === f.id) { S.works.splice(S.works.indexOf(w), 1); delete S.projectsDone[w.id]; } }
+  if (live('plough') && VENTURES.plough.of === f.id) delete f.mult; const p = salePrice(f); S.farms.splice(S.farms.indexOf(f), 1);
   for (const id in VENTURES) if ((VENTURES[id].of === f.id || VENTURES[id].farm === f.id) && live(id)) { stopVenture(id, 'Sold with the farm'); if (id === 'plough') delete f.mult; } S.money += p; S.soldFarms = S.soldFarms || {}; S.soldFarms[f.id] = f; return p; }
 /* Called each quarter before the season's paper is chosen. Bills first, then the tradesmen, then the land, then the packet to Douglas. */
 function creditCheck(){
@@ -618,6 +620,8 @@ const ventFarm = (id, d) => d.farm || d.of || '';
 function ventNo(id, d){ const fid = ventFarm(id, d);
   if (fid && !farm(fid)) { const nm = landFor(fid).name, sale = typeof farmsForSale === 'function' && farmsForSale().find(f => f.id === fid);
     return sale ? nm + ' is not yours. It is to be bought for ' + fmt(sale.price) + ', and this may be begun the day it is conveyed.' : fid === 'commonpiece' ? (F('covenant') ? 'Common Piece is no farm, nor ever to be one: you have covenanted never to inclose the common.' : 'Common Piece is not yet a farm. The common must first be inclosed, and your allotment of it fenced.') : nm + ' is not yours, and nobody at present offers it for sale.'; }
+  if (id === 'merino' && F('merino') && !live('merino')) return 'Already yours.';
+  if (id === 'thresher' && F('thresher') && !live('thresher')) return 'Already yours.';
   if (d.no) return d.no();
   return d.if && !d.if() ? 'Not to be had this year.' : ''; }
 function venturesList(){ const open = S.phase !== 'end' && !S.dead;
@@ -728,7 +732,7 @@ function takeFarm(id, loan, paid){ const f = landFor(id); f.paid = paid; f.bough
   f.rent = five(0.95 * lettingValue(f, S.year)); f.K = 0.5 * f.rent; if (loan) S.mortgage += loan;
   S.farms.push(f); return f; }
 function buyFarm(id){ const x = farmsForSale().find(r => r.id === id); if (!x || !x.can) return false; S.laid = S.t;
-  S.money -= x.purse; const f = takeFarm(id, x.borrowed, x.price); if (x.trust) { S.trust -= x.trust; if (x.trust >= x.price / 2) { f.own = false; S.settledSold = Math.max(0, (S.settledSold || 0) - 1); } }
+  S.money -= x.purse; const f = takeFarm(id, x.borrowed, x.price); if (x.trust) { S.trust -= x.trust; { f.own = false; S.settledSold = Math.max(0, (S.settledSold || 0) - 1); } }
   S.journal.unshift({when:stamp(), title:'Land', did:'Bought ' + f.name + ', ' + f.acres + ' acres, for ' + fmt(x.price) + (x.borrowed ? ', ' + fmt(x.borrowed) + ' of it on mortgage' : '') + (x.trust ? ', ' + fmt(x.trust) + ' of it the trustees’ money' : '')}); save(); render(); return true; }
 function sellState(id){ const f = farm(id), open = S.phase !== 'end' && !S.dead, settled = !f.own;
   const why = !open ? 'The books are closed.' : S.farms.length <= 1 ? 'The last farm cannot be sold.' : f.tenant === 'Edmund' && !f.void ? 'Edmund farms it himself.' : settled && !F('edmundDead') && S.chars.edmund.r <= -3 ? 'Settled land. Edmund will not sign.' : '';
@@ -757,7 +761,7 @@ Their attorney rides over from Newbury, and will take ${fmt(p)} for the ${f.acre
 
 ${f.tenant} has the farm from year to year at ${fmt(five(0.95 * lettingValue(f, S.year)))}. Mr Tidmarsh has sent a note by the attorney, to say that he will lend the whole sum upon the farm itself at five per cent.`; },
   choices:[
-    {t:'Buy it on Mr Tidmarsh’s money.', note:() => fmt(askPrice(landFor(offerId()), 13)) + ', all of it on mortgage', go:() => { const p = askPrice(landFor(offerId()), 13), f = takeFarm(offerId(), p, p); add({standing:2});
+    {t:'Buy it on Mr Tidmarsh’s money.', if:() => S.mortgage + askPrice(landFor(offerId()), 13) <= capWith(landFor(offerId())), note:() => fmt(askPrice(landFor(offerId()), 13)) + ', all of it on mortgage', go:() => { const p = askPrice(landFor(offerId()), 13), f = takeFarm(offerId(), p, p); add({standing:2});
       return `The conveyance is signed in the attorney’s office at Newbury, where Mr Tidmarsh’s clerk counts ${fmt(p)} in notes on to the table, and the attorney counts them again.
 
 ${steward()} rules a new page in the book, and writes “${f.name}” at the head of it.`; }},
@@ -822,7 +826,7 @@ Object.assign(VENTURES, {
   racecourse:{ fx:["+3 Standing", "+1 Goodwill", "−£60 a year for the Plate"], risk:0, odds:{"well": 0.8, "dull": 0.2, "ill": 0}, effects:`Two days’ racing on the Down every August. Standing rises, and goodwill a little, while the meeting is kept up. The Hatherley Plate and the ordinary cost £60 a year.`, name:'A race meeting on the Down', line:'A course roped out on the Down, with a judge’s box and a stand of boards. The horses run in heats.', where:'The Down', cost:300,
     well:'A two-mile course on the old turf. The county comes for two days in August.', ill:'A Plate of fifty pounds must be found every year.', state:v => 'Run every August since ' + v.year,
     endLabel:'Give up the meeting', end:() => `The meeting is given up; the posts and rails are sold to Mr Hartopp for hurdles, and the stand goes for firewood.` },
-  telegraph:{ fx:["+£25 a year while the war lasts", "+1 Standing"], risk:0, odds:{"well": 0.9, "dull": 0.1, "ill": 0}, effects:`The Admiralty pays £25 a year for an acre on the Down while the war lasts. Standing rises a little.`, name:'An Admiralty telegraph on the Down', line:'A wooden hut with six shutters in a frame on its roof. It passes the Admiralty’s signals from London to the ports.', where:'The Down', cost:15, no:() => telegraphWanted(S.year) ? '' : S.year < 1796 ? 'Not until 1796, when the Admiralty carries its line of shutters across the Down.' : S.year > 1813 ? 'The Admiralty takes no new ground after 1813.' : 'The Admiralty has shut its line for the peace, and will want the ground again when the war is renewed.',
+  telegraph:{ fx:["+£25 a year while the war lasts", "+1 Standing"], risk:0, odds:{"well": 0.9, "dull": 0.1, "ill": 0}, effects:`The Admiralty pays £25 a year for an acre on the Down while the war lasts. Standing rises a little.`, name:'An Admiralty telegraph on the Down', line:'A wooden hut with six shutters in a frame on its roof. It passes the Admiralty’s signals from London to the ports.', where:'The Down', cost:150, no:() => telegraphWanted(S.year) ? '' : S.year < 1796 ? 'Not until 1796, when the Admiralty carries its line of shutters across the Down.' : S.year > 1813 ? 'The Admiralty takes no new ground after 1813.' : 'The Admiralty has shut its line for the peace, and will want the ground again when the war is renewed.',
     well:'£25 a year from the Navy Board for one acre of turf.', ill:'A lieutenant and two seamen live in a hut on your hill. They have a telescope.', state:v => 'Six shutters on the hill since ' + v.year }
 });
 VENTURES.tithes = { fx:() => ['+£60 a year, clear of the rent', '−3 Goodwill'].concat(F('gallDead') ? [] : ['+1 Dr Gall']), risk:0, odds:{"well": 0.8, "dull": 0.2, "ill": 0}, effects:`About £60 a year clear, after the vicar has his rent. Goodwill falls while your wagon takes the tenth. The lease ends if the parish is inclosed.`, name:'The vicar’s tithes, on lease', line:'The vicar is owed a tenth of every crop in the parish. He lets the gathering of it to you for a fixed sum a year.', where:'The church', cost:150, no:() => F('enclosed') ? 'The award gave the vicar land in place of his tithes, and there are none left to lease.' : '',
@@ -947,7 +951,7 @@ function bubbleClock(line){ if (!S.bub && S.t >= 52 && S.t <= 54) { const r = Ma
     else if (b.fate === 'made') S.notes.push('The Brazil Association has paid its proprietors two hundred and fifty pounds a share. Hartopp held twenty.');
     else if (b.fate === 'glut') S.notes.push('Brickwood’s bank has stopped in London, and five Manchester houses after it; and Brazils, for which Hartopp gave seventy, are at twenty.');
     else S.notes.push('The Brazil Association has stopped, and its secretary is at Calais; the proprietors are called on for seventy pounds a share, and Hartopp is upon the register for twenty.'); }
-  if (b.kept && S.t >= 72 && line) { const p = 35 * b.kept; line('The Brazil Association, wound up', p); b.kept = 0; S.notes.push(`The Brazil Association is wound up, the proprietors being paid thirty-five pounds a share; and ${pounds(p)} is passed to your account at Tidmarsh’s.`); } }
+  if (b.kept && S.t >= 72 && line) { const p = 22 * b.kept; line('The Brazil Association, wound up', p); b.kept = 0; S.notes.push(`The Brazil Association is wound up, the proprietors being paid twenty-two pounds a share; and ${pounds(p)} is passed to your account at Tidmarsh’s.`); } }
 
 ev({ id:'bubbleTip', follow:true, cond:() => !!S.bub && !S.bub.tipped, title:'The Brazil Association',
   text:() => `A printed paper comes by the London mail under a frank, being four pages, with a map of South America upon the fourth.
