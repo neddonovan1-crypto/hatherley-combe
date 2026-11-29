@@ -147,7 +147,7 @@ function tenureOf(f){ if (f.void) return 'In hand'; const l = f.lease;
 function rentRoll(){ estateSync(); const y = S.year, open = S.phase !== 'end' && !S.dead;
   return S.farms.map(f => { const will = !f.void && f.lease.type === 'will', waiting = S.letQueue.some(x => x.id === f.id);
     return {id:f.id, name:f.name, acres:f.acres, tenant:f.void ? '' : f.tenant, rent:f.void ? 0 : Math.round(rentDue(f)), value:lettingValue(f, y),
-      tenure:tenureOf(f), order:ORDER_W[f.cond], means:f.void ? '' : MEANS_W[Math.min(4, Math.floor(f.K / Math.max(1, f.rent) / 0.3))],
+      tenure:tenureOf(f), order:ORDER_W[f.cond], cond:f.cond, condWas:foundOrder(f.id), means:f.void ? '' : MEANS_W[Math.min(4, Math.floor(f.K / Math.max(1, f.rent) / 0.3))],
       arrears:Math.round(f.arrears), level:f.level, own:!!f.own, abated:!!f.rebate, waiting, canLevel:open && will && !waiting, canOffer:open && will && !waiting && !(goneNow() && goneNow().id === f.id),
       makes:f.void ? five(2 * handMakes(f, ableOf(f, S.season === 0 ? y - 1 : y))) : 0, canLet:open && handOpen(f),
       state:f.void ? 'hand' : will ? 'will' : f.lease.type, ends:will || f.void ? 0 : f.lease.ends, toRun:will || f.void ? 0 : Math.max(0, f.lease.ends - y)}; }); }
@@ -937,7 +937,9 @@ const ownLandValue = () => S.farms.filter(f => f.own).reduce((a, f) => a + Math.
    and their like at what they would fetch. What he was left is the same sum for the day he came in, with the farms priced at this year's rents and in the order they then stood,
    so that the war's rise in corn earns him nothing. The Grange is the estate's own house, let or not, and is left out of both. */
 const HEIRLOOMS = () => Object.keys(SOCIETY).filter(id => SOCIETY[id].heir).reduce((a, id) => a + (SOCIETY[id].sell || 0), 0);
-const foundBook = () => S.found || {net:1500 - 4000 - ((S.traits || []).includes('coldharbour') ? 3000 : 0), farms:startFarms().concat((S.traits || []).includes('coldharbour') ? [NEW_FARMS.coldharbour] : []).map(f => ({base:f.base, cond:f.cond}))};
+const foundBook = () => S.found || {net:1500 - 4000 - ((S.traits || []).includes('coldharbour') ? 3000 : 0), farms:startFarms().concat((S.traits || []).includes('coldharbour') ? [Object.assign({id:'coldharbour'}, NEW_FARMS.coldharbour)] : []).map(f => ({id:f.id, base:f.base, cond:f.cond}))};
+/* The order a farm stood in on the day he came to it, for the bar on its page; nothing for a farm he was not left. A book begun before the ids were kept is read by the usual inheritance. */
+const foundOrder = id => { const fs = S.found && S.found.farms.every(f => f.id) ? S.found.farms : startFarms().concat((S.traits || []).includes('coldharbour') ? [Object.assign({id:'coldharbour'}, NEW_FARMS.coldharbour)] : []), f = fs.find(x => x.id === id); return f ? f.cond : null; };
 const foundRental = () => foundBook().farms.reduce((a, f) => a + five(market(S.year) * COND[f.cond] * f.base), 0);
 const leftRental = () => S.farms.filter(f => f.id !== 'grange').reduce((a, f) => a + (f.void ? 0.9 : 1) * lettingValue(f, S.year), 0);
 /* What a venture in hand would bring if it were sold to-day. A holding with a price has it; for the rest the sale is tried upon a copy of the book, and the book put back. */

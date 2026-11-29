@@ -142,7 +142,7 @@ function newGame(first, sur, traits){
   S.traits = (traits || []).filter(id => traitById(id));
   for (const id of S.traits) traitById(id).apply();
   /* What he was left, kept for the reckoning of 1816 (estate.js, estateFound). */
-  S.found = {net:S.money - S.mortgage, farms:S.farms.map(f => ({base:f.base, cond:f.cond}))};
+  S.found = {net:S.money - S.mortgage, farms:S.farms.map(f => ({id:f.id, base:f.base, cond:f.cond}))};
   for (const id in S.chars) S.chars[id].notes = S.chars[id].notes.map(n => n.replace(/, 1795$/, ''));
   beginSeason();
 }
