@@ -67,7 +67,7 @@ The lodging is fourteen shillings a week with fish, and has a window from which 
 Lord Cullerne has the chair upon your right, and the footmen are in new liveries; but the tailor who made them is in the servants’ hall with his bill, and the wine merchant beside him, and Mrs Bunce has given them both cold beef.
 
 Mr Tidmarsh, being among the company, counts the candles.` },
-  { id:'baronet', title:'The Bloody Hand over the Door', did:'A baronet, behind six columns.', if:() => endHas('baronet') && endFront(),
+  { id:'baronet', title:'The Bloody Hand over the Door', did:'A baronet, behind six columns.', if:() => endHas('baronet') && endFront() && S.standing >= 80,
     text:() => `A mason is upon a ladder over the great door with a mallet, having the red hand of Ulster to cut into the shield upon the pediment; and finding he has chalked it in backwards, he rubs it out with his sleeve.
 
 The six columns are of Bath stone, the colour of a new loaf. The rooks left the elms the week the scaffolding came, and have not been back.
@@ -196,7 +196,20 @@ At six the dogs are let in.` }
 ];
 
 /* The ending as things stand: {id, title, did, text, news, plate}. */
-function ending(){ const e = ENDINGS.find(x => x.if()) || ENDINGS[ENDINGS.length - 1];
+/* A squire who is ruined or shot has his ending by the table's order, as before. One who sees out 1815 has it by the four legs of the reckoning (engine.js, estate.js):
+   each ending of 1815 belongs to the leg it speaks of. A leg that stands under forty claims him first, the worst of them before the others, for one of its ill endings;
+   failing that the best leg is asked for one of its good ones, then the next best; and what is left is tried in the table's order. The endings of rank are
+   asked for only when standing is his best leg and stands at seventy, so that a title names the life only where rank was the thing he did best. */
+const END_GOOD = {estate:['improver', 'acres', 'warm'], goodwill:['good'], family:['dynasty'], standing:['baronet', 'knight', 'member']};
+const END_ILL = {estate:['hollow', 'debts'], goodwill:['rackrent', 'song'], family:['empty'], standing:['cut', 'hollow']};
+const END_LEGS = ['estate', 'goodwill', 'family', 'standing'];
+function endPick(){ const by = id => ENDINGS.find(x => x.id === id), last = ENDINGS[ENDINGS.length - 1];
+  if (S.dead || typeof estateLeg !== 'function') return ENDINGS.find(x => x.if()) || last;
+  const leg = {estate:estateLeg(), goodwill:S.goodwill, family:S.family, standing:S.standing}, up = END_LEGS.slice().sort((a, b) => leg[a] - leg[b]), down = END_LEGS.slice().sort((a, b) => leg[b] - leg[a]);
+  for (const k of up) if (leg[k] < 40) for (const id of END_ILL[k]) if (by(id).if()) return by(id);
+  for (const k of down) if (k !== 'standing' || (down[0] === 'standing' && leg.standing >= 70)) for (const id of END_GOOD[k]) if (by(id).if()) return by(id);
+  return ENDINGS.find(x => !x.id.match(/^(duel|tenant|bath|bench|soldup|baronet|knight|member)$/) && x.if()) || last; }
+function ending(){ const e = endPick();
   return {id:e.id, title:e.title, did:e.did, text:e.text(), news:e.news ? e.news() : '', plate:'endings/' + e.id}; }
 
 /* Struck once, when the book is shut for good, so that the ending is the last plate of The Progress. It is then held up over the book. */
