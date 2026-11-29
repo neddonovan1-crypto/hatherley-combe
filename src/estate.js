@@ -135,7 +135,7 @@ function rentDay(line){
     line(f.name + ', ' + f.tenant, got); S.yearIncome += Math.round(got);
     if (f.arrears > 0.9 * f.rent) { S.notes.push(`${f.tenant} is gone from ${f.name}, owing ${fmt(f.arrears)}; the key was found upon a nail in the porch, and the farm is in hand.`); quit(f); add({goodwill:-3}); }
     else if (f.arrears > 0.25 * f.rent && (f.asked === undefined || S.t - f.asked >= 4) && !S.payQueue.includes(f.id) && ruleOwes(f)) { f.asked = S.t; S.notes.push(ruleOwed(f)); }   // the steward's rule covers him, and nobody is sent for
-    else if (!asked && f.arrears > 0.25 * f.rent && (f.asked === undefined || S.t - f.asked >= 4) && !S.payQueue.includes(f.id)) { asked = true; f.asked = S.t; S.payQueue.push(f.id); if (pastOf(f).n) f.past.again = true; later('cannotPay', 0); ordersDue(); }
+    else if (!asked && f.arrears > 0.25 * f.rent && (f.asked === undefined || S.t - f.asked >= 4) && !S.payQueue.includes(f.id)) { asked = true; f.asked = S.t; S.payQueue.push(f.id); if (pastOf(f).n) f.past.again = true; ordersDue(); later('cannotPay', 0); }
   }
   if (kept >= 1) S.notes.push(`${steward()} brings the half-year in ${fmt(kept)} short. The farms have not been ridden since ${riddenLast()}.`);
   if (S.trust) { const d = S.trust * (CONSOL_YIELD[y] || 5) / 200; line('Dividends from the trustees of the settlement', d); S.yearIncome += Math.round(d); }
@@ -192,9 +192,7 @@ The stock is sold upon the Friday week, by a Wyvern auctioneer standing in a wag
   return said; }
 const rentalNow = () => rentRoll().reduce((a, f) => a + f.rent, 0);
 function setLevel(id, lvl){ const f = farm(id); if (S.phase === 'end' || S.dead || !f || !LEVEL[lvl] || f.void || f.lease.type !== 'will') return; f.level = lvl; save(); render(); }
-function askLet(id, why){ if (S.letQueue.some(x => x.id === id)) return;
-  if (why === 'out' && ruleLets()) { const said = ruleLet(farm(id)); if (said) { S.notes.push(said); return; } }
-  S.letQueue.push({id, why}); later('leaseFalls', 0); if (why === 'out') ordersDue(); }
+function askLet(id, why){ if (S.letQueue.some(x => x.id === id)) return; S.letQueue.push({id, why}); later('leaseFalls', 0); }
 function offerLease(id){ const f = farm(id); if (S.phase === 'end' || S.dead || !f || f.void || f.lease.type !== 'will') return; askLet(id, 'offer');
   S.journal.unshift({when:stamp(), title:'Rent roll', did:'Sent word to ' + f.tenant + ' about a lease of ' + f.name}); save(); render(); }
 
@@ -346,11 +344,11 @@ ${f.tenant} is in the hall, and has brought the old lease with ${p.him}.`; },
   choices:[
     {t:() => letting().why === 'offer' ? 'Leave things as they are.' : `Let ${pro(letting().f).him} hold on from year to year.`, note:() => rentNote(letting().f, willNext(letting().f), 'and moved again each Lady Day'), go:() => { const {f} = letting(), p = pro(f); sign(f, 'will', 0, 'fair');
       return `Nothing is signed. ${f.tenant} pays the half-year, and asks whether the barn roof is ${p.his} to mend or yours; and ${steward()} enters ${f.name} in the book as held from year to year.`; }},
-    {k:'term', t:'A lease of seven years.', note:() => rentNote(letting().f, lettingValue(letting().f, S.year), 'fixed for seven years'), go:() => { const {f} = letting(), r = lettingValue(f, S.year); sign(f, 'term', 7, 'fair', r);
+    {t:'A lease of seven years.', note:() => rentNote(letting().f, lettingValue(letting().f, S.year), 'fixed for seven years'), go:() => { const {f} = letting(), r = lettingValue(f, S.year); sign(f, 'term', 7, 'fair', r);
       return `The lease, being engrossed upon one skin at Wyvern, is read over in the steward’s room, and ${f.tenant} signs. The rent is ${fmt(r)} until Lady Day ${S.year + 7}.`; }},
     {t:'A lease of fourteen years.', note:() => rentNote(letting().f, five(LONG_LEASE * lettingValue(letting().f, S.year)), 'fixed for fourteen years. +Goodwill; the tenant improves the farm in time'), go:() => { const {f} = letting(), r = five(LONG_LEASE * lettingValue(f, S.year)); sign(f, 'term', 14, 'fair', r); add({goodwill:2});
       return `Fourteen years being agreed upon, ${steward()} reads the covenants aloud: ${covenants}. ${f.tenant} signs below your name, and the rent is ${fmt(r)} until Lady Day ${S.year + 14}.`; }},
-    {k:'easy', t:() => `Fourteen years at an easy rent, the tenant ${mendOf(letting().f).t}.`, note:() => rentNote(letting().f, five(0.88 * lettingValue(letting().f, S.year)), 'fixed for fourteen years. +Goodwill; the farm a step better by Lady Day'), go:() => { const {f} = letting(), p = pro(f), r = five(0.88 * lettingValue(f, S.year)); sign(f, 'term', 14, 'easy', r); f.lease.drain = true; add({goodwill:3});
+    {t:() => `Fourteen years at an easy rent, the tenant ${mendOf(letting().f).t}.`, note:() => rentNote(letting().f, five(0.88 * lettingValue(letting().f, S.year)), 'fixed for fourteen years. +Goodwill; the farm a step better by Lady Day'), go:() => { const {f} = letting(), p = pro(f), r = five(0.88 * lettingValue(f, S.year)); sign(f, 'term', 14, 'easy', r); f.lease.drain = true; add({goodwill:3});
       if (f.tenant === 'Mrs Thorne') reg('thorne', 1, 'You gave her fourteen years at a rent she could mend the farm on');
       return `The rent is set at ${fmt(r)} for fourteen years, ${f.tenant} covenanting ${mendOf(f).cov}; and ${p.he} asks to take the lease home and read it.
 
@@ -361,33 +359,24 @@ On Monday ${mendOf(f).seen(p)}.`; }},
       return `The notice being in the Mercury two Saturdays running, nine letters come; of which the best is from a ${n[0]} of ${n[1]}, who offers ${fmt(r)}, and has not seen the farm.
 
 ${old} leaves with two wagons and a crate of fowls, and ${n[0]} signs for seven years.`; }},
-    {k:'corn', t:'Fourteen years at a corn rent.', note:() => rentNote(letting().f, cornNow(letting().f), 'this year, and after that as wheat sells at Wyvern. +Goodwill'), go:() => { const {f} = letting(); sign(f, 'corn', 14, 'fair');
+    {t:'Fourteen years at a corn rent.', note:() => rentNote(letting().f, cornNow(letting().f), 'this year, and after that as wheat sells at Wyvern. +Goodwill'), go:() => { const {f} = letting(); sign(f, 'corn', 14, 'fair');
       f.rent = cornNow(f); add({goodwill:2});
       return `The rent of ${f.name} is fixed in wheat, and not in money; so that each rent day ${steward()} is to take the Wyvern price, and work the sum. He works it now, twice, and this year it comes to ${fmt(f.rent)}.
 
 ${f.tenant} asks to see the working, and signs.`; }}
   ]});
 
-/* The steward's rule. A player's report, 29 Nov 2026: six lettings came up one farm at a time over the last two years, each asking what the last had asked, and crowded out the family's papers.
-   So the squire may give the steward a rule once, and the steward works to it. S.orders = {let:'corn'|'easy'|'term', pay:'stand'|'half'|'note'}, or nothing.
-   A lease that falls in is then settled at Lady Day by the letting paper's own answer (the choice marked k), and noted in the ledger; an arrear is dealt with twice by the rule,
+/* The steward's rule for arrears. A player's report, 29 Nov 2026: the same asking, one farm at a time, through the last two years, crowded out the family's papers.
+   Ned the same day: the steward is not to settle leases, which come up to the squire as they always did; he is to deal only with arrears, where each man asks what the last one asked.
+   So the squire may give the steward a rule once. S.orders = {k, pay:'stand'|'half'|'note'}, or nothing. An arrear is then dealt with twice by the rule and noted in the ledger,
    and the third time the man is brought up as before (the third arrears paper has the notices and the bailiff in it, which are the squire's to send).
-   The paper crabbeOrders asks for the rule: once when two rent papers lie waiting together, or when the squire has had one of each and four years are gone; again after the Sunday Coats of 1814;
-   and whenever it is sent for from the rent roll (ordersAsk). S.ordersAsked 1 or 2, S.ordersWhy 'pile', 'coats' or 'sent'. Lettings the squire himself opens from a farm's paper are never touched. */
+   The paper crabbeOrders asks for the rule: once, when a man is behind and the squire has had an arrears paper already; again after the Sunday Coats of 1814;
+   and whenever it is sent for from a farm's page (ordersAsk). S.ordersAsked 1 or 2, S.ordersWhy 'pile', 'coats' or 'sent'. */
 const ORDERS = {
-  corn:{let:'corn', pay:'stand', line:'Lettings at a corn rent for fourteen years. Arrears carried forward'},
-  easy:{let:'easy', pay:'half', line:'Lettings at an easy rent for fourteen years. The half of an arrear struck off'},
-  term:{let:'term', pay:'note', line:'Lettings at the valuation for seven years. A note of hand taken for arrears'} };
-const ruleLets = () => !!(S.orders && S.orders.let);
+  stand:{pay:'stand', line:'Carried forward against the name'},
+  half:{pay:'half', line:'The half struck off, and the rest carried forward'},
+  note:{pay:'note', line:'A note of hand taken at five per cent'} };
 const ruleOwes = f => !!(S.orders && S.orders.pay) && pastOf(f).n < 2;
-function ruleLet(f, brief){ const k = S.orders && S.orders.let, c = k && byId('leaseFalls').choices.find(x => x.k === k); if (!c || !f || f.void || f.lease.type !== 'will') return '';
-  const x = {id:f.id, why:'out'}, st = steward(); S.letQueue = S.letQueue.filter(q => q.id !== f.id); S.letQueue.unshift(x);
-  try { c.go(); } finally { const i = S.letQueue.indexOf(x); if (i >= 0) S.letQueue.splice(i, 1); }
-  const r = fmt(f.rent), who = f.tenant.replace(/^young /, 'Young ');
-  if (brief) return k === 'corn' ? `${f.name}, ${who}, 14 years, corn rent, ${r} this year.` : k === 'easy' ? `${f.name}, ${who}, 14 years, ${r}, ${mendOf(f).t}.` : `${f.name}, ${who}, 7 years, ${r}.`;
-  return capYoung(k === 'corn' ? `${st} has let ${f.name} to ${f.tenant} for fourteen years at a corn rent, by the rule; and this year it comes to ${r}.`
-    : k === 'easy' ? `${st} has let ${f.name} to ${f.tenant} for fourteen years at ${r}, by the rule, ${pro(f).he} covenanting ${mendOf(f).t}.`
-    : `${st} has let ${f.name} to ${f.tenant} for seven years, by the rule, at his own valuation of ${r}.`); }
 function ruleOwed(f, brief){ const k = S.orders.pay, st = steward(), a = fmt(f.arrears), who = f.tenant.replace(/^young /, 'Young '); if (pastOf(f).n) f.past.again = true;
   if (k === 'half') { const half = Math.round(f.arrears / 2); spared(f, 'forgiven', half); f.arrears -= half; add({goodwill:2}); if (f.tenant === 'Mrs Thorne') reg('thorne', 1, 'You struck off the half of her arrears');
     return brief ? `${who}, ${a} behind, the half struck off.` : capYoung(`${f.tenant} of ${f.name} being ${a} behind, ${st} has struck off the half, by the rule, and carried forward ${fmt(f.arrears)}.`); }
@@ -395,57 +384,55 @@ function ruleOwed(f, brief){ const k = S.orders.pay, st = steward(), a = fmt(f.a
     return brief ? `${who}, ${a} behind, note of hand for ${fmt(f.arrears)}.` : capYoung(`${f.tenant} of ${f.name} being ${a} behind, ${st} has taken ${pro(f).his} note of hand, by the rule, for ${fmt(f.arrears)}.`); }
   spared(f, 'stood', f.arrears);
   return brief ? `${who}, ${a} behind, stands over.` : capYoung(`${f.tenant} of ${f.name} being ${a} behind, ${st} has carried it forward, by the rule.`); }
-const rulePile = () => ({lets:S.letQueue.filter(x => x.why === 'out').map(x => farm(x.id)).filter(f => f && !f.void && f.lease.type === 'will'), owe:S.payQueue.map(farm).filter(f => f && !f.void && f.arrears >= 1)});
-function ordersDue(coats){ if (S.orders || S.dead || S.phase === 'end') return; const p = rulePile(), n = p.lets.length + p.owe.length;
-  if (coats ? (S.ordersAsked || 0) >= 2 : S.ordersAsked || !(n >= 2 || (S.t >= 16 && S.seen.leaseFalls !== undefined && S.seen.cannotPay !== undefined))) return;
+const ruleShort = () => S.payQueue.map(farm).filter(f => f && !f.void && f.arrears >= 1);
+function ordersDue(coats){ if (S.orders || S.dead || S.phase === 'end') return;
+  if (coats ? (S.ordersAsked || 0) >= 2 : S.ordersAsked || S.seen.cannotPay === undefined) return;
   S.ordersAsked = coats ? 2 : 1; S.ordersWhy = coats ? 'coats' : 'pile'; if (!S.queue.some(x => x.id === 'crabbeOrders')) later('crabbeOrders', 0); }
-/* For the rent roll: what rule stands, and whether the steward has been sent for. ordersAsk() sends for him, and the paper comes with the next quarter's. */
-const ordersNow = () => ({line:S.orders ? ORDERS[S.orders.k].line : '', sent:S.queue.some(x => x.id === 'crabbeOrders'), can:S.phase !== 'end' && !S.dead, who:steward()});
+/* For a farm's page: what rule stands, and whether the steward has been sent for. ordersAsk() sends for him, and the paper comes with the next quarter's. */
+const ordersNow = () => ({line:S.orders && ORDERS[S.orders.k] ? ORDERS[S.orders.k].line : '', sent:S.queue.some(x => x.id === 'crabbeOrders'), can:S.phase !== 'end' && !S.dead, who:steward()});
 function ordersAsk(){ if (!ordersNow().can || ordersNow().sent) return; S.ordersWhy = 'sent'; S.ordersAsked = Math.max(1, S.ordersAsked || 0); later('crabbeOrders', 0);
-  S.journal.unshift({when:stamp(), title:'The Rent Roll', did:'Sent for ' + steward() + ' about a rule for the lettings'}); save(); render(); }
-/* The rule is given: everything that lies waiting and that it covers is settled there and then, and entered. */
-function ordersSet(k){ const p = rulePile(), out = []; S.orders = {k, let:ORDERS[k].let, pay:ORDERS[k].pay};
-  for (const f of p.lets) { const s = ruleLet(f, true); if (s) out.push(s); }
-  for (const f of p.owe) if (ruleOwes(f)) { S.payQueue = S.payQueue.filter(x => x !== f.id); f.asked = S.t; out.push(ruleOwed(f, true)); }
-  return !out.length ? '' : `\n\nBy Saturday there ${out.length > 1 ? 'are ' + numWords(out.length) + ' new entries' : 'is a new entry'} in the rent book, in his hand: “${out.join(' ')}”`; }
+  S.journal.unshift({when:stamp(), title:'The Rent Roll', did:'Sent for ' + steward() + ' about a rule for arrears'}); save(); render(); }
+/* The rule is given: any man who lies waiting, and whom it covers, is dealt with there and then, and entered. */
+function ordersSet(k){ const out = []; S.orders = {k, pay:ORDERS[k].pay};
+  for (const f of ruleShort()) if (ruleOwes(f)) { S.payQueue = S.payQueue.filter(x => x !== f.id); f.asked = S.t; out.push(ruleOwed(f, true)); }
+  return !out.length ? '' : `\n\nBy Saturday there ${out.length > 1 ? 'are ' + numWords(out.length) + ' new entries' : 'is a new entry'} in the arrears book, in his hand: “${out.join(' ')}”`; }
 const listOf = a => a.length < 2 ? a[0] || '' : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 ev({ id:'crabbeOrders', follow:true, keep:true, theme:'none', cond:() => !S.dead, cut:() => 'cannotPay-note',
   get title(){ return 'A Rule for Mr ' + steward(); },
-  text:() => { const st = steward(), p = rulePile(), coats = S.ordersWhy === 'coats', sent = S.ordersWhy === 'sent';
-    const sheet = p.lets.length || p.owe.length ? `The half sheet is his list for the quarter. ${[p.lets.length ? listOf(p.lets.map(f => f.name)) + (p.lets.length > 1 ? ' are' : ' is') + ' out of lease' : '', p.owe.length ? capYoung(listOf(p.owe.map(f => f.tenant))) + (p.owe.length > 1 ? ' are' : ' is') + ' behind with the rent' : ''].filter(Boolean).join('; and ')}.` : `The half sheet is blank, he having brought it to write upon.`;
-    return coats ? `The hall is clear of Sunday coats by noon; but ${st}, who stood through the whole of it at the foot of the stairs with the rent book under his arm, has not gone down the drive with them.
+  text:() => { const st = steward(), owe = ruleShort(), coats = S.ordersWhy === 'coats', sent = S.ordersWhy === 'sent';
+    if (coats) return `The hall is clear of Sunday coats by noon; but ${st}, who stood through the whole of it at the foot of the stairs with the arrears book under his arm, has not gone down the drive with them.
 
-He has a half sheet, which he lays upon the table, and upon which he keeps one finger: the leases that fall in at Lady Day are written on the one side of it, and on the other the men who will be short.
+He opens the book upon your table at a page new ruled, down the margin of which he has written the name of every tenant upon the estate, with nothing as yet against any of them.
 
-“It has been the custom, sir, to bring each man up to you as his turn came, and I should be the last to speak against a custom; but with wheat where it is, there will be a farmer in this hall upon every quarter day until Lady Day twelvemonth, and each of them asking what the last one asked. If I might have a rule, sir, I would work to it, and would trouble you with none but the man it did not fit.”
+“With wheat where it is, sir, I look to fill that page by Lady Day; and if each man is to come up with his hat in his hand, and ask what the man before him asked, you will give the one answer as often as there are names there, and I shall write it as often. If I might have a rule for a man who is behind, sir, I would work to it, and would bring up none but him it did not fit.”
 
-He takes the pen from behind his ear.`
-    : `${sent ? `You have sent down for ${st}, who comes up to the book-room` : `${st} comes into the book-room`} with the rent book, a half sheet, and a pen behind his ear; and as the table is covered, he stands holding the first two until you have cleared a corner of it.
+He takes the pen from behind his ear.`;
+    return `${sent ? `You have sent down for ${st}, who comes up to the book-room with the arrears book` : `${st} comes up to the book-room with the arrears book`}${owe.length ? `, and with a boy from ${owe[0].name}, whom he leaves upon the mat in the passage.
 
-${sheet}
+${capYoung(listOf(owe.map(f => f.tenant)))} ${owe.length > 1 ? 'are' : 'is'} behind with the rent, and ${owe.length > 1 ? 'have' : 'has'} sent to ask for time.` : `, which falls open at a page that has nobody upon it this quarter.`}
 
-“It has been the custom, sir, to bring each man up to you as his turn came, and I should be the last to speak against a custom; but the turns come quicker than they did, and each man asks what the last one asked. If I might have a rule, sir, I would work to it, and would trouble you with none but the man it did not fit.”`; },
+“It has been the custom, sir, to bring each man up to you as he fell behind, and I should be the last to speak against a custom; but they fall behind oftener than they did, and each asks what the last one asked. If I might have a rule for such a man, sir, I would work to it, and would bring up none but him it did not fit.”`; },
   choices:[
-    {t:'Corn rents: fourteen years to the sitting tenant, by the price of wheat at Wyvern.', note:'Lettings settled by him at a corn rent. +Goodwill. Arrears carried forward twice, then brought to you', go:() => { const st = steward(), done = ordersSet('corn');
-      return `${st} writes the rule upon the fly-leaf of the rent book, and reads it over to you: that every farm, as its lease falls in, shall go to the sitting tenant for fourteen years, at a rent to be reckoned upon each rent day from the price of wheat at Wyvern; and that what a man cannot pay shall be carried forward against his name.
+    {t:'What a man cannot pay is to be carried forward against his name.', note:'Arrears stood over by him twice. The third time, the man is brought to you', go:() => { const st = steward(), done = ordersSet('stand');
+      return `${st} writes “stands over” at the head of the page, where it will serve for every name beneath it, and reads the rule back to you: that what a man cannot pay upon the day shall be carried forward, and nobody sent for.
 
 “And if the same man be short a third time, sir?”
 
 “Then you may bring him up.”
 
-He adds four words to the fly-leaf, and sands it.${done}`; }},
-    {t:'Easy rents: fourteen years to the sitting tenant, who is to mend his farm.', note:'Lettings settled by him about an eighth under the valuation. +Goodwill. The half of an arrear struck off twice, then brought to you', go:() => { const st = steward(), done = ordersSet('easy');
-      return `“Fourteen years, and easy,” says ${st}, who writes it smaller than he is used to write, and looks at it for some time afterwards.
+He adds four words, and sands them.${done}`; }},
+    {t:'The half of it is to be struck off, and the rest carried forward.', note:'The half of an arrear forgiven by him twice. +Goodwill. The third time, the man is brought to you', go:() => { const st = steward(), done = ordersSet('half');
+      return `“The half struck off,” says ${st}, who writes it smaller than he is used to write, and looks at it for some time afterwards.
 
-Each man is to have his farm at about an eighth under the valuation, and is to covenant for whatever the farm most wants, be it a pond puddled or a barn thatched; and of any arrear ${st} is to strike off the one half and carry forward the other, without coming upstairs about it until the same name has been three times in the book.${done}`; }},
-    {t:'His own valuation: seven years to the sitting tenant, and nothing under.', note:'Lettings settled by him at the valuation. Arrears put upon a note of hand at five per cent twice, then brought to you', go:() => { const st = steward(), done = ordersSet('term');
-      return `The rule is in the book before you have done speaking, ${st} having, it appears, come upstairs with the half of it written: seven years to the sitting tenant, at the valuation.
+Of any arrear he is to draw his pen through the one half and carry forward the other, without coming upstairs about it until the same name has been three times in the book; and upon his asking whether the half is to be reckoned to the nearest shilling or the nearest pound, he is told the pound.${done}`; }},
+    {t:'He is to take a note of hand for it, at five per cent.', note:'Arrears put upon a note of hand by him twice, with the interest. The third time, the man is brought to you', go:() => { const st = steward(), done = ordersSet('note');
+      return `For this ${st} has a form, and has, it appears, come upstairs with one in his pocket. A man who is short is to sign a note of hand for the sum at five per cent; the note is to go into the tin box, among the land tax receipts; and nobody is to be sent for until the third.
 
-For the arrears he has a form. A man who is short is to sign a note of hand for the sum at five per cent, the note is to go into the tin box, and nobody is to be sent for until the third; and of these forms, as he now recollects, the printer at Wyvern struck him off a quire in the spring.${done}`; }},
-    {t:() => S.orders ? 'Strike out the rule. Every man is to come up, as before.' : 'No rule. Every man is to come up, as before.', note:'Each letting and each arrear is brought to you', go:() => { const st = steward(), had = !!S.orders; delete S.orders;
+Of these forms, as he now recollects, the printer at Wyvern struck him off a quire in the spring.${done}`; }},
+    {t:() => S.orders ? 'Strike out the rule. Every man is to come up, as before.' : 'No rule. Every man is to come up, as before.', note:'Each arrear is brought to you', go:() => { const st = steward(), had = !!S.orders; delete S.orders;
       return `“As you please, sir.”
 
-${had ? `${st} draws his pen twice across the fly-leaf of the rent book. He` : `${st}`} gathers up the half sheet and the book, and puts the pen back behind his ear; and from the passage you hear him tell the boy that the farmers are to come up one at a time, as they always did, and that the mat is to be put back in the hall.`; }}
+${had ? `${st} draws his pen twice across the head of the page. He` : `${st}`} shuts the arrears book, and puts the pen back behind his ear; and from the passage you hear him tell the boy that the farmers are to come up one at a time, as they always did, and that the mat is to be put back in the hall.`; }}
   ]});
 
 /* The arrears paper is three papers. The first time a tenant is behind it is as it always was. The second time he comes up himself, the book is turned back to what was done before,
