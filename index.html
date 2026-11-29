@@ -13342,7 +13342,7 @@ It is known at the Castle before Sunday.
 “He’ll be givin’ ’em votes next,” says Lord Cullerne.`; }}
   ]});
 /* How the life ends. One ending is chosen from where the squire stands when the book is shut: by ruin, by a pistol ball, or at the
-   close of 1815. Each has its own plate at art/endings/<id>, struck as the last of The Progress.
+   close of 1815. Each has its own plate at art/endings/<id>, a painting after Hogarth with the title lettered above it, struck as the last of The Progress.
    The table is read from the top and the first ending whose test holds is taken, so the order is the order of precedence.
    The book reads ending(); the page shows endPlateHTML() above the cutting from the Mercury. */
 const endNet = () => S.money - S.mortgage + (typeof ownLandValue === 'function' ? ownLandValue() : 0);
@@ -13552,7 +13552,7 @@ function strikeEnding(){ if (!S) return; if (!S.plates) S.plates = [];
 function showLastPlate(){ if (typeof document === 'undefined' || !S || S.phase !== 'end') return;
   let el = document.getElementById('lastplate'); if (!el) { el = document.createElement('div'); el.id = 'lastplate'; document.body.appendChild(el); }
   const e = ending(), u = artURL(e.plate) || artURL('frontispiece'), n = (S.plates || []).length, when = S.dead ? stamp() : 'January 1816';
-  el.innerHTML = `<div class="pcard"><figure class="print"><div class="mark"><span class="pn">${n ? 'Plate ' + n + ', and the last' : 'The last plate'}</span><div class="cutwrap">${u ? `<img src="${u}" alt="${esc(e.title)}">` : ''}</div><figcaption><b>${esc(e.title)}</b><small>Publish’d as the Act directs, ${esc(when)}</small></figcaption></div></figure>
+  el.innerHTML = `<div class="pcard"><figure class="print"><div class="mark"><span class="pn">${n ? 'Plate ' + n + ', and the last' : 'The last plate'}</span><div class="cutwrap">${u ? `<img src="${u}" alt="${esc(e.title)}">` : ''}</div><figcaption><small>Publish’d as the Act directs, ${esc(when)}</small></figcaption></div></figure>
     <div class="pside"><article class="sheet came"><p class="kicker">${esc(when)}</p><div class="prose lead">${paras(e.text)}</div></article>
     <div class="answer"><div class="row"><button class="go" onclick="shutLastPlate()"><span>Read the Mercury</span></button></div></div></div></div>`;
   el.hidden = false; document.body.classList.add('plateup'); el.scrollTop = 0; const b = el.querySelector('.go'); if (b) b.focus({preventScroll:true}); }
