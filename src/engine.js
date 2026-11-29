@@ -1,12 +1,12 @@
 /* The engine: seasons, ledger, undertakings, and the reckoning. */
 let S = null;
-const SAVE_KEY = 'hatherley-combe-save-v1', SAVE_BACKUP = 'hatherley-combe-save-before', SAVE_VERSION = 3;   // the key keeps its old name so that estates begun on earlier builds are found
+const SAVE_KEY = 'hatherley-combe-save-v1', SAVE_BACKUP = 'hatherley-combe-save-before', SAVE_VERSION = 4;   // the key keeps its old name so that estates begun on earlier builds are found
 
 const F = k => S.flags[k];
 function fl(k, v = true){ S.flags[k] = v; }
 function add(d){ for (const k in d){ if (k === 'money') S.money += d[k]; else S[k] = clamp(S[k] + d[k], 0, 100); } }
-function meet(id){ S.chars[id].met = true; }
-function reg(id, n, note){ const c = S.chars[id]; c.met = true; c.r = clamp(c.r + n, -5, 5); if (note) c.notes.push(note + ', ' + S.year); }
+function meet(id){ const c = S.chars[id]; c.met = true; c.at = S.t; }
+function reg(id, n, note){ const c = S.chars[id]; c.met = true; c.at = S.t; c.r = clamp(c.r + n, -5, 5); if (note) c.notes.push(note + ', ' + S.year); }
 function later(id, delay){ S.queue.push({id, at: S.t + delay}); }
 
 /* How the prints style him: an esquire, until he is knighted or made a baronet. */
@@ -137,7 +137,9 @@ function newGame(first, sur, traits){
     farms:startFarms(), letQueue:[], payQueue:[], flags:{}, chars:{}, queue:[], seen:{}, journal:[], works:[], projectsDone:{}, dead:null,
     ledger:[], notes:[], pending:null, vignette:null, outcome:null, priceSeen:[],
     /* Tippoo, the uncle's pug, goes with the Hall by the will (opening.js, dogs.js). Nothing is paid for him, and no meter moves. */
-    soc:{pug:{year:FIRST_YEAR, t:0, left:true}} };
+    soc:{pug:{year:FIRST_YEAR, t:0, left:true}},
+    /* The clocks of the three duties and of money laid out are in the book from the first day. A squire who never rides must not have his neglect forgiven by shutting the book (mend, below). */
+    duty:{}, laid:0, v:SAVE_VERSION };
   for (const id in PEOPLE) S.chars[id] = {r:PEOPLE[id].r, met:PEOPLE[id].met, notes:[]};
   S.traits = (traits || []).filter(id => traitById(id));
   for (const id of S.traits) traitById(id).apply();
@@ -300,6 +302,7 @@ function choose(i){ if (!S || S.phase !== 'event') return;
   const title = e.title;
   S.seen[e.id] = S.t;
   const text = ch.go();
+  if (e.id === 'abatement' && typeof ordersDue === 'function') ordersDue(true);   // the tenants have had their answer in a body: the steward asks for a rule (src/estate.js)
   S.journal.unshift({when:stamp(), title, did});
   S.outcome = {title, text, d:deltas(b)}; S.phase = 'outcome'; save(); render();
 }
@@ -982,6 +985,7 @@ function reckoning(){
   if (S.flags.edmCuckoo === 'kept' || S.flags.edmCuckoo === 'told') P.push(`His son has a daughter, Lucy, born at Michaelmas. Nobody at Hatherley has ever counted upon his fingers in her hearing.`);
   if (S.flags.edmCuckoo === 'apart') P.push(`His son’s wife lives at her father’s, upon sixty pounds a year.`);
   if (S.flags.edmWife && F('edmundDead')) P.push(S.flags.edmWidow === 'hall' ? `His son’s widow keeps the keys of Hatherley.${S.flags.edmSon ? ' Her boy, ' + S.flags.edmSon + ', is the heir, and has been round the farms upon the cob.' : ' The button-maker of Birmingham has been shown the chimneys by her, and has not come again.'}` : S.flags.edmWidow === 'board' ? `His son’s widow lives upon her pension.${S.flags.edmSon ? ' The heir of Hatherley, ' + S.flags.edmSon + ', is brought up in another man’s house.' : ' She does not write.'}` : S.flags.edmSon ? `His son left a widow, and a boy named ${S.flags.edmSon}, upon whom the land is settled.${S.flags.edmWidow === 'funds' ? ' He is at Hatherley every August.' : ''}` : `His son left a widow, who is at her father’s.`);
+  if (typeof familyNotes === 'function') P.push(...familyNotes());
   if (F('oaks')) P.push(`He planted forty acres of oak on Gallows Piece for the Navy. The trees do not yet reach the keeper’s shoulder.`);
   if (F('soldLiving')) P.push(`He sold the living of Hatherley to a wine merchant. The Bishop has not dined at the Hall since.`);
   if (F('vaccinated')) P.push(`He had his arm scratched for the cow-pox on a kitchen chair on the green, before the whole parish. There has been no smallpox in Hatherley since.`);
@@ -1010,7 +1014,9 @@ let NOSAVE = false, SAVE_FAILED = false, ASKED_KEEP = false;
 const MENDS = {
   1: s => { if (!s.works) { s.works = s.project ? [s.project] : []; delete s.project; } },
   // 28 Nov 2026: an estate with nothing laid out upon it goes back. For one already in hand, that clock starts from today.
-  2: s => { s.laid = s.t || 0; }
+  2: s => { s.laid = s.t || 0; },
+  // 29 Nov 2026: a new estate now carries its duty clocks from the start, so a book without them is an old one. It is let off once, here, and not again at every opening.
+  3: s => { if (s.duty === undefined && s.t > 8) s.duty = {ride:s.t, county:s.t, home:s.t}; if (s.laid === undefined && s.t > 8) s.laid = s.t; }
 };
 function save(){ if (NOSAVE || !S) return; S.v = SAVE_VERSION;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); SAVE_FAILED = false; } catch (err) { SAVE_FAILED = true; }
@@ -1021,9 +1027,6 @@ function mend(s){ const from = s.v || 1;
   for (let v = from; v < SAVE_VERSION; v++) if (MENDS[v]) MENDS[v](s);
   /* A new estate begins with the uncle's pug in S.soc. One begun before that was so, and which never held anything there, is not to find him in the drawing-room mid-life. */
   if (s.soc === undefined) s.soc = {};
-  /* a save from before the duties were counted is not to be found idle on its first load */
-  if (s.duty === undefined && s.t > 8) s.duty = {ride:s.t, county:s.t, home:s.t};
-  if (s.laid === undefined && s.t > 8) s.laid = s.t;
   const f = freshState(); if (!f) return s;
   for (const k in f) if (s[k] === undefined) s[k] = f[k];
   for (const id in f.chars) { if (!s.chars[id]) s.chars[id] = f.chars[id]; else for (const k in f.chars[id]) if (s.chars[id][k] === undefined) s.chars[id][k] = f.chars[id][k]; }

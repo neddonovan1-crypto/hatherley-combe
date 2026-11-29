@@ -44,6 +44,7 @@ src/sound.js       the sounds of the house, silent until turned on
 build.sh           stitches src/ into index.html and lists art/ for the page
 test/sim.js        plays hundreds of random lives to catch errors and check balance
 test/oldsaves.js   loads saves from earlier builds and plays them out
+test/personas.js   shuts and opens an idle squire's book every season, then plays every persona of the sim
 tools/play.js      walks the built page at desk and phone widths
 tools/voicecheck.js  the checker for docs/voice/VOICE.md
 tools/site.sh      lays out a folder a plain web host can serve
@@ -51,7 +52,7 @@ tools/press.py     presses art/ for the web: WebP, two sizes, the icons on one s
 tools/weigh.js     counts what a laid-out site sends a desk, a small laptop and a phone
 ```
 
-After changing anything in `src/`, run `./build.sh`, then `node test/sim.js 500`.
+After changing anything in `src/`, run `./build.sh`, then `node test/sim.js 500`. The random squire of the sim acts every season; `node test/personas.js` plays the ones who do not, and is to be run whenever saving, `newGame` or a clock in `S` is touched.
 
 ## Writing an event
 
@@ -91,3 +92,5 @@ The game writes itself to the browser's `localStorage` at every choice and every
 Adding a field, a person or a table needs nothing. Renaming or reshaping something a save holds needs a step in `MENDS` and `SAVE_VERSION` raised by one. Do not change `SAVE_KEY`.
 
 `node test/oldsaves.js` loads saves written by earlier builds into this one and plays each to the end. Run it before a deploy.
+
+A new estate must begin with every clock it will ever keep (`duty`, `laid`), or `mend()` cannot tell a squire who never rode from a book too old to have the column. `node test/personas.js` holds that line: it shuts and opens an idle squire's book each season and wants it back unchanged.
