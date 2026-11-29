@@ -75,7 +75,7 @@ Mrs Bunce has the eleventh article read over to her a second time. She is afterw
     {t:'Receive him as your own guest, and send back the Company’s draft.', note:'−£45 a quarter while he stays. +Standing', go:() => { S.raj = {st:'here', pay:false, t0:S.t, ease:1}; add({standing:3}); later('rajahComes', 1);
       return `You write that a gentleman’s house is neither an inn nor a lazaretto; that the Rajah shall be as welcome at Hatherley as any other traveller of rank, and shall read what newspapers he pleases; and that the Court may keep its ten guineas.
 
-The Secretary’s answer is two lines. “The Court have no objection to Mr ${S.sur}’s bearing the expense.”
+The Secretary’s answer is two lines. “The Court have no objection to ${inFull()}’s bearing the expense.”
 
 The story is at the Castle within the week; and Lord Cullerne, who cannot be got to believe it upon the word of his own agent, rides over to hear it from yours.
 
@@ -263,7 +263,7 @@ The Rajah has heard it from the gallery, between a reporter and a man asleep. In
 
 “Then it is the same as with us,” he says. “But you were heard; and my name was said aloud in that room.”`; }},
     {t:'Take him to the Levee. The King likes a farmer.', if:() => T('court') || F('royalKnown'), note:() => '£30' + (S.raj.pay ? '. The Company’s allowance stops' : ''), go:() => { S.raj.way = 'king'; S.raj.pay = false; S.raj.ease += 2; add({money:-30, standing:2}); rajNext();
-      return `The Lord in Waiting has him upon the list as “The Rajah of Dolgar, presented by Mr ${S.sur}”. He goes up the room at St James’s in the green silk and the pearls, between a Russian and a Bavarian; and the King, having come to him, stops.
+      return `The Lord in Waiting has him upon the list as “The Rajah of Dolgar, presented by ${inFull()}”. He goes up the room at St James’s in the green silk and the pearls, between a Russian and a Bavarian; and the King, having come to him, stops.
 
 “Bundelcund? What? Hot. Very hot. What grows there?”
 
@@ -686,7 +686,7 @@ ev({ id:'mirzaLicence', follow:true, at:'hall', who:() => null, cond:() => !!agh
 His lordship has since mentioned it in town; and there comes by Thursday’s post a letter from the Heralds’ College, to the effect following. That no subject of His Majesty may accept or wear the Order of a foreign Prince without the Royal licence. That the fees upon such licence, with the entry of it at the College, are thirty-eight pounds fourteen shillings. That the Order of the Lion and Sun having been instituted but two years, and never before borne by a private gentleman in this kingdom, the College are not prepared to say upon which side of the coat it goes. And that as to the further question, whether the wearer of it be a knight, the College would be obliged if it were not put.`,
   choices:[
     {t:'Pay the fees, and wear it to the Assize ball.', note:'£39', go:() => { fl('lion', 'worn'); add({money:-39, standing:3});
-      return `The Gazette has it upon a Tuesday, between a bankrupt and a Commission of Sewers. “The King has been pleased to grant unto ${S.name}, of Hatherley Combe in the County of Berks, Esquire, His Majesty’s royal Licence and Permission, that he may accept and wear the Insignia of the Persian Order of the Lion and Sun.”
+      return `The Gazette has it upon a Tuesday, between a bankrupt and a Commission of Sewers. “${S.year < 1811 ? 'The King has been pleased' : 'His Royal Highness the Prince Regent has been pleased, in the name and on the behalf of His Majesty,'} to grant unto ${titled() ? 'Sir ' : ''}${S.name}, of Hatherley Combe in the County of Berks, ${titled() === 'Bart.' ? 'Baronet' : titled() ? 'Knight' : 'Esquire'}, His Majesty’s royal Licence and Permission, that he may accept and wear the Insignia of the Persian Order of the Lion and Sun.”
 
 At the Assize ball you wear it upon the left side. The Judge, who has only a knighthood, asks leave to look at it through his glass; and the High Sheriff’s lady desires to be told whether the face in the sun be a portrait.
 

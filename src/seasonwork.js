@@ -446,7 +446,7 @@ You sign until the ink gives out.`},
 
 The footman at the door announces the company to Sir ${firstName()} and her ladyship, without a fault. Mrs Bunce has had the new arms piped in sugar upon the trifle.
 
-But old Daniel, at the sideboard, has said “Mr ${S.sur}” for thirty years; and he says it at the fish, and corrects himself, and says it at the cheese; and the third time, bringing the port, he says nothing at all, and bows.`}
+But old Daniel, at the sideboard, has said “Mr\u00A0${S.sur}” for thirty years; and he says it at the fish, and corrects himself, and says it at the cheese; and the third time, bringing the port, he says nothing at all, and bows.`}
 );
 
 OUTCOMES.sessions.push(
@@ -1004,7 +1004,7 @@ You ask Mudge at the end of the week how they do.
 “I said the other, sir.”`},
   {id:'shooting-card', x:() => `The shooting is let to Mr Sheldrake, of Mark Lane, at a hundred pounds; who is a hospitable man, and has cards printed.
 
-One of them comes to you. “Mr Sheldrake requests the Honour of Mr ${S.sur}’s Company on Thursday the 9th, to shoot the Hatherley Coverts. A cold Collation at One.”
+One of them comes to you. “Mr Sheldrake requests the Honour of ${inFull()}’s Company on Thursday the 9th, to shoot the Hatherley Coverts. A cold Collation at One.”
 
 You decline it. It is your own wood, and you would rather not be given cold beef in it.
 
