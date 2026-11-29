@@ -1233,6 +1233,13 @@ const bankSay = s => typeof s !== 'string' ? s : capYoung(titleSay(bankIsNew() ?
 /* A knight or a baronet is Sir Thomas to everybody, his wife is Lady, and the prints give him Knt. or Bart. for Esquire: everything written after the honour says so.
    His father and his uncle keep their Mr ("old", "late"); and the papers of the honour itself, which turn upon the old style, are left as they were written (PLAIN). */
 let PLAIN = false;
+/* Three ways of naming him that follow the honour. In writing and in the prints he is Sir Thomas Merridew where he was Mr Merridew (inFull);
+   the King and the Prince, who say "Merridew!" to an esquire, say "Sir Thomas!" (byName); and a book has Bart. or Knt. after his name where it had Esquire (styleAfter).
+   A line that must keep the old "Mr" whatever he has become, a keeper's book of 1789, or a butler who cannot unlearn it, writes Mr\u00A0 with a hard space, which titleSay passes by. */
+const inFull = () => titled() ? 'Sir ' + S.name : 'Mr ' + S.sur;
+const byName = () => titled() ? 'Sir ' + S.name.split(' ')[0] : S.sur;
+const styleAfter = () => titled() || 'Esquire';
+const viceName = () => titled() ? 'Sir ' + S.name + ', ' + titled() : S.sur;
 const titled = () => PLAIN || !S || typeof held !== 'function' || typeof SOCIETY !== 'object' ? '' : SOCIETY.baronet && held('baronet') ? 'Bart.' : SOCIETY.knight && held('knight') ? 'Knt.' : '';
 function titleSay(s){ const t = typeof s === 'string' && S && S.sur && titled(); if (!t) return s; const rx = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), sur = rx(S.sur), first = S.name.split(' ')[0];
   return s.replace(new RegExp('(' + rx(S.name) + '), (?:Esquire|Esq\\.)', 'g'), 'Sir $1, ' + t)
@@ -1817,7 +1824,7 @@ You order it in blue.
 Upon your first Sunday at Hatherley you wear it to church; and the dogs bark at you in the yard.`},
     {id:'town-levee', w:() => swans() && S.year <= 1810, x:() => `You go to the Levee. The King comes down the line, and stops.
 
-“${S.sur}, what, what? Swans, hey? How are the swans?”
+“${byName()}, what, what? Swans, hey? How are the swans?”
 
 “Very well, sir.”
 
@@ -2216,7 +2223,7 @@ function electionWin(){ return chance(clamp((T('silver') ? 0.5 : 0.3) + (S.stand
 ev({ id:'election96', fixed:'1796-1', title:'Burgage Votes',
   text:() => `A cart from Cullerne Castle stands at the kitchen door, with a haunch of venison in it under a cloth, and a groom beside it with a note.
 
-“Lord Cullerne’s compliments to Mr ${S.sur}. Parliament is dissolved. His lordship’s nephew, Mr Fitzroy Bligh, offers himself for Wyvern. His lordship feels sure of Mr ${S.sur}’s three votes.”
+“Lord Cullerne’s compliments to ${inFull()}. Parliament is dissolved. His lordship’s nephew, Mr Fitzroy Bligh, offers himself for Wyvern. His lordship feels sure of Mr ${S.sur}’s three votes.”
 
 Wyvern returns two Members to Parliament; and the right of choosing them goes with one-and-thirty old burgage plots in the town, the greater part of which are at present occupied by pigs. Lord Cullerne is owner of fourteen. Your uncle bought three.
 
@@ -2721,7 +2728,7 @@ On the day of the poll three of the plots upon which you had counted change hand
 ${inTown() ? hh(`In Upper Brook Street the cards upon the hall table are counted on Saturday by Henrietta, who finds them eleven short of the week before.`, `In Upper Brook Street the cards upon the hall table are counted on Saturday by the woman who keeps the house; and she sends word to Gay Street, as she was bid, that they are eleven short of the week before.`) : hh(`Henrietta gives up the house in Half Moon Street. “I never liked it,” she says; but she has kept the door-knocker.`, `Henrietta gives up the house in Half Moon Street from Bath. “I never liked it,” she writes; but she has had the door-knocker sent to her.`)}`,
     quit:() => `You write to the electors, that the cares of your estate forbid you to offer yourself again.
 
-The letter is in the Mercury on Saturday; and on Monday there comes a note from the Castle: “Lord Cullerne is obliged to Mr ${S.sur}.”
+The letter is in the Mercury on Saturday; and on Monday there comes a note from the Castle: “Lord Cullerne is obliged to ${inFull()}.”
 
 It is the first note from the Castle in some years. ${hh(`Henrietta reads it, and puts it on the fire.`, `You send it on to Gay Street, and it is not sent back.`)}`,
     vote:() => `“Thank his lordship.”
@@ -2820,7 +2827,7 @@ The groom is to nail one upon your lodge gate, if you have no objection; and he 
 You wear an orange cockade for the Protestant Constitution, and so does the Castle’s man; and the electors, crying No Popery for both, drink with both.
 
 You hold the seat. The chalk remains upon the lodge gate until it rains.`,
-    lose:() => `It is seven hundred pounds. The Castle’s bill, posted upon every door in Pig Lane, desires to know how Mr ${S.sur} voted on the Catholic question.
+    lose:() => `It is seven hundred pounds. The Castle’s bill, posted upon every door in Pig Lane, desires to know how ${inFull()} voted on the Catholic question.
 
 You did not vote, being at Hatherley for the lambing.
 
@@ -2884,7 +2891,7 @@ ${inTown() ? 'Upper Brook Street is shut up at Christmas' : 'Half Moon Street is
 
 They give you three cheers and a dinner; and you pay for the dinner.
 
-On Monday there comes a note from the Castle, and a haunch with it: “Lord Cullerne is obliged to Mr ${S.sur}.”`,
+On Monday there comes a note from the Castle, and a haunch with it: “Lord Cullerne is obliged to ${inFull()}.”`,
     vote:() => `“Thank his lordship.”
 
 Mr Bligh is returned, and is helped up the steps of the hustings.
@@ -3143,7 +3150,7 @@ Somebody copies out the names, and nails the copy up in Wyvern market place. On 
 
 The bill passes.
 
-Lord Cullerne is in the lobby. You bow; and he looks at the wall behind your head until you have gone by.` : `You sign against the bill. Yours is the only name upon the sheet with “Esquire” after it; the name above being a baker’s, and the name below a staymaker’s.
+Lord Cullerne is in the lobby. You bow; and he looks at the wall behind your head until you have gone by.` : `You sign against the bill. Yours is the only name upon the sheet with “${styleAfter()}” after it; the name above being a baker’s, and the name below a staymaker’s.
 
 The bill passes.
 
@@ -5542,7 +5549,7 @@ The Treasury keeps a book of such words.`,
     o:[{t:'Ask the Treasury.', go:() => { add({goodwill:2, standing:-1});
       return `You write to the Secretary of the Treasury, who answers within the week; and William Dodd is appointed.
 
-In March, upon the morning of a division, there comes a note. “Mr ${S.sur} will be in his place tonight.” It is not put as a question.
+In March, upon the morning of a division, there comes a note. “${inFull()} will be in his place tonight.” It is not put as a question.
 
 You are in your place, and vote for a duty upon dogs.`; }},
     {t:'Give the boy a stool in the estate office.', note:'£40', go:() => { add({money:-40, goodwill:1});
@@ -5560,7 +5567,7 @@ William goes for a soldier at Michaelmas; and Mr Dodd tells Pig Lane what the bo
 
   {id:'member-whip', title:'A Note from Downing Street', x:() => `There is a note from Downing Street, by express, which has cost them eleven shillings.
 
-“Mr ${S.sur}’s attendance is most earnestly requested on Thursday. A division of the first importance.”
+“${inFull()}’s attendance is most earnestly requested on Thursday. A division of the first importance.”
 
 The word earnestly is underlined three times. But it is the week of ${['the lambing', 'the hay', 'the harvest', 'the rent audit'][S.season]}, and London is fifty-eight miles.`,
     o:[{t:'Go up and vote with Ministers.', note:'£4 in chaises', go:() => { add({money:-4, standing:2});
@@ -5696,13 +5703,13 @@ On Saturday the Reading Mercury gives the list, with your name in italics under 
 
   {id:'member-register', title:'The Dumb Members', w:() => S.year >= 1804 && !F('memSpoke'), x:() => `Mr Cobbett’s Register has a list this week, headed “Gentlemen who have sat a whole Session and said Nothing.” There are a hundred and forty names, by counties, and Berkshire is near the top.
 
-“WYVERN. Mr ${S.sur}. Is believed to be alive.”
+“WYVERN. ${inFull()}. Is believed to be alive.”
 
 Mrs Tamworth, who does not take the Register herself, has sent the copy over.`,
     o:[{t:'Make a speech.', go:() => { fl('memSpoke'); add({standing:1});
       return `You speak on Thursday against the hop duty, for eleven minutes.
 
-The Register notices it. “Mr ${S.sur} of Wyvern has spoken. He is against a duty on hops. We preferred him dead.”
+The Register notices it. “${inFull()} of Wyvern has spoken. He is against a duty on hops. We preferred him dead.”
 
 Henrietta sends that number to Mrs Tamworth.`; }},
     {t:'Write to the Register.', go:() => { add({goodwill:-1, standing:-1});
@@ -6103,7 +6110,7 @@ You pay a clothier from Trowbridge. The two sheep are roasted whole in the yard;
 
 Sir John dines in his coat at seven, with forty gentlemen, and a hundred and twenty gallons of strong beer go round the yard.
 
-Yours comes in November, by the wagon; so that it is thirteen hours for a baronet, and five months for a squire. It is a good coat. It is brown.`; }}]},
+Yours comes in November, by the wagon; so that it is thirteen hours for ${held('baronet') ? 'one baronet, and five months for another' : held('knight') ? 'a baronet, and five months for a knight' : 'a baronet, and five months for a squire'}. It is a good coat. It is brown.`; }}]},
 
   {id:'county-hocktide', once:true, title:'Hock Tuesday', w:() => S.season === 0, x:() => `It is Hock Tuesday; and having business at Hungerford, you have driven in with Henrietta.
 
@@ -7023,7 +7030,7 @@ ev({ id:'royalStag', from:1797, to:1803, weight:6, cond:() => !F('royalKnown'), 
 
 There are forty couple of hounds upon the bank, and behind them eleven gentlemen in blue coats with red collars, on beaten horses; of whom the stout one in front, who is sixty, and has a star upon his coat, gets down without help.
 
-“Whose house? What? Whose house? ${S.sur}? Good. Good. Are those your turnips? Do you hoe ’em twice? What?”
+“Whose house? What? Whose house? ${byName()}? Good. Good. Are those your turnips? Do you hoe ’em twice? What?”
 
 Mudge has taken off his hat, and cannot find where to put it.`,
   choices:[
@@ -7098,7 +7105,7 @@ He lays the bond upon the table. It has a very large seal.`,
     {t:'Take the bond.', note:'£1,000', go:() => { fl('bondAsked'); fl('princeLoan'); add({money:-1000, standing:4});
       return `You give a thousand pounds, by draft upon Tidmarsh; and the Colonel has it in his hat before the ink is dry.
 
-At Christmas there comes a card, “The Prince of Wales to his friend Mr ${S.sur}”, with the name written in by another hand.
+At Christmas there comes a card, “The Prince of Wales to his friend ${inFull()}”, with the name written in by another hand.
 
 The interest is due at Lady Day, and Lady Day passes; and when Mr Tidmarsh asks what security you hold, you show him the seal.`; }},
     {t:'Fifty guineas, as a gift, and no bond.', note:'£52', go:() => { fl('bondAsked'); add({money:-52, standing:1});
@@ -7122,7 +7129,7 @@ ev({ id:'royalRegency', from:1811, to:1811, weight:40, cond:() => F('royalKnown'
 
 On the nineteenth of June the Regent gives a fête at Carlton House, for which two thousand cards have gone out.
 
-${F('princeLoan') ? `One has come to Hatherley. It is addressed to “Mr ${S.sur}, of Wiltshire”. No interest has been paid on the thousand pounds.` : F('kingsMan') ? 'None has come to Hatherley. Mr Tamworth has one, and has shown it at the Bell, and at church, and to your gate-keeper.' : 'One has come to Hatherley. Nobody can say why; and Henrietta is of opinion that it is better not to ask.'}
+${F('princeLoan') ? `One has come to Hatherley. It is addressed to “${inFull()}, of Wiltshire”. No interest has been paid on the thousand pounds.` : F('kingsMan') ? 'None has come to Hatherley. Mr Tamworth has one, and has shown it at the Bell, and at church, and to your gate-keeper.' : 'One has come to Hatherley. Nobody can say why; and Henrietta is of opinion that it is better not to ask.'}
 
 At Windsor the Terrace is shut, and the band has been sent away.`,
   choices:[
@@ -7746,7 +7753,7 @@ A tailor in Reading will make the coat for nineteen guineas; and a week at Winds
 
 On the Thursday the King is rowed out from Datchet, in a blue coat, with his own hat in his hand.
 
-“What, what? ${S.sur}! The mangel-wurzel man. How do they do in Berkshire? Hey? Do the sheep eat ’em?”
+“What, what? ${byName()}! The mangel-wurzel man. How do they do in Berkshire? Hey? Do the sheep eat ’em?”
 
 “They do, sir.”
 
@@ -7756,7 +7763,7 @@ The Reading Mercury prints it on the Monday.`; }},
     {t:'Plead the harvest and stay at home.', go:() => { if (chance(0.4)) { fl('courtLost'); add({standing:-4});
         return `You write that the harvest cannot spare you.
 
-Mr Meux replies by return. “His Majesty has been pleased to appoint Colonel Disbrowe to be Deputy Keeper of the Swans, vice ${S.sur}, who has business.”
+Mr Meux replies by return. “His Majesty has been pleased to appoint Colonel Disbrowe to be Deputy Keeper of the Swans, vice ${viceName()}, who has business.”
 
 The salary stops at Michaelmas.`; }
       add({standing:-1});
@@ -8346,7 +8353,7 @@ His lordship is upon the steps, in a shooting jacket; and he looks at the bitch,
 
 It is the first time that you have been inside the house.`}`; }},
     {t:'Send her home with Mudge, and a note.', go:() => { reg('cullerne',1);
-      return `“Mr ${S.sur}’s compliments, and he returns Lord Cullerne’s pointer, found straying.”
+      return `“${inFull()}’s compliments, and he returns Lord Cullerne’s pointer, found straying.”
 
 Mudge is given a shilling at the stable door.
 
@@ -10254,7 +10261,7 @@ ${hh(`Henrietta reads as far as the last word, and goes up to her room.`, `You s
 
 after('royalStag', () => T('court') ? `He has put up a glass, and is looking at you through it.
 
-“${S.sur}. ${S.sur}! I know you. You held the horse. Forty minutes! Mangel-wurzel. ${swans() ? 'Swans, what? Has anybody shown you a swan yet? What? What?' : 'You had the swans. Who has ’em now? What?'}”` : '');
+“${byName()}. ${byName()}! I know you. You held the horse. Forty minutes! Mangel-wurzel. ${swans() ? 'Swans, what? Has anybody shown you a swan yet? What? What?' : 'You had the swans. Who has ’em now? What?'}”` : '');
 also('royalStag', {t:'Report to him as Deputy Keeper of the Swans.', if:() => swans(), go:() => { fl('royalKnown'); add({standing:7}); later('royalTerrace', 4);
   return `You tell His Majesty that you have had ninety pounds of him every Christmas, and that in all that time no person has shown you a swan.
 
@@ -10698,7 +10705,7 @@ At Michaelmas a second letter comes, from the Bursar, to the same effect as the 
 ev({ id:'tHuntBook', from:1796, to:1810, weight:5, cond:() => T('hunt') && held('hunters') && (f => !f || (!f.void && f.tenant === 'Mr Buckeridge'))(farm('coldharbour')), title:'Mr Buckeridge’s Notebook',
   text:() => `Mr Buckeridge of Coldharbour has ridden over upon a cart-horse, and will not get down.
 
-He has a notebook, bound in calf, with a clasp. It goes back to the year ’89, and you are in it eleven times: the day, the field, the crop, and the damage, to the nearest shilling; from “Nov. 9. Home Close, young wheat, Mr ${S.sur} and two others, 14s.” to the Kennet meadows last month, where Parson, coming out of the river, went through a fold of ewes.
+He has a notebook, bound in calf, with a clasp. It goes back to the year ’89, and you are in it eleven times: the day, the field, the crop, and the damage, to the nearest shilling; from “Nov. 9. Home Close, young wheat, Mr\u00A0${S.sur} and two others, 14s.” to the Kennet meadows last month, where Parson, coming out of the river, went through a fold of ewes.
 
 He has cast it up at the foot, and it comes to nineteen pounds four shillings.
 
@@ -10851,7 +10858,7 @@ also('jubilee', {t:'Carry the parish’s address to Windsor in your own hand.', 
 
 An equerry gives your name. His Majesty stops, and turns his face a little to one side of where you stand.
 
-“${S.sur}? The horse! You held the horse. What do they grow now? Wurzel? Do they grow it, what?”
+“${byName()}? The horse! You held the horse. What do they grow now? Wurzel? Do they grow it, what?”
 
 You tell him that there is not a farm upon the Kennet without its acre. He has the address put into his own hand, and feels for the seal with his thumb; and he carries it himself the whole length of the Terrace, though the Princess Augusta twice offers to take it from him.`; }});
 
@@ -11109,7 +11116,7 @@ It is remarked in every shop that Mr ${S.sur}, alone of the county, was not ther
 ev({ id:'tPlayLuck', from:1797, to:1809, weight:5, cond:() => T('play') && S.season === 3, who:() => null, title:'Nine Mains Together',
   text:() => `It is the morning after the coursing meeting, and you have slept at the Pelican.
 
-Upon the dressing-table, under your watch, there lies a half-sheet which you do not at first recollect. “I promise to pay Mr ${S.sur} or Bearer Four Hundred Pounds. H. Tamworth.” There was hazard in the back parlour after supper; you held the box from eleven until near two, and threw in nine mains together; and young Harry Tamworth, who is not of age, and who had lost his ready money by midnight, went on upon paper.
+Upon the dressing-table, under your watch, there lies a half-sheet which you do not at first recollect. “I promise to pay ${inFull()} or Bearer Four Hundred Pounds. H. Tamworth.” There was hazard in the back parlour after supper; you held the box from eleven until near two, and threw in nine mains together; and young Harry Tamworth, who is not of age, and who had lost his ready money by midnight, went on upon paper.
 
 ${F('playWon') ? '' : `It is the first night since the year ’83 upon which you have risen a winner.
 
@@ -11175,7 +11182,7 @@ You have had a chop in the library. She sits down upon the fender in her cloak, 
     {t:'Decline for both. You have nothing to say to him.', go:() => { add({family:-3}); reg('henrietta',-1,'You kept her from Sir Hugo’s turtle');
       return `You decline in the third person, upon the ground of a previous engagement, and dine at home upon cold mutton.
 
-Henrietta says nothing about it at the time. But the turtle is talked of in the porch on Sunday, at the saddler’s on Monday, and at the Tamworths’ for the rest of the week; and upon the Saturday she observes, while she is pouring out your tea, that she had not until now supposed you to be afraid of a baronet.`; }}
+Henrietta says nothing about it at the time. But the turtle is talked of in the porch on Sunday, at the saddler’s on Monday, and at the Tamworths’ for the rest of the week; and upon the Saturday she observes, while she is pouring out your tea, that she had not until now supposed ${held('baronet') ? 'one baronet to be afraid of another' : 'you to be afraid of a baronet'}.`; }}
   ]});
 /* ---- Edmund's career ----
    Each calling has its rungs, and each rung is a paper. Rank no longer comes by the calendar alone: the rungs set the year
@@ -12692,7 +12699,7 @@ I had one sermon in my saddle-bag. It was written for ${F('edmundVicar') ? 'Hath
 
 Prayers are at eight. The King makes the responses louder than the clerk, and beats the time of the psalm upon the front of his pew. The Queen had a snuff-box in her lap, and beyond her there sat five Princesses in a row, in five bonnets of the one pattern. I was twelve minutes. At the price of wheat His Majesty said, ‘Right! Quite right!’ so as to be heard in the organ-loft; and when I had done, he asked the Queen three times what I was called, before she could tell him.
 
-${kg === 'blown' ? `Colonel Taylor, who writes the King’s letters, asked whether I were anything to the Mr ${S.sur} at whose farm a Mr Robinson once lodged. I said that I was his son. He said that Mr Robinson’s friends had read of that visit in a newspaper, and had not forgot it; and I stood for the rest of the time that he was speaking.` : kg ? `Colonel Taylor, who writes the King’s letters, asked whether I were anything to the Mr ${S.sur} at whose farm a Mr Robinson once lodged. I said that I was his son. He said nothing more upon that head; but a chair was set for me, and nobody else in the room had one.` : F('royalPlain') ? `The King had it at the third time. ‘${S.sur}! Bread! The father told me bread, and the son tells me wheat. Good family. What?’ And he said it again to the clerk, upon the stairs.` : F('foxite') ? `Colonel Taylor, who writes the King’s letters, asked whether I were son to the gentleman who drank the People at Mr Fox’s dinner. I said that I was, and that I had not been of the party. He wrote something upon a card, and put the card into his waistcoat.` : F('princeLoan') ? `The Queen asked whether it were my father who had lent a thousand pounds to her son. I said that it was. She took snuff; and she said that I should then be the first of my family who had got anything from hers.` : `Nobody at Windsor had ever heard the name, and Colonel Taylor, who writes the King’s letters, had me spell it.`}
+${kg === 'blown' ? `Colonel Taylor, who writes the King’s letters, asked whether I were anything to the ${inFull()} at whose farm a Mr Robinson once lodged. I said that I was his son. He said that Mr Robinson’s friends had read of that visit in a newspaper, and had not forgot it; and I stood for the rest of the time that he was speaking.` : kg ? `Colonel Taylor, who writes the King’s letters, asked whether I were anything to the ${inFull()} at whose farm a Mr Robinson once lodged. I said that I was his son. He said nothing more upon that head; but a chair was set for me, and nobody else in the room had one.` : F('royalPlain') ? `The King had it at the third time. ‘${S.sur}! Bread! The father told me bread, and the son tells me wheat. Good family. What?’ And he said it again to the clerk, upon the stairs.` : F('foxite') ? `Colonel Taylor, who writes the King’s letters, asked whether I were son to the gentleman who drank the People at Mr Fox’s dinner. I said that I was, and that I had not been of the party. He wrote something upon a card, and put the card into his waistcoat.` : F('princeLoan') ? `The Queen asked whether it were my father who had lent a thousand pounds to her son. I said that it was. She took snuff; and she said that I should then be the first of my family who had got anything from hers.` : `Nobody at Windsor had ever heard the name, and Colonel Taylor, who writes the King’s letters, had me spell it.`}
 
 Her Majesty sent for me afterwards. She is a very small lady, and speaks as the Germans do. She had heard Dr Ives for nineteen years, she said, and was never told until this morning what a tithe of turnips is; and she had remarked that I did not once look at the Princesses, which she has seen in no clergyman under fifty. I am to be written down an Assistant Chaplain to her Household, if my father has no objection.
 
@@ -14398,8 +14405,8 @@ function kingHail(){ const says = [];
   if (F('royalRam')) says.push('My stag was in your pond, and I sent you a ram. Does he stand the wet? What?');
   if (F('royalHall')) says.push('I sat in your house in my boots. Old house. Have you pulled it about? What?');
   if (F('royalPlain')) says.push('Nine shillings! You told me nine, and I said twelve. What?');
-  if (!says.length) return F('royalKnown') ? S.sur + '! What? The turnips! Hoe ’em twice, I said.' : 'Who’s this? The landlord? What? Good land. Good land.';
-  return (soc('knight') ? 'Sir ' + firstName() : S.sur) + '! ' + says.slice(0, 2).join(' '); }
+  if (!says.length) return F('royalKnown') ? byName() + '! What? The turnips! Hoe ’em twice, I said.' : 'Who’s this? The landlord? What? Good land. Good land.';
+  return byName() + '! ' + says.slice(0, 2).join(' '); }
 
 ev({ id:'kingComes', follow:true, who:() => null, get at(){ return S.king ? S.king.id : ''; }, cond:() => kingIn() && S.king.st === 'here', title:'Mr Robinson',
   text:() => { const f = kingF(), w = kingWas(), hail = kingHail();
@@ -14534,7 +14541,7 @@ ev({ id:'kingGone', follow:true, who:() => null, get at(){ return S.king ? S.kin
 
 They come out arm in arm. Mr Robinson has his own hat on, and carries his own stick; and at the step of the chaise, seeing you by the gate, he stops.
 
-“${S.sur}! Good man. Good man. It was delivered. What? Put ${w.name} back. Tell ’em I said so.”
+“${byName()}! Good man. Good man. It was delivered. What? Put ${w.name} back. Tell ’em I said so.”
 
 The Doctor is left in the yard with his hat in his hand; and before dark the six men in black coats have loaded the bedstead.`
       : k.end === 'blown' ? `The Morning Chronicle of Thursday has a paragraph, and Friday’s coach brings it to Wyvern.
@@ -14619,7 +14626,7 @@ const kingTitled = () => held('knight') || held('baronet');
 ev({ id:'kingThanks', follow:true, who:() => null, at:'london', cond:() => !!S.king && S.king.letter === 'sent', title:'A Card from the Lord Chamberlain',
   text:() => `A card comes from the Lord Chamberlain’s office, with a letter from an equerry folded inside it.
 
-“His Majesty, who forgets nothing, has more than once named Mr ${S.sur} of Hatherley, and a field of turnips, and an express from Speen; and I am commanded to say that if Mr ${S.sur} should attend the Levee upon Wednesday, he will not be suffered to go away as he came.”
+“His Majesty, who forgets nothing, has more than once named ${inFull()} of Hatherley, and a field of turnips, and an express from Speen; and I am commanded to say that if Mr ${S.sur} should attend the Levee upon Wednesday, he will not be suffered to go away as he came.”
 
 ${held('knight') ? `As it was at a Levee that you were knighted, with the address of the county in your hand, ${hh('Henrietta, who has read the letter over your shoulder, asks what there is left for you to come away with', 'you read the last line twice, to learn what there is left for you to come away with')}; and the equerry does not say.` : kingTitled() ? `What a King may give to a man who is Sir already, the equerry does not say.` : `The fees upon a knighthood are a hundred guineas, divided among the Heralds, the Lord Chamberlain’s people, and eleven doorkeepers. ${hh(`Henrietta, who has read the letter over your shoulder, is gone upstairs to try how “Lady ${S.sur}” looks upon the back of a cover.`, `Henrietta has the news in Gay Street by Friday; and her answer, which is charged double, has “Lady ${S.sur}” written nine times down the margin.`)}`}
 
@@ -16751,7 +16758,7 @@ The adventure is in sixty-four parts, upon the cost-book, at five hundred pounds
 
 He leaves you the stone. The button he puts back into the bag.`; }},
     {t:() => `Take ${numWords(silverParts())} sixty-fourths, and stand first in the book.`, note:() => 'Lays out ' + fmt(500 * silverParts()), if:() => silverParts() >= 8, go:() => { const n = silverParts(); S.swin.silver.seen = true; silverBuy(n, true); add({family:-3});
-      return `He has, as it falls out, exactly ${numWords(n)} parts not yet spoken for. Your name goes into the book at the head of a clean page, with “Esquire” after it, and ${pounds(500 * n)} against it; and as Tidmarsh has not so much paper in the house, his clerk is two days fetching it from Reading. The Captain waits at the George, at your charge, and has a fowl each day to his dinner.
+      return `He has, as it falls out, exactly ${numWords(n)} parts not yet spoken for. Your name goes into the book at the head of a clean page, with “${styleAfter()}” after it, and ${pounds(500 * n)} against it; and as Tidmarsh has not so much paper in the house, his clerk is two days fetching it from Reading. The Captain waits at the George, at your charge, and has a fowl each day to his dinner.
 
 He leaves you the stone, which Mrs Bunce is forbidden to move, and a receipt signed “T. Nankivell, for the Adventurers.”`; }},
     {t:'Keep the button, and send it to a refiner in London before you answer.', go:() => { const w = S.swin.silver; w.seen = true; w.assay = S.t;
@@ -16885,7 +16892,7 @@ ${hh(`Henrietta, who heard the horse from the morning-room, is at the head of th
 
 His Royal Highness is ${prAge()}, and something over seventeen stone; he has the finest bow in Europe, and makes it to the curate. He eats of everything. He sends his compliments down the table to whoever bred the mutton; he sings, when the cloth is drawn, the bass part in a glee, and sings it true; and towards two in the morning, a gentleman of his suite having named the Lord Chancellor, he becomes the Lord Chancellor, with a napkin for a wig, until Lord Cullerne is obliged to be helped from his chair. A small man with a red face, who sits at the foot of the table and drinks nothing, has by that hour written the name of every gentleman present into a pocket-book.
 
-${F('royalKnown') || swans() ? `${F('royalKnown') ? `“${S.sur}? ${PRINCE_APES[kingMind()][0]}” He looks at you with his head upon one side, and his chin drawn in. “What? What? ${PRINCE_APES[kingMind()][1]}”` : `“${S.sur}? You are my father’s swan-keeper, who held the horse.” He looks at you with his head upon one side, and his chin drawn in. “What? What? Shown you a swan yet, hey?”`}
+${F('royalKnown') || swans() ? `${F('royalKnown') ? `“${byName()}? ${PRINCE_APES[kingMind()][0]}” He looks at you with his head upon one side, and his chin drawn in. “What? What? ${PRINCE_APES[kingMind()][1]}”` : `“${byName()}? You are my father’s swan-keeper, who held the horse.” He looks at you with his head upon one side, and his chin drawn in. “What? What? Shown you a swan yet, hey?”`}
 
 It is the King to the life; and the whole of that end of the table waits to see whether the King’s friend will laugh.` : `“Hatherley. I shall remember Hatherley.” He says it across four people, with his glass lifted; and the small man at the foot of the table turns back a leaf.`}
 
@@ -16969,7 +16976,7 @@ He looks you over. “You’ve ${F('prPlate') ? 'dined with him' : 'had him to b
 
 The county, it appears, is to address the Regent upon his coming to the government, and to hope that he will call to his councils men who have his confidence. The address lies at the Castle, with his lordship’s name to it, and forty lines ruled beneath; and the friends of the new Ministry are putting down two hundred pounds apiece towards a dinner at the Crown and Anchor.
 
-“There’ll be a list of baronets. There always is. I’ll want names for it.”
+“There’ll be ${held('baronet') ? 'an Irish peerage or two' : 'a list of baronets'}. There always is. I’ll want names for it.”
 
 ${steward()}, when the chariot is gone, observes that Mr Perceval has not yet been seen to pack.`,
   choices:[
@@ -17059,7 +17066,7 @@ ${steward()} has had the bond out of the deed chest, and has worked a sum upon t
 
 ${steward()} enters it under the head of Bad Debts Recovered, where it is the first entry, and has the page to itself.
 
-At Christmas there is a card. “The Prince Regent to Mr ${S.sur}.” The words “his friend”, which stood upon the last, have been left out by the engraver.`; }},
+At Christmas there is a card. “The Prince Regent to ${inFull()}.” The words “his friend”, which stood upon the last, have been left out by the engraver.`; }},
     {t:'Take the portrait.', note:'£42', go:() => { fl('princeLoan', false); fl('prPaid'); fl('prPortrait'); add({money:-42, standing:4, family:3}); reg('henrietta', 1);
       return `The picture comes in March by Pickford’s wagon, in a case nine feet high, which will not pass the hall door until the carpenter has taken the door off.
 
@@ -17194,7 +17201,7 @@ It is known in Wyvern by market day what was written, ${steward()} having been a
 
 In November a hamper comes by the Windsor carrier, with no letter in it. There are two swans, plucked and trussed; and a ticket is tied to the leg of one. “By desire of the Queen.”`; }},
     {t:'Resign in the Captain’s favour.', note:'+£630', go:() => { fl('prSwans', 'sold'); fl('courtSold'); add({money:630, standing:-3});
-      return `Six hundred guineas are paid in at the bank by a Mr Cox, of Craig’s Court, upon the day that your resignation is entered; and the Gazette has Captain Bloomer, of the Tenth Hussars, to be Deputy Keeper of the Swans, vice ${S.sur}, resigned.
+      return `Six hundred guineas are paid in at the bank by a Mr Cox, of Craig’s Court, upon the day that your resignation is entered; and the Gazette has Captain Bloomer, of the Tenth Hussars, to be Deputy Keeper of the Swans, vice ${viceName()}, resigned.
 
 The Captain goes down to Windsor with the barge the July following. He is the first Deputy Keeper in forty years to be bitten; and he writes to you from the Castle Inn, with his left hand, to enquire whether the scarlet coat was included.`; }}
   ]});
@@ -17318,7 +17325,7 @@ Mrs Bunce has the eleventh article read over to her a second time. She is afterw
     {t:'Receive him as your own guest, and send back the Company’s draft.', note:'−£45 a quarter while he stays. +Standing', go:() => { S.raj = {st:'here', pay:false, t0:S.t, ease:1}; add({standing:3}); later('rajahComes', 1);
       return `You write that a gentleman’s house is neither an inn nor a lazaretto; that the Rajah shall be as welcome at Hatherley as any other traveller of rank, and shall read what newspapers he pleases; and that the Court may keep its ten guineas.
 
-The Secretary’s answer is two lines. “The Court have no objection to Mr ${S.sur}’s bearing the expense.”
+The Secretary’s answer is two lines. “The Court have no objection to ${inFull()}’s bearing the expense.”
 
 The story is at the Castle within the week; and Lord Cullerne, who cannot be got to believe it upon the word of his own agent, rides over to hear it from yours.
 
@@ -17506,7 +17513,7 @@ The Rajah has heard it from the gallery, between a reporter and a man asleep. In
 
 “Then it is the same as with us,” he says. “But you were heard; and my name was said aloud in that room.”`; }},
     {t:'Take him to the Levee. The King likes a farmer.', if:() => T('court') || F('royalKnown'), note:() => '£30' + (S.raj.pay ? '. The Company’s allowance stops' : ''), go:() => { S.raj.way = 'king'; S.raj.pay = false; S.raj.ease += 2; add({money:-30, standing:2}); rajNext();
-      return `The Lord in Waiting has him upon the list as “The Rajah of Dolgar, presented by Mr ${S.sur}”. He goes up the room at St James’s in the green silk and the pearls, between a Russian and a Bavarian; and the King, having come to him, stops.
+      return `The Lord in Waiting has him upon the list as “The Rajah of Dolgar, presented by ${inFull()}”. He goes up the room at St James’s in the green silk and the pearls, between a Russian and a Bavarian; and the King, having come to him, stops.
 
 “Bundelcund? What? Hot. Very hot. What grows there?”
 
@@ -17929,7 +17936,7 @@ ev({ id:'mirzaLicence', follow:true, at:'hall', who:() => null, cond:() => !!agh
 His lordship has since mentioned it in town; and there comes by Thursday’s post a letter from the Heralds’ College, to the effect following. That no subject of His Majesty may accept or wear the Order of a foreign Prince without the Royal licence. That the fees upon such licence, with the entry of it at the College, are thirty-eight pounds fourteen shillings. That the Order of the Lion and Sun having been instituted but two years, and never before borne by a private gentleman in this kingdom, the College are not prepared to say upon which side of the coat it goes. And that as to the further question, whether the wearer of it be a knight, the College would be obliged if it were not put.`,
   choices:[
     {t:'Pay the fees, and wear it to the Assize ball.', note:'£39', go:() => { fl('lion', 'worn'); add({money:-39, standing:3});
-      return `The Gazette has it upon a Tuesday, between a bankrupt and a Commission of Sewers. “The King has been pleased to grant unto ${S.name}, of Hatherley Combe in the County of Berks, Esquire, His Majesty’s royal Licence and Permission, that he may accept and wear the Insignia of the Persian Order of the Lion and Sun.”
+      return `The Gazette has it upon a Tuesday, between a bankrupt and a Commission of Sewers. “${S.year < 1811 ? 'The King has been pleased' : 'His Royal Highness the Prince Regent has been pleased, in the name and on the behalf of His Majesty,'} to grant unto ${titled() ? 'Sir ' : ''}${S.name}, of Hatherley Combe in the County of Berks, ${titled() === 'Bart.' ? 'Baronet' : titled() ? 'Knight' : 'Esquire'}, His Majesty’s royal Licence and Permission, that he may accept and wear the Insignia of the Persian Order of the Lion and Sun.”
 
 At the Assize ball you wear it upon the left side. The Judge, who has only a knighthood, asks leave to look at it through his glass; and the High Sheriff’s lady desires to be told whether the face in the sun be a portrait.
 
@@ -18796,7 +18803,7 @@ He is a bright bay, with one white foot, by Sorcerer, out of a mare that was sen
 
 He is tried over a mile and a half against an old horse who won the Plate at Abingdon two years since, at even weights. They go away together into the mist; and when they come out of it, the colt has the old horse at his girths, and the boy upon the colt is sitting still.
 
-Three hundred and fifty pounds are paid for the half of him, at the Swan, over a breakfast which is charged to you. The other half belongs to a gentleman of Newbury, whose name Lockett is not at liberty to mention, and who has never been known to come and look at his horse. In the list for next summer he is to stand as Mr ${S.sur}’s b. c. by Sorcerer; and as he wants a name besides, Lockett, who has had the naming of forty, puts him down Hatherley.` };
+Three hundred and fifty pounds are paid for the half of him, at the Swan, over a breakfast which is charged to you. The other half belongs to a gentleman of Newbury, whose name Lockett is not at liberty to mention, and who has never been known to come and look at his horse. In the list for next summer he is to stand as ${inFull()}’s b. c. by Sorcerer; and as he wants a name besides, Lockett, who has had the naming of forty, puts him down Hatherley.` };
 VENT_PAPERS.cress = { title:'By the Hand',
   text:() => `Below the tail of Hatherley Mill there is a ditch, fed by a spring out of the chalk, which has never been known either to freeze or to run thick; and in it, for as long as there has been a mill, the water-cress has grown of itself, to be pulled by whoever came down with a basket. The ditch is now four beds, each of them thirty yards in length, and floored with gravel; and the spring is turned through them, one after another, an inch deep, and as clear as when it left the hill.
 
@@ -19990,7 +19997,7 @@ You sign until the ink gives out.`},
 
 The footman at the door announces the company to Sir ${firstName()} and her ladyship, without a fault. Mrs Bunce has had the new arms piped in sugar upon the trifle.
 
-But old Daniel, at the sideboard, has said “Mr ${S.sur}” for thirty years; and he says it at the fish, and corrects himself, and says it at the cheese; and the third time, bringing the port, he says nothing at all, and bows.`}
+But old Daniel, at the sideboard, has said “Mr\u00A0${S.sur}” for thirty years; and he says it at the fish, and corrects himself, and says it at the cheese; and the third time, bringing the port, he says nothing at all, and bows.`}
 );
 
 OUTCOMES.sessions.push(
@@ -20548,7 +20555,7 @@ You ask Mudge at the end of the week how they do.
 “I said the other, sir.”`},
   {id:'shooting-card', x:() => `The shooting is let to Mr Sheldrake, of Mark Lane, at a hundred pounds; who is a hospitable man, and has cards printed.
 
-One of them comes to you. “Mr Sheldrake requests the Honour of Mr ${S.sur}’s Company on Thursday the 9th, to shoot the Hatherley Coverts. A cold Collation at One.”
+One of them comes to you. “Mr Sheldrake requests the Honour of ${inFull()}’s Company on Thursday the 9th, to shoot the Hatherley Coverts. A cold Collation at One.”
 
 You decline it. It is your own wood, and you would rather not be given cold beef in it.
 
@@ -21607,7 +21614,7 @@ function dealt(e, n){ const o = Array.from({length:n}, (_, i) => i); if (e.keep)
 function progressHTML(){ const P = S.plates, i = Math.max(0, Math.min(P.length - 1, PROGRESS)), per = 8, leaf = Math.floor(i / per), from = leaf * per, leaves = Math.ceil(P.length / per), p = P[i];
   if (!p) return `<div class="progress"><h2>The Progress</h2><p class="fine">No plate is struck yet.</p><button class="inkbtn" onclick="shutProgress()">Put them away</button></div>`;
   return `<div class="progress">${printHTML(i + 1, p.src, p.title, p.pub, p.say)}
-    <div class="pside"><h2>${esc(S.name)}, His Progress</h2><p class="did">${esc(p.did)}</p>
+    <div class="pside"><h2>${esc((typeof titled === 'function' && titled() ? 'Sir ' : '') + S.name)}, His Progress</h2><p class="did">${esc(p.did)}</p>
       <div class="thumbs">${P.slice(from, from + per).map((q, k) => `<button aria-pressed="${from + k === i}" onclick="showProgress(${from + k})">${pic(q.src, q.title)}<span>${from + k + 1}</span></button>`).join('')}</div>
       <p class="leafs">${leaves > 1 ? `<button class="quiet" onclick="showProgress(${Math.max(0, from - per)})" ${leaf ? '' : 'disabled'}>Earlier</button><span>${from + 1} to ${Math.min(P.length, from + per)} of ${P.length}</span><button class="quiet" onclick="showProgress(${Math.min(P.length - 1, from + per)})" ${leaf < leaves - 1 ? '' : 'disabled'}>Later</button>` : `<span>${P.length} of 84</span>`}</p>
       <button class="inkbtn" onclick="shutProgress()">Put them away</button></div></div>`; }

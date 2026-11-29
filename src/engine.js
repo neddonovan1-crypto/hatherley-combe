@@ -227,6 +227,13 @@ const bankSay = s => typeof s !== 'string' ? s : capYoung(titleSay(bankIsNew() ?
 /* A knight or a baronet is Sir Thomas to everybody, his wife is Lady, and the prints give him Knt. or Bart. for Esquire: everything written after the honour says so.
    His father and his uncle keep their Mr ("old", "late"); and the papers of the honour itself, which turn upon the old style, are left as they were written (PLAIN). */
 let PLAIN = false;
+/* Three ways of naming him that follow the honour. In writing and in the prints he is Sir Thomas Merridew where he was Mr Merridew (inFull);
+   the King and the Prince, who say "Merridew!" to an esquire, say "Sir Thomas!" (byName); and a book has Bart. or Knt. after his name where it had Esquire (styleAfter).
+   A line that must keep the old "Mr" whatever he has become, a keeper's book of 1789, or a butler who cannot unlearn it, writes Mr\u00A0 with a hard space, which titleSay passes by. */
+const inFull = () => titled() ? 'Sir ' + S.name : 'Mr ' + S.sur;
+const byName = () => titled() ? 'Sir ' + S.name.split(' ')[0] : S.sur;
+const styleAfter = () => titled() || 'Esquire';
+const viceName = () => titled() ? 'Sir ' + S.name + ', ' + titled() : S.sur;
 const titled = () => PLAIN || !S || typeof held !== 'function' || typeof SOCIETY !== 'object' ? '' : SOCIETY.baronet && held('baronet') ? 'Bart.' : SOCIETY.knight && held('knight') ? 'Knt.' : '';
 function titleSay(s){ const t = typeof s === 'string' && S && S.sur && titled(); if (!t) return s; const rx = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), sur = rx(S.sur), first = S.name.split(' ')[0];
   return s.replace(new RegExp('(' + rx(S.name) + '), (?:Esquire|Esq\\.)', 'g'), 'Sir $1, ' + t)
@@ -811,7 +818,7 @@ You order it in blue.
 Upon your first Sunday at Hatherley you wear it to church; and the dogs bark at you in the yard.`},
     {id:'town-levee', w:() => swans() && S.year <= 1810, x:() => `You go to the Levee. The King comes down the line, and stops.
 
-“${S.sur}, what, what? Swans, hey? How are the swans?”
+“${byName()}, what, what? Swans, hey? How are the swans?”
 
 “Very well, sir.”
 
