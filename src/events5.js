@@ -119,7 +119,7 @@ ${hh(`Henrietta reads as far as the last word, and goes up to her room.`, `You s
 
 after('royalStag', () => T('court') ? `He has put up a glass, and is looking at you through it.
 
-“${S.sur}. ${S.sur}! I know you. You held the horse. Forty minutes! Mangel-wurzel. ${swans() ? 'Swans, what? Has anybody shown you a swan yet? What? What?' : 'You had the swans. Who has ’em now? What?'}”` : '');
+“${byName()}. ${byName()}! I know you. You held the horse. Forty minutes! Mangel-wurzel. ${swans() ? 'Swans, what? Has anybody shown you a swan yet? What? What?' : 'You had the swans. Who has ’em now? What?'}”` : '');
 also('royalStag', {t:'Report to him as Deputy Keeper of the Swans.', if:() => swans(), go:() => { fl('royalKnown'); add({standing:7}); later('royalTerrace', 4);
   return `You tell His Majesty that you have had ninety pounds of him every Christmas, and that in all that time no person has shown you a swan.
 
@@ -563,7 +563,7 @@ At Michaelmas a second letter comes, from the Bursar, to the same effect as the 
 ev({ id:'tHuntBook', from:1796, to:1810, weight:5, cond:() => T('hunt') && held('hunters') && (f => !f || (!f.void && f.tenant === 'Mr Buckeridge'))(farm('coldharbour')), title:'Mr Buckeridge’s Notebook',
   text:() => `Mr Buckeridge of Coldharbour has ridden over upon a cart-horse, and will not get down.
 
-He has a notebook, bound in calf, with a clasp. It goes back to the year ’89, and you are in it eleven times: the day, the field, the crop, and the damage, to the nearest shilling; from “Nov. 9. Home Close, young wheat, Mr ${S.sur} and two others, 14s.” to the Kennet meadows last month, where Parson, coming out of the river, went through a fold of ewes.
+He has a notebook, bound in calf, with a clasp. It goes back to the year ’89, and you are in it eleven times: the day, the field, the crop, and the damage, to the nearest shilling; from “Nov. 9. Home Close, young wheat, Mr\u00A0${S.sur} and two others, 14s.” to the Kennet meadows last month, where Parson, coming out of the river, went through a fold of ewes.
 
 He has cast it up at the foot, and it comes to nineteen pounds four shillings.
 
@@ -716,7 +716,7 @@ also('jubilee', {t:'Carry the parish’s address to Windsor in your own hand.', 
 
 An equerry gives your name. His Majesty stops, and turns his face a little to one side of where you stand.
 
-“${S.sur}? The horse! You held the horse. What do they grow now? Wurzel? Do they grow it, what?”
+“${byName()}? The horse! You held the horse. What do they grow now? Wurzel? Do they grow it, what?”
 
 You tell him that there is not a farm upon the Kennet without its acre. He has the address put into his own hand, and feels for the seal with his thumb; and he carries it himself the whole length of the Terrace, though the Princess Augusta twice offers to take it from him.`; }});
 
@@ -974,7 +974,7 @@ It is remarked in every shop that Mr ${S.sur}, alone of the county, was not ther
 ev({ id:'tPlayLuck', from:1797, to:1809, weight:5, cond:() => T('play') && S.season === 3, who:() => null, title:'Nine Mains Together',
   text:() => `It is the morning after the coursing meeting, and you have slept at the Pelican.
 
-Upon the dressing-table, under your watch, there lies a half-sheet which you do not at first recollect. “I promise to pay Mr ${S.sur} or Bearer Four Hundred Pounds. H. Tamworth.” There was hazard in the back parlour after supper; you held the box from eleven until near two, and threw in nine mains together; and young Harry Tamworth, who is not of age, and who had lost his ready money by midnight, went on upon paper.
+Upon the dressing-table, under your watch, there lies a half-sheet which you do not at first recollect. “I promise to pay ${inFull()} or Bearer Four Hundred Pounds. H. Tamworth.” There was hazard in the back parlour after supper; you held the box from eleven until near two, and threw in nine mains together; and young Harry Tamworth, who is not of age, and who had lost his ready money by midnight, went on upon paper.
 
 ${F('playWon') ? '' : `It is the first night since the year ’83 upon which you have risen a winner.
 
@@ -1040,5 +1040,5 @@ You have had a chop in the library. She sits down upon the fender in her cloak, 
     {t:'Decline for both. You have nothing to say to him.', go:() => { add({family:-3}); reg('henrietta',-1,'You kept her from Sir Hugo’s turtle');
       return `You decline in the third person, upon the ground of a previous engagement, and dine at home upon cold mutton.
 
-Henrietta says nothing about it at the time. But the turtle is talked of in the porch on Sunday, at the saddler’s on Monday, and at the Tamworths’ for the rest of the week; and upon the Saturday she observes, while she is pouring out your tea, that she had not until now supposed you to be afraid of a baronet.`; }}
+Henrietta says nothing about it at the time. But the turtle is talked of in the porch on Sunday, at the saddler’s on Monday, and at the Tamworths’ for the rest of the week; and upon the Saturday she observes, while she is pouring out your tea, that she had not until now supposed ${held('baronet') ? 'one baronet to be afraid of another' : 'you to be afraid of a baronet'}.`; }}
   ]});

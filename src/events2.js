@@ -2338,7 +2338,7 @@ The Treasury keeps a book of such words.`,
     o:[{t:'Ask the Treasury.', go:() => { add({goodwill:2, standing:-1});
       return `You write to the Secretary of the Treasury, who answers within the week; and William Dodd is appointed.
 
-In March, upon the morning of a division, there comes a note. “Mr ${S.sur} will be in his place tonight.” It is not put as a question.
+In March, upon the morning of a division, there comes a note. “${inFull()} will be in his place tonight.” It is not put as a question.
 
 You are in your place, and vote for a duty upon dogs.`; }},
     {t:'Give the boy a stool in the estate office.', note:'£40', go:() => { add({money:-40, goodwill:1});
@@ -2356,7 +2356,7 @@ William goes for a soldier at Michaelmas; and Mr Dodd tells Pig Lane what the bo
 
   {id:'member-whip', title:'A Note from Downing Street', x:() => `There is a note from Downing Street, by express, which has cost them eleven shillings.
 
-“Mr ${S.sur}’s attendance is most earnestly requested on Thursday. A division of the first importance.”
+“${inFull()}’s attendance is most earnestly requested on Thursday. A division of the first importance.”
 
 The word earnestly is underlined three times. But it is the week of ${['the lambing', 'the hay', 'the harvest', 'the rent audit'][S.season]}, and London is fifty-eight miles.`,
     o:[{t:'Go up and vote with Ministers.', note:'£4 in chaises', go:() => { add({money:-4, standing:2});
@@ -2492,13 +2492,13 @@ On Saturday the Reading Mercury gives the list, with your name in italics under 
 
   {id:'member-register', title:'The Dumb Members', w:() => S.year >= 1804 && !F('memSpoke'), x:() => `Mr Cobbett’s Register has a list this week, headed “Gentlemen who have sat a whole Session and said Nothing.” There are a hundred and forty names, by counties, and Berkshire is near the top.
 
-“WYVERN. Mr ${S.sur}. Is believed to be alive.”
+“WYVERN. ${inFull()}. Is believed to be alive.”
 
 Mrs Tamworth, who does not take the Register herself, has sent the copy over.`,
     o:[{t:'Make a speech.', go:() => { fl('memSpoke'); add({standing:1});
       return `You speak on Thursday against the hop duty, for eleven minutes.
 
-The Register notices it. “Mr ${S.sur} of Wyvern has spoken. He is against a duty on hops. We preferred him dead.”
+The Register notices it. “${inFull()} of Wyvern has spoken. He is against a duty on hops. We preferred him dead.”
 
 Henrietta sends that number to Mrs Tamworth.`; }},
     {t:'Write to the Register.', go:() => { add({goodwill:-1, standing:-1});
@@ -2899,7 +2899,7 @@ You pay a clothier from Trowbridge. The two sheep are roasted whole in the yard;
 
 Sir John dines in his coat at seven, with forty gentlemen, and a hundred and twenty gallons of strong beer go round the yard.
 
-Yours comes in November, by the wagon; so that it is thirteen hours for a baronet, and five months for a squire. It is a good coat. It is brown.`; }}]},
+Yours comes in November, by the wagon; so that it is thirteen hours for ${held('baronet') ? 'one baronet, and five months for another' : held('knight') ? 'a baronet, and five months for a knight' : 'a baronet, and five months for a squire'}. It is a good coat. It is brown.`; }}]},
 
   {id:'county-hocktide', once:true, title:'Hock Tuesday', w:() => S.season === 0, x:() => `It is Hock Tuesday; and having business at Hungerford, you have driven in with Henrietta.
 
@@ -3819,7 +3819,7 @@ ev({ id:'royalStag', from:1797, to:1803, weight:6, cond:() => !F('royalKnown'), 
 
 There are forty couple of hounds upon the bank, and behind them eleven gentlemen in blue coats with red collars, on beaten horses; of whom the stout one in front, who is sixty, and has a star upon his coat, gets down without help.
 
-“Whose house? What? Whose house? ${S.sur}? Good. Good. Are those your turnips? Do you hoe ’em twice? What?”
+“Whose house? What? Whose house? ${byName()}? Good. Good. Are those your turnips? Do you hoe ’em twice? What?”
 
 Mudge has taken off his hat, and cannot find where to put it.`,
   choices:[
@@ -3894,7 +3894,7 @@ He lays the bond upon the table. It has a very large seal.`,
     {t:'Take the bond.', note:'£1,000', go:() => { fl('bondAsked'); fl('princeLoan'); add({money:-1000, standing:4});
       return `You give a thousand pounds, by draft upon Tidmarsh; and the Colonel has it in his hat before the ink is dry.
 
-At Christmas there comes a card, “The Prince of Wales to his friend Mr ${S.sur}”, with the name written in by another hand.
+At Christmas there comes a card, “The Prince of Wales to his friend ${inFull()}”, with the name written in by another hand.
 
 The interest is due at Lady Day, and Lady Day passes; and when Mr Tidmarsh asks what security you hold, you show him the seal.`; }},
     {t:'Fifty guineas, as a gift, and no bond.', note:'£52', go:() => { fl('bondAsked'); add({money:-52, standing:1});
@@ -3918,7 +3918,7 @@ ev({ id:'royalRegency', from:1811, to:1811, weight:40, cond:() => F('royalKnown'
 
 On the nineteenth of June the Regent gives a fête at Carlton House, for which two thousand cards have gone out.
 
-${F('princeLoan') ? `One has come to Hatherley. It is addressed to “Mr ${S.sur}, of Wiltshire”. No interest has been paid on the thousand pounds.` : F('kingsMan') ? 'None has come to Hatherley. Mr Tamworth has one, and has shown it at the Bell, and at church, and to your gate-keeper.' : 'One has come to Hatherley. Nobody can say why; and Henrietta is of opinion that it is better not to ask.'}
+${F('princeLoan') ? `One has come to Hatherley. It is addressed to “${inFull()}, of Wiltshire”. No interest has been paid on the thousand pounds.` : F('kingsMan') ? 'None has come to Hatherley. Mr Tamworth has one, and has shown it at the Bell, and at church, and to your gate-keeper.' : 'One has come to Hatherley. Nobody can say why; and Henrietta is of opinion that it is better not to ask.'}
 
 At Windsor the Terrace is shut, and the band has been sent away.`,
   choices:[
