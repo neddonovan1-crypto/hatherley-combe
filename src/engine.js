@@ -141,6 +141,8 @@ function newGame(first, sur, traits){
   for (const id in PEOPLE) S.chars[id] = {r:PEOPLE[id].r, met:PEOPLE[id].met, notes:[]};
   S.traits = (traits || []).filter(id => traitById(id));
   for (const id of S.traits) traitById(id).apply();
+  /* What he was left, kept for the reckoning of 1816 (estate.js, estateFound). */
+  S.found = {net:S.money - S.mortgage, farms:S.farms.map(f => ({base:f.base, cond:f.cond}))};
   for (const id in S.chars) S.chars[id].notes = S.chars[id].notes.map(n => n.replace(/, 1795$/, ''));
   beginSeason();
 }
@@ -920,6 +922,11 @@ function reckoning(){
   P.push(net > 4000 ? `He is a richer man than his uncle was. The estate stands clear by some ${fmt(net)}.`
     : net > -1500 ? `His affairs balance. Set the mortgage against the purse and there is ${net >= 0 ? fmt(net) + ' to the good' : fmt(-net) + ' wanting'}. Few landed gentlemen can show as much at the end of this war.`
     : `His debts are put at ${fmt(-net)}${S.mortgage > 0 ? ', secured upon every acre' : ''}. The clerks at Tidmarsh’s take off their hats when he passes the Bank.`);
+  { const now = five(leftRental()), was = foundRental();
+    const uncle = S.farms.some(f => f.own) ? `The land his uncle left him would fetch ${fmt(was)}, in the order it then stood.` : `As his uncle left them they would fetch ${fmt(was)}.`;
+    if (S.farms.length && was > 0) P.push(now >= 1.1 * was ? `A land surveyor from Reading has been over the farms with his chain. At the rents of this year he puts them at ${fmt(now)} a year. ${uncle}`
+      : now > 0.9 * was ? `A land surveyor from Reading has been over the farms with his chain. He finds them much as his uncle left them, and worth ${fmt(now)} a year.`
+      : `A land surveyor from Reading has been over the farms with his chain. At the rents of this year he puts them at ${fmt(now)} a year. ${uncle} He counted eleven gates off their hinges.`); }
   if (typeof hazardNotes === 'function') P.push(...hazardNotes());
   P.push(S.goodwill >= 68 ? `In Hatherley they call him a fair man. We could not learn that they say it of any other gentleman living.`
     : S.goodwill >= 42 ? `In Hatherley hats are touched to him. We heard no harm of him there and no great good.`
@@ -978,11 +985,13 @@ function reckoning(){
   if (F('cornFor')) P.push(`He put his name to the Corn Bill. The quartern loaf is at a shilling.`);
   if (F('cornAgainst')) P.push(`He set his name against the Corn Bill. Few landed gentlemen of the county did. At Cullerne Castle he is called “the Loaf”.`);
 
-  let score = Math.round(S.standing * 0.25 + S.goodwill * 0.4 + S.family * 0.35 + clamp(net / 400, -12, 12));
+  /* Four legs: standing, goodwill, the household, and the estate he leaves against the estate he was left. Four fifths of the score is their weighted mean, and one fifth is whichever of them stands lowest. */
+  const leg = estateLeg(), legs = {standing:S.standing, goodwill:S.goodwill, family:S.family, estate:leg};
+  let score = Math.round(0.8 * (S.standing * 0.2 + S.goodwill * 0.3 + S.family * 0.25 + leg * 0.25) + 0.2 * Math.min(S.standing, S.goodwill, S.family, leg));
   score = clamp(score, 0, 100);
   const title = end.title;
   P.push(`He is ${S.year - 1795 + 46}, and in tolerable health. He has been heard to say that the next twenty years cannot be as troublesome as the last.`);
-  return {title, P, score, end};
+  return {title, P, score, end, legs};
 }
 
 /* ---------- saving ---------- */

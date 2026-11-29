@@ -145,7 +145,7 @@ The interest is ${fmt(Math.round(S.mortgage > 0 ? S.mortgage / 20 : -S.money * 0
 “A fine property,” says Mr Tidmarsh upon the steps; but he says it to the roof.
 
 You have kept the ${S.farms.length ? 'land' : 'house'}. The deeds are at the Bank, in a tin box with your name upon the lid.` },
-  { id:'warm', title:'A Warm Man', did:'Left the estate richer than he found it.', if:() => endNet() > 9000,
+  { id:'warm', title:'A Warm Man', did:'Left the estate richer than he found it.', if:() => endNet() > 9000 && (typeof estateRatio !== 'function' || estateRatio() > 1),
     text:() => `Three gentlemen call in one week, of whom each admires the dogs, each stays to dinner, and each, over the port, asks for the loan of five hundred pounds until harvest.
 
 At the Bank Mr Tidmarsh gives you the chair by the fire, and shuts the door himself, and asks your opinion of Exchequer bills.

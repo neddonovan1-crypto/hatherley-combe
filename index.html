@@ -1147,6 +1147,8 @@ function newGame(first, sur, traits){
   for (const id in PEOPLE) S.chars[id] = {r:PEOPLE[id].r, met:PEOPLE[id].met, notes:[]};
   S.traits = (traits || []).filter(id => traitById(id));
   for (const id of S.traits) traitById(id).apply();
+  /* What he was left, kept for the reckoning of 1816 (estate.js, estateFound). */
+  S.found = {net:S.money - S.mortgage, farms:S.farms.map(f => ({base:f.base, cond:f.cond}))};
   for (const id in S.chars) S.chars[id].notes = S.chars[id].notes.map(n => n.replace(/, 1795$/, ''));
   beginSeason();
 }
@@ -1926,6 +1928,11 @@ function reckoning(){
   P.push(net > 4000 ? `He is a richer man than his uncle was. The estate stands clear by some ${fmt(net)}.`
     : net > -1500 ? `His affairs balance. Set the mortgage against the purse and there is ${net >= 0 ? fmt(net) + ' to the good' : fmt(-net) + ' wanting'}. Few landed gentlemen can show as much at the end of this war.`
     : `His debts are put at ${fmt(-net)}${S.mortgage > 0 ? ', secured upon every acre' : ''}. The clerks at Tidmarsh’s take off their hats when he passes the Bank.`);
+  { const now = five(leftRental()), was = foundRental();
+    const uncle = S.farms.some(f => f.own) ? `The land his uncle left him would fetch ${fmt(was)}, in the order it then stood.` : `As his uncle left them they would fetch ${fmt(was)}.`;
+    if (S.farms.length && was > 0) P.push(now >= 1.1 * was ? `A land surveyor from Reading has been over the farms with his chain. At the rents of this year he puts them at ${fmt(now)} a year. ${uncle}`
+      : now > 0.9 * was ? `A land surveyor from Reading has been over the farms with his chain. He finds them much as his uncle left them, and worth ${fmt(now)} a year.`
+      : `A land surveyor from Reading has been over the farms with his chain. At the rents of this year he puts them at ${fmt(now)} a year. ${uncle} He counted eleven gates off their hinges.`); }
   if (typeof hazardNotes === 'function') P.push(...hazardNotes());
   P.push(S.goodwill >= 68 ? `In Hatherley they call him a fair man. We could not learn that they say it of any other gentleman living.`
     : S.goodwill >= 42 ? `In Hatherley hats are touched to him. We heard no harm of him there and no great good.`
@@ -1984,11 +1991,13 @@ function reckoning(){
   if (F('cornFor')) P.push(`He put his name to the Corn Bill. The quartern loaf is at a shilling.`);
   if (F('cornAgainst')) P.push(`He set his name against the Corn Bill. Few landed gentlemen of the county did. At Cullerne Castle he is called “the Loaf”.`);
 
-  let score = Math.round(S.standing * 0.25 + S.goodwill * 0.4 + S.family * 0.35 + clamp(net / 400, -12, 12));
+  /* Four legs: standing, goodwill, the household, and the estate he leaves against the estate he was left. Four fifths of the score is their weighted mean, and one fifth is whichever of them stands lowest. */
+  const leg = estateLeg(), legs = {standing:S.standing, goodwill:S.goodwill, family:S.family, estate:leg};
+  let score = Math.round(0.8 * (S.standing * 0.2 + S.goodwill * 0.3 + S.family * 0.25 + leg * 0.25) + 0.2 * Math.min(S.standing, S.goodwill, S.family, leg));
   score = clamp(score, 0, 100);
   const title = end.title;
   P.push(`He is ${S.year - 1795 + 46}, and in tolerable health. He has been heard to say that the next twenty years cannot be as troublesome as the last.`);
-  return {title, P, score, end};
+  return {title, P, score, end, legs};
 }
 
 /* ---------- saving ---------- */
@@ -9359,6 +9368,29 @@ function societyQuarter(line){ for (const id in SOCIETY) if (held(id) && SOCIETY
 /* What the bought land stands for in the squire's worth. Nobody is selling it: it is reckoned at twenty years' purchase of what it lets for, whatever a forced sale would fetch in a year when money is tight, and with no tenant to buy out. */
 const ownLandValue = () => S.farms.filter(f => f.own).reduce((a, f) => a + Math.round(20 * (f.void ? 0.9 * lettingValue(f, S.year) : Math.min(rentDue(f), lettingValue(f, S.year))) / 10) * 10, 0);
 
+/* ---------- what he was left, and what he leaves ---------- */
+/* The estate's worth as a valuer would cast it in 1816: every farm, settled or bought, at twenty years' purchase of what it would let for; the purse, less the mortgage and the
+   annuities on his life; the trustees' money; his stock and shares at the price of the day, and whatever else of his ventures a buyer would give money for; the plate, the cellar
+   and their like at what they would fetch. What he was left is the same sum for the day he came in, with the farms priced at this year's rents and in the order they then stood,
+   so that the war's rise in corn earns him nothing. The Grange is the estate's own house, let or not, and is left out of both. */
+const HEIRLOOMS = () => Object.keys(SOCIETY).filter(id => SOCIETY[id].heir).reduce((a, id) => a + (SOCIETY[id].sell || 0), 0);
+const foundBook = () => S.found || {net:1500 - 4000 - ((S.traits || []).includes('coldharbour') ? 3000 : 0), farms:startFarms().concat((S.traits || []).includes('coldharbour') ? [NEW_FARMS.coldharbour] : []).map(f => ({base:f.base, cond:f.cond}))};
+const foundRental = () => foundBook().farms.reduce((a, f) => a + five(market(S.year) * COND[f.cond] * f.base), 0);
+const leftRental = () => S.farms.filter(f => f.id !== 'grange').reduce((a, f) => a + (f.void ? 0.9 : 1) * lettingValue(f, S.year), 0);
+/* What a venture in hand would bring if it were sold to-day. A holding with a price has it; for the rest the sale is tried upon a copy of the book, and the book put back. */
+function ventureSells(id){ const d = VENTURES[id], v = vent(id); if (!d || !v || v.ended) return 0;
+  if (d.worth) { const w = d.worth(v); return w && w.now > 0 ? w.now : 0; }
+  if (!d.end) return 0; const keep = S; let got = 0;
+  try { S = JSON.parse(JSON.stringify(keep)); const was = S.money; d.end(S.vent[id]); got = Math.max(0, Math.round(S.money - was - (d.endCost || 0))); } catch (e) { got = 0; }
+  S = keep; return got; }
+const estateFound = () => 20 * foundRental() + foundBook().net + HEIRLOOMS();
+const estateLeft = () => Math.round(20 * leftRental() + S.money - S.mortgage - 800 * (S.annuities || 0) + (S.trust || 0)
+  + Object.keys(S.vent || {}).reduce((a, id) => a + ventureSells(id), 0) + Object.keys(SOCIETY).reduce((a, id) => a + (held(id) ? SOCIETY[id].sell || 0 : 0), 0));
+const estateRatio = () => estateLeft() / Math.max(1, estateFound());
+/* The fourth leg of the reckoning. Fifty when he leaves what he was left; nothing when he has halved it; a hundred at two and a half times. A grandson adds five, and the button-maker takes ten away. */
+function estateLeg(){ const r = estateRatio(), heir = S.flags.heir === 'cousin' ? -10 : S.flags.edmSon ? 5 : 0;
+  return clamp(Math.round((r < 1 ? 100 * (r - 0.5) : 50 + 50 * (r - 1) / 1.5) + heir), 0, 100); }
+
 /* ---------- the Brazil Association: a bubble in four papers, 1808 to 1810 ---------- */
 /* Three fates, fixed when the prospectus arrives and hidden. made: the ship comes home full. glut: the market breaks with the rest in 1810.
    gone: the secretary goes abroad and the proprietors answer for the debts. The letter of 1809 tells which, to anyone who reads it closely. */
@@ -13480,7 +13512,7 @@ The interest is ${fmt(Math.round(S.mortgage > 0 ? S.mortgage / 20 : -S.money * 0
 “A fine property,” says Mr Tidmarsh upon the steps; but he says it to the roof.
 
 You have kept the ${S.farms.length ? 'land' : 'house'}. The deeds are at the Bank, in a tin box with your name upon the lid.` },
-  { id:'warm', title:'A Warm Man', did:'Left the estate richer than he found it.', if:() => endNet() > 9000,
+  { id:'warm', title:'A Warm Man', did:'Left the estate richer than he found it.', if:() => endNet() > 9000 && (typeof estateRatio !== 'function' || estateRatio() > 1),
     text:() => `Three gentlemen call in one week, of whom each admires the dogs, each stays to dinner, and each, over the port, asks for the loan of five hundred pounds until harvest.
 
 At the Bank Mr Tidmarsh gives you the chair by the fire, and shuts the door himself, and asks your opinion of Exchequer bills.
