@@ -15,7 +15,7 @@ const PLACES = {
   longbarrow:{n:'Long Barrow', at:[43.5, 28], by:'a', farm:'longbarrow', pic:() => 'places/long-barrow-farm'},
   kennet:{n:'Kennet Bottom', at:[75, 67.9], by:'b', farm:'kennet', pic:() => isBuilt('drain') ? 'places/kennet-bottom-drained' : 'places/kennet-bottom-flood'},
   church:{n:'Church Farm', at:[29.4, 64.5], by:'l', farm:'church', pic:() => 'places/twelve-acres'},
-  vestry:{n:'The Church', at:[21, 41], by:'a', pic:() => 'places/church-and-vestry'},
+  vestry:{n:'The Church', at:[25, 42], by:'a', pic:() => 'places/church-and-vestry'},
   common:{n:'The Common', at:[22, 32], farm:'commonpiece', pic:() => farmAt('commonpiece') ? 'places/common-piece' : F('enclosed') ? 'places/common-enclosed' : 'places/common'},
   mill:{n:'The Mill', at:[57.5, 72.6], by:'a', pic:() => isBuilt('mill') ? 'places/mill-new' : 'places/mill-old'},
   lane:{n:'Kintbury Lane', at:[8.8, 40.6], by:'a', pic:() => isBuilt('road') ? 'places/kintbury-lane-mended' : 'places/kintbury-lane'},
@@ -51,7 +51,6 @@ function toDoAt(){ const w = new Set(), v = new Set(), b = new Set(), c = new Se
   if (typeof societyList === 'function') for (const r of societyList()) if (!r.house && r.state === 'open' && !r.off) c.add(COUNTY_LOTS.has(r.id) ? 'wyvern' : 'london');
   if (typeof castleList === 'function' && castleList().lots.some(l => l.state === 'open' && l.cost > 0 && (l.can || S.money < l.cost))) c.add('castle');
   return {w, v, b, c}; }
-function goLease(id){ letUp(PLACES[id].farm); }
 /* The letting paper, held up over the plan when a lease is asked for: the tenant's paper and its woodcut, the terms as its answers, and what was said when one is signed. */
 let LETUP = null;
 const letTerms = x => x.hand ? handTerms(x.id) : leaseTerms(x.id);
@@ -123,12 +122,12 @@ function shutProgress(){ PROGRESS = -1; drawPlate(); }
 function showOnPlan(id){ if (!pane()) return; const w = $('landwrap'), l = $('land'), p = PLACES[id]; requestAnimationFrame(() => w.scrollTo({left:l.offsetWidth * p.at[0] / 100 - w.clientWidth / 2, top:l.offsetHeight * p.at[1] / 100 - w.clientHeight / 2, behavior:'smooth'})); }
 
 /* ---------- the plates ---------- */
-const eventCut = e => (e.cut && artURL('events/' + e.cut()) && 'events/' + e.cut()) || (artURL('events/' + e.id) && 'events/' + e.id) || '';
+const eventCut = e => aged((e.cut && artURL('events/' + e.cut()) && 'events/' + e.cut()) || (artURL('events/' + e.id) && 'events/' + e.id) || '');
 const placeCut = at => { const p = PLACES[at]; return (p && p.pic && artURL(p.pic()) && p.pic()) || 'seasons/' + S.season; };
 /* An outcome is struck off once, with its number, and kept for the Progress. */
-function strike(){ const key = S.t + ':' + S.phase + (S.phase === 'undone' ? ':' + (S.rides || 0) : ''); if (S.plates.length && S.plates[S.plates.length - 1].key === key) return;
+function strike(){ const key = S.t + ':' + S.phase + (S.phase === 'undone' ? ':' + (S.rides || 0) : ':' + (S.pending || '')); /* a quarter can hold a second paper, so the paper's own id is part of the key */ if (S.plates.length && S.plates[S.plates.length - 1].key === key) return;
   const o = S.outcome, j = S.journal[0] || {}, under = S.phase === 'undone';
-  const src = under ? (o.cut && artURL('undertakings/' + o.cut) ? 'undertakings/' + o.cut : placeCut('hall')) : (S.plateCut || placeCut('hall'));
+  const src = under ? (o.cut && artURL('undertakings/' + o.cut) ? aged('undertakings/' + o.cut) : placeCut('hall')) : (S.plateCut || placeCut('hall'));
   S.plates.push({key, title:o.title, src, did:j.did || '', pub:quarterDay(), say:sayOf(o.text)}); delete S.plateCut; save(); }
 const imprint = pub => `Publish’d as the Act directs, ${esc(pub)}`;
 /* The words in the balloon are the first thing in the text that is said aloud, or the opening of a letter. Nothing is written for it: every quotation is tried in its order, and the first that passes is taken.
@@ -159,9 +158,9 @@ function sayOf(text){ const t = String(text || '').replace(/<[^>]+>/g, ''), re =
 /* The balloon hangs in whatever empty sky, wall or foliage lies nearest the speaker, and its tail runs to the mouth. SAY_AT holds where the mouth is on each cut,
    in hundredths; a cut with nobody on it gets no balloon. SAY_ROOM holds how much is drawn in each of 24 by 16 squares of the cut, from 0 for bare sky to 7 for a face. */
 const ROOM_W = 24, ROOM_H = 16, ROOM_ABC = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_', ROOM_COST = [0, 1, 2, 4, 7, 14, 45, 200];
-function roomOf(src){ const s = typeof SAY_ROOM === 'object' && SAY_ROOM[src] || '', g = new Uint8Array(ROOM_W * ROOM_H);
+function roomOf(src){ const s = typeof SAY_ROOM === 'object' && SAY_ROOM[bareCut(src)] || '', g = new Uint8Array(ROOM_W * ROOM_H);
   for (let i = 0; i < s.length && 2 * i + 1 < g.length; i++) { const v = Math.max(0, ROOM_ABC.indexOf(s[i])); g[2 * i] = v >> 3; g[2 * i + 1] = v & 7; } return g; }
-function balloonHTML(src, say){ const at = say && ART.has('ui/balloon.png') && typeof SAY_AT === 'object' ? SAY_AT[src] : null; if (!at) return '';
+function balloonHTML(src, say){ const at = say && ART.has('ui/balloon.png') && typeof SAY_AT === 'object' ? SAY_AT[bareCut(src)] : null; if (!at) return '';
   const k = 497 / 900 * 1.5, want = Math.max(30, Math.min(48, 26 + say.length * .24)), w = Math.max(25, Math.min(want, Math.max(38, (at[1] - 3) / k)));
   return `<q class="balloon" data-src="${esc(src)}" data-w="${w.toFixed(1)}"><b><span><i>${esc(say)}</i></span></b><svg viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path/></svg></q>`; }
 /* Where a balloon bw by bh (hundredths of the cut) does least harm: it must cover no face, should cover as little drawing as it can, and should not stray far from the mouth, nor hang below it. */
@@ -295,7 +294,7 @@ function landLblHTML(){
   const by = p => p.by ? ' by-' + p.by : '';
   const labels = Object.keys(PLACES).filter(placeOn).map(id => { const p = PLACES[id];
     if (caller !== id && !placeHas(id)) return `<span class="lbl mute${by(p)}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%"><span>${esc(p.n)}</span></span>`;
-    return `<button class="lbl tag${by(p)}${SHEET === id ? ' on' : ''}${caller === id ? ' called' : ''}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%" ${caller === id ? 'onclick="callOn()"' : p.farm && toLet(p.farm) ? `onclick="goLease('${id}')"` : `onclick="goPlace('${id}')"`}>${caller === id ? `<i class="fist${p.at[1] < 18 || p.by === 'b' || p.under ? ' under' : ''}"><img src="${artAt('plan/hand.webp')}" alt="You are wanted here"></i>` : free.has(id) ? `<i class="stir">${pic('icons/ride', '')}</i>` : ''}${p.farm && forSale(p.farm) ? '<em>For sale</em>' : p.farm && toLet(p.farm) && caller !== id ? '<em class="let">Negotiate lease</em>' : p.farm && (heldFarm(p.farm) || {}).canLet && caller !== id ? '<em class="let">To let</em>' : ''}<span>${esc(p.n)}</span>${todo.w.has(id) ? `<i class="todo" title="Works to be put in hand">${pic('icons/todo-works', 'Works to be put in hand')}</i>` : ''}${todo.v.has(id) ? `<i class="todo" title="Ventures untried">${pic('icons/todo-ventures', 'Ventures untried')}</i>` : ''}${todo.b.has(id) ? `<i class="todo" title="To be bought">${pic('icons/todo-buy', 'To be bought')}</i>` : ''}${todo.c.has(id) ? `<i class="todo" title="Figure and consequence">${pic('icons/todo-society', 'Figure and consequence')}</i>` : ''}${heldAs(p.farm)}</button>`; }).join('');
+    return `<button class="lbl tag${by(p)}${SHEET === id ? ' on' : ''}${caller === id ? ' called' : ''}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%" ${caller === id ? 'onclick="callOn()"' : `onclick="goPlace('${id}')"`}>${caller === id ? `<i class="fist${p.at[1] < 18 || p.by === 'b' || p.under ? ' under' : ''}"><img src="${artAt('plan/hand.webp')}" alt="You are wanted here"></i>` : free.has(id) ? `<i class="stir">${pic('icons/ride', '')}</i>` : ''}${p.farm && forSale(p.farm) ? '<em>For sale</em>' : p.farm && toLet(p.farm) && caller !== id ? '<em class="let">Negotiate lease</em>' : p.farm && (heldFarm(p.farm) || {}).canLet && caller !== id ? '<em class="let">To let</em>' : ''}<span>${esc(p.n)}</span>${todo.w.has(id) ? `<i class="todo" title="Works to be put in hand">${pic('icons/todo-works', 'Works to be put in hand')}</i>` : ''}${todo.v.has(id) ? `<i class="todo" title="Ventures untried">${pic('icons/todo-ventures', 'Ventures untried')}</i>` : ''}${todo.b.has(id) ? `<i class="todo" title="To be bought">${pic('icons/todo-buy', 'To be bought')}</i>` : ''}${todo.c.has(id) ? `<i class="todo" title="Figure and consequence">${pic('icons/todo-society', 'Figure and consequence')}</i>` : ''}${heldAs(p.farm)}</button>`; }).join('');
   return `${arms ? `<img class="arms ${armsOf()}" src="${arms}" alt="The arms of ${esc(S.sur || 'the family')}">` : ''}${cartoucheHTML()}${labels}${keyHTML()}`; }
 /* The surveyor's explanation of his marks, in the corner of the sheet where there is nothing but meadow. */
 function keyHTML(){ const row = (mark, words) => `<p>${mark}<span>${words}</span></p>`;
