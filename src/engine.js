@@ -300,6 +300,7 @@ function choose(i){ if (!S || S.phase !== 'event') return;
   const title = e.title;
   S.seen[e.id] = S.t;
   const text = ch.go();
+  if (e.id === 'abatement' && typeof ordersDue === 'function') ordersDue(true);   // the tenants have had their answer in a body: the steward asks for a rule (src/estate.js)
   S.journal.unshift({when:stamp(), title, did});
   S.outcome = {title, text, d:deltas(b)}; S.phase = 'outcome'; save(); render();
 }
