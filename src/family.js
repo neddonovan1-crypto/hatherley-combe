@@ -1,7 +1,7 @@
 /* The family after Edmund marries, and after he is killed (a player's second run, 29 Nov 2026: "She was then never heard from again"; "I didn't see any reaction from his widow or his sister").
    Loaded after midtown.js. Written in the Hatherley hand (docs/voice/VOICE.md). Papers that put Henrietta in the room carry a second reading for when she is at Bath.
 
-   Mrs Edmund at the Hall: a person upon the Persons leaf (mrsEdmund), four papers upon a rail of their own (meKeys, meAudit, meCowpox, meSunday), three pieces for a week at home.
+   Mrs Edmund at the Hall: four papers upon a rail of their own (meKeys, meAudit, meCowpox, meSunday), three pieces for a week at home.
    After his death, by whatever road: the widow's paper (edmWidow, in career.js) is sent for, and no longer left to the draw; Kitty comes with his letters (kitGrief);
    then the succession: a guardian for an infant heir (heirWard), or the button-maker and what the household makes of him (buttonHall); and, where she was with child
    when the news came, the child that is born after him (edmPosth: a boy bars the cousin, a girl does not).
@@ -15,22 +15,18 @@
 const whereShe = () => { const w = S.flags.edmWife || '';
   return /Loveday/.test(w) ? 'Kennet Bottom' : /Lyford|Poyntz/.test(w) && !F('edmundDead') ? 'the parsonage' : /Houzelle/.test(w) && S.year < 1814 ? 'Verdun'
     : richBride() || F('edmundDead') || S.flags.edmCuckoo === 'apart' ? 'her father’s' : BRIDE_AT(); };
-const wifeAtHall = () => !!S.flags.edmWife && S.flags.edmCuckoo !== 'apart' && (F('edmundDead') ? S.flags.edmWidow === 'hall' || (!S.flags.edmWidow && widowHere())
+const meAtHall = () => !!S.flags.edmWife && S.flags.edmCuckoo !== 'apart' && (F('edmundDead') ? S.flags.edmWidow === 'hall' || (!S.flags.edmWidow && widowHere())
   : S.flags.edmWifeAt === 'hall' || (at('home') && !/Loveday/.test(S.flags.edmWife)));
-const boyAtHall = () => !!S.flags.edmSon && wifeAtHall();
+const boyAtHall = () => !!S.flags.edmSon && meAtHall();
 const boyAge = () => Math.max(0, S.year - (S.flags.edmSonAt === undefined ? S.year - 1 : S.flags.edmSonAt));
 const boyAgeSaid = () => { const n = boyAge(); return n < 1 ? 'not yet a twelvemonth old' : n === 1 ? 'a year old' : inWords(n) + ' years old'; };
 const boyWeight = () => ['eighteen pounds', 'a stone and a half', 'two stone', 'two stone and a half', 'two stone and a half', 'three stone'][Math.min(5, boyAge())];
 const edmSea = () => E() === 'navy' || S.flags.edmWas === 'navy', edmRed = () => ['army', 'militia'].includes(E()) || S.flags.edmWas === 'army';
 const stewReg = (n, note) => { if (!F('crabbeGone')) reg('crabbe', n, note); };
 
-PEOPLE.mrsEdmund = { get name(){ return typeof S === 'object' && S && S.sur ? 'Mrs Edmund ' + S.sur : 'Mrs Edmund'; }, r:0, met:false,
-  role:() => F('edmundDead') ? (wifeAtHall() ? 'Edmund’s widow, at the Hall' : 'Edmund’s widow, at ' + whereShe()) : wifeAtHall() ? 'Your daughter-in-law, at the Hall' : 'Your daughter-in-law, at ' + whereShe(),
-  bio:() => `She was ${S.flags.edmWife || 'a stranger to Hatherley'}; a small person, who writes a small upright hand, keeps her accounts upon half-sheets, and lays them beside the plate of whoever is concerned in them.${S.flags.edmSon ? ` ${S.flags.edmSon} is hers.` : ''}${F('edmundDead') ? ' She has not put off her black.' : wifeAtHall() ? ' The blue room is hers; and there is a canary in the window of it.' : ''}` };
-
 /* ================= Mrs Edmund at the Hall ================= */
 
-ev({ id:'meKeys', follow:true, hen:false, rank:'family', at:'hall', who:() => 'mrsEdmund', cond:() => wifeAtHall() && !F('edmundDead'), title:'Twenty-six Keys',
+ev({ id:'meKeys', follow:true, hen:false, rank:'family', at:'hall', who:() => 'mrsEdmund', cond:() => meAtHall() && !F('edmundDead'), title:'Twenty-six Keys',
   text:() => `Mrs Bunce comes into the book-room at eleven, at which hour she has been in the still-room every morning these thirty years; and she sets down upon your table, on a dinner plate, the keys of the house.
 
 There are twenty-six of them upon the ring. ${hh(`It appears that she had it from Henrietta upon the Monday, that the great wash was to be in five weeks, as it has been at Hatherley since the year ’75; and from Mrs Edmund upon the Tuesday, that it was to be in three, with a paper to show how much is saved by it in soap and in the wear of sheets. The laundry-maid has since lit the copper, let it out, and lit it again.`, `It appears that she had it from Mrs Edmund upon the Monday, that the great wash was to be in three weeks, with a paper to show how much is saved by it in soap and in the wear of sheets; and by Thursday’s post from Gay Street, where whatever is done at Hatherley is known within the week, that it was to be in five, as it has been since the year ’75. The laundry-maid has lit the copper, let it out, and lit it again.`)}
@@ -71,7 +67,7 @@ The answer comes by return of post, and is longer than three lines.
 Mrs Edmund has the ring at her waist by the evening. Mrs Bunce is observed to look at it there, upon the stairs, for some days; and then no longer.`; }}
   ]});
 
-ev({ id:'meAudit', follow:true, hen:false, rank:'family', at:'hall', who:() => 'mrsEdmund', cond:() => wifeAtHall(), title:'It Does Not Add',
+ev({ id:'meAudit', follow:true, hen:false, rank:'family', at:'hall', who:() => 'mrsEdmund', cond:() => meAtHall(), title:'It Does Not Add',
   text:() => `Mrs Edmund asked ${steward()} at Lady Day for the house and stable accounts of the last three years, in order, as she told him, that she might learn how such things are kept; and he sent them up by a boy the same afternoon, with his compliments.
 
 This morning there is a half-sheet beside your plate, in the small upright hand.
@@ -139,7 +135,7 @@ ${son} sees nobody but the household. He learns in that time to say “Mudge”,
 The smallpox is out of Wyvern by Lady Day. Mr Ferris, whom you meet at the Sessions, tells you that it came in his father’s time about once in seven years; and that he keeps a thread.`; }}
   ]});
 
-ev({ id:'meSunday', follow:true, hen:false, rank:'family', at:'hall', who:() => 'mrsEdmund', cond:() => wifeAtHall() && !F('edmundDead') && at('navy', 'army') && !S.peril && !F('navPeaceShip'), title:'The Fourth Side',
+ev({ id:'meSunday', follow:true, hen:false, rank:'family', at:'hall', who:() => 'mrsEdmund', cond:() => meAtHall() && !F('edmundDead') && at('navy', 'army') && !S.peril && !F('navPeaceShip'), title:'The Fourth Side',
   text:() => `Mrs Edmund writes to her husband upon every Sunday, four sides; and it is her custom, before she folds the sheet, to bring it to the book-room, and to ask whether you have anything for the turn-over.
 
 This Sunday she brings it, and does not hold it out. Three sides are written close, and the fourth is bare.
@@ -170,7 +166,7 @@ She fills the fourth side at the hall table, with the price of wheat at Newbury,
 
 /* A week at home, with her in the house. */
 OUTCOMES.home.push(
-  {id:'home-me-cribbage', w:() => wifeAtHall() && !(F('edmundDead') && S.t - (S.flags.famGrief || 0) < 4), x:() => `“At home all the Week. My Daughter in Law cast up the House Books on Monday, and found them out by 0. 3. 4, which she traced by Wednesday to a Pound of Candles. Played at Cribbage with her each Night. She pegs for both of us, and I have not caught her in an Error. Lost to her in the Week 0. 6. 0. ${S.flags.edmSon ? 'She put it in a Box for the Child.' : 'She entered it.'}”`},
+  {id:'home-me-cribbage', w:() => meAtHall() && !(F('edmundDead') && S.t - (S.flags.famGrief || 0) < 4), x:() => `“At home all the Week. My Daughter in Law cast up the House Books on Monday, and found them out by 0. 3. 4, which she traced by Wednesday to a Pound of Candles. Played at Cribbage with her each Night. She pegs for both of us, and I have not caught her in an Error. Lost to her in the Week 0. 6. 0. ${S.flags.edmSon ? 'She put it in a Box for the Child.' : 'She entered it.'}”`},
   {id:'home-me-ark', w:() => boyAtHall() && boyAge() >= 1, x:() => `You are a week at home; and upon four days of it you are to be found upon the nursery floor, where ${S.flags.edmSon} has a Noah’s ark from the toy-man at Newbury, and requires to be told the name of every beast as it goes in.
 
 There being but one elephant, he sends it in with the cow.
@@ -272,7 +268,7 @@ Hatherley goes, after you, to ${son}; who is ${boyAgeSaid()}, and will be of age
 
 The county has had some weeks in which to form an opinion, and has formed several.
 
-${wifeAtHall() ? `His mother has said nothing. But she has asked Mr Spurling’s clerk, in the passage, what it is that a guardian may sign.` : `His mother has written from ${whereShe()}, in four lines, that she supposes she will be told.`}${earlMay() ? `
+${meAtHall() ? `His mother has said nothing. But she has asked Mr Spurling’s clerk, in the passage, what it is that a guardian may sign.` : `His mother has written from ${whereShe()}, in four lines, that she supposes she will be told.`}${earlMay() ? `
 
 Lord Cullerne has sent a groom with a note. “Shall be glad to have the care of your boy. A minority wants a man. C.”` : ''}${kitGuard() ? `
 
@@ -282,7 +278,7 @@ And Mr Josiah ${S.sur} of Birmingham, who stands next in the entail after the ch
 
 Mr Spurling dips his pen, and waits.`; },
   choices:[
-    {t:'His mother; and Mr Spurling to sign beside her.', go:() => { const son = S.flags.edmSon, here = wifeAtHall(); fl('heirWard', 'mother'); add({family:4}); reg('mrsEdmund', 3, 'You named her guardian to her son'); reg('henrietta', 1);
+    {t:'His mother; and Mr Spurling to sign beside her.', go:() => { const son = S.flags.edmSon, here = meAtHall(); fl('heirWard', 'mother'); add({family:4}); reg('mrsEdmund', 3, 'You named her guardian to her son'); reg('henrietta', 1);
       return `${here ? `Mr Spurling writes her name into the will, and his own after it.
 
 She is told at dinner. She says, “Thank you, sir”; and upon the next morning she asks ${steward()} for the rental, and for the map of the estate that hangs in his office, which she has carried up to the nursery, and pinned to the wall at the height of ${son}’s eye.` : `Mr Spurling writes her name into the will, and his own after it; and a copy of the clause goes to her at ${whereShe()}.
@@ -295,13 +291,13 @@ Mr Josiah is answered by the same post. He is told that the child weighs ${boyWe
 
 His lordship rides over upon the Friday, to see what he has got. He has ${son} ${n < 2 ? 'held up to him by the nurse' : 'stood upon the library table'}; looks at him as he looks at a yearling; and says to nobody in particular, “He’ll do. Has he a pony? Get him a pony.”
 
-The Hatherley votes in Wyvern are entered that week in the Castle agent’s book, for ${inWords(Math.max(2, 21 - n))} years to come. ${wifeAtHall() ? 'Mrs Edmund, who was not sent for, has the pony measured before it is bought.' : 'His mother is told of it by Mr Spurling’s clerk.'}`; }},
+The Hatherley votes in Wyvern are entered that week in the Castle agent’s book, for ${inWords(Math.max(2, 21 - n))} years to come. ${meAtHall() ? 'Mrs Edmund, who was not sent for, has the pony measured before it is bought.' : 'His mother is told of it by Mr Spurling’s clerk.'}`; }},
     {t:() => kitAlone() ? 'Kitty.' : `Kitty, and ${KIT_MAN[K()]} with her.`, if:() => kitGuard(), go:() => { fl('heirWard', 'kitty'); add({family:1}); reg('kitty', 2, 'You named her guardian to the heir'); reg('mrsEdmund', -1);
       return `Mr Spurling writes ${kitAlone() ? 'her name' : 'both names'} into the will; and observes, as he sands it, that a guardian of the blood, who can get nothing by the infant’s death, is what the Court of Chancery likes best.
 
 Kitty reads the clause through, and asks one question: whether a guardian may choose the boy’s books.${KIT_MAN_SAYS[K()] && !kitAlone() ? ' ' + KIT_MAN_SAYS[K()] : ''}
 
-${wifeAtHall() ? 'Mrs Edmund hears it at dinner, and says that Kitty will do it very well; and she goes up early.' : 'Mrs Edmund is told of it by letter; and answers, that she has no doubt Kitty will do it very well.'}`; }},
+${meAtHall() ? 'Mrs Edmund hears it at dinner, and says that Kitty will do it very well; and she goes up early.' : 'Mrs Edmund is told of it by letter; and answers, that she has no doubt Kitty will do it very well.'}`; }},
     {t:'Nobody. You mean to see him of age yourself.', go:() => { fl('heirWard', 'none'); add({family:1});
       return `“Then I shall have to live, Spurling.”
 
@@ -353,8 +349,8 @@ const posthBorn = () => { if (posthBoy()) { fl('edmSon', 'Edmund'); fl('edmSonAt
 const confinedAt = () => ['in the spring', 'at midsummer', 'at Michaelmas', 'at Christmas'][S.season];
 
 ev({ id:'edmPosth', follow:true, hen:false, rank:'turn', theme:'none', at:'hall', who:() => null, cut:() => 'edmHeir', cond:() => F('edmundDead') && !!S.flags.edmPosth && !!S.flags.edmWife && !S.flags.edmSon && !S.flags.edmGirl,
-  get title(){ return wifeAtHall() ? 'The Blue Room' : 'By Express'; },
-  text:() => { const boy = posthBoy(), here = wifeAtHall();
+  get title(){ return meAtHall() ? 'The Blue Room' : 'By Express'; },
+  text:() => { const boy = posthBoy(), here = meAtHall();
     return `It was known in the ${here ? 'house' : 'family'} before the news came, and in the parish within a week after it, that Mrs Edmund was to be confined ${confinedAt()}${here ? '' : `; and she being at ${whereShe()}, Hatherley has waited upon the post`}.
 
 The ringers have not had a rope in their hands since the tolling. ${steward()} has left a line blank in the estate book, under the heirs of the settlement. Mr Josiah ${S.sur} of Birmingham has written three times to ask after her health, each time by express; and has been answered three times, ${hh('in Henrietta’s hand', 'in Mrs Edmund’s own hand')}, that it is excellent.
@@ -371,7 +367,7 @@ ${boy ? `There is one name that he can have; and ${hh('Henrietta has given it to
 It goes by a groom to the Reading mail, at eleven shillings.
 
 ${boy ? `Mr Josiah answers by the common post, in a week. He congratulates the family; he encloses, for the christening robe, a set of six buttons in mother-of-pearl; and he does not ask about the chimneys.` : `Mr Josiah answers by return, and by express. He congratulates the family warmly, and at length; he encloses, for the christening robe, a set of six buttons in mother-of-pearl; and Mrs Josiah desires to be told, when it is quite convenient, whether the blue room has a north light.`}`; }},
-    {t:'Have the bells rung.', if:() => posthBoy(), go:() => { const here = wifeAtHall(); posthBorn(); add({family:8, goodwill:3});
+    {t:'Have the bells rung.', if:() => posthBoy(), go:() => { const here = meAtHall(); posthBorn(); add({family:8, goodwill:3});
       return `The ringers are got out of their beds by the sexton’s boy; and Hatherley bells begin ${here ? 'at ten minutes before three, in the dark' : 'before the cloth is off the breakfast table'}.
 
 They are heard at Wyvern, where nobody knows what they are for; and at Marsh Court, where Colonel Tamworth, who does, has his gardener fire a fowling-piece out of the stable window.
@@ -383,7 +379,7 @@ ${here ? 'At six Mrs Edmund sends down to ask whether they will leave off, the c
 The land you cannot touch.
 
 Mrs Edmund enters the stock in her account-book, under a new head. She has written at the top of the page, “Harriet”; and under it, ruled, “What she has.”`; }},
-    {t:() => wifeAtHall() ? 'Go up to the blue room.' : 'Order the chaise, and go to her.', go:() => { const boy = posthBoy(), here = wifeAtHall(); posthBorn(); add({family:boy ? 9 : 5}); reg('mrsEdmund', 2, 'You came to see her child');
+    {t:() => meAtHall() ? 'Go up to the blue room.' : 'Order the chaise, and go to her.', go:() => { const boy = posthBoy(), here = meAtHall(); posthBorn(); add({family:boy ? 9 : 5}); reg('mrsEdmund', 2, 'You came to see her child');
       return `${here ? 'You are let into the blue room for five minutes, by Mr Ferris’s watch.' : 'You are there by the second evening; and are let in for five minutes, by the nurse’s watch.'}
 
 ${boy ? 'He is asleep, with one fist out of the flannel.' : 'She is awake, and is looking at the candle.'} Mrs Edmund has had the light moved, in order that you may see; and she watches you look.
@@ -401,11 +397,10 @@ const ME_GAP = 3;
 const famTick = ventureTick;
 ventureTick = function(line){ famTick(line); const f = S.flags;
   if (!F('edmundDead')) f.famLive = S.t;
-  if (f.edmWife && S.chars.mrsEdmund && !S.chars.mrsEdmund.met) { S.chars.mrsEdmund.met = true; if (f.edmWifeAt === 'hall') S.chars.mrsEdmund.r = 1; }
   if (f.edmSon && f.edmSonAt === undefined) f.edmSonAt = S.year;
-  if (wifeAtHall() && f.meT === undefined) f.meT = S.t;
+  if (meAtHall() && f.meT === undefined) f.meT = S.t;
   griefWatch();
-  if (!wifeAtHall() || S.queue.some(x => GRIEF.includes(x.id) || ME_RAIL.some(a => a.ev === x.id))) return;
+  if (!meAtHall() || S.queue.some(x => GRIEF.includes(x.id) || ME_RAIL.some(a => a.ev === x.id))) return;
   if (S.t - (f.meLast === undefined ? -99 : f.meLast) < ME_GAP || (f.famGrief > 0 && S.t - f.famGrief < 4)) return;
   for (const a of ME_RAIL) { if (S.seen[a.ev] !== undefined || S.t - f.meT < a.wait) continue; const e = byId(a.ev); if (e.cond && !e.cond()) continue;
     f.meLast = S.t; later(a.ev, 0); return; } };
@@ -420,7 +415,7 @@ ventureTick = function(line){ famTick(line); const f = S.flags;
 
 /* ---- what the Mercury recollects of it ---- */
 function familyNotes(){ const P = [], f = S.flags, son = f.edmSon;
-  if (f.heirWard === 'mother') P.push(`The heir’s mother is named his guardian.${wifeAtHall() ? ' The map of the estate hangs in the nursery.' : ''}`);
+  if (f.heirWard === 'mother') P.push(`The heir’s mother is named his guardian.${meAtHall() ? ' The map of the estate hangs in the nursery.' : ''}`);
   else if (f.heirWard === 'earl') P.push(`The Earl of Cullerne is guardian to the heir, and has the Hatherley votes in his book until the boy is of age.`);
   else if (f.heirWard === 'kitty') P.push(`His daughter is named guardian to the heir. She is to choose his books.`);
   else if (f.heirWard === 'none') P.push(`He has named no guardian to the heir. He walks to the lodge and back before breakfast.`);
@@ -429,5 +424,5 @@ function familyNotes(){ const P = [], f = S.flags, son = f.edmSon;
   if (f.buttonHall === 'leases') P.push(`Every lease upon the estate is confirmed against the heir. He has worked the sum upon his cuff.`);
   else if (f.buttonHall === 'taught') P.push(`The button-maker has been over every farm, and knows what it lets for. The tenants know that he knows.`);
   else if (f.buttonHall === 'left') P.push(`The button-maker left a brass rule at the Hall. Mrs Bunce has it.`);
-  if (f.meBooks && !F('edmundDead') && wifeAtHall()) P.push(`His son’s wife keeps the house books of Hatherley. They add.`);
+  if (f.meBooks && !F('edmundDead') && meAtHall()) P.push(`His son’s wife keeps the house books of Hatherley. They add.`);
   return P; }
