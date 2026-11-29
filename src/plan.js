@@ -38,7 +38,7 @@ const VENT_AT = {whiting:'lane', dairy:'church', hops:'coldharbour', limekiln:'s
 const UNDER_AT = {ride:'lane', sessions:'wyvern', town:'london', fishing:'mill', shooting:'hanger', underwood:'hanger'};
 const LIVES_AT = {gall:'vestry', oakes:'vestry', cullerne:'castle', pryor:'common', thorne:'longbarrow', vane:'wyvern', hartopp:'wyvern', pinch:'turnpike', dubreuil:'turnpike', purefoy:'wyvern', wray:'london', lyde:'turnpike', peverell:'turnpike'};
 const COUNTY_LOTS = new Set(['cup', 'harriers', 'deputy', 'premiums', 'colonel', 'jubilee', 'rooms']);
-const workAt = id => WORK_AT[id] || 'hall', ventAt = id => VENT_AT[id] || 'wyvern', underAt = id => UNDER_AT[id] || 'hall', livesAt = id => LIVES_AT[id] || 'hall';
+const workAt = id => WORK_AT[id] || 'hall', ventAt = id => VENT_AT[id] || 'wyvern', underAt = id => UNDER_AT[id] || 'hall', livesAt = id => PEOPLE[id] && PEOPLE[id].at ? PEOPLE[id].at() : LIVES_AT[id] || 'hall';
 /* A board stands at every farm held without a lease, as one stands at a farm for sale; and a farm under lease carries the year it runs to. */
 const heldFarm = id => id && typeof farmsList === 'function' ? farmsList().find(f => f.id === id) : null;
 const toLet = id => { const f = heldFarm(id); return !!f && f.canOffer; };
@@ -73,7 +73,7 @@ function placeHas(id){ const p = PLACES[id]; if (id === 'hall' || id === 'wyvern
   if (typeof worksList === 'function' && worksList().some(w => workAt(w.id) === id)) return true;
   if (id === 'hanger' && typeof creditList === 'function' && creditList().some(c => c.id === 'timber')) return true;
   if (typeof venturesList === 'function' && venturesList().some(v => ventAt(v.id) === id)) return true;
-  return Object.keys(S.chars).some(k => S.chars[k].met && PEOPLE[k] && livesAt(k) === id); }
+  return personsList().some(k => personPlace(k) === id); }
 const placeOn = id => { const p = PLACES[id]; return p && (!p.if || p.if()); };
 const pane = () => innerWidth <= 1080 || innerWidth < innerHeight;
 
@@ -334,7 +334,7 @@ function sheetHTML(){ const id = SHEET, shut = `<button class="shut" onclick="sh
   const secs = [], sec = (key, title, html) => { if (html) secs.push([key, title, html]); };
   const works = typeof worksList === 'function' && (worksList().some(w => workAt(w.id) === id) || (id === 'hanger' && typeof creditList === 'function' && creditList().some(c => c.id === 'timber')));
   const vents = typeof venturesList === 'function' ? venturesList().filter(v => ventAt(v.id) === id) : [];
-  const folk = Object.keys(S.chars).filter(k => S.chars[k].met && PEOPLE[k] && livesAt(k) === id);
+  const folk = personsList().filter(k => personPlace(k) === id);
   sec('under', 'The season’s undertaking', underHTML(id));
   if (p.farm && farmAt(p.farm)) sec('farm', 'The Rent Roll', farmsHTML(p.farm));
   if (id === 'hall' && typeof householdList === 'function') sec('house', 'The Household', householdHTML());
