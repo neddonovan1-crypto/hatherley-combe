@@ -5,8 +5,8 @@ const SAVE_KEY = 'hatherley-combe-save-v1', SAVE_BACKUP = 'hatherley-combe-save-
 const F = k => S.flags[k];
 function fl(k, v = true){ S.flags[k] = v; }
 function add(d){ for (const k in d){ if (k === 'money') S.money += d[k]; else S[k] = clamp(S[k] + d[k], 0, 100); } }
-function meet(id){ S.chars[id].met = true; }
-function reg(id, n, note){ const c = S.chars[id]; c.met = true; c.r = clamp(c.r + n, -5, 5); if (note) c.notes.push(note + ', ' + S.year); }
+function meet(id){ const c = S.chars[id]; c.met = true; c.at = S.t; }
+function reg(id, n, note){ const c = S.chars[id]; c.met = true; c.at = S.t; c.r = clamp(c.r + n, -5, 5); if (note) c.notes.push(note + ', ' + S.year); }
 function later(id, delay){ S.queue.push({id, at: S.t + delay}); }
 
 /* How the prints style him: an esquire, until he is knighted or made a baronet. */
