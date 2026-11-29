@@ -173,7 +173,7 @@ function beginSeason(){
   if (q === 2) { const qtrs = Math.round(140 * WEATHER[y] * (1 + 0.06 * S.improve) * (1 + houseOf('labour').wheat)); const v = qtrs * P / 20; line('Home farm wheat, ' + qtrs + ' qrs at ' + P + 's.', v); S.yearIncome += v;
     line('Cottage rents and garden grounds, the year', sundry(100)); S.yearIncome += sundry(100);
     if (S.standing >= 62) { const fee = Math.round((S.standing - 55) * 8 / 5) * 5; line('Fees of the county offices you hold', fee, 'They follow your standing.'); S.yearIncome += fee; } }
-  if (S.canal && y >= 1810) { line('Kennet & Avon dividend', 7 * S.canal); }
+  if (S.canal && y >= 1810 && q === 2) { line('Kennet & Avon dividend', 7 * S.canal); }
   householdQuarter(line); homeFarmCosts(line);
   if (typeof castleQuarter === 'function') castleQuarter(line);
   if (S.mortgage > 0) line('Interest on the mortgage', -S.mortgage * (F('cheapCredit') ? 0.04 : 0.05) / 4);
@@ -879,7 +879,7 @@ function undertakingOptions(){ const rode = S.rode || [];
   o.push({id:'rest', t:(S.rides || 0) ? 'Let the rest of the season go' : 'Let the season go', hint:'−Standing, −Goodwill, −Household', run:() => ''});
   return o;
 }
-function undertake(i){ const u = undertakingOptions()[i]; if (!u) return;
+function undertake(i){ if (!S || S.phase !== 'undertake' || ridesLeft() <= 0) return; const u = undertakingOptions()[i]; if (!u) return;
   if (u.id === 'rest') { add({standing:-1, goodwill:-1, family:-1}); S.rides = RIDES; S.phase = 'undone'; return next(); }
   const b = snapshot(); LAST_CUT = null; const text = bankSay(u.run());
   S.rides = (S.rides || 0) + 1; S.rode = (S.rode || []).concat(u.id);
@@ -898,7 +898,6 @@ function next(){
 }
 function finish(){ S.phase = 'end'; if (typeof strikeEnding === 'function') strikeEnding(); save(); render(); window.scrollTo({top:0}); }
 
-function mortgage(d){ const off = Math.min(500, S.mortgage); if (d < 0 && off > 0 && S.money >= off) { S.mortgage -= off; S.money -= off; } if (d > 0 && canBorrow()) { S.mortgage += 500; S.money += borrowGets(); } save(); render(); }
 
 /* ---------- the reckoning ---------- */
 function reckoning(){
@@ -1003,6 +1002,9 @@ function mend(s){ const from = s.v || 1;
   for (let v = from; v < SAVE_VERSION; v++) if (MENDS[v]) MENDS[v](s);
   /* A new estate begins with the uncle's pug in S.soc. One begun before that was so, and which never held anything there, is not to find him in the drawing-room mid-life. */
   if (s.soc === undefined) s.soc = {};
+  /* a save from before the duties were counted is not to be found idle on its first load */
+  if (s.duty === undefined && s.t > 8) s.duty = {ride:s.t, county:s.t, home:s.t};
+  if (s.laid === undefined && s.t > 8) s.laid = s.t;
   const f = freshState(); if (!f) return s;
   for (const k in f) if (s[k] === undefined) s[k] = f[k];
   for (const id in f.chars) { if (!s.chars[id]) s.chars[id] = f.chars[id]; else for (const k in f.chars[id]) if (s.chars[id][k] === undefined) s.chars[id][k] = f.chars[id][k]; }
