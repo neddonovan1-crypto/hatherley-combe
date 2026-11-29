@@ -161,8 +161,8 @@ function kingHail(){ const says = [];
   if (F('royalRam')) says.push('My stag was in your pond, and I sent you a ram. Does he stand the wet? What?');
   if (F('royalHall')) says.push('I sat in your house in my boots. Old house. Have you pulled it about? What?');
   if (F('royalPlain')) says.push('Nine shillings! You told me nine, and I said twelve. What?');
-  if (!says.length) return F('royalKnown') ? S.sur + '! What? The turnips! Hoe ’em twice, I said.' : 'Who’s this? The landlord? What? Good land. Good land.';
-  return (soc('knight') ? 'Sir ' + firstName() : S.sur) + '! ' + says.slice(0, 2).join(' '); }
+  if (!says.length) return F('royalKnown') ? byName() + '! What? The turnips! Hoe ’em twice, I said.' : 'Who’s this? The landlord? What? Good land. Good land.';
+  return byName() + '! ' + says.slice(0, 2).join(' '); }
 
 ev({ id:'kingComes', follow:true, who:() => null, get at(){ return S.king ? S.king.id : ''; }, cond:() => kingIn() && S.king.st === 'here', title:'Mr Robinson',
   text:() => { const f = kingF(), w = kingWas(), hail = kingHail();
@@ -297,7 +297,7 @@ ev({ id:'kingGone', follow:true, who:() => null, get at(){ return S.king ? S.kin
 
 They come out arm in arm. Mr Robinson has his own hat on, and carries his own stick; and at the step of the chaise, seeing you by the gate, he stops.
 
-“${S.sur}! Good man. Good man. It was delivered. What? Put ${w.name} back. Tell ’em I said so.”
+“${byName()}! Good man. Good man. It was delivered. What? Put ${w.name} back. Tell ’em I said so.”
 
 The Doctor is left in the yard with his hat in his hand; and before dark the six men in black coats have loaded the bedstead.`
       : k.end === 'blown' ? `The Morning Chronicle of Thursday has a paragraph, and Friday’s coach brings it to Wyvern.
@@ -382,7 +382,7 @@ const kingTitled = () => held('knight') || held('baronet');
 ev({ id:'kingThanks', follow:true, who:() => null, at:'london', cond:() => !!S.king && S.king.letter === 'sent', title:'A Card from the Lord Chamberlain',
   text:() => `A card comes from the Lord Chamberlain’s office, with a letter from an equerry folded inside it.
 
-“His Majesty, who forgets nothing, has more than once named Mr ${S.sur} of Hatherley, and a field of turnips, and an express from Speen; and I am commanded to say that if Mr ${S.sur} should attend the Levee upon Wednesday, he will not be suffered to go away as he came.”
+“His Majesty, who forgets nothing, has more than once named ${inFull()} of Hatherley, and a field of turnips, and an express from Speen; and I am commanded to say that if Mr ${S.sur} should attend the Levee upon Wednesday, he will not be suffered to go away as he came.”
 
 ${held('knight') ? `As it was at a Levee that you were knighted, with the address of the county in your hand, ${hh('Henrietta, who has read the letter over your shoulder, asks what there is left for you to come away with', 'you read the last line twice, to learn what there is left for you to come away with')}; and the equerry does not say.` : kingTitled() ? `What a King may give to a man who is Sir already, the equerry does not say.` : `The fees upon a knighthood are a hundred guineas, divided among the Heralds, the Lord Chamberlain’s people, and eleven doorkeepers. ${hh(`Henrietta, who has read the letter over your shoulder, is gone upstairs to try how “Lady ${S.sur}” looks upon the back of a cover.`, `Henrietta has the news in Gay Street by Friday; and her answer, which is charged double, has “Lady ${S.sur}” written nine times down the margin.`)}`}
 
