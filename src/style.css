@@ -349,3 +349,6 @@ p.line{margin:0 0 6px;font-family:var(--display);font-style:italic;font-size:1.0
 .hh details.dial{display:block} .hh details.dial > summary b{font-family:var(--display);font-weight:400;font-size:1.02rem;min-width:0} .hh details.dial > summary span{white-space:nowrap}
 .hh details.dial > div{align-items:stretch;gap:4px} .hh details.dial.gone{opacity:.55} .hh details.dial.done > summary span{color:var(--muted)}
 .hh.castle{gap:0} .hh.castle > .hhsum{margin-bottom:4px}
+
+/* A farm's order: the meter's rule cut in five, one step to a division. */
+.lots .meter.ord{align-self:stretch;margin:4px 0 2px} .meter.ord i{background:repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 20%) left bottom/100% 5px no-repeat} .meter.ord b{font-size:1.2rem} .meter.ord s{margin-left:-2px}
