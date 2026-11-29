@@ -105,9 +105,14 @@ Mudge walks back to the twentieth tree when the gig is out of sight, and stands 
 /* ---------- works ---------- */
 /* A work's own account of its finishing is caught as it is written into the memoranda, and held up as a paper instead. */
 let WORKUP = [];
-if (typeof document !== 'undefined') {
-  for (const id in PROJECTS) { const P = PROJECTS[id], plain = P.done; if (typeof plain !== 'function') continue;
+/* Called once from stock.js, after every file that adds a project has loaded (newlots.js and midlots.js come after this one). */
+function wrapWorkPapers() {
+  if (typeof document === 'undefined') return;
+  for (const id in PROJECTS) { const P = PROJECTS[id], plain = P.done; if (typeof plain !== 'function' || P.workPaper) continue;
+    P.workPaper = true;
     P.done = function(){ const t = plain.apply(P, arguments); if (typeof t === 'string' && t) WORKUP.push({id, text:t}); return t; }; }
+}
+if (typeof document !== 'undefined') {
   const beginSeasonPapers = beginSeason;
   beginSeason = function(){ WORKUP = []; beginSeasonPapers(); const up = WORKUP; WORKUP = []; if (!up.length || typeof printHTML !== 'function') return;
     S.notes = S.notes.filter(n => !up.some(u => u.text === n));

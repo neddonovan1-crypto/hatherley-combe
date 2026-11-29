@@ -116,6 +116,8 @@ def main(site):
         return 'url(p/' + stem + '.' + (v if '.' in v else v + '.webp') + ')'
     html = re.sub(r'url\(art/([^)$]+)\)', css, html)
     open(page, 'w', encoding='utf-8').write(html)
+    # the table once more, beside the page: a page that was open before this laying-out sends for it when a picture fails (lostPic in src/ui.js)
+    json.dump(press_js, open(os.path.join(site, 'press.json'), 'w', encoding='utf-8'), separators=(',', ':'))
     size = lambda pick: sum(os.path.getsize(os.path.join(out, n)) for n in files if pick(n)) / 1048576
     print(f'pressed {len(rels)} pictures: art/ {sum(os.path.getsize(os.path.join(ART, r)) for r in rels) / 1048576:.1f} MB, desk size {size(lambda n: not n.endswith(".s.webp")):.1f} MB, small size {size(lambda n: n.endswith(".s.webp") or not n.endswith(".webp")):.1f} MB')
 

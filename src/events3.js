@@ -16,7 +16,7 @@ You had the colours; and when the ball went through your leg, it was he who carr
 
 “They gave me nothing at Chelsea, sir. They said it was the wrong arm.”`,
   choices:[
-    {t:'Give him the south lodge and the keeping of the gate.', note:'£12 a year', go:() => { fl('fogg'); add({money:-12, goodwill:3, family:1}); if (F('volunteers')) add({standing:2});
+    {t:'Give him the south lodge and the keeping of the gate.', note:'£12, once', go:() => { fl('fogg'); add({money:-12, goodwill:3, family:1}); if (F('volunteers')) add({standing:2});
       return `“There is a lodge at the south gate, Serjeant. Two rooms and a copper.”
 
 He looks at the lodge for some time before he answers.
@@ -224,7 +224,7 @@ Tippoo keeps the chair; and as the rug cannot be come at from the chair, nor the
 He bites Dr Gall in October, and the piano tuner at Christmas; and he is carried up and down stairs by John.
 
 On Lady Day Mr Stroud comes out from Bath, and having looked at the dog for a full minute, writes “Alive” in a pocket-book.`; }},
-    {t:'Board him with the Widow Harris at two shillings a week.', note:'£5 a year', go:() => { fl('pompey'); add({money:-5, goodwill:2});
+    {t:'Board him with the Widow Harris at two shillings a week.', note:'£5, once', go:() => { fl('pompey'); add({money:-5, goodwill:2});
       return `The Widow Harris has never had two shillings a week from anybody.
 
 Pompey sleeps in her bed, and has the top of the milk; and by Christmas he is seen walking as far as the gate.
@@ -238,7 +238,7 @@ She reads to him; and he is carried about the garden in a basket, and bites nobo
 On Lady Day Mr Stroud writes “Alive” in his pocket-book. Kitty asks him whether he would like to hear the dog sing; and he says that he would not.`; }}
   ]});
 
-ev({ id:'tClear', from:1796, to:1804, weight:5, cond:() => T('clear') && S.mortgage > 0 && S.mortgage <= 4000 && !F('castleDebt'), title:'Starveall Comes to the Hammer',
+ev({ id:'tClear', from:1796, to:1804, weight:5, cond:() => T('clear') && S.mortgage > 0 && S.mortgage <= 4000 && !F('castleDebt') && !F('starveall') && !farm('starveall'), title:'Starveall Comes to the Hammer',
   text:() => `A printed bill is up at the George.
 
 “TO BE SOLD BY AUCTION, by Mr Skinner, on Thursday se’nnight, the FREEHOLD FARM called STARVEALL, 180 Acres, adjoining the Lands of ${first()} ${S.sur}, Esq., and in the occupation of Mr Dewey. None but Principals will be treated with.”
@@ -247,7 +247,7 @@ Mr Tidmarsh has come out from the bank about it, and has brought your mortgage d
 
 “You owe ${S.mortgage === 1000 ? 'a thousand' : numWords(S.mortgage)} upon an estate that would carry six, sir. Starveall will fetch fifteen hundred. I should be happy to find it.”`,
   choices:[
-    {t:'Buy Starveall on Tidmarsh’s money.', note:'Mortgage +£1,500', go:() => { fl('starveall'); S.mortgage += 1500; S.rentAdj *= 1.09; add({standing:3});
+    {t:'Buy Starveall on Tidmarsh’s money.', note:'Mortgage +£1,500', if:() => !F('starveall') && !farm('starveall'), go:() => { if (!F('starveall') && !farm('starveall')) { S.mortgage += 1500; S.rentAdj *= 1.09; } fl('starveall'); add({standing:3});
       return `It is knocked down to you at fourteen hundred and eighty, against a brewer from Reading; and the next morning Dewey comes up to the Hall, in his market coat.
 
 “I hear I be yours.”

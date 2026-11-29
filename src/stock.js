@@ -109,7 +109,7 @@ function stockTick(now){ requestAnimationFrame(stockTick);
   const dt = Math.min(.5, (now - STOCK_AT) / 1000); if (dt < .08) return; STOCK_AT = now; stockStep(dt); }
 /* Twelve times a second is enough for beasts this small, and suits a drawing. */
 function stockStep(dt){
-  if (document.hidden || typeof S === 'undefined' || !S) return; const els = document.querySelectorAll('#land .stock'); if (!els.length) return;
+  if (document.hidden || typeof S === 'undefined' || !S || VIEW !== 'plan' || PLATEUP) return; const els = document.querySelectorAll('#land .stock'); if (!els.length) return;
   const key = piecesOn().join(); if (key !== STOCK_KEY) { STOCK_KEY = key; STOCK_SHUT = key.split(',').filter(id => PLAN_BOX[id] && !STOCK_FREE.includes(id)).map(id => PLAN_BOX[id]); if (/-(wing|cons)(,|$)/.test(key)) STOCK_SHUT.push(PLAN_BOX.wingground); }
   const calm = CALM();
   for (const el of els) { const id = el.dataset.b, road = id[0] === 'r', g = (road ? ROADS : HERDS)[parseInt(id.slice(1))], t = STRIPS[g.s]; let o = STOCK.get(id); if (!o) STOCK.set(id, o = {});
@@ -117,3 +117,5 @@ function stockStep(dt){
     if (!up) { el.style.visibility = 'hidden'; continue; }
     if (road) roadShow(el, o.v, o.p[0], o.p[1], o.f || 0, o.size, o.fade); else stockShow(el, t, o.p[0], o.p[1], o.f || 0, o.left, stockFar(o.p[1]), 1); } }
 if (typeof requestAnimationFrame === 'function') requestAnimationFrame(stockTick);
+
+if (typeof wrapWorkPapers === "function") wrapWorkPapers(); /* every project is defined by now (lotpapers.js) */

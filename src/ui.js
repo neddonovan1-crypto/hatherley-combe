@@ -15,14 +15,33 @@ const quarterDay = () => QUARTER[S.season] + ' ' + S.year;
    for a telephone or a small laptop, which are sent nothing larger than they can show. Opened from the folder, the page takes them from art/ as they are. */
 const PRESSED = typeof PRESS === 'object' && PRESS ? PRESS : null;
 const SMALLART = Math.max(screen.width, screen.height) * Math.min(window.devicePixelRatio || 1, 2) < 1900;
-const artAt = rel => { const v = PRESSED && PRESSED.f[rel]; return v ? 'p/' + rel.replace(/\.\w+$/, '.') + (v.includes('.') ? v : v + (SMALLART ? '.s.webp' : '.webp')) : 'art/' + rel; };
+const artAt = (rel, small = SMALLART) => { const v = PRESSED && PRESSED.f[rel]; return v ? 'p/' + rel.replace(/\.\w+$/, '.') + (v.includes('.') ? v : v + (small && !rel.startsWith('ui/') ? '.s.webp' : '.webp')) : 'art/' + rel; };
 const artURL = p => { for (const x of ['.jpg', '.webp', '.png']) if (ART.has(p + x)) return artAt(p + x); return ''; };
+/* A page left open while a new edition is laid out still holds the old table, and asks the host for a redrawn picture under a name the host has thrown away.
+   So a picture that fails sends once for the table now in force (press.json, which press.py lays beside the page) and is asked for again by its new name.
+   One that is still not to be had is taken out of its frame, and takes its balloon with it: nothing speaks over an empty cut. */
+let FRESH = null, WHERE = null;
+function lostPic(img){ const was = img.getAttribute('src') || '', gone = () => { if (!img.isConnected) return; const w = img.closest('.cutwrap'); if (w) w.classList.add('nocut'); if (img.parentNode.classList.contains('plate')) img.parentNode.classList.remove('has'); if (!img.classList.contains('base')) img.remove(); };
+  if (!PRESSED || img.dataset.again || !was.startsWith('p/')) return gone();
+  if (!WHERE) { WHERE = {}; for (const r in PRESSED.f) for (const small of [false, true]) WHERE[artAt(r, small)] = r; }
+  const rel = WHERE[was]; if (!rel) return gone();
+  FRESH = FRESH || fetch('press.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(t => { if (t && t.f) Object.assign(PRESSED.f, t.f); if (t && t.i && ICONS && String(t.i.n) === String(ICONS.n)) ICONS.u = t.i.u; }).catch(() => {});
+  FRESH.then(() => { const now = artAt(rel); if (now === was) return gone(); img.dataset.again = 1; img.src = now; }); }
+addEventListener('error', e => { if (e.target && e.target.tagName === 'IMG') lostPic(e.target); }, true);
+/* The age ladder. A cut that may come in any year is drawn once for each rung of the family's age it can fall on, and filed as name@1 to name@5
+   (tools/ageing/BRIEF.md); aged() gives the drawing for the year in hand, or the nearest rung there is, or the plain cut. bareCut() takes the mark off again,
+   for the balloon tables, which are kept under the plain name. */
+const RUNG = y => y <= 1797 ? 1 : y <= 1802 ? 2 : y <= 1807 ? 3 : y <= 1812 ? 4 : 5;
+const aged = src => { if (!src || typeof S !== 'object' || !S || !S.year) return src; const r = RUNG(S.year); for (const k of [r, r - 1, r + 1, r - 2, r + 2, r - 3, r + 3, r - 4, r + 4]) if (k >= 1 && k <= 5 && artURL(src + '@' + k)) return src + '@' + k; return src; };
+/* The family's portraits follow the ladder too. */
+const agedFace = id => aged('portraits/' + id);
+const bareCut = src => src ? src.replace(/@\d$/, '') : src;
 /* The icons come on one sheet where there is one, and each is shown through a window upon it. */
 const ICONS = PRESSED && PRESSED.i, BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const pic = (p, alt) => { const k = ICONS && p.startsWith('icons/') ? ICONS.n.indexOf(p.slice(6)) : -1, n = k < 0 ? 0 : ICONS.n.length;
   if (n) return `<img src="${BLANK}" alt="${esc(alt || '')}" style="background:url(p/${ICONS.u}) ${n > 1 ? (k / (n - 1) * 100).toFixed(3) : 0}% 0/${n * 100}% 100% no-repeat">`;
-  const u = artURL(p); return u ? `<img src="${u}" alt="${esc(alt || '')}" onerror="this.remove()">` : ''; };
-function medal(id, big){ const n = PEOPLE[id].name; return `<span class="medal${big ? ' big' : ''}"><span aria-hidden="true">${esc(n.split(' ').pop()[0])}</span>${pic('portraits/' + id, n)}</span>`; }
+  const u = artURL(p); return u ? `<img src="${u}" alt="${esc(alt || '')}">` : ''; };
+function medal(id, big){ const n = PEOPLE[id].name; return `<span class="medal${big ? ' big' : ''}"><span aria-hidden="true">${esc(n.split(' ').pop()[0])}</span>${pic(agedFace(id), n)}</span>`; }
 function whoOf(text){ let best = null, at = Infinity;
   for (const id in PEOPLE){ if (!S.chars[id]) continue; const i = text.indexOf(PEOPLE[id].name.split(' ').pop()); if (i >= 0 && i < at) { at = i; best = id; } }
   return best; }
@@ -39,7 +58,7 @@ function sceneSVG(q){ const C = [['#cddfdd','#b6cc9c','#98b97f','#7c9f69'], ['#c
     <path d="M0 192C160 166 300 186 430 179S620 170 700 186V260H0Z" fill="${C[2]}" stroke="${k}" stroke-width="1"/>
     <path d="M40 214c120-14 220 6 330-2s200-16 300-4" fill="none" stroke="${k}" stroke-width=".8" stroke-dasharray="2 5"/>
     ${tree(112, 206, 1.6)}${tree(176, 196, 1.1)}${tree(528, 192, 1.25)}${tree(612, 208, 1.75)}</svg>`; }
-const platePic = (src, cap) => { const u = artURL(src); return u ? `<img src="${u}" alt="${esc(cap || '')}" onerror="this.parentNode.classList.remove('has');this.remove()">` : ''; };
+const platePic = (src, cap) => { const u = artURL(src); return u ? `<img src="${u}" alt="${esc(cap || '')}">` : ''; };
 function plateHTML(q, src, cap){ const i = platePic(src, cap); return `<figure class="plate${i ? ' has' : ''}">${sceneSVG(q)}${i}</figure>`; }
 
 let STEP = '', LEAFUP = true;
@@ -121,7 +140,7 @@ function paperHTML(){ const e = byId(S.pending), bill = BILLS.has(e.id), text = 
   return `${runhead(bill ? 'Posted this quarter' : 'Papers received this quarter', `fo. ${Math.min(S.t + 1, 84)}`)}
     <article class="sheet${bill ? ' bill' : ''}">
       ${who ? `<div class="from">${medal(who, true)}<div><p class="kicker">${esc(stamp())}. ${esc(PEOPLE[who].name)}</p><h2>${esc(e.title)}</h2></div></div>` : `<p class="kicker">${esc(stamp())}</p><h2>${esc(e.title)}</h2>`}
-      <div class="prose">${(e.cut && pic('events/' + e.cut(), '')) || pic('events/' + e.id, '')}${paras(text)}</div>
+      <div class="prose">${(e.cut && pic(aged('events/' + e.cut()), '')) || pic(aged('events/' + e.id), '')}${paras(text)}</div>
     </article>`; }
 const ridesLine = () => { const n = typeof ridesLeft === 'function' ? ridesLeft() : 1, first = !(S.rides || 0); return `${['Nothing more', first ? 'One thing' : 'One thing more', 'Two things', 'Three things'][Math.max(0, Math.min(3, n))]} may be undertaken this quarter.`; };
 function endHTML(){ const r = reckoning();
@@ -156,7 +175,7 @@ function versoHTML(){
   return head + `<h2 class="qtitle">${esc(QUARTER[S.season])} Quarter, ${S.year}</h2>
     ${accountHTML()}
     <dl class="bal purse"><div><dt>In hand</dt><dd class="${S.money < 0 ? 'neg' : ''}">${fmt(S.money)}</dd></div><div><dt>Owing${typeof mortCap === 'function' ? `, limit ${fmt(mortCap())}` : ' on the mortgage'}</dt><dd class="owe">${fmt(S.mortgage)}</dd></div>
-      ${over || typeof creditList === 'function' ? '' : `<div class="mort" role="group" aria-label="Mortgage"><button class="inkbtn" onclick="mortgage(-1)" ${S.mortgage > 0 && S.money >= Math.min(500, S.mortgage) ? '' : 'disabled'}>Pay off ${fmt(Math.min(500, S.mortgage) || 500)}</button><button class="inkbtn" onclick="mortgage(1)" ${(typeof canBorrow === 'function' ? canBorrow() : S.mortgage < 9000) ? '' : `disabled title="${esc(typeof borrowWhy === 'function' ? borrowWhy() : '')}"`}>Borrow £500</button></div>`}${over || typeof creditList !== 'function' ? '' : creditHTML()}</dl>
+      ${over ? '' : creditHTML()}</dl>
     <div class="wheatbox"><h3 class="orn">Wheat at Wyvern Market</h3><div>${chartHTML()}</div></div>
     <div class="memo"><h3 class="orn">${esc('Mr ' + steward())}’s memoranda</h3>
       ${meter('Standing in the county', S.standing, STANDING_W, 'standing', 'cut', 'Cut by the county')}
@@ -274,7 +293,7 @@ function householdHTML(){ const h = householdList(), yearly = t => /a year/.test
 
 const regardScale = c => `<span class="scale ${c.r > 0 ? 'pos' : c.r < 0 ? 'neg' : ''}" role="img" aria-label="Regard ${c.r + 6} of 11">${REGARD.map((_, i) => `<i class="${i <= c.r + 5 ? 'on' : ''}"></i>`).join('')}</span>`;
 function peopleHTML(){
-  if (WHO && S.chars[WHO] && S.chars[WHO].met) { const c = S.chars[WHO], p = PEOPLE[WHO], full = pic('portraits/' + WHO, p.name), notes = c.notes.slice().reverse();
+  if (WHO && S.chars[WHO] && S.chars[WHO].met) { const c = S.chars[WHO], p = PEOPLE[WHO], full = pic(agedFace(WHO), p.name), notes = c.notes.slice().reverse();
     return `<div class="who">${full ? `<figure class="plate">${full}</figure>` : medal(WHO, true)}<div><h3>${esc(p.name)}</h3><p class="role">${esc(p.role())}</p>
       <p class="regard"><span class="r r${c.r + 5}">${REGARD[c.r + 5]}</span>${regardScale(c)}</p>
       ${p.bio ? `<p class="bio">${esc(typeof p.bio === 'function' ? p.bio() : p.bio)}</p>` : ''}
@@ -307,7 +326,7 @@ let RESUMED = false;
 /* A page that holds more than is seen says so by its fading foot. */
 function moreCue(el){ for (const x of el ? [el] : document.querySelectorAll('.page, .page > .sheet')) if (x.classList) x.classList.toggle('more', x.scrollHeight - x.clientHeight - x.scrollTop > 12); }
 document.addEventListener('scroll', e => { if (e.target.matches && e.target.matches('.page, .page > .sheet')) moreCue(e.target); }, true);
-addEventListener('resize', () => moreCue());
+{ let pending = false; addEventListener('resize', () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; moreCue(); }); }); }
 function boot(data){ indexEvents(); if (data && data.S) S = data.S; else { S = load(); RESUMED = !!S; }
   /* A save that will not draw is put by under another name, and the opening shown, so that a bad one cannot shut the reader out for good. */
   try { render(); } catch (err) { if (!RESUMED) throw err; try { localStorage.setItem(SAVE_KEY + '-unreadable', localStorage.getItem(SAVE_KEY)); localStorage.removeItem(SAVE_KEY); } catch (e) {} S = null; RESUMED = false; render(); } }

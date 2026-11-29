@@ -74,6 +74,8 @@ House rules for the prose: British spelling, no em dashes, nothing the period wo
 
 `tools/site.sh <folder>` lays out what a host serves. It runs `tools/press.py`, which turns each picture into WebP under `p/`, once at a desk size and once smaller for a phone or a small laptop (the widths for each folder are the `RULES` table at its head), packs `art/icons/` into a single sheet, and writes a `PRESS` table into the site's page so that `artAt()` in `src/ui.js` can find them. A pressed file carries a mark of its contents in its name, and `_headers` tells Netlify that browsers may keep it for a year; redraw a picture and its name changes with it. In the sources, make a picture's address with `artURL()` or `artAt()` and never write `art/` into a string, or the site will ask for a file it has not got. `node tools/weigh.js <folder>` reports what the page sends for and names anything missing.
 
+A redrawn picture leaves the host under its old name the moment a new site is laid out, and a page still open from before would ask for it in vain. `press.py` therefore lays the table beside the page as `press.json`; a picture that fails sends for it once and is asked for again by its new name (`lostPic()` in `src/ui.js`). One that still cannot be had is taken out of its frame, balloon and all.
+
 ## Pacing
 
 There are more papers than quarters. `src/pacing.js` decides which comes up: a dated paper keeps its day and has the quarter to itself; then a quest or family paper whose years are running out; then whatever a chain has queued; then a loose draw. A second paper may follow the first, and an undertaking in the season's business may carry a paper of its own theme (goodwill, standing, household, London), named under it. Never more than two papers in a quarter.

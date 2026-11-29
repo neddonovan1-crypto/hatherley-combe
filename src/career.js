@@ -14,7 +14,14 @@ const churchRole = () => F('edmundVicar') ? (F('edmRector') ? 'Vicar of Hatherle
 const edmFriend = () => S.flags.edmFriend || 0;
 const befriend = () => fl('edmFriend', edmFriend() + 1);
 /* What the squire can bring to bear in London: his own old rank, a seat, the Earl, his standing in the county, and whoever Edmund has made his friend. */
-const interest = () => (T('captain') ? 2 : 0) + (F('mp') ? 2 : 0) + (S.chars.cullerne.r >= 2 ? 1 : 0) + (S.standing >= 60 ? 1 : 0) + (F('capSafe') ? 1 : 0) + edmFriend() + (F('clarenceMan') && E() === 'navy' ? 1 : 0) + (F('yorkMan') && E() === 'army' ? 1 : 0);
+/* A place at Court. The Swans, while they are kept, are held of the Board of Green Cloth; the Privy Chamber is the Regent's from 1811.
+   A place alone gets Edmund his step for Mr Meux's fee and no more; a place whose holder the King has called by his name
+   (royalKnown), or the Regent's own gentleman, pays nothing. */
+const atCourt = () => swans() || !!F('privyChamber');
+const courtFree = () => !!F('privyChamber') || (swans() && !!F('royalKnown'));
+const courtFee = n => courtFree() ? 0 : n;
+const courtNote = n => () => courtFree() ? 'No fee' : '£' + n;
+const interest = () => (T('captain') ? 2 : 0) + (F('mp') ? 2 : 0) + (S.chars.cullerne.r >= 2 ? 1 : 0) + (S.standing >= 60 ? 1 : 0) + (atCourt() ? 1 : 0) + (F('capSafe') ? 1 : 0) + edmFriend() + (F('clarenceMan') && E() === 'navy' ? 1 : 0) + (F('yorkMan') && E() === 'army' ? 1 : 0);
 const UNITS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const inWords = n => n < 20 ? UNITS[n] : ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'][Math.floor(n / 10) - 2] + (n % 10 ? '-' + UNITS[n % 10] : '');
 const edmServes = k => E() === k && !F('edmundDead');
@@ -98,7 +105,7 @@ The first half-year’s dividend he lays out upon a glass by Dollond; with which
 Edmund asks in his next whether it has bought a field, and which.
 
 It has bought none. But you take the estate map into the book-room with ${steward()}, and choose him one: the Nine Acres under the Down, which has the spring in it; and you write his initials upon it in pencil.`; }},
-    {t:'Have Mr Tulk send up his account, with the vouchers to it.', if:() => T('captain'), go:() => { const big = navRank() >= 1; add({standing:1, family:1}); reg('edmund',2,'You went through his prize agent’s vouchers');
+    {t:'Have Mr Tulk send up his account, with the vouchers to it.', if:() => T('captain'), go:() => { const big = navRank() >= 1; add({money:big ? 84 : 19, standing:1, family:1}); reg('edmund',2,'You went through his prize agent’s vouchers');
       return `You write to Mr Tulk for the account, and for every voucher to it; and they come up by the wagon in a deal box, which is carried into the book-room by ${crewAboard() ? 'Tarbuck' : 'two of the men'}.
 
 It takes you three evenings. The Proctor has been paid twice, once under his own name, and once under that of his clerk; a pilot is charged at Plymouth for a ship that came in upon the flood without one; and under contingencies there are nineteen guineas for a dinner given at Plymouth to a Judge who has not stirred from Doctors’ Commons since the war began.
@@ -212,6 +219,12 @@ ${navFail()}`; }},
 They are sent for. The journal is of ten weeks, in a hand like a copy-book, and records upon four several days that the ship was in sight of land. The log Sir Digby reads standing, for the better part of an hour; and when he has done, he rings for the Secretary.
 
 Edmund is made Commander into the Sparrow. The nephew goes out to the Mediterranean in a flagship, with his journal, and a new quadrant.`; }},
+    {t:'Write to the Board of Green Cloth, and ask what the Household can do at the Admiralty.', note:courtNote(21), if:() => swans(), go:() => { navMade(); add({money:-courtFee(21)}); reg('edmund',1,'You had him made Commander by your place at Windsor');
+      return `Mr Meux, who is Clerk to the Board of Green Cloth, answers that it has no business at the Admiralty, and never had.
+
+He recollects, however, that the First Lord applied two summers ago for a pair of His Majesty’s cygnets, to breed upon his water in the north; that the application was laid by, the Deputy Keeper being at that time in Berkshire; and that it wants nothing but the Deputy Keeper’s hand to a warrant. ${courtFree() ? `The warrant is enclosed. In the corner of it, where the Clerk’s fee is noted, Mr Meux has struck his pen through twenty guineas, and written against them that the King knows the Deputy Keeper by his name.` : `The warrant is enclosed, with the Clerk’s fee noted in the corner of it, which is twenty guineas.`}
+
+You sign. The cygnets go north from Staines by the waggon, in a hamper, with a waterman to feed them; and Edmund is made Commander into the Sparrow before they are past Doncaster.`; }},
     {t:'Wait upon the First Lord yourself.', note:'£40', go:() => { add({money:-40});
       if (S.standing >= 55 || interest() >= 3) { navMade(); add({standing:1}); reg('edmund',2,'You waited upon the First Lord for him');
         return `You send up your card at the Admiralty at eleven, and are shown in at four.
@@ -264,6 +277,19 @@ On the tenth day the order is confirmed. Edmund is Post, of the date of the acti
 You carry the Gazette, folded open at the page, to the Secretary, and to two of the junior Lords; and upon the tenth day you are informed by letter, though you are sitting at the time in the next room, that their Lordships do not confirm appointments made upon a foreign station, other than to a death vacancy in the officer’s own ship.
 
 A Captain is sent out to the Calliope from Portsmouth. Edmund goes back to the Sparrow, and to her pumps.`; }},
+    {t:() => F('privyChamber') ? 'Write to Colonel McMahon, as one of the Regent’s gentlemen.' : 'Write to the Board of Green Cloth, and ask whether anybody there has a friend at the Admiralty.', note:courtNote(42), if:() => atCourt(), go:() => { posted(); add({money:-courtFee(42)}); reg('edmund',2,'You had his acting order confirmed by your place at Court');
+      if (F('privyChamber')) return `Colonel McMahon’s answer comes under his own frank, and you pay nothing for it at the door.
+
+His Royal Highness, he writes, has had the Gazette read to him; and at dinner on Friday, the First Lord of the Admiralty being of the party, was pleased to give the company the master of the Tamerlane hauling down his colours, in the voice of a Salem man, which he has from an actor at Brighton. His lordship laughed with the rest; and upon being asked, before he had done, whether the young officer were yet Post, he replied that it wanted only a signature.
+
+It has the signature on Monday. Edmund is Post, of the date of the action; and in the Calliope, six weeks to the westward, he is still signing himself Commander.`;
+      return `Mr Meux answers that he has a brother.
+
+There have been Meuxes at the Green Cloth, it appears, since the Revolution; but a younger branch went to the Admiralty in the late King’s time, and the present Mr Meux of that office is the clerk who lays acting orders before their Lordships for confirmation, in the order in which he happens to find them. ${courtFree() ? `The fee is forty guineas; and it is not to be taken, the Clerk writes, between brothers, upon the business of a gentleman whom His Majesty has called by his name.` : `The fee is forty guineas; of which the Clerk states, with great candour, that twenty are his brother’s.`}
+
+The acting order of the Calliope, which lay eleventh in the bundle, is found upon the Tuesday to be lying first.
+
+Their Lordships confirm it before they rise; and Edmund is Post, of the date of the action.`; }},
     {t:'Send their Lordships your own reading of the action.', if:() => T('captain'), go:() => {
       const head = `You have the Admiral’s letter, the Sparrow’s force out of Steel, and the Tamerlane’s out of the Gazette; and you sit down to them in the book-room, as you formerly sat upon courts martial.
 
@@ -327,6 +353,12 @@ Your own step cost you nothing. It was had at Guilford, at about three in the af
 The Gazette has it within the fortnight: “52nd Foot. Ensign Edmund ${S.sur} to be Lieutenant, by purchase, vice Garrow, who retires.”
 
 Edmund writes that he has now five shillings and eightpence a day; and that the mess, having met upon it, has raised his subscription.`; }},
+    {t:'Ask a Lieutenancy without purchase, through the Board of Green Cloth.', note:courtNote(21), if:() => swans(), go:() => { fl('armLtAt', S.year); add({money:-courtFee(21)}); reg('edmund',1,'You had him made Lieutenant by your place at Windsor');
+      return `You write to Windsor, as Deputy Keeper of His Majesty’s Swans, that you have a son an Ensign in the 52nd; and Mr Meux, who has been asked for a great many things in that office, and never before for a Lieutenancy, is eleven days in finding his precedent.
+
+It is of the year 1764, when a Yeoman of the Scalding House had a nephew in the Guards; and upon the strength of it the Lord Steward names Edmund to the Duke of York, whose regiments are all to have two companies added before the summer, with Lieutenancies in them which nobody has to sell. ${courtFree() ? `The Clerk’s fee upon such a letter, Mr Meux adds, is twenty guineas; but the Board takes nothing of a gentleman to whom the King has spoken by name, and he has entered it in the book as owing from nobody.` : `The Clerk’s fee upon such a letter, Mr Meux adds, is twenty guineas, as it was in 1764.`}
+
+The Gazette has Edmund a Lieutenant in the 52nd, without purchase. Garrow has his sixty guineas of the Ensign of the 9th, who is gazetted in the same column, and joins at Chelmsford one name below Edmund.`; }},
     {t:'Lodge the regulation, and go down to dine with his mess.', note:'£158', if:() => T('soldier'), go:() => { fl('armLtAt', S.year); befriend(); add({money:-158, standing:1}); reg('edmund',1,'You told Guilford to his mess');
       return `A hundred and fifty pounds are lodged with Mr Cox; and you go down to Chelmsford by the coach, where the 52nd give a dinner to an old officer of the Fusiliers, and the Colonel, when the cloth is drawn, asks for Guilford.
 
@@ -373,6 +405,14 @@ Folded within it is a slip of a different paper, in pencil.
 The Gazette has it on the 9th of the month following: “52nd Foot. Lieutenant Edmund ${S.sur} to be Captain of a Company, by purchase, vice Molesworth, who retires.”
 
 He has sixty men, a pay-serjeant, and nine shillings and fivepence a day. Molesworth, he writes, was seen upon the morning after in the High Street of Hythe, at half past ten, in a dressing-gown, buying a newspaper.`; }},
+    {t:'Ask a Company in the second battalion, through the Board of Green Cloth.', note:courtNote(105), if:() => swans(), go:() => { fl('armCaptAt', Math.min(1808, S.year + 1)); add({money:-courtFee(105)}); reg('edmund',1,'He has his Company by your place at Windsor');
+      return `You answer Mr Cox that the money will not be lodged; and you write by the same post to Windsor.
+
+The Lord Steward, Mr Meux replies, is to wait upon the Commander-in-Chief on Thursday about the coals for the Castle guard, and will name Lieutenant ${S.sur} to him when the coals are done with. ${courtFree() ? `A Company would be a hundred guineas to the Clerk; but His Majesty having been pleased to know the Deputy Keeper by sight, the Clerk is not at liberty to take them, and has said so in the margin.` : `He begs leave to add that the fee is a hundred guineas, payable to the Clerk; and that there is none to the Lord Steward, who is a nobleman.`}
+
+Molesworth’s company is bought by a Lieutenant Dobbs. In the spring the second battalion is gazetted, with ten Captains; and the tenth name is Edmund’s, with no “by purchase” after it.
+
+“Sir John had the list sent down from the Horse Guards,” he writes, “and read it out to us after dinner. When he came to the last name he asked the table which of his officers it was that kept swans; and I stood up.”`; }},
     {t:'Let him stand for a Company without purchase.', go:() => {
       const head = `You answer Mr Cox that the money will not be lodged.
 
@@ -613,6 +653,7 @@ const outRoll = () => { if (S.flags.edmOut) return S.flags.edmOut; const k = S.f
   if (!ok) { add({family:-6}); if (S.year < 1813 && !F('edmHeldPapers')) { fl('edmHeldPapers'); later('edmHeldHen', 3); later('edmHeldLove', 5); later('edmHeldBill', 7); } } else { fl('edmFreeAt', S.year); add({family:8}); }
   return S.flags.edmOut; };
 const backToIt = () => fl('edmund', wasIn());
+const edmWaited = () => { if (S.flags.edmClem === 'wait' && !S.flags.edmWife) wed('Mademoiselle Clémence Houzelle', true); };
 const hisCorps = () => wasIn() === 'navy' ? 'his ship' : 'the regiment';
 
 ev({ id:'edmTaken', weight:3, hen:false, at:'hall', who:() => 'edmund', from:1804, to:1812, title:'A Letter from Verdun',
@@ -728,25 +769,25 @@ ev({ id:'edmOut', follow:true, hen:false, at:'hall', who:() => 'edmund', cond:()
   text:() => { const o = outRoll(), t = o === 'free' ? OUT_FREE() : o === 'parole' ? OUT_PAROLE() : OUT_HELD();
     return o !== 'held' && frenchWife() ? t + `\n\nHe is come alone. Madame is to follow by the next cartel, the Commandant having kept back her passport for a second fee.` : t; },
   choices:[
-    {t:() => `Let him go back to ${hisCorps()}.`, if:() => S.flags.edmOut === 'free', go:() => { backToIt(); befriend(); add({family:-1, standing:2}); reg('edmund',2,'You let him go back, after Verdun');
+    {t:() => `Let him go back to ${hisCorps()}.`, if:() => S.flags.edmOut === 'free', go:() => { edmWaited(); backToIt(); befriend(); add({family:-1, standing:2}); reg('edmund',2,'You let him go back, after Verdun');
       return `He is at home for five weeks, in which he eats, and sleeps, and is measured for a coat.
 
 ${wasIn() === 'navy' ? `Their Lordships, who have had four officers out of France in as many years, desire to see this one; and he is an hour at the Admiralty, drawing the citadel upon the back of a chart. He is appointed to the Thetis again within the month.` : `The Horse Guards, who have had four officers out of France in as many years, desire to see this one; and he is an hour with the Quartermaster-General’s people, drawing the citadel upon the back of a map. He sails for Lisbon with the next draft.`}${/jenner|exchange/.test(S.flags.edmPlan) ? '' : `
 
 The wooden shoes he leaves behind him. ${hh(`Henrietta has them upon the chimney-piece in her dressing-room.`, `They go to Gay Street by the carrier, by desire.`)}`}`; }},
-    {t:'He has done enough. Keep him.', if:() => S.flags.edmOut === 'free', go:() => { comeHome(wasIn(), 'prisoner'); add({family:4}); reg('henrietta',2); reg('edmund',-1);
+    {t:'He has done enough. Keep him.', if:() => S.flags.edmOut === 'free', go:() => { edmWaited(); comeHome(wasIn(), 'prisoner'); add({family:4}); reg('henrietta',2); reg('edmund',-1);
       return `“You have been ${inWords(Math.max(1, S.year - S.flags.edmHeldAt))} ${S.year - S.flags.edmHeldAt > 1 ? 'years' : 'year'} out of the world, Edmund, and the world has got on. Stay, and look at the farms.”
 
 He does not answer at once. He has not, he says, been asked what he would like since the morning that he was taken; and he finds that he is out of the way of it.
 
 By the spring he has the home farm. He walks it every evening, to the boundary and back; and ${steward()} has remarked that at the boundary he always stops, and puts a hand upon the gate.`; }},
-    {t:'Hold him to his paper, and give him the home farm.', if:() => S.flags.edmOut === 'parole', go:() => { comeHome(wasIn(), 'parole'); add({family:4}); reg('henrietta',2); reg('edmund',-1,'Bought out of Verdun, and bound not to serve');
+    {t:'Hold him to his paper, and give him the home farm.', if:() => S.flags.edmOut === 'parole', go:() => { edmWaited(); comeHome(wasIn(), 'parole'); add({family:4}); reg('henrietta',2); reg('edmund',-1,'Bought out of Verdun, and bound not to serve');
       return `“You have signed it, and it was bought with my money. You will keep it.”
 
 He keeps it. He will not so much as dine with the Volunteers; and when ${wasIn() === 'navy' ? 'a Captain of the Navy' : 'Colonel Tamworth'}, at the Tamworths’ table, gives “Confusion to the French,” he drinks it in water, as a man not at liberty to wish them any.
 
 He has the home farm by Lady Day, and reads Mr Young in the evenings, with a pencil.`; }},
-    {t:'Work for his exchange, that he may serve again.', if:() => S.flags.edmOut === 'parole', go:() => { backToIt(); add({standing:-1, family:-1}); reg('edmund',2,'You got his parole discharged');
+    {t:'Work for his exchange, that he may serve again.', if:() => S.flags.edmOut === 'parole', go:() => { edmWaited(); backToIt(); add({standing:-1, family:-1}); reg('edmund',2,'You got his parole discharged');
       return `It is seven months’ work. The Transport Board must find a Frenchman of his rank who is willing to go home; the Frenchman must be sent over; and Paris must acknowledge to have received him.
 
 One is found at Thame, who has married there, and is not willing. A second, at Wincanton, is willing, and sails in October.
@@ -965,7 +1006,7 @@ Edmund’s next is to his mother. He says nothing of the matter in it, and it is
 const heirHere = () => S.flags.edmWifeAt === 'hall' || !edmAway() || (frenchWife() && S.year >= 1814);
 const heirAbroad = () => !heirHere() && (frenchWife() || /Tremain|Harbord/.test(S.flags.edmWife || ''));
 const sonNames = () => { const f = S.name.split(' ')[0]; return [f, at('navy') || S.flags.edmWas === 'navy' ? 'Horatio' : at('army') || S.flags.edmWas === 'army' ? 'Arthur' : 'Edmund', brideSur()]; };
-ev({ id:'edmHeir', follow:true, at:'hall', who:() => null, cond:() => F('edmundMarried') && !!S.flags.edmWife && !F('edmundDead') && !at('farmer') && E() !== 'prisoner' && !S.flags.edmSon, title:'The Name of the Child',
+ev({ id:'edmHeir', follow:true, at:'hall', who:() => null, cond:() => F('edmundMarried') && !!S.flags.edmWife && !F('edmundDead') && !at('farmer') && S.flags.edmCuckoo !== 'apart' && !S.flags.edmSon, title:'The Name of the Child',
   text:() => { const away = at('navy', 'army') && S.flags.edmWifeAt !== 'hall', here = heirHere();
     return `${here ? `Mr Ferris is in the house from Tuesday night; and at four upon the Wednesday morning Mrs Edmund is brought to bed of a boy, who is carried down to you in a flannel, and observed to have the ${S.sur} nose.` : `An express comes in from ${frenchWife() ? 'Verdun, by the cartel' : at('navy', 'army') ? BRIDE_AT() : 'the parsonage'}: Mrs Edmund was brought to bed of a boy upon the Wednesday, at four in the morning, and both are well.`}
 

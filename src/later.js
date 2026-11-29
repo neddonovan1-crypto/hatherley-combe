@@ -45,7 +45,7 @@ PROJECTS.vaccine = { fx:['+4 Goodwill'], effects:`Goodwill rises, and settles tw
   line:'A surgeon scratches the arm with a lancet dipped in matter from the cow-pox. Dr Jenner has shown that a person so treated does not take the small-pox.',
   seasons:1, cost:() => 40, if:() => lotOpen('vaccine') && !F('vaccinated'),
   blurb:`A shilling an arm, for every child in the parish and as many grown persons as will come.`, gain:'Goodwill',
-  done:() => { fl('vaccine'); add({goodwill:4});
+  done:() => { fl('vaccine'); fl('vaccinated'); add({goodwill:4});
     return `The surgeon from Newbury sets up in the vestry, with the cow-pox matter dried upon ivory points in a tin box; and between ten and four he does a hundred and thirty-one children, and nine grown persons, at a shilling an arm.
 
 Old Dewey, who had the small-pox in ’61 and carries the marks of it, stands in the porch the whole day, to tell every mother going in that a child done at Kintbury has since been heard to low.
@@ -189,7 +189,7 @@ marks = function(){ const m = marksLate(), put = (k, n, t) => { if (n) { m.why[k
    The papers go on as they did (bubbleTip, bubbleRise, bubbleCall, bubbleEnd in estate.js) and S.bub is still the whole account.
    This puts the shares in the book beside the Funds, where they may be bought and sold between papers at the price of the day.
    Bought at the price and sold at two under it, and no proprietor is allotted above forty: so there is nothing to be made by turning them over in one quarter. */
-const brazPrice = () => { const b = bub(); return !b.rose ? 70 : !b.called ? 100 : b.fate === 'gone' ? 75 : 95; };
+const brazPrice = () => { const b = bub(); return !b.rose ? 70 : !b.called ? 90 : b.fate === 'gone' ? 75 : 95; };
 VENTURES.brazil = { fx:() => ['+ or ' + MINUS + ' the price of the day when sold. It is ' + brazPrice() + ' now', MINUS + ' Calls upon every share, if the Directors make them'], risk:4, odds:{"well": 0.2, "dull": 0.45, "ill": 0.35},
   effects:`Ten shares at the price of the day. They sell at two pounds under it. A proprietor answers for every call the Directors make.`,
   name:'Ten shares in the Brazil Association', line:'Mr Quill’s company at the Jerusalem Coffee-house, for sending British goods to Rio. The Mercury prints the price of its shares on Saturdays.', where:'Cornhill',

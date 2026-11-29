@@ -4,10 +4,10 @@
 const farmFPlain = farmF;
 farmF = function(f){ return farmFPlain(f) * (1 + (f.imp || 0)); };
 const FARM_NAMES = {longbarrow:'Long Barrow', church:'Church Farm', coldharbour:'Coldharbour', starveall:'Starveall', commonpiece:'Common Piece', rooksnest:'Rooksnest', withymead:'Withy Mead', maddle:'Maddle'};
-const orderWork = (id, of, cost, o) => { PROJECTS[id] = Object.assign({seasons:2, cost:() => cost, if:() => !!farm(of) && farm(of).cond < 4, gain:FARM_NAMES[of] + ' in better order',
+const orderWork = (id, of, cost, o) => { PROJECTS[id] = Object.assign({of, seasons:2, cost:() => cost, if:() => !!farm(of) && farm(of).cond < 4, gain:FARM_NAMES[of] + ' in better order',
   fx:() => rentLine(of, rentGain(of, f => { f.cond = Math.min(4, f.cond + 1); })),
   done:() => { const f = farm(of); if (!f) return `The work is finished. The farm it was done upon is no longer yours.`; f.cond = Math.min(4, f.cond + 1); return o.said(f); }}, o); };
-const worthWork = (id, of, cost, part, o) => { PROJECTS[id] = Object.assign({seasons:1, cost:() => cost, if:() => !!farm(of), gain:FARM_NAMES[of] + ' worth more to let',
+const worthWork = (id, of, cost, part, o) => { PROJECTS[id] = Object.assign({of, seasons:1, cost:() => cost, if:() => !!farm(of), gain:FARM_NAMES[of] + ' worth more to let',
   fx:() => rentLine(of, share(of, part)),
   done:() => { const f = farm(of); if (!f) return `The work is finished. The farm it was done upon is no longer yours.`; f.imp = (f.imp || 0) + part; return o.said(f); }}, o); };
 const entered = f => `${steward()} enters the farm as ${ORDER_W[f.cond].toLowerCase()}`;

@@ -89,7 +89,7 @@ They are married at Hatherley upon the first Thursday of the frost. Giles Purefo
 “The near one,” says Kitty. “I saw it in the lane.”
 
 He looks at her for some time, and forgets to shut the carriage door.`; }},
-    {t:'Tell Kitty that the answer is hers.', note:'£1,200 with her, if she takes him', go:() => { const yes = kittyAge() >= 25 || chance(0.3);
+    {t:'Tell Kitty that the answer is hers.', note:'£1,200 with her, if she takes him', if:() => S.money >= 1200, go:() => { const yes = kittyAge() >= 25 || chance(0.3);
       if (yes) { fl('kitty','purefoy'); add({money:-1200, standing:4, family:5}); reg('kitty',3,'You left Mr Purefoy’s suit to her'); reg('henrietta',1); reg('purefoy',3,'Kitty took him of her own will');
         return `You tell her that it is hers to answer; and she is three days about it, upon one of which she walks to Shalbourne and back, eleven miles, without saying to anybody where she has been.
 

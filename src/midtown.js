@@ -11,7 +11,7 @@
    Checked against the sources 28 Nov 2026: Bence Jones on the Institution, J. T. Smith on Nollekens, the Covent Garden Journal, Williams on Lawrence, Gronow, the Annual Register for 1814, Mavor’s Berkshire, Fortescue’s County Lieutenancies, and the Birmingham Account of the Jubilee.
    Invented: the Wyvern Agricultural Society, the Wyvern battalion and its adjutant, the Assembly Rooms in the Butts, the hatter, and the subscription to the Institution at a hundred guineas, the price of a window, and every sum but those above. */
 
-const townGone = { sovereigns:() => S.year > 1814, jubilee:() => S.year > 1809 };
+const townGone = { sovereigns:() => S.year > 1814 || (S.year === 1814 && S.season > 1), jubilee:() => S.year > 1809 || (S.year === 1809 && S.season > 2) };
 Object.assign(LATE, {
   institution:{ soc:true, when:() => S.year >= 1803,
     news:() => `Mr Davy, who is four-and-twenty, lectures upon chemistry at the Royal Institution to five hundred persons at a time, of whom the half are ladies; and the Tamworths have come home from town able to say what water is made of.` },
