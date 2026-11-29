@@ -1,6 +1,6 @@
 /* The engine: seasons, ledger, undertakings, and the reckoning. */
 let S = null;
-const SAVE_KEY = 'hatherley-combe-save-v1', SAVE_BACKUP = 'hatherley-combe-save-before', SAVE_VERSION = 3;   // the key keeps its old name so that estates begun on earlier builds are found
+const SAVE_KEY = 'hatherley-combe-save-v1', SAVE_BACKUP = 'hatherley-combe-save-before', SAVE_VERSION = 4;   // the key keeps its old name so that estates begun on earlier builds are found
 
 const F = k => S.flags[k];
 function fl(k, v = true){ S.flags[k] = v; }
@@ -137,7 +137,9 @@ function newGame(first, sur, traits){
     farms:startFarms(), letQueue:[], payQueue:[], flags:{}, chars:{}, queue:[], seen:{}, journal:[], works:[], projectsDone:{}, dead:null,
     ledger:[], notes:[], pending:null, vignette:null, outcome:null, priceSeen:[],
     /* Tippoo, the uncle's pug, goes with the Hall by the will (opening.js, dogs.js). Nothing is paid for him, and no meter moves. */
-    soc:{pug:{year:FIRST_YEAR, t:0, left:true}} };
+    soc:{pug:{year:FIRST_YEAR, t:0, left:true}},
+    /* The clocks of the three duties and of money laid out are in the book from the first day. A squire who never rides must not have his neglect forgiven by shutting the book (mend, below). */
+    duty:{}, laid:0, v:SAVE_VERSION };
   for (const id in PEOPLE) S.chars[id] = {r:PEOPLE[id].r, met:PEOPLE[id].met, notes:[]};
   S.traits = (traits || []).filter(id => traitById(id));
   for (const id of S.traits) traitById(id).apply();
@@ -227,6 +229,13 @@ const bankSay = s => typeof s !== 'string' ? s : capYoung(titleSay(bankIsNew() ?
 /* A knight or a baronet is Sir Thomas to everybody, his wife is Lady, and the prints give him Knt. or Bart. for Esquire: everything written after the honour says so.
    His father and his uncle keep their Mr ("old", "late"); and the papers of the honour itself, which turn upon the old style, are left as they were written (PLAIN). */
 let PLAIN = false;
+/* Three ways of naming him that follow the honour. In writing and in the prints he is Sir Thomas Merridew where he was Mr Merridew (inFull);
+   the King and the Prince, who say "Merridew!" to an esquire, say "Sir Thomas!" (byName); and a book has Bart. or Knt. after his name where it had Esquire (styleAfter).
+   A line that must keep the old "Mr" whatever he has become, a keeper's book of 1789, or a butler who cannot unlearn it, writes Mr\u00A0 with a hard space, which titleSay passes by. */
+const inFull = () => titled() ? 'Sir ' + S.name : 'Mr ' + S.sur;
+const byName = () => titled() ? 'Sir ' + S.name.split(' ')[0] : S.sur;
+const styleAfter = () => titled() || 'Esquire';
+const viceName = () => titled() ? 'Sir ' + S.name + ', ' + titled() : S.sur;
 const titled = () => PLAIN || !S || typeof held !== 'function' || typeof SOCIETY !== 'object' ? '' : SOCIETY.baronet && held('baronet') ? 'Bart.' : SOCIETY.knight && held('knight') ? 'Knt.' : '';
 function titleSay(s){ const t = typeof s === 'string' && S && S.sur && titled(); if (!t) return s; const rx = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), sur = rx(S.sur), first = S.name.split(' ')[0];
   return s.replace(new RegExp('(' + rx(S.name) + '), (?:Esquire|Esq\\.)', 'g'), 'Sir $1, ' + t)
@@ -810,7 +819,7 @@ You order it in blue.
 Upon your first Sunday at Hatherley you wear it to church; and the dogs bark at you in the yard.`},
     {id:'town-levee', w:() => swans() && S.year <= 1810, x:() => `You go to the Levee. The King comes down the line, and stops.
 
-“${S.sur}, what, what? Swans, hey? How are the swans?”
+“${byName()}, what, what? Swans, hey? How are the swans?”
 
 “Very well, sir.”
 
@@ -995,7 +1004,9 @@ let NOSAVE = false, SAVE_FAILED = false, ASKED_KEEP = false;
 const MENDS = {
   1: s => { if (!s.works) { s.works = s.project ? [s.project] : []; delete s.project; } },
   // 28 Nov 2026: an estate with nothing laid out upon it goes back. For one already in hand, that clock starts from today.
-  2: s => { s.laid = s.t || 0; }
+  2: s => { s.laid = s.t || 0; },
+  // 29 Nov 2026: a new estate now carries its duty clocks from the start, so a book without them is an old one. It is let off once, here, and not again at every opening.
+  3: s => { if (s.duty === undefined && s.t > 8) s.duty = {ride:s.t, county:s.t, home:s.t}; if (s.laid === undefined && s.t > 8) s.laid = s.t; }
 };
 function save(){ if (NOSAVE || !S) return; S.v = SAVE_VERSION;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); SAVE_FAILED = false; } catch (err) { SAVE_FAILED = true; }
@@ -1006,9 +1017,6 @@ function mend(s){ const from = s.v || 1;
   for (let v = from; v < SAVE_VERSION; v++) if (MENDS[v]) MENDS[v](s);
   /* A new estate begins with the uncle's pug in S.soc. One begun before that was so, and which never held anything there, is not to find him in the drawing-room mid-life. */
   if (s.soc === undefined) s.soc = {};
-  /* a save from before the duties were counted is not to be found idle on its first load */
-  if (s.duty === undefined && s.t > 8) s.duty = {ride:s.t, county:s.t, home:s.t};
-  if (s.laid === undefined && s.t > 8) s.laid = s.t;
   const f = freshState(); if (!f) return s;
   for (const k in f) if (s[k] === undefined) s[k] = f[k];
   for (const id in f.chars) { if (!s.chars[id]) s.chars[id] = f.chars[id]; else for (const k in f.chars[id]) if (s.chars[id][k] === undefined) s.chars[id][k] = f.chars[id][k]; }

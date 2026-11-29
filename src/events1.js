@@ -179,7 +179,7 @@ function electionWin(){ return chance(clamp((T('silver') ? 0.5 : 0.3) + (S.stand
 ev({ id:'election96', fixed:'1796-1', title:'Burgage Votes',
   text:() => `A cart from Cullerne Castle stands at the kitchen door, with a haunch of venison in it under a cloth, and a groom beside it with a note.
 
-“Lord Cullerne’s compliments to Mr ${S.sur}. Parliament is dissolved. His lordship’s nephew, Mr Fitzroy Bligh, offers himself for Wyvern. His lordship feels sure of Mr ${S.sur}’s three votes.”
+“Lord Cullerne’s compliments to ${inFull()}. Parliament is dissolved. His lordship’s nephew, Mr Fitzroy Bligh, offers himself for Wyvern. His lordship feels sure of Mr ${S.sur}’s three votes.”
 
 Wyvern returns two Members to Parliament; and the right of choosing them goes with one-and-thirty old burgage plots in the town, the greater part of which are at present occupied by pigs. Lord Cullerne is owner of fourteen. Your uncle bought three.
 
@@ -684,7 +684,7 @@ On the day of the poll three of the plots upon which you had counted change hand
 ${inTown() ? hh(`In Upper Brook Street the cards upon the hall table are counted on Saturday by Henrietta, who finds them eleven short of the week before.`, `In Upper Brook Street the cards upon the hall table are counted on Saturday by the woman who keeps the house; and she sends word to Gay Street, as she was bid, that they are eleven short of the week before.`) : hh(`Henrietta gives up the house in Half Moon Street. “I never liked it,” she says; but she has kept the door-knocker.`, `Henrietta gives up the house in Half Moon Street from Bath. “I never liked it,” she writes; but she has had the door-knocker sent to her.`)}`,
     quit:() => `You write to the electors, that the cares of your estate forbid you to offer yourself again.
 
-The letter is in the Mercury on Saturday; and on Monday there comes a note from the Castle: “Lord Cullerne is obliged to Mr ${S.sur}.”
+The letter is in the Mercury on Saturday; and on Monday there comes a note from the Castle: “Lord Cullerne is obliged to ${inFull()}.”
 
 It is the first note from the Castle in some years. ${hh(`Henrietta reads it, and puts it on the fire.`, `You send it on to Gay Street, and it is not sent back.`)}`,
     vote:() => `“Thank his lordship.”
@@ -783,7 +783,7 @@ The groom is to nail one upon your lodge gate, if you have no objection; and he 
 You wear an orange cockade for the Protestant Constitution, and so does the Castle’s man; and the electors, crying No Popery for both, drink with both.
 
 You hold the seat. The chalk remains upon the lodge gate until it rains.`,
-    lose:() => `It is seven hundred pounds. The Castle’s bill, posted upon every door in Pig Lane, desires to know how Mr ${S.sur} voted on the Catholic question.
+    lose:() => `It is seven hundred pounds. The Castle’s bill, posted upon every door in Pig Lane, desires to know how ${inFull()} voted on the Catholic question.
 
 You did not vote, being at Hatherley for the lambing.
 
@@ -847,7 +847,7 @@ ${inTown() ? 'Upper Brook Street is shut up at Christmas' : 'Half Moon Street is
 
 They give you three cheers and a dinner; and you pay for the dinner.
 
-On Monday there comes a note from the Castle, and a haunch with it: “Lord Cullerne is obliged to Mr ${S.sur}.”`,
+On Monday there comes a note from the Castle, and a haunch with it: “Lord Cullerne is obliged to ${inFull()}.”`,
     vote:() => `“Thank his lordship.”
 
 Mr Bligh is returned, and is helped up the steps of the hustings.
@@ -1106,7 +1106,7 @@ Somebody copies out the names, and nails the copy up in Wyvern market place. On 
 
 The bill passes.
 
-Lord Cullerne is in the lobby. You bow; and he looks at the wall behind your head until you have gone by.` : `You sign against the bill. Yours is the only name upon the sheet with “Esquire” after it; the name above being a baker’s, and the name below a staymaker’s.
+Lord Cullerne is in the lobby. You bow; and he looks at the wall behind your head until you have gone by.` : `You sign against the bill. Yours is the only name upon the sheet with “${styleAfter()}” after it; the name above being a baker’s, and the name below a staymaker’s.
 
 The bill passes.
 
