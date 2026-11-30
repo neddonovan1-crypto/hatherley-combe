@@ -547,9 +547,12 @@ PROJECTS.commonpiece = { fx:["+ A new farm of 300 acres", "+£250 a year or so i
 /* The church. Three works for the vestry, and the tithe lease among the ventures. */
 const parson = () => !F('gallDead') ? 'Dr Gall' : F('oakesVicar') ? 'Mr Oakes' : F('edmundVicar') ? 'Edmund' : F('spragg') ? 'Mr Spragg' : 'The Vicar';
 const parsonId = () => !F('gallDead') ? 'gall' : F('oakesVicar') ? 'oakes' : F('edmundVicar') ? 'edmund' : '';
-PROJECTS.bells = { fx:['+5 Goodwill', '+1 Standing'], effects:`Goodwill rises. Standing rises a little.`, name:'Recast the tenor bell and rehang the ring', line:'The tenor bell is cracked and the frame under it is rotten. A founder at Aldbourne recasts the one. A carpenter rehangs all five.', seasons:1, cost:() => 180,
+/* A good work about the church or among the poor obliges whoever has the living: Dr Gall while he lives, and after him Mr Oakes or Edmund. A stranger in the pulpit is no person of the book. */
+const parsonFx = n => parsonId() ? ['+' + n + ' ' + parson()] : [];
+const oblige = (n, note) => { if (parsonId()) reg(parsonId(), n, note); };
+PROJECTS.bells = { fx:() => ['+5 Goodwill', '+1 Standing'].concat(parsonFx(1)), effects:`Goodwill rises. Standing rises a little. The parson is obliged.`, name:'Recast the tenor bell and rehang the ring', line:'The tenor bell is cracked and the frame under it is rotten. A founder at Aldbourne recasts the one. A carpenter rehangs all five.', seasons:1, cost:() => 180,
   blurb:`The tenor is cracked from lip to crown. The ringers make do with four.`, gain:'Goodwill',
-  done:() => { fl('bells'); add({goodwill:5, standing:1}); return `The tenor comes home from the founder’s at Aldbourne upon a timber wagon, weighing eleven hundredweight, with the year and your name cast round her shoulder; and the carpenter having hung all five in a new frame, the ringers, for whom a barrel has been set in the tower, ring them upon the Sunday until it is empty, in two hours and forty minutes.
+  done:() => { fl('bells'); add({goodwill:5, standing:1}); oblige(1, 'You recast his tenor, and rehung the ring'); return `The tenor comes home from the founder’s at Aldbourne upon a timber wagon, weighing eleven hundredweight, with the year and your name cast round her shoulder; and the carpenter having hung all five in a new frame, the ringers, for whom a barrel has been set in the tower, ring them upon the Sunday until it is empty, in two hours and forty minutes.
 
 “Her do speak,” says the sexton.`; }};
 PROJECTS.churchroof = { fx:() => ['+4 Goodwill', '+2 Standing'].concat(parsonId() ? ['+1 ' + parson()] : []), effects:`Goodwill and standing both rise. The parson is obliged.`, name:'New lead on the church roof, and the tower pointed', line:'The nave is the parish’s to keep up, by a rate on every occupier. You pay the plumber and the mason yourself.', seasons:2, cost:() => 260,
@@ -600,6 +603,8 @@ function creditCheck(){
   const first = id => { S.queue = S.queue.filter(x => x.id !== id); S.queue.unshift({id, at:S.t}); };
   if (owes(3000)) { if (boughtFarm() || edmundSigns()) first('hammer'); else first('lastWrit'); }
   else if (owes(1500) && (S.stoppedAt === undefined || S.t - S.stoppedAt >= 8)) { S.stoppedAt = S.t; first('georgeMeeting'); }
+  if (S.year === 1815 && S.season === 0) S.notes.push('Bonaparte is at Paris again; and the Three per Cents, which were at 66 upon Christmas Eve, are done this morning at 57.');
+  if (S.year === 1815 && S.season === 2) S.notes.push('The Three per Cents are at 63. Mr Tidmarsh writes that no new loan is looked for, and that his London house has orders to buy from every county in England.');
   if (S.season === 0 && moneyTight(S.year) && !moneyTight(S.year - 1)) S.notes.push('Consols are below sixty. Mr Tidmarsh writes that he can find nothing on mortgage while the Funds pay better than five per cent. An attorney at Newbury knows a private lender, at a price.');
 }
 
@@ -718,10 +723,10 @@ function ventNo(id, d){ const fid = ventFarm(id, d);
   if (d.no) return d.no();
   return d.if && !d.if() ? 'Not to be had this year.' : ''; }
 function venturesList(){ const open = S.phase !== 'end' && !S.dead;
-  return Object.keys(VENTURES).map(id => { const d = VENTURES[id], v = vent(id), state = !v ? 'open' : v.ended ? 'ended' : 'inHand';
+  return Object.keys(VENTURES).map(id => { const d = VENTURES[id], v = vent(id), state = !v || (v.ended && d.again) ? 'open' : v.ended ? 'ended' : 'inHand';
     const off = state === 'open' && !!soldWhy(d); let why = ''; if (state === 'open') { if (off) why = soldWhy(d); else if (!open) why = 'The books are closed.'; else if (ventNo(id, d)) why = ventNo(id, d); else if (S.money < d.cost) why = 'The purse will not stand ' + fmt(d.cost) + '.'; }
     const canEnd = open && state === 'inHand' && !!d.end && (!d.canEnd || d.canEnd()) && (!d.endCost || S.money >= d.endCost);
-    return {id, name:d.name, where:d.where, line:d.line, cost:d.cost, well:d.well, ill:d.ill, effects:d.effects, fx:state === 'inHand' && d.worth ? (fxOf(d.fx) || []).filter(x => !/price of the day/.test(x)) : fxOf(d.fx), risk:d.risk, odds:d.odds, state, off, notYet:state === 'open' && !off && open && !!ventNo(id, d), can:state === 'open' && !why, why,
+    return {id, name:d.name, where:d.where, line:d.line, cost:d.cost, tag:d.tag || '', btns:d.buttons ? d.buttons(state) : null, well:d.well, ill:d.ill, effects:d.effects, fx:state === 'inHand' && d.worth && !d.again ? (fxOf(d.fx) || []).filter(x => !/price of the day/.test(x)) : fxOf(d.fx), risk:d.risk, odds:d.odds, state, off, notYet:state === 'open' && !off && open && !!ventNo(id, d), can:state === 'open' && !why, why:d.buttons && S.money >= 100 && /^The purse/.test(why) ? '' : why,
       worth:state === 'inHand' && d.worth ? d.worth(v) : null, note:state === 'inHand' ? d.state(v) : state === 'ended' ? (v.how || 'Given up') + ', ' + v.ended : '',
       canEnd, endLabel:state === 'inHand' && d.end ? d.endLabel + (d.endCost ? ', ' + fmt(d.endCost) : '') : '', endWhy:state === 'inHand' && d.end && !canEnd && d.canEnd && !d.canEnd() ? d.endWhy : ''}; }); }
 function beginVenture(id){ const x = venturesList().find(v => v.id === id); if (!x || !x.can) return false; const d = VENTURES[id]; S.laid = S.t;
@@ -883,14 +888,44 @@ PROJECTS.chalk = { fx:["+ Long Barrow up a grade", "+ About a seventh more rent"
 const CONSOL_YIELD = {1795:4.52,1796:4.88,1797:5.91,1798:5.93,1799:5.09,1800:4.70,1801:4.90,1802:4.23,1803:5.14,1804:5.25,1805:5.07,1806:4.89,1807:4.77,1808:4.52,1809:4.38,1810:4.41,1811:4.67,1812:5.01,1813:5.11,1814:4.52,1815:5.04};
 const consolPrice = y => 300 / (CONSOL_YIELD[y] || 5);
 const atWar = y => y !== 1802;
+/* The Three per Cents by the quarter. Each year stands at its mean (300 over the yield), but 1815 is told season by season: Bonaparte at Paris in the spring,
+   Waterloo in June, and the rise that followed. The 57 and the 60 are near the truth; the 63 and 66 of the autumn and winter are some four points above it,
+   a part of the great rise of 1817 (when Consols passed 80) being brought forward into the book. CONSOL_PEACE is what the stock is reckoned at in 1816 (estateLeft). */
+const CONSOL_1815 = [57, 60, 63, 66], CONSOL_PEACE = 80, LOAN_OFF = 3, FUNDS_SUMS = [100, 500, 1000, 5000];
+const consolAt = (y, q) => y >= 1815 ? CONSOL_1815[y > 1815 ? 3 : q] : Math.round(consolPrice(y));
+const consolNow = () => consolAt(S.year, S.season);
+/* In a year of war the Government borrows, and the contractors let their friends into the new loan under the price of the day: of record, though not that a Wyvern banker had a share of it every year, nor that it was always three.
+   Scrip is paid up by instalments, and until it is a twelvemonth old it sells at the same three under; so that nothing is to be made by turning it over. None after Waterloo. */
+const loanOff = (y, q) => !atWar(y) || y > 1815 || (y === 1815 && q > 1) ? 0 : LOAN_OFF;
+/* A book from before stock was bought in parcels has only v.stock and v.paid: it is one parcel, long paid up. */
+const fundsLots = v => v.lots || [{t:-99, stock:v.stock || 0, off:0}];
+const fundsRaw = l => S.t - l.t < 4 ? l.off : 0;
+const fundsWorth = v => Math.round(fundsLots(v).reduce((a, l) => a + l.stock * (consolNow() - fundsRaw(l)) / 100, 0));
+const fundsGreen = v => fundsLots(v).reduce((a, l) => a + (fundsRaw(l) ? l.stock : 0), 0);
+function fundsAdd(v, sum){ if (!v.lots) { v.lots = v.stock ? [{t:-99, stock:v.stock, off:0}] : []; v.paid = v.stock ? v.paid || 500 : 0; }
+  const off = loanOff(S.year, S.season), stock = Math.round(sum / (consolNow() - off) * 100), l = v.lots.find(x => x.t === S.t && x.off === off);
+  if (l) l.stock += stock; else v.lots.push({t:S.t, stock, off}); v.stock = (v.stock || 0) + stock; v.paid = (v.paid || 0) + sum; return stock; }
+const fundsCan = n => !!S && S.phase !== 'end' && !S.dead && S.money >= n;
+const fundsSold = (stock, p, green) => `Mr Tidmarsh’s London agent has sold ${fmt(stock)} Three per Cents at ${consolNow()}${green ? `, and the scrip among them at ${consolNow() - LOAN_OFF}` : ''}. It comes to ${fmt(p)}.`;
+/* Any sum in the Funds, and as often as he likes. The first parcel opens the account as any venture is begun (and has the paper in the Rotunda); what is added after is entered without one. */
+function buyFunds(sum){ sum = Math.round(+sum); if (!(sum >= 100) || !fundsCan(sum)) return false; const d = VENTURES.funds;
+  if (!live('funds')) { const was = d.cost; d.cost = sum; try { return beginVenture('funds'); } finally { d.cost = was; } }
+  const v = vent('funds'), stock = fundsAdd(v, sum); S.money -= sum; S.laid = S.t;
+  S.journal.unshift({when:stamp(), title:'Ventures', did:'Laid out ' + fmt(sum) + ' more in the Three per Cents: ' + fmt(stock) + ' of stock'}); save(); render(); return true; }
+function sellFunds(){ const v = vent('funds'); if (!live('funds') || !fundsCan(0) || v.stock < 200) return false; fundsAdd(v, 0); v.lots = v.lots.filter(l => l.stock > 0);
+  const keep = v.lots.map(l => Object.assign({}, l, {stock:Math.floor(l.stock / 2)})), all = fundsWorth(v), green = fundsGreen(v), st = v.stock;
+  v.lots = keep; v.stock = keep.reduce((a, l) => a + l.stock, 0); const p = all - fundsWorth(v), sold = st - v.stock; v.paid = Math.round((v.paid || 0) * v.stock / st); S.money += p;
+  S.journal.unshift({when:stamp(), title:'Ventures', did:'Sold half out of the Funds. ' + bankSay(fundsSold(sold, p, green - fundsGreen(v)))}); save(); render(); return true; }
 Object.assign(VENTURES, {
-  funds:{ fx:["+£25 a year or so", "+ or − the price of the day when sold"], risk:0, odds:{"well": 0.4, "dull": 0.4, "ill": 0.2}, effects:`About £25 a year in dividends. Sold at the price of the day, which has stood anywhere between 50 and 71.`, name:'Five hundred pounds in the Three per Cents', line:'Government stock, entered in your name in the books at the Bank. It pays three pounds a year on every hundred.', where:'The Bank of England', cost:500,
+  funds:{ fx:["+£25 a year or so upon every £500", "+ or − the price of the day when sold"], risk:0, odds:{"well": 0.4, "dull": 0.4, "ill": 0.2}, again:true, tag:'From £100',
+    effects:`Three pounds a year on every £100 of stock. Sold at the price of the day, which has stood anywhere between 50 and 71. In a year of war it is bought three under that price, as scrip of the new loan; and scrip sells three under until it is a twelvemonth old.`,
+    name:'The Three per Cents', line:'Government stock, entered in your name in the books at the Bank. It pays three pounds a year on every hundred of stock, and may be bought to any amount.', where:'The Bank of England', cost:500,
     well:'The dividend is paid in January and July, in war or peace.', ill:'The price moves with every despatch from the Continent.',
-    begin:v => { v.stock = Math.round(500 / consolPrice(S.year) * 100); v.paid = 500; }, state:v => fmt(v.stock) + ' stock. Cost ' + fmt(v.paid || 500) + ', worth ' + fmt(v.stock * consolPrice(S.year) / 100) + ' to-day',
-    worth:v => { const at = Math.round(consolPrice(S.year)), was = CONSOL_YIELD[S.year - 1] ? Math.round(consolPrice(S.year - 1)) : at;
-      return {paid:v.paid || 500, now:Math.round(v.stock * consolPrice(S.year) / 100), got:fmt(v.stock) + ' of stock', at, per:'for each £100 of stock', was, since:'last year'}; },
-    endLabel:'Sell out of the Funds', end:v => { const p = Math.round(v.stock * consolPrice(S.year) / 100); S.money += p;
-      return `Mr Tidmarsh’s London agent has sold ${fmt(v.stock)} Three per Cents at ${Math.round(consolPrice(S.year))}. It comes to ${fmt(p)}.`; }},
+    begin:v => { v.stock = 0; v.paid = 0; v.lots = []; fundsAdd(v, VENTURES.funds.cost); }, state:v => fmt(v.stock) + ' stock. Cost ' + fmt(v.paid || 500) + ', worth ' + fmt(fundsWorth(v)) + ' to-day',
+    worth:v => { const at = consolNow(), q = S.year >= 1815 && S.season > 0, last = q ? consolAt(S.year, S.season - 1) : at, was = q ? last : CONSOL_YIELD[S.year - 1] ? Math.round(consolPrice(S.year - 1)) : at, green = fundsGreen(v);
+      return {paid:v.paid || 500, now:fundsWorth(v), got:fmt(v.stock) + ' of stock', at, per:'for each £100 of stock', par:green ? fmt(green) + ' of it is scrip, and sells ' + numWords(LOAN_OFF) + ' under' : '', was, since:q ? 'last quarter' : 'last year'}; },
+    buttons:st => (st === 'ended' ? [] : FUNDS_SUMS.map((n, i) => ({t:(i ? '' : 'Lay out ') + fmt(n), call:'buyFunds(' + n + ')', can:fundsCan(n)}))).concat(st === 'inHand' ? [{t:'Sell half', call:'sellFunds()', can:fundsCan(0) && vent('funds').stock >= 200, sign:1}] : []),
+    endLabel:'Sell out of the Funds', end:v => { const st = v.stock, p = fundsWorth(v), green = fundsGreen(v); S.money += p; return fundsSold(st, p, green); }},
   malthouse:{ fx:["+£90 a year", "+£140 when barley is cheap", "−£40 in a year of famine prices", "+£400 if sold"], risk:1, odds:{"well": 0.7, "dull": 0.15, "ill": 0.15}, effects:`£90 a year, £140 when wheat is under seventy shillings. £40 lost in a year of famine prices. Sells for £400.`, name:'A malthouse at Wyvern', line:'A kiln and two malting floors at Wyvern. Barley is steeped, sprouted and dried there for the brewers.', where:'The estate', cost:700,
     well:'About £90 a year, and more when barley is cheap.', ill:'In a dear year the justices stop the malting to save the grain for bread.', state:v => 'Malting since ' + v.year,
     endLabel:'Sell the malthouse', end:() => { S.money += 400; return `The malthouse is sold to a brewer at Newbury for £400, with the kiln and the cistern.`; }},
@@ -1012,7 +1047,7 @@ function societyList(){ const open = S.phase !== 'end' && !S.dead;
     const needs = state === 'open' ? socNeeds(id) : null;
     const why = state !== 'open' ? '' : !open ? 'The books are closed.' : needs && socLacks(id) ? socLacks(id) : d.if && !d.if() ? d.ifWhy : S.money < d.cost ? 'The purse will not stand ' + fmt(d.cost) + '.' : '';
     const canEnd = open && state === 'inHand' && !!d.end;
-    return {id, house:!!d.house, name:d.name, where:d.where, line:d.line, cost:d.cost || 0, keep, sell:d.sell || 0, well:d.well, ill:d.ill, effects:d.effects, fx:societyFx(id), needs, state, can:state === 'open' && !why, why, verb:d.verb || 'Pay for it',
+    return {id, house:!!d.house, name:d.name, where:d.where, line:d.line, cost:d.cost || 0, keep, sell:d.sell || 0, well:d.well, ill:d.ill, effects:d.effects, fx:societyFx(id), needs, state, can:state === 'open' && !why, why:d.buttons && S.money >= 100 && /^The purse/.test(why) ? '' : why, verb:d.verb || 'Pay for it',
       held:state === 'inHand' ? d.held : '', note:state === 'inHand' ? (keep ? 'Costs ' + fmt(keep) + ' a year to keep' : d.heir ? 'Came with the house' : 'Since ' + soc(id).year) : state === 'ended' ? (d.sell ? 'Sold' : 'Given up') + ', ' + soc(id).ended : keep ? fmt(keep) + ' a year to keep' : '',
       canEnd, endLabel:state === 'inHand' && d.end ? d.endLabel + (d.sell ? ', ' + fmt(d.sell) : '') : '', endWhy:''}; }); }
 function beginSociety(id){ const x = societyList().find(r => r.id === id); if (!x || !x.can) return false; const d = SOCIETY[id];
@@ -1047,9 +1082,11 @@ function ventureSells(id){ const d = VENTURES[id], v = vent(id); if (!d || !v ||
   if (!d.end) return 0; const keep = S; let got = 0;
   try { S = JSON.parse(JSON.stringify(keep)); const was = S.money; d.end(S.vent[id]); got = Math.max(0, Math.round(S.money - was - (d.endCost || 0))); } catch (e) { got = 0; }
   S = keep; return got; }
+/* Stock in the Funds is reckoned in 1816 at what the peace will make it, and not at the price of the day: Consols passed 80 in 1817. What that adds to the price of the day. */
+const fundsPeace = () => live('funds') ? Math.max(0, Math.round(vent('funds').stock * CONSOL_PEACE / 100) - ventureSells('funds')) : 0;
 const estateFound = () => 20 * foundRental() + foundBook().net + HEIRLOOMS();
 const estateLeft = () => Math.round(20 * leftRental() + S.money - S.mortgage - 800 * (S.annuities || 0) + (S.trust || 0)
-  + Object.keys(S.vent || {}).reduce((a, id) => a + ventureSells(id), 0) + Object.keys(SOCIETY).reduce((a, id) => a + (held(id) ? SOCIETY[id].sell || 0 : 0), 0));
+  + Object.keys(S.vent || {}).reduce((a, id) => a + ventureSells(id), 0) + fundsPeace() + Object.keys(SOCIETY).reduce((a, id) => a + (held(id) ? SOCIETY[id].sell || 0 : 0), 0));
 const estateRatio = () => estateLeft() / Math.max(1, estateFound());
 /* The fourth leg of the reckoning. Fifty when he leaves what he was left; nothing when he has halved it; a hundred at two and a half times. A grandson adds five, and the button-maker takes ten away. */
 function estateLeg(){ const r = estateRatio(), heir = S.flags.heir === 'cousin' ? -10 : S.flags.edmSon ? 5 : 0;
@@ -1238,7 +1275,7 @@ Object.assign(PROJECTS.drain, {fx:() => rentLine('kennet', rentGain('kennet', f 
   done:(was => () => farm('kennet') ? was() : `The draining is finished. The farm is no longer yours.`)(PROJECTS.drain.done)});   // the farm may be sold while the trenches are open, as at Church Farm and Long Barrow
 Object.assign(PROJECTS.fourcourse, {fx:() => ['+' + fmt(Math.round(140 * 0.06 * PRICES[S.year] / 20 / 5) * 5) + ' a year in home farm wheat', '+' + fmt(allRents(0.025)) + ' a year in rent, across the farms']});
 Object.assign(PROJECTS.mill, {fx:() => rentLine('kennet', share('kennet', 0.06)).concat(['+3 Goodwill'])});
-Object.assign(PROJECTS.cottages, {fx:['+9 Goodwill']});
+Object.assign(PROJECTS.cottages, {fx:() => ['+9 Goodwill'].concat(parsonFx(1)), effects:`Goodwill rises a good deal. The parson is obliged.`});
 Object.assign(PROJECTS.school, {fx:() => ['+6 Goodwill'].concat(F('gallDead') ? [] : [MINUS + '1 Dr Gall'])});
 Object.assign(PROJECTS.road, {fx:['+3 Goodwill', '+3 Standing']});
 Object.assign(PROJECTS.front, {fx:['+9 Standing', '+4 Household', '+2 Henrietta']});
@@ -1254,7 +1291,8 @@ Object.assign(VENTURES.peat, {fx:() => ['+£170 a year, for nine years'].concat(
 Object.assign(VENTURES.thresher, {fx:() => ['+' + fmt(Math.round(45 * wageIdx(S.year))) + ' a year in wages saved', MINUS + '4 Goodwill', MINUS + '£300 if the barn is fired']});
 Object.assign(VENTURES.bank, {fx:['+£150 a year', '+1 Standing a year', MINUS + '£500 in a run', MINUS + '£2,500 to £5,000 if the bank breaks']});
 Object.assign(VENTURES.spa, {fx:['+£300 a year rising to £750, if the waters take', '+4 Standing, if they take', '+£90 a year if they half take', MINUS + '£60 a year if they fail']});
-Object.assign(VENTURES.funds, {fx:() => ['+' + fmt(Math.round(500 / consolPrice(S.year) * 3)) + ' a year in dividends', '+ or ' + MINUS + ' the price of the day when sold. It is ' + Math.round(consolPrice(S.year)) + ' now']});
+Object.assign(VENTURES.funds, {fx:() => { const at = consolNow(), off = loanOff(S.year, S.season);
+  return ['+' + fmt(Math.round(500 / (at - off) * 3)) + ' a year in dividends, upon every £500 laid out', off ? 'Bought at ' + (at - off) + ', as scrip of the new loan. The market is at ' + at : 'Bought at ' + at + ', as the market stands', '+ or ' + MINUS + ' the price of the day when sold'].concat(off ? ['Scrip sells ' + numWords(off) + ' under the market until it is a twelvemonth old'] : []); }});
 const SOCIETY_FX = {
   plate:[MINUS + '4 Household if sold', MINUS + '2 Henrietta if sold'], hunters:[MINUS + '2 Household if sold'], library:[MINUS + '3 Household if sold', MINUS + '1 Kitty if sold'],
   chariot:['+2 Household', '+1 Henrietta'], portraits:['+3 Household', '+1 Henrietta'], harriers:[MINUS + '2 Goodwill'], townhouse:['+4 Household', '+2 Henrietta'], operabox:['+1 Henrietta'],

@@ -72,7 +72,7 @@ Pocock the miller walks twice round it with his hands behind him, and stops wher
 “Her’ll never last,” he says.`; }},
   cottages:{ fx:["+ Goodwill, a good deal"], effects:`Goodwill rises a good deal.`, name:'Build six brick cottages on the Kintbury lane', line:'Six dwellings of brick and tile for labouring families, each with a garden. The old ones are pulled down.', seasons:2, cost:() => 360,
     blurb:`Six on the lane are past mending. The ivy holds up two of them.`, gain:'Goodwill',
-    done:() => { fl('cottages'); add({goodwill:9}); return `Six cottages stand finished upon the Kintbury lane, of brick, under tile, with two bedrooms, a bread oven and a pigsty to each; and upon the Saturday the six families who are to have them are let in, to walk through.
+    done:() => { fl('cottages'); add({goodwill:9}); oblige(1, 'You built six cottages upon the Kintbury lane'); return `Six cottages stand finished upon the Kintbury lane, of brick, under tile, with two bedrooms, a bread oven and a pigsty to each; and upon the Saturday the six families who are to have them are let in, to walk through.
 
 Nobody speaks. The men put the flat of their hands against the walls, as they would to a horse; and one woman, who has got as far as the foot of the stairs, stops there with her youngest upon her arm.
 
@@ -948,6 +948,7 @@ function reckoning(){
     P.push(made > 4000 && estateLeg() >= 50 ? `He is a richer man than his uncle was. The estate stands clear by some ${fmt(made)}.`
     : made > -1500 ? `His affairs balance. Set the mortgage against the purse and there is ${made >= 0 ? fmt(made) + ' to the good' : fmt(-made) + ' wanting'}. Few landed gentlemen can show as much at the end of this war.`
     : `His debts are put at ${fmt(-made)}${S.mortgage > 0 ? ', secured upon every acre' : ''}. The clerks at Tidmarsh’s take off their hats when he passes the Bank.`); }
+  if (typeof live === 'function' && live('funds') && vent('funds').stock >= 1000) P.push(`He has ${fmt(Math.round(vent('funds').stock / 100) * 100)} in the Three per Cents, bought while the war kept them cheap. The brokers in Cornhill talk of eighty.`);
   /* The surveyor sets the farms he walks against what the same farms were: a farm sold is not a farm run down. With no farm left but the Grange he is not sent for. */
   { const kept = foundBook().farms.every(f => f.id) ? foundBook().farms.filter(f => farm(f.id)) : foundBook().farms;
     const now = five(leftRental()), was = kept.reduce((a, f) => a + five(market(S.year) * COND[f.cond] * f.base), 0);
