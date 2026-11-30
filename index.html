@@ -12833,7 +12833,7 @@ He is directed by the Commander-in-Chief to acquaint you, that Captain ${S.sur} 
 
 Edmund goes back to Hythe with the mule, and Ortiz behind him. Mr Cox strikes one name out of his book, and the eleven gentlemen who wait to purchase are still eleven.`; }});
 
-ev({ id:'chQueen', weight:30, hen:false, at:'hall', who:() => 'edmund', from:1805, to:1809, cond:() => edmServes('church') && !F('chQueenSeen'), title:'A Quinsy at Windsor',
+ev({ id:'chQueen', weight:30, hen:false, at:'hall', who:() => 'edmund', from:1805, to:1809, cond:() => edmServes('church') && !F('chQueenSeen'), title:'A Quinsy at Windsor', say:'The harvest truly is plenteous.',   // the cut shows him in the pulpit: the balloon is his text, and not the head of his letter
   text:() => { const kg = S.king && S.king.end;
     return `Edmund writes from Windsor, upon paper with a crown in the water-mark; and the letter is dated upon a Sunday, at eleven at night.
 
@@ -23291,7 +23291,7 @@ function printHTML(n, src, title, pub, say){ if (!pic(src, title) && pic(bareCut
 function plateViewHTML(){
   if (S.phase === 'event') { const e = byId(S.pending), bill = BILLS.has(e.id), text = e.text(), who = bill ? null : e.who ? e.who() : whoOf(e.title + ' ' + text), cs = e.choices.filter(c => !c.if || c.if());
     const src = eventCut(e) || placeCut(eventPlace(e)); S.plateCut = src;
-    return `${printHTML(S.plates.length + 1, src, e.title, quarterDay(), sayOf(text))}
+    return `${printHTML(S.plates.length + 1, src, e.title, quarterDay(), e.say !== undefined ? e.say : sayOf(text))}
       <div class="pside"><article class="sheet${bill ? ' bill' : ''}">${who ? `<div class="from">${medal(who)}<p class="kicker">${esc(stamp())}. ${esc(PEOPLE[who].name)}</p></div>` : `<p class="kicker">${esc(stamp())}</p>`}<div class="prose">${paras(text)}</div></article>
       <div class="answer"><p class="inhand"><span>Your purse <b class="${S.money < 0 ? 'neg' : ''}">${fmt(S.money)}</b></span><span>Outstanding mortgage <b class="neg">${fmt(S.mortgage)}</b></span><button class="quiet" onclick="plateDown()">Look over the plan</button></p>
       <div class="choices">${dealt(e, cs.length).sort((a, b) => !!cs[a].fav - !!cs[b].fav).map(i => `<button class="choice" onclick="choose(${i})"><span>${esc(lab(cs[i]))}</span>${noteOf(cs[i])}</button>`).join('')}</div></div></div>`; }

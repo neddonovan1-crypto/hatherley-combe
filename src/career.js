@@ -1516,7 +1516,7 @@ He is directed by the Commander-in-Chief to acquaint you, that Captain ${S.sur} 
 
 Edmund goes back to Hythe with the mule, and Ortiz behind him. Mr Cox strikes one name out of his book, and the eleven gentlemen who wait to purchase are still eleven.`; }});
 
-ev({ id:'chQueen', weight:30, hen:false, at:'hall', who:() => 'edmund', from:1805, to:1809, cond:() => edmServes('church') && !F('chQueenSeen'), title:'A Quinsy at Windsor',
+ev({ id:'chQueen', weight:30, hen:false, at:'hall', who:() => 'edmund', from:1805, to:1809, cond:() => edmServes('church') && !F('chQueenSeen'), title:'A Quinsy at Windsor', say:'The harvest truly is plenteous.',   // the cut shows him in the pulpit: the balloon is his text, and not the head of his letter
   text:() => { const kg = S.king && S.king.end;
     return `Edmund writes from Windsor, upon paper with a crown in the water-mark; and the letter is dated upon a Sunday, at eleven at night.
 
