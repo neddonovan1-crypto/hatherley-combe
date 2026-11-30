@@ -139,7 +139,7 @@ let HUSH = false, SNAP = null;
     S.biz.done = true; if (S.biz.piece[u.id]) { S.did = S.did || {}; S.did[S.biz.piece[u.id]] = S.t; }
     const P = paceNow(); P.n++; P.from = 'biz'; P.snap = b;
     if (said) { P.bring = e.id; S.outcome = {title:u.t, text:said, d:deltas(b), cut:null}; S.phase = 'undone'; save(); render(); return; }   // something was laid over the undertaking and had its say: that is read first
-    S.pending = e.id; S.phase = 'event'; save(); render(); if (typeof callOn === 'function') callOn(); };
+    S.pending = e.id; S.phase = 'event'; save(); render(); if (typeof callOn === 'function' && S.phase === 'event') callOn(); };
 
   // What the undertaking did is shown with what the answer did.
   const answer = choose; choose = function(i){ const P = S && S.pace; if (S && S.phase === 'event' && P && P.t === S.t && P.from === 'biz' && P.snap && !P.bring) { SNAP = P.snap; delete P.snap; }

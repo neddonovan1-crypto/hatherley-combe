@@ -42,6 +42,7 @@ body.reading #verso::after{content:none}
 
 
 /* plates, tipped in */
+#stage .plate{min-height:104px}   /* the leaf may squeeze the season's picture, but not to a rule */
 .plate{position:relative;margin:0;border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:3px;background:#dcd8c4;overflow:hidden;line-height:0}
 .plate svg{display:block;width:100%;height:auto}
 .plate.has svg{visibility:hidden}
