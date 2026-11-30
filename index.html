@@ -580,22 +580,21 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
 #opening.heir .print{width:min(44vw, calc((100dvh - 215px) * .75 + 62px));transform:rotate(.4deg)}
 #opening.heir .print img{aspect-ratio:3/4}
 .signed{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .32em;margin:0;max-width:100%}
-.signed input, .signed b, #namefit{font-family:var(--hand);font-weight:400;font-size:clamp(1.7rem,3.2vw,2.7rem);line-height:1.05;color:var(--ink)}
-.signed input{box-sizing:content-box;min-width:1.2em;max-width:100%;padding:2px 2px 0;margin:0;background:none;border:0;border-bottom:1px dotted rgba(42,35,32,.55);border-radius:0;text-align:center}
-.signed input:hover, .signed input:focus{background:rgba(255,255,255,.4);border-bottom-style:solid;outline:0}
-.signed b{margin-left:-.3em} #namefit{position:absolute;left:0;top:0;visibility:hidden;white-space:pre;pointer-events:none}
-/* the five headings, in print */
-#opening #picks{display:flex;flex-direction:column;gap:6px} #opening .favours{margin:0 0 2px}
-.orow{border:1px solid rgba(42,35,32,.45);background:rgba(255,255,255,.3);box-shadow:1px 2px 3px rgba(40,30,20,.14)} .orow.open{border-color:var(--ink);background:rgba(255,255,255,.55)}
-.ohead{display:grid;grid-template-columns:9.2rem minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;width:100%;min-height:42px;padding:7px 14px 6px;background:none;border:0;text-align:left}
-.ohead > span:first-child, .ohd span{font-family:var(--caps);font-size:.8rem;letter-spacing:.1em;color:var(--muted)} .ohead b{font-family:var(--display);font-weight:400;font-size:1.12rem;line-height:1.25;min-width:0}
-.ohead:hover b, .ohead:focus-visible b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-#opening .pickblurb{margin:0;padding:0 14px 9px;font-style:italic;font-size:.9rem;line-height:1.45;color:var(--muted)}
-.oopts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid rgba(42,35,32,.3);margin:0 14px;padding:4px 0 8px} .ohd{display:none}
+.signed span, .signed b{font-family:var(--hand);font-weight:400;font-size:clamp(1.7rem,3.2vw,2.7rem);line-height:1.05;color:var(--ink)}
+.signed b{margin-left:-.3em}
+/* the heir's paragraph, and the blanks in it */
+#opening #picks{display:block} #opening .favours{margin:0 0 2px}
+.squire{position:relative;margin:2px 0 0;font-family:var(--display);font-size:1.2rem;line-height:1.9;color:var(--ink)}
+.blank{border-bottom:1px dotted rgba(42,35,32,.6);padding:0 1px 1px;color:var(--madder);cursor:pointer} .blank:hover, .blank:focus-visible, .blank.open{border-bottom-style:solid;background:rgba(255,255,255,.45)}
+.blank i{font-style:normal;font-size:.62em;margin-left:.35em;color:var(--muted);vertical-align:.12em}
+#opening .pickblurb{margin:8px 0 0;font-style:italic;font-size:.9rem;line-height:1.45;color:var(--muted)}
+.reck{margin:10px 0 0;padding-top:8px;border-top:1px solid rgba(42,35,32,.3)} .reck h5{margin:0 0 3px;font-family:var(--caps);font-weight:400;font-size:.76rem;letter-spacing:.1em;color:var(--muted)}
+.reck p{margin:0 0 3px;font-family:var(--display);font-size:.86rem;line-height:1.35;color:#746e60} .reck p b{font-weight:400;color:var(--muted)} .reck .fav{font-size:.8rem;margin:0 .3em}
+.oopts{position:absolute;left:0;right:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:6px 14px 10px;border:1px solid var(--ink);background:#f6efd9;box-shadow:2px 4px 9px rgba(40,30,20,.3);line-height:1.3} .ohd{display:none}
 .oopts > button{grid-column:1/-1} .oopts > div{display:flex;flex-direction:column;min-width:0} .oopts > div + div{border-left:1px solid var(--rule);padding-left:12px} .oopts > div:first-of-type{padding-right:12px}
-.oopts [role=option]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;text-align:left;background:none;border:0;padding:5px 0 4px 26px;position:relative}
+.oopts [role=option]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;text-align:left;background:none;border:0;padding:4px 0 4px 26px;position:relative}
 .oopts [role=option] b{font-family:var(--display);font-weight:400;font-size:1.04rem;line-height:1.2}
-.oopts [role=option] small{grid-column:1/-1;font-size:.82rem;line-height:1.25} .oopts [role=option] small i{display:block;font-style:normal;font-family:var(--display);font-size:.9rem} .oopts small i.pos{color:var(--good)} .oopts small i.neg{color:var(--bad)}
+.oopts [role=option] small{grid-column:1/-1;font-family:var(--display);font-size:.8rem;line-height:1.3;color:#746e60;margin-top:2px}
 .oopts [role=option]::before{content:"\261E\FE0E";position:absolute;left:0;top:2px;font-family:var(--body);font-size:1.15rem;color:var(--madder);opacity:0}
 .oopts [role=option][aria-selected="true"]::before{opacity:1} .oopts [role=option]:hover:not(:disabled)::before, .oopts [role=option]:focus-visible::before{opacity:.55} .oopts [role=option]:hover:not(:disabled) b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .oopts [role=option]:disabled{opacity:.42;cursor:not-allowed}
@@ -613,11 +612,10 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
   #opening .pside, #opening.heir .pside{max-height:none;gap:10px} #opening .pside .sheet{padding:12px 14px 14px;gap:6px} #opening .pside .sheet::before, #opening .sheet .kicker{display:none} #opening .prose p{font-size:.86rem;line-height:1.44;margin-bottom:.55em}
   #opening .answer{position:sticky;bottom:0;z-index:2;padding:8px 12px}
   #opening.heir .print{width:auto;transform:none} #opening.heir .print img{aspect-ratio:5/2;object-position:50% 34%}
-  .signed input, .signed b, #namefit{font-size:1.9rem}
-  .ohead{grid-template-columns:minmax(0,1fr) auto;padding:3px 12px 3px;min-height:42px;gap:0 12px} .ohead > span:first-child{grid-column:1/-1} .ohead b{font-size:1.05rem}
-  #opening .pickblurb{display:none} #opening #picks{gap:4px} #opening .favours{margin:0}
+  .signed span, .signed b{font-size:1.9rem}
+  .squire{font-size:1.08rem;line-height:1.85} #opening .pickblurb{display:none} #opening .favours{margin:0} .reck p{font-size:.8rem}
   /* a list is read by itself, over the page */
-  .oopts{position:fixed;inset:0;z-index:40;margin:0;padding:10px 16px 20px;display:block;overflow-y:auto;overscroll-behavior:contain;background:#f3ead0 var(--leaf) 12% 50%/150% 150%;border:0}
+  .oopts{position:fixed;inset:0;z-index:40;margin:0;padding:10px 16px 20px;display:block;overflow-y:auto;overscroll-behavior:contain;background:#f3ead0 var(--leaf) 12% 50%/150% 150%;border:0;box-shadow:none}
   .ohd{display:flex;justify-content:space-between;align-items:center;margin:0 0 4px;padding-bottom:4px;border-bottom:3px double var(--ink)} .ohd span{font-size:.95rem} .ohd button{background:none;border:0;font-family:var(--display);font-size:2rem;line-height:1;padding:0 6px;min-width:44px;min-height:44px}
   .oopts > div + div{border-left:0;padding-left:0;border-top:1px solid var(--rule);margin-top:4px;padding-top:4px} .oopts > div:first-of-type{padding-right:0;border-top:1px solid var(--rule);margin-top:4px;padding-top:4px}
   .oopts [role=option]{width:100%;padding-top:8px;padding-bottom:7px;min-height:44px} .oopts [role=option]::before{top:5px}
@@ -24008,7 +24006,7 @@ function willHTML(){ const has = !!load();
 function heirHTML(){
   return `<div class="pcard">
       <figure class="print"><div class="mark"><span class="pn">Plate the Second</span><div class="cutwrap">${pic('opening/heir', 'The heir')}</div>
-        <figcaption><form id="begin" class="signed" onsubmit="event.preventDefault(); start();"><input id="first" value="Thomas" maxlength="18" autocomplete="off" spellcheck="false" aria-label="Christian name" oninput="nameFit()"><input id="sur" value="Merridew" maxlength="18" autocomplete="off" spellcheck="false" aria-label="Surname" oninput="nameFit()"><b>, Esq.</b><i id="namefit" aria-hidden="true"></i></form>
+        <figcaption><form id="begin" class="signed" onsubmit="event.preventDefault(); start();"><span>Thomas Merridew</span><b>, Esq.</b></form>
           <small>${imprint('Lady Day 1795')}</small></figcaption></div></figure>
       <div class="pside"><article class="sheet"><p class="kicker">Lady Day 1795</p><div class="prose">
         <p>It is Lady Day before you come down to take possession. Henrietta is gone through the house with a pencil, counting bedrooms; Kitty, who is seventeen, disputes the library window with Edmund, who is nineteen; and Mr Crabbe the steward waits in the hall with the rent book. Upstairs your man has laid out everything you own upon one chair, and stands before the glass with a coat in each hand, waiting to be told what manner of man he is to dress.</p>
@@ -24017,30 +24015,52 @@ function heirHTML(){
       <div class="answer"><div class="row"><button class="go" id="takeit" type="submit" form="begin"><span>Take possession</span></button></div></div></div>
     </div>`; }
 
-/* Each heading is a printed row. One opens at a time, upon the page, with the advantages to the left and the burdens to the right;
-   and the row last settled keeps its paragraph under it. */
-function picksHTML(){ const left = pointsLeft(pickList());
+/* The heir is made in one paragraph, and each heading is a blank in it. BLANKS has what stands in each: under the heading's own name the plain answer, and under a trait's id what is printed when it is chosen.
+   Every phrase must follow the words before its blank: "You ...", "the estate comes to you ...", "Your wife Henrietta ...", "In the county you ...", "and you ...". */
+const BLANKS = {
+  past:'have done nothing as yet that anybody speaks of', soldier:'carried the colours of the 23rd in the American war', captain:'were twenty-two years at sea, and came ashore a post-captain',
+  court:'once held the King’s horse at Windsor, and have been in favour at Court since', stranger:'were brought up in Marylebone, a stranger to the country', trade:'had a father in sugar at Bristol', oxford:'left Oxford in your second year, without a degree',
+  fortune:'as your uncle left it', legacy:'with twelve hundred pounds from an aunt in Bath beside it', coldharbour:'with Coldharbour added to it, which your uncle bought upon borrowed money', clear:'with the mortgage half paid',
+  debts:'with your uncle’s debts of honour upon it', second:'with a second mortgage upon it, which the attorneys found behind a stuffed pike', jointure:'charged with a jointure to your uncle’s widow',
+  marriage:'was a sensible match', lovematch:'married you for love, against her mother’s advice', dean:'has an uncle who is Dean of Wells', portion:'brought you eight thousand pounds, and was married for them',
+  mother:'has her mother living at the Hall', taste:'has her gowns from Bond Street, and a taste for town', brother:'has a brother in the Militia, who borrows',
+  name:'are neither loved nor hated', beloved:'have been known to the parish from a boy', connexions:'have good connexions, your mother having been second cousin to a marquess', hunt:'are known to ride straight to hounds',
+  enemy:'have an enemy at the Castle, having once shot his lordship’s pointer', whig:'are a Whig among Tories', lawsuit:'have a lawsuit with the Tamworths, about a pew',
+  character:'are not otherwise remarked on', bred:'were bred to the land', silver:'have a persuasive tongue', figures:'have a head for figures', play:'are a gambling man', gout:'have the gout in your left foot', bottle:'drink three bottles of port a day'
+};
+/* A blank opens its list under its own line (over the whole page on a phone), one at a time; what is chosen is reckoned up in small type beneath, and the heading last settled keeps its paragraph there. */
+function picksHTML(){ const left = pointsLeft(pickList()), G = g => TRAIT_GROUPS.find(r => r[0] === g), picked = TRAIT_GROUPS.map(r => PICKS[r[0]] && traitById(PICKS[r[0]])).filter(Boolean);
+  const blank = g => `<span role="button" tabindex="0" class="blank${OPENROW === g ? ' open' : ''}" data-g="${g}" aria-haspopup="listbox" aria-expanded="${OPENROW === g}" title="${G(g)[1]}" onclick="openRow('${g}')" onkeydown="blankKey(event, '${g}')">${esc(BLANKS[PICKS[g] || g])}<i aria-hidden="true">▾</i></span>`;
+  const list = g => { const [, label, plain] = G(g), cur = PICKS[g] && traitById(PICKS[g]), room = left + (cur ? cur.cost : 0);
+    const opt = (id, name, cost, fx) => `<button type="button" role="option" aria-selected="${(PICKS[g] || '') === id}" ${cost > room || traitBarred(id, pickList()) ? 'disabled' : ''} onclick="setPick('${g}', '${id}')"><b>${esc(name)}</b>${favour(cost)}${fx && fx.length ? `<small>${fx.map(esc).join(' · ')}</small>` : ''}</button>`;
+    return `<div class="oopts" role="listbox" aria-label="${label}"><p class="ohd"><span>${label}</span><button type="button" onclick="openRow('${g}')" aria-label="Shut the list">×</button></p>${opt('', plain, 0, '')}${[1, -1].map(sg => `<div>${TRAITS.filter(t => t.group === g && Math.sign(t.cost) === sg).map(t => opt(t.id, t.name, t.cost, t.fx)).join('')}</div>`).join('')}</div>`; };
+  const last = LASTROW && PICKS[LASTROW] && traitById(PICKS[LASTROW]);
   return `<p class="favours"><span>Favours in hand</span><b id="pts" aria-label="${left}">${'●'.repeat(Math.max(0, left))}<i>${'○'.repeat(Math.max(0, TRAIT_POINTS - Math.max(0, left)))}</i></b></p>
-    ${TRAIT_GROUPS.map(([g, label, plain]) => { const cur = PICKS[g] && traitById(PICKS[g]), room = left + (cur ? cur.cost : 0), open = OPENROW === g;
-      const opt = (id, name, cost, fx) => `<button type="button" role="option" aria-selected="${(PICKS[g] || '') === id}" ${cost > room || traitBarred(id, pickList()) ? 'disabled' : ''} onclick="setPick('${g}', '${id}')"><b>${esc(name)}</b>${favour(cost)}${fx && fx.length ? `<small>${fx.map(t => `<i class="${signOf(t) || 'neg'}">${esc(t)}</i>`).join('')}</small>` : ''}</button>`;
-      return `<div class="orow${open ? ' open' : ''}"><button type="button" class="ohead" aria-expanded="${open}" onclick="openRow('${g}')"><span>${label}</span><b>${esc(cur ? cur.name : plain)}</b>${cur ? favour(cur.cost) : ''}</button>
-        ${open ? `<div class="oopts" role="listbox" aria-label="${label}"><p class="ohd"><span>${label}</span><button type="button" onclick="openRow('${g}')" aria-label="Shut the list">×</button></p>${opt('', plain, 0, '')}${[1, -1].map(sg => `<div>${TRAITS.filter(t => t.group === g && Math.sign(t.cost) === sg).map(t => opt(t.id, t.name, t.cost, t.fx)).join('')}</div>`).join('')}</div>`
-          : LASTROW === g && cur ? `<p class="pickblurb">${esc(cur.blurb)}</p>` : ''}</div>`; }).join('')}`; }
-function drawPicks(){ const el = $('picks'); if (el) el.innerHTML = picksHTML(); }
-function openRow(g){ OPENROW = OPENROW === g ? '' : g; drawPicks(); }
-function setPick(g, id){ PICKS[g] = id || null; OPENROW = ''; LASTROW = g; drawPicks(); }
+    <div class="squire">You ${blank('past')}; and the estate comes to you ${blank('fortune')}. Your wife Henrietta ${blank('marriage')}. In the county you ${blank('name')}; and you ${blank('character')}.${OPENROW ? list(OPENROW) : ''}</div>
+    ${last ? `<p class="pickblurb">${esc(last.blurb)}</p>` : ''}
+    ${picked.length ? `<div class="reck"><h5>What it comes to</h5>${picked.map(t => `<p><b>${esc(t.name)}</b>${favour(t.cost)} ${t.fx.map(esc).join(' · ')}</p>`).join('')}</div>` : ''}`; }
+/* The list is seated under the last line of its blank, and the sheet moved until the whole of it can be seen. */
+function seatList(){ const b = document.querySelector('#picks .blank.open'), o = document.querySelector('#picks .oopts'), p = document.querySelector('#picks .squire'); if (!b || !o || !p) return;
+  if (innerWidth <= 1080) { o.style.top = ''; return; }
+  const rs = b.getClientRects(); o.style.top = Math.round(rs[rs.length - 1].bottom - p.getBoundingClientRect().top + 4) + 'px'; o.scrollIntoView({block:'nearest'}); }
+function drawPicks(){ const el = $('picks'); if (!el) return; el.innerHTML = picksHTML(); seatList(); }
+function openRow(g){ OPENROW = OPENROW === g ? '' : g; drawPicks(); const f = document.querySelector(OPENROW ? '#picks .oopts [aria-selected="true"]' : `#picks .blank[data-g="${g}"]`); if (f) f.focus({preventScroll:true}); }
+function setPick(g, id){ PICKS[g] = id || null; OPENROW = ''; LASTROW = g; drawPicks(); const f = document.querySelector(`#picks .blank[data-g="${g}"]`); if (f) f.focus({preventScroll:true}); }
+function blankKey(e, g){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRow(g); } }
+/* A touch anywhere else upon the plate, or Escape, shuts an open list. */
+document.addEventListener('click', e => { if (OPENROW && !S && !e.target.closest('.blank, .oopts')) openRow(OPENROW); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && OPENROW && !S) openRow(OPENROW); });
+addEventListener('resize', () => { if (OPENROW && !S) seatList(); });
 
-/* The name is the title of the plate, and each word of it is as broad as what is written there. */
-function nameFit(){ const m = $('namefit'); if (!m) return; for (const id of ['first', 'sur']) { const el = $(id); m.textContent = el.value || 'M'; el.style.width = Math.ceil(m.getBoundingClientRect().width) + 4 + 'px'; } }
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(nameFit);
+/* The name is the title of the plate. He is Thomas Merridew in every new life; an old save keeps the name it was begun under. */
 
 function drawOpening(){ const el = $('opening'); if (!el) return;
   if (S) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; } OPENAT = 'will'; OPENROW = ''; LASTROW = ''; PICKS = {}; return; }
   const key = OPENAT; if (!el.hidden && el.dataset.key === key) return;
-  el.hidden = false; el.dataset.key = key; el.className = OPENAT; el.innerHTML = OPENAT === 'heir' ? heirHTML() : willHTML(); el.scrollTop = 0; nameFit(); fitBalloons();
+  el.hidden = false; el.dataset.key = key; el.className = OPENAT; el.innerHTML = OPENAT === 'heir' ? heirHTML() : willHTML(); el.scrollTop = 0; fitBalloons();
   if (typeof warm === 'function') warm([artURL('opening/heir'), artURL('opening/will')]); }
-function openHeir(){ OPENAT = 'heir'; drawOpening(); const b = $('first'); if (b && innerWidth > 700) b.select(); }
-function start(){ if (pointsLeft(pickList()) < 0) return; const f = ($('first').value || '').trim() || 'Thomas', s = ($('sur').value || '').trim() || 'Merridew'; newGame(f, s, pickList()); render(); window.scrollTo({top:0}); if (typeof owedPaper === 'function') owedPaper(); }
+function openHeir(){ OPENAT = 'heir'; drawOpening(); }
+function start(){ if (pointsLeft(pickList()) < 0) return; newGame('Thomas', 'Merridew', pickList()); render(); window.scrollTo({top:0}); if (typeof owedPaper === 'function') owedPaper(); }
 function resume(){ const s = load(); if (s) { S = s; render(); } }
 
 /* The title of the plan, lettered upon the sheet beside the arms, in the name of whoever now has it. */
