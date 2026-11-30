@@ -183,7 +183,7 @@ After dinner ${endAway() ? 'Kitty' : 'Henrietta'} has the family Bible down; and
 
 After breakfast you walk to the park pale, a matter of eleven minutes. The wheat upon the far side is a Reading brewer’s, whose man touches his hat, and goes on hedging.
 
-Three per cent. Consols are at sixty; and in the Mercury you look for the price of them before you look for the deaths.` },
+Three per cent. Consols are at sixty-six; and in the Mercury you look for the price of them before you look for the deaths.` },
   { id:'button', title:'The Button-Maker’s Expectations', did:'Kept it all for a cousin in Birmingham.', if:() => S.flags.heir === 'cousin',
     text:() => `Your cousin comes from Birmingham by the coach, outside, with a two-foot rule in his coat.
 
