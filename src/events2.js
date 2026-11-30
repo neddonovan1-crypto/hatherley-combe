@@ -548,7 +548,7 @@ ev({ id:'dubreuilReturns', from:1814, to:1815, weight:9, cond:() => F('dubreuilW
 
 You take the glass to the window. It is Dubreuil, gone grey, with a scar from his eyebrow to his ear.
 
-Peace was proclaimed nine days ago.`,
+${S.year === 1814 ? (S.season <= 1 ? 'Peace was proclaimed nine days ago.' : `It is the first ${S.season === 2 ? 'autumn' : 'winter'} of the peace.`) : S.season === 0 ? 'It is the first spring of the peace.' : 'The Calais packets have run again since the news of Waterloo.'}`,
   choices:[
     {t:'Walk down the drive yourself and bring him in.', go:() => { fl('kitty','dubreuil'); add({family:10, standing:-1}); reg('kitty',5,'You kept your word about the Lieutenant'); reg('dubreuil',5,'You walked down the drive to fetch him');
       return `You walk down the avenue yourself, and at the milestone you give him your arm, and bring him up.
@@ -1065,7 +1065,7 @@ Next season the Craven run a fox to ground upon Long Barrow, and dig; and the fo
 Forty gentlemen sit their horses round the hole. Nobody says a name.`; }}
   ]});
 
-ev({ id:'overseer', from:1801, to:1814, weight:2, repeatGap:24, cond:() => !F('workhouse') && !F('roundsmen'), title:'The Overseer’s Accounts',
+ev({ id:'overseer', from:1801, to:1814, weight:2, cond:() => !F('workhouse') && !F('roundsmen'), title:'The Overseer’s Accounts',
   text:() => `Mr Nokes the overseer brings the parish books up to the Hall, and lays them open at two pages. The poor rate for 1793 was two shillings in the pound; and for this year it is six.
 
 ${F('speen') ? 'The bread scale is pinned inside the cover, and every man with three children is upon it.\n\n' : ''}“The farmers say they won’t pay seven, sir.”
@@ -1988,7 +1988,7 @@ The linen closet has a new lock, of which Mrs Bunce keeps the key.`,
     c:() => `Both are turned off, without a character.
 
 The new footman is five foot four, and cannot, behind the coach, reach the strap; and for a fortnight Henrietta irons her own lace.`},
-  {id:'henrietta-bunce', kind:'matter', ta:'Go down and speak to Mrs Bunce.', tb:'Leave the kitchen to Henrietta.', tc:'Let Mrs Bunce go, if she will.', x:() => `Mrs Bunce, who has been cook at the Hall twenty-six years, has given a month’s notice.
+  {id:'henrietta-bunce', kind:'matter', ta:'Go down and speak to Mrs Bunce.', tb:'Leave the kitchen to Henrietta.', tc:'Let Mrs Bunce go, if she will.', x:() => `Mrs Bunce, who has been cook at the Hall thirty years, has given a month’s notice.
 
 “It is the new kitchen-maid,” says Henrietta. “She told Mrs Bunce that at Lord Cullerne’s they do not boil a pudding in the same cloth twice.”
 
@@ -2024,7 +2024,7 @@ Henrietta asks; and it appears that he said that the rich man shall hardly enter
     c:() => `The constable is sent to the barn, where the shoemaker shows him a licence under the Toleration Act; and the constable, who cannot read it, comes away.
 
 Next Sunday there are sixty in the barn.`},
-  {id:'henrietta-mother', kind:'matter', ta:'Have her for the six weeks.', tb:'Let Henrietta say how long.', tc:'Put her off.', x:() => `Henrietta’s mother, who is seventy-three, proposes herself for six weeks. She travels with a maid, a parrot, and her own sheets, and will not sleep in a room that faces east.
+  {id:'henrietta-mother', kind:'matter', ta:'Have her for the six weeks.', tb:'Let Henrietta say how long.', tc:'Put her off.', x:() => `Henrietta’s mother, who is past seventy, proposes herself for six weeks. She travels with a maid, a parrot, and her own sheets, and will not sleep in a room that faces east.
 
 “${T('portion') ? 'It was her money that mended the roof' : T('lovematch') ? 'She has never said you were a mistake. Not in words' : 'She asks after you in every letter'},” says Henrietta.`,
     a:() => `She comes for six weeks, and has the blue room, which faces west.
@@ -3524,6 +3524,12 @@ No letter comes for you that week. But one comes for Edmund on Thursday, and he 
       return `You say nothing, but fold the paper, and lay it by his plate.
 
 After dinner he brings the decanter round to your end of the table himself.`; }},
+    {t:'Read the paragraph aloud.', if:() => !fate().dead && fate().kind === 'duel' && fate().p === 0, go:() => { edmundLives(); add({family:1}); reg('edmund',-1,'You read him the Brighton duel aloud');
+      return `You read the paragraph aloud, as far as the Thursday, and lay the paper down by the toast-rack.
+
+“Yes, sir,” says Edmund.
+
+He is at the stables before nine, and has the brown mare out; and the groom reports at noon that Mr Edmund has been twice round the park wall, and has not once put her at it.`; }},
     {t:'Say that a hat is cheaper.', if:() => !fate().dead && fate().kind === 'duel' && fate().p > 0, go:() => { edmundLives();
       return `“A hat would have been twelve guineas, Edmund.”
 
