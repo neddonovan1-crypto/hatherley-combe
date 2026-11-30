@@ -657,7 +657,26 @@ const outRoll = () => { if (S.flags.edmOut) return S.flags.edmOut; const k = S.f
   if (!ok) { add({family:-6}); if (S.year < 1813 && !F('edmHeldPapers')) { fl('edmHeldPapers'); later('edmHeldHen', 3); later('edmHeldLove', 5); later('edmHeldBill', 7); } } else { fl('edmFreeAt', S.year); add({family:8}); }
   return S.flags.edmOut; };
 const backToIt = () => fl('edmund', wasIn());
-const edmWaited = () => { if (S.flags.edmClem === 'wait' && !S.flags.edmWife && S.year >= 1814) wed('Mademoiselle Clémence Houzelle', true); };
+/* The son who was told to wait for the peace: come out with it, he marries her at once; bought out or exchanged before it, he has her letter by the first French mail of 1814 (edmClemWrites). Ned, 30 Nov 2026. */
+const edmWaited = () => { if (S.flags.edmClem !== 'wait' || S.flags.edmWife) return; if (S.year >= 1814) wed('Mademoiselle Clémence Houzelle', true); else later('edmClemWrites', Math.max(1, (1814 - S.year) * 4 + 1 - S.season)); };
+ev({ id:'edmClemWrites', follow:true, hen:false, at:'hall', who:() => 'edmund', cond:() => S.flags.edmClem === 'wait' && !S.flags.edmWife && !F('edmundMarried') && !F('edmundDead') && E() !== 'prisoner' && S.year >= 1814, title:'A Letter with the Verdun Mark',
+  text:() => `The French mails being open again, there comes to the Hall, among eleven newspapers and a bill for claret, one letter with the Verdun mark upon it, directed to Edmund; and the sevens in the direction have each a bar through them.
+
+${E() === 'home' ? 'He reads it standing, at the hall window, and brings it to you open.' : 'You send it on to him under cover; and it is with you again inside the fortnight, open, with four lines of his own written across the back.'}
+
+“She says that the clock is paid for, sir. And she asks whether I am now free to walk three leagues.”`,
+  choices:[
+    {t:'Tell him that he is.', go:() => { wed('Mademoiselle Clémence Houzelle', true); add({family:3, standing:-2}); reg('edmund',3,'You kept your word about Mademoiselle Houzelle');
+      return `He crosses by the Dover packet upon the Tuesday, with forty pounds, and a French grammar of which he has no longer any need; and they are married at Verdun, at the Mairie first, and afterwards by a Protestant pastor fetched from Metz.
+
+She brings into Berkshire two trunks, a clock, and her father’s receipt for it.`; }},
+    {t:'Forbid it.', go:() => { fl('edmJilt', 'Mademoiselle Clémence Houzelle'); add({family:-3}); reg('edmund',-3,'You forbade the clock-maker’s daughter, having told him to wait'); reg('henrietta',-1);
+      return `You say that a peace alters a good deal, and that he will see it so in a twelvemonth.
+
+“You wrote that you forbade nothing, sir.”
+
+He has your letter in his pocket-book; and he lays it upon the table, folded as it came back from Verdun.`; }}
+  ]});
 const hisCorps = () => wasIn() === 'navy' ? 'his ship' : 'the regiment';
 
 ev({ id:'edmTaken', weight:3, hen:false, at:'hall', who:() => 'edmund', from:1804, to:1812, title:'A Letter from Verdun',
