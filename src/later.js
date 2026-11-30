@@ -41,11 +41,11 @@ function lateTick(){ if (S.dead || S.phase === 'end') return; S.newLots = S.newL
   for (const id in LATE) if (S.newLots[id] === undefined && LATE[id].when()) { S.newLots[id] = S.t; if (S.t > 0) S.notes.push(LATE[id].news()); } }
 
 /* ---------- three works ---------- */
-PROJECTS.vaccine = { fx:['+4 Goodwill'], effects:`Goodwill rises, and settles two higher.`, name:'Have the parish vaccinated for the cow-pox',
+PROJECTS.vaccine = { fx:() => ['+4 Goodwill'].concat(parsonFx(1)), effects:`Goodwill rises, and settles two higher. The parson is obliged.`, name:'Have the parish vaccinated for the cow-pox',
   line:'A surgeon scratches the arm with a lancet dipped in matter from the cow-pox. Dr Jenner has shown that a person so treated does not take the small-pox.',
   seasons:1, cost:() => 40, if:() => lotOpen('vaccine') && !F('vaccinated'),
   blurb:`A shilling an arm, for every child in the parish and as many grown persons as will come.`, gain:'Goodwill',
-  done:() => { fl('vaccine'); fl('vaccinated'); add({goodwill:4});
+  done:() => { fl('vaccine'); fl('vaccinated'); add({goodwill:4}); oblige(1, 'You had the parish vaccinated in his vestry');
     return `The surgeon from Newbury sets up in the vestry, with the cow-pox matter dried upon ivory points in a tin box; and between ten and four he does a hundred and thirty-one children, and nine grown persons, at a shilling an arm.
 
 Old Dewey, who had the small-pox in ’61 and carries the marks of it, stands in the porch the whole day, to tell every mother going in that a child done at Kintbury has since been heard to low.
@@ -59,11 +59,11 @@ PROJECTS.lodge = { fx:['+4 Standing'], effects:`Standing rises, and settles two 
     return `The lodge stands finished where the drive meets the London road, eight-sided, of flint with brick at the corners, and one chimney rising out of the middle of the roof; and the gates, which came from the Reading foundry upon two wagons, are hung between stone piers, with your crest in iron at the top of each.
 
 A pensioner of the Berkshire Militia is put in with his wife, to open. In the first week he opens to the Tamworths’ carriage, to Lord Cullerne’s agent, and to the fishmonger’s cart; and to the fishmonger, as being the first of the three to arrive, he presents arms.`; }};
-PROJECTS.clock = { fx:['+3 Goodwill', '+2 Standing'], effects:`Goodwill and standing both rise, and each settles one higher.`, name:'A clock for the church tower',
+PROJECTS.clock = { fx:() => ['+3 Goodwill', '+2 Standing'].concat(parsonFx(1)), effects:`Goodwill and standing both rise, and each settles one higher. The parson is obliged.`, name:'A clock for the church tower',
   line:'An eight-day clock by Thwaites of Clerkenwell, with one painted face to the street. It strikes the hours upon the tenor bell.',
   seasons:1, cost:() => 150, if:() => lotOpen('clock'),
   blurb:`The old clock stopped in your uncle’s time. The parish tells the hour by the sun, and by Mr Hartopp.`, gain:'Goodwill and standing',
-  done:() => { fl('clock'); add({goodwill:3, standing:2});
+  done:() => { fl('clock'); add({goodwill:3, standing:2}); oblige(1, 'You gave his tower a clock');
     return `The clock is up in the church tower, by Thwaites of Clerkenwell, with one face to the street, a gilt hand, and a stroke upon the ${F('bells') ? 'tenor' : 'treble'} bell that is heard at Long Barrow when the wind is south.
 
 Until this week the men in the fields have left off when the farmer told them it was six; and Hartopp has been over to you about it twice.
