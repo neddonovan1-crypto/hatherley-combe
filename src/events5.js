@@ -797,7 +797,7 @@ It is worn to church upon the first Sunday of the year. Mrs Tamworth, in the por
   ]});
 
 /* ---- Her brother borrows ---- */
-ev({ id:'tBrother', from:1797, to:1808, weight:5, cond:() => T('brother') && !F('fredAbroad'), who:() => null, title:'Frederick Is Detained in Town',
+ev({ id:'tBrother', say:'', from:1797, to:1808, weight:5, cond:() => T('brother') && !F('fredAbroad'), who:() => null, title:'Frederick Is Detained in Town',
   text:() => `The letter is charged double, and is dated from no town that Frederick was ever quartered in.
 
 “At Mr Hemp’s, Cursitor Street, Tuesday.

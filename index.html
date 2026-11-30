@@ -2118,6 +2118,10 @@ const hh = (home, away) => F('henriettaAway') ? away : home;
 /* The fixed calendar: what history brings to the door, and when. */
 const EVENTS = [];
 const ev = e => EVENTS.push(e);
+/* The balloon on a paper's cut. Left alone, it is the first speech in the paper (sayOf). A paper whose first speech is a letter says otherwise:
+   say:'' for no balloon, where nobody in the drawing could be saying it; say:noHead to drop "My dear Father," and let the writer speak the sentence
+   in the scene he is drawn in; or say:'…' for words of the paper's own that the drawing shows spoken. */
+const noHead = s => String(s || '').replace(/^(My dear(est)? [A-Z]\w+|Dear(est)? [A-Z]\w+|Sir|Madam|Monsieur), /, '');
 /* Dewey has Starveall on his own land until the squire buys it; he is a tenant only when the farm is the squire's and he in it. */
 const deweyYours = () => { const f = tenantOf('starveall'); return !!f && /Dewey$/.test(f.tenant); };
 /* The tenant who does the sums for the rest: Dewey when he is one of them, and otherwise a farmer who does hold of the squire. */
@@ -2403,7 +2407,7 @@ Your share stood in those books at a thousand pounds.
       return `The draft goes to Wyvern by Mr Spurling’s clerk. The Bristol house pays two shillings in the pound, and is eleven months about it; the assignees, having first met their own charges, declare a final dividend of ninepence; and yours, upon sixteen hundred pounds, is brought over by the same clerk in a canvas bag, and counted out upon the library table at sixty pounds.`; }},
     {t:'Let the share go.', go:() => `Mr Spurling writes “Declined” across the head of the letter, and has you put your name beneath it. The letter goes back into a pocket in which there are four others of the same printing.`}
   ]});
-ev({ id:'nore', fixed:'1797-1', at:'hall', cond:() => E() === 'navy', title:'A Letter from the Nore',
+ev({ id:'nore', say:'', fixed:'1797-1', at:'hall', cond:() => E() === 'navy', title:'A Letter from the Nore',
   text:() => `The Mercury has it upon the front page: the fleet at the Nore has run up the red flag. The ships are printed in a column, and the Thetis is the ninth name down.
 
 ${hh(`Henrietta reads the column twice, and goes to the window; and at that window, with very little intermission, she remains for ten days.`, `You cut out the column and send it to Gay Street; and for ten days Henrietta writes by every post, each letter containing one question, and the same.`)} On the eleventh the post-boy brings a letter in Edmund’s hand, for which you pay eightpence at the door.
@@ -6584,7 +6588,7 @@ function edmundDies(blame){ const P = fate(), t = TOMB[P.kind](); fl('edmundDead
   add({family:-25, standing: P.kind === 'duel' ? -2 : 3}); if (P.how === 'let') reg('henrietta', -2, 'You let Edmund go'); S.peril = null; later('heir', 3); }
 function edmundLives(){ const P = fate(); if (P.kind === 'badajoz') { fl('major'); fl('edmundFate', 'was in the breach at Badajoz'); } if (P.kind === 'walcheren' && P.p > 0) fl('edmundFate', 'came through Walcheren and the Peninsula'); S.peril = null; }
 
-ev({ id:'walcheren', from:1809, to:1809, weight:40, cond:() => E() === 'army' && !F('edmundDead') && !S.peril && !F('perilDone') && S.season >= 1 && S.season <= 2, title:'Ordered for the Scheldt',
+ev({ id:'walcheren', say:noHead, from:1809, to:1809, weight:40, cond:() => E() === 'army' && !F('edmundDead') && !S.peril && !F('perilDone') && S.season >= 1 && S.season <= 2, title:'Ordered for the Scheldt',
   text:() => `Edmund writes from Deal.
 
 “My dear Father, We embark on Friday. Forty thousand men, and ships past counting; I made it two hundred from the beach and left off. Nobody will say where. The sutlers say Flushing. Our Surgeon has asked for bark and been told there is none to spare, this not being the West Indies. I have my Corunna boots, which let water.”
@@ -6611,7 +6615,7 @@ The fleet sails on the twenty-eighth of July. Flushing is bombarded, and in a fo
 Then nothing comes for seven weeks.`; }}
   ]});
 
-ev({ id:'badajoz', fixed:'1812-0', cond:() => E() === 'army' && !F('edmundDead') && !S.peril && !F('stormDone') && S.season <= 1, title:'The Forlorn Hope',
+ev({ id:'badajoz', say:noHead, fixed:'1812-0', cond:() => E() === 'army' && !F('edmundDead') && !S.peril && !F('stormDone') && S.season <= 1, title:'The Forlorn Hope',
   text:() => `Edmund writes from the lines before Badajoz.
 
 “My dear Father, The breaches will be practicable within the month. A storming party goes in first with ladders and hay-bags. It is all volunteers. The officer who leads it and lives has his step without purchase. ${F('major') ? 'I have my majority already, by your kindness, and have no need of it. I have put my name down notwithstanding. Eleven of my company have put theirs.' : 'I am a Captain, and eleven hundred pounds short of a majority. I have put my name down.'} The men call it the Forlorn Hope. The Adjutant says that is Dutch and means only a lost troop. I did not find that it helped.”
@@ -6638,7 +6642,7 @@ The breaches were stormed on the night of the sixth of April, and the Gazette ha
 ${hh(`Henrietta asks what you wrote; and when you have told her, she goes out of the room.`, `Henrietta writes from Gay Street to ask what you wrote; and when you have told her, she sends no answer.`)}`; }}
   ]});
 
-ev({ id:'jamaica', from:1803, to:1810, weight:5, cond:() => E() === 'navy' && !F('edmundDead') && !S.peril && !F('perilDone') && navRank() === 1, title:'The Jamaica Station',
+ev({ id:'jamaica', say:'', from:1803, to:1810, weight:5, cond:() => E() === 'navy' && !F('edmundDead') && !S.peril && !F('perilDone') && navRank() === 1, title:'The Jamaica Station',
   text:() => `Edmund writes from Spithead.
 
 “My dear Father, We are ordered to the Jamaica station with the convoy. The First Lieutenant has been out before. He says there are two seasons, the sickly and the very sickly, and that a frigate buries a third of her people in the first year. The vacancies make promotion brisk. He told me this as good news. I am to bring a cask of bark and six dozen of port, if I have a friend to pay for them.”
@@ -6749,7 +6753,7 @@ He eats four eggs. ${hh(`Henrietta, coming down at eight, asks why the gun room 
 };
 const fateText = () => { const P = fate(), f = FATES[P.kind]; return P.dead ? f.dead(P) : P.p === 0 ? f.kept(P) : f.alive(P); };
 
-ev({ id:'edmundFate', follow:true, cond:() => !!S.peril && !F('edmundDead'),
+ev({ id:'edmundFate', say:noHead, follow:true, cond:() => !!S.peril && !F('edmundDead'),
   get title(){ const P = fate(); return P.dead ? (P.kind === 'duel' ? 'Twenty Past Six' : 'A Letter in a Strange Hand') : P.kind === 'duel' && P.p > 0 ? 'Wet Boots' : 'Edmund Writes'; },
   cut:() => 'fate-' + fate().kind + (fate().dead ? '-dead' : fate().p === 0 ? '-kept' : '-alive'),
   text:() => fateText(),
@@ -11070,7 +11074,7 @@ It is worn to church upon the first Sunday of the year. Mrs Tamworth, in the por
   ]});
 
 /* ---- Her brother borrows ---- */
-ev({ id:'tBrother', from:1797, to:1808, weight:5, cond:() => T('brother') && !F('fredAbroad'), who:() => null, title:'Frederick Is Detained in Town',
+ev({ id:'tBrother', say:'', from:1797, to:1808, weight:5, cond:() => T('brother') && !F('fredAbroad'), who:() => null, title:'Frederick Is Detained in Town',
   text:() => `The letter is charged double, and is dated from no town that Frederick was ever quartered in.
 
 “At Mr Hemp’s, Cursitor Street, Tuesday.
@@ -11352,7 +11356,7 @@ const edmYears = () => { const n = 19 + S.year - 1795, t = ['twenty', 'thirty', 
 
 /* ================= The Navy ================= */
 
-ev({ id:'navCommission', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1801, to:1802, cond:() => edmServes('navy'), title:'Passed, and Not Made',
+ev({ id:'navCommission', say:'', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1801, to:1802, cond:() => edmServes('navy'), title:'Passed, and Not Made',
   text:() => `Edmund writes from Portsmouth, upon a half-sheet, and has not troubled to cross it.
 
 “My dear Father, I have passed. Three Captains sat upon me at Somerset House on the first Wednesday of the month; of whom one desired me to club-haul a frigate off a lee shore, which I did upon the table-cloth with his snuff-box; the second asked my age twice; and the third woke in time to sign. I have their certificate, for which the clerk took a guinea.
@@ -11402,7 +11406,7 @@ He comes outside the Portsmouth coach, in a blue coat from which the buttons hav
 For the first month he wakes at four. The dairymaid, going out to the cows, finds him twice upon the leads of the house in his shirt, looking at the weather; and on the second occasion he tells her which way it will blow by noon, and is right.`; }}
   ]});
 
-ev({ id:'navPrize', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1804, to:1806, cond:() => edmServes('navy'), title:'Prize Money',
+ev({ id:'navPrize', say:noHead, weight:40, hen:false, at:'hall', who:() => 'edmund', from:1804, to:1806, cond:() => edmServes('navy'), title:'Prize Money',
   text:() => { const big = navRank() >= 1;
     return `Edmund writes from Plymouth Dock; and the letter being charged double, you pay two and fourpence for it at the door.
 
@@ -11497,7 +11501,7 @@ const navFail = () => { fl('navCmdrAt', 9999);
 Captain Holloway is carried ashore at Portsmouth in a chair. The Thetis is given to the Honourable Augustus Trefusis, who is three-and-twenty; and Edmund${F('navNotFirst') ? '' : ', as First Lieutenant,'} receives him at the side with his hat off, and shows him over the ship.`; };
 const navMade = () => { fl('navCmdrAt', S.year); };
 
-ev({ id:'navCommander', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1809, to:1810, cond:() => edmServes('navy') && navRank() === 1, title:'The Sparrow Sloop',
+ev({ id:'navCommander', say:noHead, weight:40, hen:false, at:'hall', who:() => 'edmund', from:1809, to:1810, cond:() => edmServes('navy') && navRank() === 1, title:'The Sparrow Sloop',
   text:() => `There is a letter upon the hall table in a hand that you have seen four times in ${inWords(S.year - 1796)} years, and never above six lines of it together.
 
 “Sir, The gout has me by both feet and I am to go ashore. A Captain who hauls down his pendant may by custom ask one thing. I have asked that your son be made Commander into the Sparrow sloop, eighteen guns, now fitting at Deptford for Halifax. He has been ${inWords(S.year - 1796)} years in my ship and I never had to tell him a thing twice.
@@ -11574,7 +11578,7 @@ ${navFail()}`; }}
 
 const postChance = base => chance(Math.min(0.9, base + 0.1 * interest()));
 const posted = () => { fl('navPost'); add({standing:3, family:4}); };
-ev({ id:'navPost', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1812, to:1814, cond:() => edmServes('navy') && navRank() === 2 && (S.year > 1812 || S.season === 3), title:'An Acting Order',
+ev({ id:'navPost', say:'', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1812, to:1814, cond:() => edmServes('navy') && navRank() === 2 && (S.year > 1812 || S.season === 3), title:'An Acting Order',
   text:() => `The Halifax packet is in; and Edmund’s letter has been six weeks upon the water.
 
 “My dear Father, The Sparrow has fought. We fell in with the Tamerlane privateer of Salem, sixteen guns, off Cape Sable on the 4th; and she ran, and we chased her for thirty hours, pumping all the while; and when she could run no further, she turned upon us. It lasted forty minutes. I have exercised my great guns every day but Sunday these two years, and it is the only reason that I am alive to write this. We had nine killed. Lott is one.
@@ -11977,7 +11981,7 @@ const backToIt = () => fl('edmund', wasIn());
 const edmWaited = () => { if (S.flags.edmClem === 'wait' && !S.flags.edmWife && S.year >= 1814) wed('Mademoiselle Clémence Houzelle', true); };
 const hisCorps = () => wasIn() === 'navy' ? 'his ship' : 'the regiment';
 
-ev({ id:'edmTaken', weight:3, hen:false, at:'hall', who:() => 'edmund', from:1804, to:1812, title:'A Letter from Verdun',
+ev({ id:'edmTaken', say:noHead, weight:3, hen:false, at:'hall', who:() => 'edmund', from:1804, to:1812, title:'A Letter from Verdun',
   cond:() => !F('edmundDead') && !S.peril && S.flags.edmHeld === undefined && ((E() === 'navy' && S.year <= 1808 && navRank() <= 1) || (E() === 'army' && S.year >= 1811)) || (E() === 'prisoner' && !S.flags.edmPlan),
   text:() => { const navy = (E() === 'prisoner' ? wasIn() : E()) === 'navy'; taken();
     return `The letter has no post-mark upon it. It is brought to the door by ${navy ? 'a surgeon of the Navy on his road to Bath, who was nineteen months at Verdun, and has been sent home with his lungs' : 'a Captain of the 43rd upon two crutches, who was a year at Verdun, and has been sent home as past service'}; and he had it out of France, he says, between the sole of his boot and the welt.
@@ -12084,7 +12088,7 @@ Two more went from the citadel in March. One of them is at Bitche. Of the other 
 
 The stockings fit.”`; };
 
-ev({ id:'edmOut', follow:true, hen:false, at:'hall', who:() => 'edmund', cond:() => E() === 'prisoner' && !F('edmundDead') && !!S.flags.edmPlan,
+ev({ id:'edmOut', say:noHead, follow:true, hen:false, at:'hall', who:() => 'edmund', cond:() => E() === 'prisoner' && !F('edmundDead') && !!S.flags.edmPlan,
   cut:() => outRoll() === 'held' ? (S.flags.edmPlan === 'escape' ? 'edmOut-bitche' : 'edmTaken') : 'edmOut',
   get title(){ const o = S.flags.edmOut, k = S.flags.edmPlan; return o === 'held' ? (k === 'escape' ? 'Fifty Steps Down' : 'No Answer from Paris') : o === 'parole' ? 'For the Re-establishment of His Health' : k === 'exchange' ? 'Man for Man' : k === 'jenner' ? 'He Could Refuse Nothing to That Man' : 'The Dover Coach'; },
   text:() => { const o = outRoll(), t = o === 'free' ? OUT_FREE() : o === 'parole' ? OUT_PAROLE() : OUT_HELD();
@@ -12162,7 +12166,7 @@ ${hh('She comes home with the map rolled up under her arm, and pins it to the wa
 She writes ${hh('on the Monday, from her dressing-room, and sends the letter to the post by her own maid', 'on the Monday, as she said that she would')}. No answer comes; or if one comes, you are not shown it.`; }}
   ]});
 
-ev({ id:'edmHeldBill', follow:true, hen:false, at:'hall', who:() => 'edmund', cut:() => 'edmTaken', cond:() => E() === 'prisoner' && !F('edmundDead') && S.year < 1814, title:'A Bill upon Perregaux',
+ev({ id:'edmHeldBill', say:'', follow:true, hen:false, at:'hall', who:() => 'edmund', cut:() => 'edmTaken', cond:() => E() === 'prisoner' && !F('edmundDead') && S.year < 1814, title:'A Bill upon Perregaux',
   text:() => `Tidmarsh rides out himself, which he has not done since the year of the run, and lays upon your desk a bill for a hundred and forty pounds, drawn at Verdun, accepted by Messrs Perregaux, and come round to him by Hamburg.
 
 The signature is Edmund’s. The letter that should have gone before the bill arrives two days behind it.
@@ -12259,7 +12263,7 @@ EDMUND.push(
 
 Edmund, upon being sent for, turns exceedingly red, and says that it is his.`});
 
-ev({ id:'edmHeldLove', follow:true, hen:false, at:'hall', who:() => 'edmund', cond:() => E() === 'prisoner' && !F('edmundDead') && !F('edmundMarried') && !F('edmBitche') && S.year < 1814, title:'The Clock-maker’s Daughter',
+ev({ id:'edmHeldLove', say:'', follow:true, hen:false, at:'hall', who:() => 'edmund', cond:() => E() === 'prisoner' && !F('edmundDead') && !F('edmundMarried') && !F('edmBitche') && S.year < 1814, title:'The Clock-maker’s Daughter',
   text:() => `There is a letter with the Paris post-mark, charged four and tenpence; and it is of three sheets, which no letter of his from Verdun has been before.
 
 “My dear Father, I have told you that I lodge over a clock-maker’s. I have not told you that Monsieur Houzelle has a daughter, because for the first year there was nothing to tell.
@@ -12412,7 +12416,7 @@ There is a farmer’s wife at Manorbier who has twelve pounds a year from Tidmar
 
 /* The lady who was forbidden, kept apart (edmForbade) from the last lady written of (edmJilt); an old save has only the second. */
 const jilted = () => S.flags.edmForbade || S.flags.edmJilt;
-ev({ id:'edmAsksAgain', follow:true, at:'hall', who:() => 'edmund', cond:() => !F('edmundMarried') && !F('edmundDead') && E() !== 'prisoner' && !!S.flags.edmJilt && !/Houzelle/.test(S.flags.edmJilt) && (at('navy', 'army') || !/Tremain|Harbord/.test(jilted())), title:'He Asks a Second Time',
+ev({ id:'edmAsksAgain', say:noHead, follow:true, at:'hall', who:() => 'edmund', cond:() => !F('edmundMarried') && !F('edmundDead') && E() !== 'prisoner' && !!S.flags.edmJilt && !/Houzelle/.test(S.flags.edmJilt) && (at('navy', 'army') || !/Tremain|Harbord/.test(jilted())), title:'He Asks a Second Time',
   text:() => `${edmAway() ? 'Edmund writes; and it is a letter with no news in it.' : 'Edmund does not come to the book-room. He writes, from his own room, and sends it down by the footman.'}
 
 “My dear Father, It is two years since you told me that it would not do, and I have obeyed you for the whole of them.
@@ -12495,7 +12499,7 @@ He turns his cup round in the saucer.
 
 /* ================= The Church ================= */
 
-ev({ id:'chStipend', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1800, to:1802, cond:() => edmServes('church') && !F('edmundVicar'), title:'Fifty Pounds a Year',
+ev({ id:'chStipend', say:'', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1800, to:1802, cond:() => edmServes('church') && !F('edmundVicar'), title:'Fifty Pounds a Year',
   text:() => `Edmund writes from Hampshire, and has ruled a line down the middle of the second side.
 
 “My dear Father, I am a Priest since Trinity Sunday, and have a sum to lay before you. My stipend is fifty pounds. The lodging over the wheelwright’s is twelve; the pony eats fourteen; the washerwoman has four; and I gave nine last winter, in coals and flannel, to people who had neither. There remain eleven pounds for meat, candles, a coat, and the tax upon the pony.
@@ -12665,7 +12669,7 @@ ${son ? `The boy goes with her. He is the heir of Hatherley, and he is brought u
    Flags: clarenceMan, clarenceReview, yorkMan, yorkPug, chRoyal. A prince's man has one more of interest in his own service. */
 const dukeKnows = () => T('captain') ? 'captain' : F('signedPetition') ? 'saint' : F('princeLoan') ? 'bond' : F('royalPlain') ? 'bread' : '';
 
-ev({ id:'navClarence', weight:30, hen:false, at:'hall', who:() => 'edmund', from:1799, to:1801, cond:() => edmServes('navy') && navRank() <= 1 && !S.peril && !F('clarenceSeen') && royalLot('navClarence'), title:'Nineteen to Dinner at Bushy',
+ev({ id:'navClarence', say:'', weight:30, hen:false, at:'hall', who:() => 'edmund', from:1799, to:1801, cond:() => edmServes('navy') && navRank() <= 1 && !S.peril && !F('clarenceSeen') && royalLot('navClarence'), title:'Nineteen to Dinner at Bushy',
   text:() => { const k = dukeKnows();
     return `Edmund writes from Deptford, where the Thetis is in the hands of the Dock-yard; and the letter has been written at two sittings, with two pens.
 
@@ -12707,7 +12711,7 @@ He will not convince you, he says, nor you him; and your boy is upon his list.`;
 “Captain Holloway said the same, sir, in seven words. I shall keep my button.”`; }}
   ]});
 
-ev({ id:'navReview', fixed:'1814-0', hen:false, at:'hall', who:() => 'edmund', cond:() => edmServes('navy') && F('clarenceMan') && !S.peril && S.season <= 1 && !F('navPeaceShip'), title:'The Union at the Main',
+ev({ id:'navReview', say:noHead, fixed:'1814-0', hen:false, at:'hall', who:() => 'edmund', cond:() => edmServes('navy') && F('clarenceMan') && !S.peril && S.season <= 1 && !F('navPeaceShip'), title:'The Union at the Main',
   text:() => { const r = navRank();
     return `Edmund writes from Portsmouth, upon the back of a printed order.
 
@@ -12783,7 +12787,7 @@ They are none of them to you. They are to Lord Melville, at the rate of two in t
 
 On the day after the eleventh, ${r === 3 ? `Captain ${S.sur} is appointed to the Hyperion, of thirty-two guns` : r === 2 ? `Commander ${S.sur} is appointed to the Cygnet brig` : `Mr\u00a0${S.sur} is appointed ${r ? 'First' : 'mate'} of the Hyperion, thirty-two`}, fitting at Chatham for the Cape. The Secretary, who signs the letter, has added a line in his own hand: that their Lordships would esteem it a favour if Mr\u00a0${S.sur}’s father would say so at Bushy.`; }});
 
-ev({ id:'armYork', weight:30, hen:false, at:'hall', who:() => 'edmund', from:1804, to:1807, cond:() => edmServes('army') && armRank() >= 1 && !S.peril && !F('yorkSeen') && royalLot('armYork'), title:'A Tuesday at the Horse Guards',
+ev({ id:'armYork', say:'', weight:30, hen:false, at:'hall', who:() => 'edmund', from:1804, to:1807, cond:() => edmServes('army') && armRank() >= 1 && !S.peril && !F('yorkSeen') && royalLot('armYork'), title:'A Tuesday at the Horse Guards',
   text:() => `Edmund is in town upon a fortnight’s leave, at the Old Slaughter’s; and he writes upon the Wednesday.
 
 “My dear Father, I have been to the Horse Guards. His Royal Highness the Commander-in-Chief receives upon a Tuesday any officer who will put his name into the book; and there were above a hundred of us upon the stairs, from a General of the year ’62 to an Ensign who had come about his boots.
@@ -16972,7 +16976,7 @@ They are married by licence, with no settlement but his own; and in April they c
 “There is a great deal of moss inside two leagues, Papa. Do not let Mamma be frightened.”`; }}
   ]});
 
-ev({ id:'lydeLetter', follow:true, cond:() => K() === 'free' && F('lydeVerdun') && S.year <= 1812, who:() => 'lyde', title:'A Letter from Verdun',
+ev({ id:'lydeLetter', say:noHead, follow:true, cond:() => K() === 'free' && F('lydeVerdun') && S.year <= 1812, who:() => 'lyde', title:'A Letter from Verdun',
   text:() => `A letter has come through Rotterdam, in eleven weeks, dated from Verdun in the Department of the Meuse, and opened and sealed again by somebody upon the way.
 
 “Sir, I am detained here upon my parole, with some hundreds of my countrymen. We answer to our names every morning at the Citadel; we have a club, a pack of hounds, and three clergymen; and I have found upon the ramparts a Bryum which I believe to be new. There is no talk of exchange for those who are not officers. I therefore beg that Miss ${S.sur} will consider herself free of any understanding with me, and that she will keep the box. I am, Sir, your obliged servant, A. LYDE.”
@@ -17125,7 +17129,7 @@ const lotNo = () => (1000 + Math.floor(Math.random() * 18999)).toLocaleString('e
       stopVenture('remounts', 'Sold'); } }; }
 
 /* ---------- Monday, 21 February 1814 ---------- */
-ev({ id:'hoax1814', follow:true, at:'wyvern', who:() => 'hartopp', cond:() => S.year === 1814, title:'Laurel in the Guard’s Hat',
+ev({ id:'hoax1814', say:'', follow:true, at:'wyvern', who:() => 'hartopp', cond:() => S.year === 1814, title:'Laurel in the Guard’s Hat',
   text:() => `On Monday the Bath mail comes down with laurel in the guard’s hat; and the guard, who does not get down, calls into the George yard that an officer in scarlet landed at Dover in the night from France, that Bonaparte is killed by Cossacks, and that the Allies are in Paris.
 
 Hartopp is at the Hall within the hour, upon a horse that he has not stayed to have properly girthed; and he has in his hand a slip from his broker, sent down by the same coach, and written at eleven that morning.
@@ -23291,7 +23295,7 @@ function printHTML(n, src, title, pub, say){ if (!pic(src, title) && pic(bareCut
 function plateViewHTML(){
   if (S.phase === 'event') { const e = byId(S.pending), bill = BILLS.has(e.id), text = e.text(), who = bill ? null : e.who ? e.who() : whoOf(e.title + ' ' + text), cs = e.choices.filter(c => !c.if || c.if());
     const src = eventCut(e) || placeCut(eventPlace(e)); S.plateCut = src;
-    return `${printHTML(S.plates.length + 1, src, e.title, quarterDay(), e.say !== undefined ? e.say : sayOf(text))}
+    return `${printHTML(S.plates.length + 1, src, e.title, quarterDay(), e.say === undefined ? sayOf(text) : typeof e.say === 'function' ? e.say(sayOf(text)) : e.say)}
       <div class="pside"><article class="sheet${bill ? ' bill' : ''}">${who ? `<div class="from">${medal(who)}<p class="kicker">${esc(stamp())}. ${esc(PEOPLE[who].name)}</p></div>` : `<p class="kicker">${esc(stamp())}</p>`}<div class="prose">${paras(text)}</div></article>
       <div class="answer"><p class="inhand"><span>Your purse <b class="${S.money < 0 ? 'neg' : ''}">${fmt(S.money)}</b></span><span>Outstanding mortgage <b class="neg">${fmt(S.mortgage)}</b></span><button class="quiet" onclick="plateDown()">Look over the plan</button></p>
       <div class="choices">${dealt(e, cs.length).sort((a, b) => !!cs[a].fav - !!cs[b].fav).map(i => `<button class="choice" onclick="choose(${i})"><span>${esc(lab(cs[i]))}</span>${noteOf(cs[i])}</button>`).join('')}</div></div></div>`; }

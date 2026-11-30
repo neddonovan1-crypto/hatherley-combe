@@ -185,7 +185,7 @@ They are married by licence, with no settlement but his own; and in April they c
 “There is a great deal of moss inside two leagues, Papa. Do not let Mamma be frightened.”`; }}
   ]});
 
-ev({ id:'lydeLetter', follow:true, cond:() => K() === 'free' && F('lydeVerdun') && S.year <= 1812, who:() => 'lyde', title:'A Letter from Verdun',
+ev({ id:'lydeLetter', say:noHead, follow:true, cond:() => K() === 'free' && F('lydeVerdun') && S.year <= 1812, who:() => 'lyde', title:'A Letter from Verdun',
   text:() => `A letter has come through Rotterdam, in eleven weeks, dated from Verdun in the Department of the Meuse, and opened and sealed again by somebody upon the way.
 
 “Sir, I am detained here upon my parole, with some hundreds of my countrymen. We answer to our names every morning at the Citadel; we have a club, a pack of hounds, and three clergymen; and I have found upon the ramparts a Bryum which I believe to be new. There is no talk of exchange for those who are not officers. I therefore beg that Miss ${S.sur} will consider herself free of any understanding with me, and that she will keep the box. I am, Sir, your obliged servant, A. LYDE.”
