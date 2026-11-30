@@ -24415,8 +24415,14 @@ const Sound = (() => {
   // recordings with the fades made in them, and the birds play whole once and are left to rest.
   const fixed = (() => { try { const t = new Audio(); t.volume = .5; return t.volume !== .5; } catch (err) { return true; } })();
   const QUIET = {rooks:'rooksq', larks:'larksq', robin:'robinq', fire:'fireq', rain:'rainq'};
-  const NAMES = ['seal', 'page1', 'page2', 'page3', ...Object.values(LISTS).flat(), ...Object.values(TUNES).flat(), 'coins', 'bell', 'toll', 'rook', 'carriage', 'crowd', 'mob', 'shot', 'knocker',
+  // The first dozens of recordings are the ones the game has always had, each with an element of its own, woken at the first touch.
+  // The newer cues and tunes are many: they are not woken or loaded until wanted, and are played through a few spare elements
+  // that were woken with a silent sound and are lent a recording for as long as it plays.
+  const LAZY = new Set([...Object.keys(TAKES).flatMap(k => LISTS[k]).filter(n => n !== 'bell'), ...Object.values(TUNES).flat()]);
+  const NAMES = ['seal', 'page1', 'page2', 'page3', ...Object.keys(PENS).flatMap(k => LISTS[k]), 'coins', 'bell', 'toll', 'rook', 'carriage', 'crowd', 'mob', 'shot', 'knocker',
     ...(fixed ? Object.values(QUIET) : ['rooks', 'larks', 'robin', 'rain', 'fire'])];
+  const SILENT = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YZABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', POOLN = 6;
+  const pool = []; let poolAt = 0;
   let muted = true; try { muted = localStorage.getItem(KEY) !== '0'; } catch (err) {}
   let blessed = false, airName = '', airWant = '', airEl = null;
   const els = {}, tally = {ok:0, bad:0, err:''};
@@ -24430,11 +24436,17 @@ const Sound = (() => {
       const done = () => { a.ok = true; a.asking = false; if (!a.live) { a.pause(); try { a.currentTime = 0; } catch (err) {} } a.muted = false; };
       const no = err => { a.asking = false; a.refused = true; a.muted = false; fail(n, err); };
       try { const p = a.play(); if (p && p.then) p.then(done, no); else done(); } catch (err) { no(err); } }
+    if (!pool.length) for (let i = 0; i < POOLN; i++) { const a = new Audio(); pool.push(a); a.src = SILENT; a.muted = true;
+      const done = () => { a.pause(); a.muted = false; a.ready = true; }, no = err => { a.muted = false; fail('spare', err); };
+      try { const p = a.play(); if (p && p.then) p.then(done, no); else done(); } catch (err) { no(err); } }
     air(airWant); }
+
+  // A spare element that is not in the middle of a recording, or none: a cue that finds none is let go.
+  function borrow(){ for (let i = 0; i < pool.length; i++) { const a = pool[(poolAt + i) % pool.length]; if (a.ready && (a.paused || a.ended)) { poolAt = (poolAt + i + 1) % pool.length; return a; } } return null; }
 
   // A rate other than 1 plays the recording faster or slower, and higher or lower with it.
   function play(name, vol = 1, delay = 0, rate = 1){ if (muted || !blessed) return;
-    const go = () => { if (muted) return; const a = el(name); a.live = true; a.muted = false; a.loop = false; a.volume = Math.min(1, VOL * vol); try { a.currentTime = 0; } catch (err) {}
+    const go = () => { if (muted) return; let a; if (LAZY.has(name)) { a = borrow(); if (!a) return; a.src = DIR + name + '.mp3'; } else a = el(name); a.live = true; a.muted = false; a.loop = false; a.volume = Math.min(1, VOL * vol); try { a.currentTime = 0; } catch (err) {}
       try { a.preservesPitch = a.webkitPreservesPitch = a.mozPreservesPitch = false; a.defaultPlaybackRate = a.playbackRate = rate; } catch (err) {}
       try { const p = a.play(); if (p && p.then) p.then(() => { tally.ok++; a.ok = true; }, err => fail(name, err)); } catch (err) { fail(name, err); } };
     if (delay) setTimeout(go, delay * 1000); else go(); }
@@ -24488,7 +24500,7 @@ const Sound = (() => {
     sing(a, name, true); if (name === 'fire' && !fixed) owls(); }
 
   function quiet(q){ muted = q; try { localStorage.setItem(KEY, q ? '1' : '0'); } catch (err) {}
-    if (q) { air(''); for (const n in els) if (els[n] !== airEl) els[n].pause(); } else wake();
+    if (q) { air(''); for (const n in els) if (els[n] !== airEl) els[n].pause(); for (const a of pool) a.pause(); } else wake();
     if (!q) air(airWant); }
   // For when somebody hears nothing: shown when the pointer rests on the control.
   const report = () => !blessed ? 'Sound not yet woken by a touch' : `Plain audio${fixed ? ', fixed volume' : ''}. ${tally.ok} played, ${tally.bad} refused${tally.err ? ' (' + tally.err + ')' : ''}. Air: ${airName || 'none'}`;
