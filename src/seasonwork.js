@@ -298,7 +298,7 @@ The Colonel dines in a pair of your stockings.`},
 “Fish by the Coach, 1. 18. 0. Butcher, 7. 10. 0. Poulterer, 2. 4. 0. Grocer and Confectioner, 4. 6. 0. Wine, 11. 11. 0. Wax Lights, 0. 18. 0. Two Waiters from the George, 0. 10. 0. Corn and Hay for 18 strange Horses, 1. 16. 0. Beer and Supper to 9 Coachmen, 1. 7. 0. Glass broke, 0. 19. 0. Cards, 0. 6. 0. To the Cook for her Trouble, 1. 1. 0. Sundries, 0. 14. 0. In all, 35. 0. 0.”
 
 You write beneath it, in pencil, that sixteen dined, and that it comes to two pounds three shillings and ninepence a head.`},
-  {id:'dine-newcomer', earl:true, x:() => `The gentleman who has bought the Grange is asked to meet the county, which has not yet made up its mind about him; and he comes in a new chariot, with a wife in diamonds, and praises everything upon the table by guessing what you gave for it.
+  {id:'dine-newcomer', earl:true, x:() => `The gentleman who has bought Enborne Lodge is asked to meet the county, which has not yet made up its mind about him; and he comes in a new chariot, with a wife in diamonds, and praises everything upon the table by guessing what you gave for it.
 
 At the second course Lady Cullerne enquires, across three persons, from what part of the world his family comes.
 

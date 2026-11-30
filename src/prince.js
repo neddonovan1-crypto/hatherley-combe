@@ -49,7 +49,7 @@ The Castle, it appears, can seat forty, and has forks for eighteen of them; the 
 
 “Lend me the lot, and you dine. He’ll speak to you. He speaks to everybody, and remembers it.”
 
-${hh(`Henrietta, who heard the horse from the morning-room, is at the head of the steps; and having heard the rest from there, she remarks to the footman that the Castle is seven miles off, that Hatherley has forks for forty, and that a Prince must breakfast somewhere.`, `Henrietta being at Bath, there is nobody upon the steps but the footman; who has heard the whole, and will have it in the kitchen before his lordship is through the lodge gates.`)}`,
+${hh(`Henrietta, who heard the horse from the morning-room, is at the head of the steps; and having heard the rest from there, she remarks to the footman that the Castle is four miles off, that Hatherley has forks for forty, and that a Prince must breakfast somewhere.`, `Henrietta being at Bath, there is nobody upon the steps but the footman; who has heard the whole, and will have it in the kitchen before his lordship is through the lodge gates.`)}`,
   choices:[
     {t:'Lend the plate, and dine at the Castle.', note:'£9', go:() => { fl('prMet'); fl('prPlate'); add({money:-9, standing:4}); reg('cullerne', 2, 'You lent him your plate for the Prince'); prCut('prCastle-dinner');
       return `The plate goes over upon Wednesday in the wagon, under Mudge and a gun; and upon Thursday at seven you sit down at the Castle, the nineteenth of forty, with your own crest before you upon a fork.
@@ -234,7 +234,7 @@ At Christmas there is a card. “The Prince Regent to ${inFull()}.” The words 
     {t:'Take the portrait.', note:'£42', go:() => { fl('princeLoan', false); fl('prPaid'); fl('prPortrait'); add({money:-42, standing:4, family:3}); reg('henrietta', 1);
       return `The picture comes in March by Pickford’s wagon, in a case nine feet high, which will not pass the hall door until the carpenter has taken the door off.
 
-It shows a gentleman of five-and-twenty, slender in the waist, with one hand upon a sabre, and the other pointing at a battle. It is hung over the chimney-piece in the dining-room, in the place of your uncle; and Mrs Tamworth, who is the first of the county to be shown it, asks who it is.
+It shows a gentleman of five-and-twenty, slender in the waist, with one hand upon a sabre, and the other pointing at a battle. It is hung over the chimney-piece in the library, in the place of your uncle; and Mrs Tamworth, who is the first of the county to be shown it, asks who it is.
 
 In the bottom of the case there is a paper. “To Mr Smith, carver and gilder, of Bond Street, for a rich burnished frame to His Royal Highness’s portrait, for ${S.name}, Esq., forty-two pounds.”`; }},
     {t:'Keep the bond, and be placed upon the List.', go:() => { fl('prList');

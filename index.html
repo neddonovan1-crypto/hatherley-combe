@@ -3838,7 +3838,7 @@ ev({ id:'dubreuilReturns', from:1814, to:1815, weight:9, cond:() => F('dubreuilW
 
 You take the glass to the window. It is Dubreuil, gone grey, with a scar from his eyebrow to his ear.
 
-Peace was proclaimed nine days ago.`,
+${S.year === 1814 ? (S.season <= 1 ? 'Peace was proclaimed nine days ago.' : `It is the first ${S.season === 2 ? 'autumn' : 'winter'} of the peace.`) : S.season === 0 ? 'It is the first spring of the peace.' : 'The Calais packets have run again since the news of Waterloo.'}`,
   choices:[
     {t:'Walk down the drive yourself and bring him in.', go:() => { fl('kitty','dubreuil'); add({family:10, standing:-1}); reg('kitty',5,'You kept your word about the Lieutenant'); reg('dubreuil',5,'You walked down the drive to fetch him');
       return `You walk down the avenue yourself, and at the milestone you give him your arm, and bring him up.
@@ -4355,7 +4355,7 @@ Next season the Craven run a fox to ground upon Long Barrow, and dig; and the fo
 Forty gentlemen sit their horses round the hole. Nobody says a name.`; }}
   ]});
 
-ev({ id:'overseer', from:1801, to:1814, weight:2, repeatGap:24, cond:() => !F('workhouse') && !F('roundsmen'), title:'The Overseer’s Accounts',
+ev({ id:'overseer', from:1801, to:1814, weight:2, cond:() => !F('workhouse') && !F('roundsmen'), title:'The Overseer’s Accounts',
   text:() => `Mr Nokes the overseer brings the parish books up to the Hall, and lays them open at two pages. The poor rate for 1793 was two shillings in the pound; and for this year it is six.
 
 ${F('speen') ? 'The bread scale is pinned inside the cover, and every man with three children is upon it.\n\n' : ''}“The farmers say they won’t pay seven, sir.”
@@ -5278,7 +5278,7 @@ The linen closet has a new lock, of which Mrs Bunce keeps the key.`,
     c:() => `Both are turned off, without a character.
 
 The new footman is five foot four, and cannot, behind the coach, reach the strap; and for a fortnight Henrietta irons her own lace.`},
-  {id:'henrietta-bunce', kind:'matter', ta:'Go down and speak to Mrs Bunce.', tb:'Leave the kitchen to Henrietta.', tc:'Let Mrs Bunce go, if she will.', x:() => `Mrs Bunce, who has been cook at the Hall twenty-six years, has given a month’s notice.
+  {id:'henrietta-bunce', kind:'matter', ta:'Go down and speak to Mrs Bunce.', tb:'Leave the kitchen to Henrietta.', tc:'Let Mrs Bunce go, if she will.', x:() => `Mrs Bunce, who has been cook at the Hall thirty years, has given a month’s notice.
 
 “It is the new kitchen-maid,” says Henrietta. “She told Mrs Bunce that at Lord Cullerne’s they do not boil a pudding in the same cloth twice.”
 
@@ -5314,7 +5314,7 @@ Henrietta asks; and it appears that he said that the rich man shall hardly enter
     c:() => `The constable is sent to the barn, where the shoemaker shows him a licence under the Toleration Act; and the constable, who cannot read it, comes away.
 
 Next Sunday there are sixty in the barn.`},
-  {id:'henrietta-mother', kind:'matter', ta:'Have her for the six weeks.', tb:'Let Henrietta say how long.', tc:'Put her off.', x:() => `Henrietta’s mother, who is seventy-three, proposes herself for six weeks. She travels with a maid, a parrot, and her own sheets, and will not sleep in a room that faces east.
+  {id:'henrietta-mother', kind:'matter', ta:'Have her for the six weeks.', tb:'Let Henrietta say how long.', tc:'Put her off.', x:() => `Henrietta’s mother, who is past seventy, proposes herself for six weeks. She travels with a maid, a parrot, and her own sheets, and will not sleep in a room that faces east.
 
 “${T('portion') ? 'It was her money that mended the roof' : T('lovematch') ? 'She has never said you were a mistake. Not in words' : 'She asks after you in every letter'},” says Henrietta.`,
     a:() => `She comes for six weeks, and has the blue room, which faces west.
@@ -6814,6 +6814,12 @@ No letter comes for you that week. But one comes for Edmund on Thursday, and he 
       return `You say nothing, but fold the paper, and lay it by his plate.
 
 After dinner he brings the decanter round to your end of the table himself.`; }},
+    {t:'Read the paragraph aloud.', if:() => !fate().dead && fate().kind === 'duel' && fate().p === 0, go:() => { edmundLives(); add({family:1}); reg('edmund',-1,'You read him the Brighton duel aloud');
+      return `You read the paragraph aloud, as far as the Thursday, and lay the paper down by the toast-rack.
+
+“Yes, sir,” says Edmund.
+
+He is at the stables before nine, and has the brown mare out; and the groom reports at noon that Mr Edmund has been twice round the park wall, and has not once put her at it.`; }},
     {t:'Say that a hat is cheaper.', if:() => !fate().dead && fate().kind === 'duel' && fate().p > 0, go:() => { edmundLives();
       return `“A hat would have been twelve guineas, Edmund.”
 
@@ -9127,8 +9133,8 @@ Mrs Bunce has asked what she is to do about Sunday’s joint.`,
       return `Mr Tidmarsh finds ${fmt(a)} in a week at five per cent.; and ${steward()}, driving into Wyvern with the notes, pays every name upon the paper at his own door. The butcher’s boy is at the kitchen door before the gig is back.`; }},
     {t:'Fell the oaks in Hanger Wood.', note:() => '+' + fmt(Math.round(75 * (1 + 0.035 * (S.year - 1795))) * 10), if:() => (S.timber === undefined ? 3 : S.timber) > 0, go:() => { const t = Math.round(75 * (1 + 0.035 * (S.year - 1795))) * 10; S.timber = (S.timber === undefined ? 3 : S.timber) - 1; add({money:t, standing:-3});
       return `The timber merchant from Reading goes through Hanger Wood with a scribing iron, and having marked two hundred oaks, pays ${fmt(t)} down. The sawyers dig their pit that week; and the fall can be heard from the terrace.`; }},
-    {t:'Put down the carriage and shut up half the house.', note:() => '+£200, and ' + fmt(estCost(estIdx(), S.year) - estCost(estIdx() - 1, S.year)) + ' a year saved', if:() => estIdx() > 0, go:() => { stepEst(-1); add({money:200, standing:-2});
-      return `The carriage horses go to Reading fair; two footmen and the under-gardener are paid off at the month; and the dining-room shutters being closed, the family dines in the breakfast parlour.
+    {t:'Put down the carriage and shut up half the house.', note:() => '+£200, and ' + fmt(estCost(estIdx(), S.year) - estCost(estIdx() - 1, S.year)) + ' a year saved', if:() => estIdx() > 0, go:() => { const great = estIdx() >= 2; stepEst(-1); add({money:200, standing:-2});
+      return `The carriage horses go to Reading fair; ${great ? 'two footmen and the under-gardener are' : 'the footman is'} paid off at the month; and the dining-room shutters being closed, the family dines in the breakfast parlour.
 
 The chandler is paid in part.`; }},
     {t:'Ask them to wait.', go:() => { add({standing:-5});
@@ -9502,7 +9508,7 @@ const SOCIETY = {
     begin:() => { reg('cullerne', 1); }},
   knight:{ fx:["+ Standing", "+ Henrietta", "+ Household"], effects:`Standing settles six higher. Henrietta is Lady. Nothing to keep.`, name:'A knighthood', get line(){ return 'A knighthood is not to be bought: it falls to the gentleman whom the county sends up to the Levee with its loyal address, upon whose shoulder ' + (S && S.year >= 1811 ? 'the Prince Regent' : 'the King') + ' lays a sword; and it ' + (S && S.flags && S.flags.edmundDead ? 'dies with him.' : 'does not pass to Edmund.'); }, get where(){ return S && S.year >= 1811 ? 'Carlton House' : 'St James’s'; }, cost:110, mark:6, held:'Sir, and Lady', verb:'Carry up the address',
     needs:() => [standNeed(58, 'The county must choose you to carry its address, and it chooses a man of whom it thinks well')].concat(held('baronet') ? [{t:'A baronet is Sir already, and cannot be knighted into the bargain.', ok:false}] : []),
-    well:'You carry the county’s loyal address to the Levee and rise Sir. Henrietta is Lady from that day.', ill:'A hundred guineas in fees to the Heralds, the Lord Chamberlain’s office and eleven doorkeepers.',
+    well:'You carry the county’s loyal address to the Levee and rise Sir. Henrietta is Lady from that day.', ill:'A hundred and ten pounds in fees to the Heralds, the Lord Chamberlain’s office and eleven doorkeepers.',
     begin:() => { fl('knight'); add({family:5}); reg('henrietta', 2, 'You made her Lady'); }},
   baronet:{ fx:["+ Standing, a great deal", "+ Henrietta", "+ Household", "+ Edmund"], get effects(){ return `Standing settles ten higher. Henrietta gets what she hoped for. ${S && S.flags && S.flags.edmundDead ? 'The title goes to heirs male.' : 'Edmund inherits the title.'}`; }, name:'A baronetcy', get line(){ return 'A baronetcy is asked of ' + (S && S.year >= 1811 ? 'the Prince Regent by the' : 'the King by his') + ' Minister, who asks it for gentlemen whose names he has reason to know: a Member who votes with him, or one of the first men of a county. It passes under the Great Seal, upon vellum, in a red box; and ' + (S && S.flags && S.flags.edmundDead ? 'it descends to the heirs male of your body.' : 'Edmund is Sir after you.'); }, where:'The Patent Office', cost:1200, mark:10, held:'By patent, to heirs male', verb:'Pay the fees',
     needs:() => { const n = Math.round(S.standing), poll = [1796, 1802, 1806, 1807, 1812].find(y => y > S.year);
@@ -11920,7 +11926,7 @@ He has been ${inWords(S.year - 1797)} years in the regiment, and is ${edmYears()
 
 “They say in the mess that there is America, sir, for any man who has not had enough. Colonel Colborne asked me whether I had; and I told him that I would first ask my father what land is worth.”${T('soldier') ? `
 
-You were put upon half-pay yourself at the peace of ’83, and were a twelvemonth learning to get up without a drum.` : ''}`,
+You sold out yourself at the peace of ’83, and were a twelvemonth learning to get up without a drum.` : ''}`,
   choices:[
     {t:'Sell, and give him the home farm and the woods.', note:'+£1,500', go:() => { comeHome('army', 'peace'); add({money:1500, family:4}); reg('henrietta',2); reg('edmund',1,'You sold his Company at the peace, and gave him the woods');
       return `Mr Cox sells the Company within nine days, to a Lieutenant of the Guards who has never been out of London, and remits fifteen hundred pounds.
@@ -12914,7 +12920,7 @@ Lord Cullerne signs it upon the huntsman’s back, with a pencil.
 
 “Bargemen? Take the lot. Fellows poach.”
 
-But the Castle is nine miles there and back, and a gang of seamen cannot stand two hours in a stable-yard without its being remarked. When they come to the wharf they take three men, of whom one has a rupture; and Dan Pryor, who has been since noon in the loft over your own cart-house, by whose leave nobody afterwards enquires, is not among them.
+But the Castle is eight miles there and back, and a gang of seamen cannot stand two hours in a stable-yard without its being remarked. When they come to the wharf they take three men, of whom one has a rupture; and Dan Pryor, who has been since noon in the loft over your own cart-house, by whose leave nobody afterwards enquires, is not among them.
 
 In the month following you have a printed letter from the Secretary of the Admiralty, addressed to the magistrates of the kingdom generally; and somebody at the Board has been at the pains to underline two sentences of it in ink.`; }},
     {t:'Back it, and go down to the wharf with him.', if:() => T('captain'), go:() => { fl('navPress', 'picked'); befriend(); add({standing:1}); reg('edmund',2,'You went down to the wharf with his gang, and chose the men');
@@ -15256,11 +15262,11 @@ ev({ id:'kingThanks', follow:true, who:() => null, at:'london', cond:() => !!S.k
 
 “His Majesty, who forgets nothing, has more than once named ${inFull()} of Hatherley, and a field of turnips, and an express from Speen; and I am commanded to say that if Mr ${S.sur} should attend the Levee upon Wednesday, he will not be suffered to go away as he came.”
 
-${held('knight') ? `As it was at a Levee that you were knighted, with the address of the county in your hand, ${hh('Henrietta, who has read the letter over your shoulder, asks what there is left for you to come away with', 'you read the last line twice, to learn what there is left for you to come away with')}; and the equerry does not say.` : kingTitled() ? `What a King may give to a man who is Sir already, the equerry does not say.` : `The fees upon a knighthood are a hundred guineas, divided among the Heralds, the Lord Chamberlain’s people, and eleven doorkeepers. ${hh(`Henrietta, who has read the letter over your shoulder, is gone upstairs to try how “Lady ${S.sur}” looks upon the back of a cover.`, `Henrietta has the news in Gay Street by Friday; and her answer, which is charged double, has “Lady ${S.sur}” written nine times down the margin.`)}`}
+${held('knight') ? `As it was at a Levee that you were knighted, with the address of the county in your hand, ${hh('Henrietta, who has read the letter over your shoulder, asks what there is left for you to come away with', 'you read the last line twice, to learn what there is left for you to come away with')}; and the equerry does not say.` : kingTitled() ? `What a King may give to a man who is Sir already, the equerry does not say.` : `The fees upon a knighthood are a hundred and ten pounds, divided among the Heralds, the Lord Chamberlain’s people, and eleven doorkeepers. ${hh(`Henrietta, who has read the letter over your shoulder, is gone upstairs to try how “Lady ${S.sur}” looks upon the back of a cover.`, `Henrietta has the news in Gay Street by Friday; and her answer, which is charged double, has “Lady ${S.sur}” written nine times down the margin.`)}`}
 
 Of ${kingDoc()} the equerry writes nothing. It is said at Windsor that the name is not to be spoken there.`,
   choices:[
-    {t:'Go up to the Levee, and kneel.', if:() => !kingTitled() && S.money >= 105, note:'£105', go:() => { S.soc = S.soc || {}; S.soc.knight = {year:S.year, t:S.t}; add({money:-105, standing:3}); SOCIETY.knight.begin();
+    {t:'Go up to the Levee, and kneel.', if:() => !kingTitled() && S.money >= 110, note:'£110', go:() => { S.soc = S.soc || {}; S.soc.knight = {year:S.year, t:S.t}; add({money:-110, standing:3}); SOCIETY.knight.begin();
       return `You kneel upon a red cushion at St James’s. The King, having come out without a sword, borrows the Lord in Waiting’s; and he lays it upon your left shoulder, and then, having considered, upon your right.
 
 “Rise, Sir ${firstName()}. What? ${swans() ? 'Count ’em twice' : 'Hoe ’em twice'}.”
@@ -17516,7 +17522,7 @@ The Castle, it appears, can seat forty, and has forks for eighteen of them; the 
 
 “Lend me the lot, and you dine. He’ll speak to you. He speaks to everybody, and remembers it.”
 
-${hh(`Henrietta, who heard the horse from the morning-room, is at the head of the steps; and having heard the rest from there, she remarks to the footman that the Castle is seven miles off, that Hatherley has forks for forty, and that a Prince must breakfast somewhere.`, `Henrietta being at Bath, there is nobody upon the steps but the footman; who has heard the whole, and will have it in the kitchen before his lordship is through the lodge gates.`)}`,
+${hh(`Henrietta, who heard the horse from the morning-room, is at the head of the steps; and having heard the rest from there, she remarks to the footman that the Castle is four miles off, that Hatherley has forks for forty, and that a Prince must breakfast somewhere.`, `Henrietta being at Bath, there is nobody upon the steps but the footman; who has heard the whole, and will have it in the kitchen before his lordship is through the lodge gates.`)}`,
   choices:[
     {t:'Lend the plate, and dine at the Castle.', note:'£9', go:() => { fl('prMet'); fl('prPlate'); add({money:-9, standing:4}); reg('cullerne', 2, 'You lent him your plate for the Prince'); prCut('prCastle-dinner');
       return `The plate goes over upon Wednesday in the wagon, under Mudge and a gun; and upon Thursday at seven you sit down at the Castle, the nineteenth of forty, with your own crest before you upon a fork.
@@ -17701,7 +17707,7 @@ At Christmas there is a card. “The Prince Regent to ${inFull()}.” The words 
     {t:'Take the portrait.', note:'£42', go:() => { fl('princeLoan', false); fl('prPaid'); fl('prPortrait'); add({money:-42, standing:4, family:3}); reg('henrietta', 1);
       return `The picture comes in March by Pickford’s wagon, in a case nine feet high, which will not pass the hall door until the carpenter has taken the door off.
 
-It shows a gentleman of five-and-twenty, slender in the waist, with one hand upon a sabre, and the other pointing at a battle. It is hung over the chimney-piece in the dining-room, in the place of your uncle; and Mrs Tamworth, who is the first of the county to be shown it, asks who it is.
+It shows a gentleman of five-and-twenty, slender in the waist, with one hand upon a sabre, and the other pointing at a battle. It is hung over the chimney-piece in the library, in the place of your uncle; and Mrs Tamworth, who is the first of the county to be shown it, asks who it is.
 
 In the bottom of the case there is a paper. “To Mr Smith, carver and gilder, of Bond Street, for a rich burnished frame to His Royal Highness’s portrait, for ${S.name}, Esq., forty-two pounds.”`; }},
     {t:'Keep the bond, and be placed upon the List.', go:() => { fl('prList');
@@ -17956,7 +17962,7 @@ East India House, the 9th of April, ${S.year}.
 
 Sir, I am commanded by the Court of Directors to acquaint you, that there landed at Portsmouth, with the last fleet from Bengal, the Maha Rajah Pertaub Sing of Doolghur, in the province of Bundelcund, a Prince in alliance with the Honourable Company; who is come to England without the Company’s leave, and against the advice of the Resident, to lay a memorial before the Court with his own hand.
 
-The Court will receive the memorial of Dhoolgurh in its turn. But as it stands behind the despatches of three Presidencies; and as London, in the mean time, is neither wholesome to an Indian constitution, nor free of persons who make a trade of Indian grievances; the Court desire that His Highness may pass the interval in the country, under the roof of a private gentleman. Hatherley has been named to them as retired, healthy, and four miles from a post town.
+The Court will receive the memorial of Dhoolgurh in its turn. But as it stands behind the despatches of three Presidencies; and as London, in the mean time, is neither wholesome to an Indian constitution, nor free of persons who make a trade of Indian grievances; the Court desire that His Highness may pass the interval in the country, under the roof of a private gentleman. Hatherley has been named to them as retired, healthy, and six miles from a post town.
 
 The Court allow ten guineas a week for the table of the Rajah of Dulgar and his people, to be drawn by the quarter upon the Company’s Treasury. They request, in return, that His Highness be shown every civility; that he be kept from the newspapers; and that he receive no visit from any Member of Parliament whatever, and in particular none from Mr Paull, the Member for Newtown.
 
@@ -18405,7 +18411,7 @@ ${raneeSkins() ? `“Nothing, Papa. Uncle James was four sides in saying it. The
 Harry has asked already where the standard is kept, having had the whole history of it from his father; and Mrs Bunce is gone for the key of the linen press.` : ''}`,
   choices:[
     {t:'Put him to school with Dr Valpy, at Reading.', note:'£40 a year', go:() => { fl('raneeEnd', 'school'); add({money:-40, family:2}); reg('kitty', 2, 'You put Harry to school');
-      return `Dr Valpy looks at the turban, and then at the boy, and asks him what seven times eight may be; and having his answer in two languages, enters him upon the book as Henry Sing, of Hatherley.
+      return `Dr Valpy looks at the turban, and then at the boy, and holds up a hand, and asks him how many fingers are upon it; and having his answer in two languages, enters him upon the book as Henry Sing, of Hatherley.
 
 In his first week he is flogged, with eleven more, for something that was done to the usher’s wig; from which Kitty concludes that he is settled. She sails in March with the fleet. He has been told not to cry upon the Hard, and does not; but he has hold of your hand as far as Petersfield.
 
@@ -18575,7 +18581,7 @@ The village cannot say his name. The carters, who see him daily, have made it Mr
     {t:'Tell him that he is nobody’s to give, and put ten guineas into his hand.', note:'£10 10s', go:() => { fl('agha', 'free'); add({money:-10.5, goodwill:2}); if (T('whig')) reg('hartopp', 1); later('mirzaLicence', 1);
       return `You say it in French, and badly; and then, the French giving out, you open the hall door, and show him the avenue, and the road beyond it.
 
-He stands some time looking at the road. It is raining. He asks whether there be a town; and being told four miles, he ties the ten guineas into a corner of his sash, takes up his bundle, and walks to it.
+He stands some time looking at the road. It is raining. He asks whether there be a town; and being told six miles, he ties the ten guineas into a corner of his sash, takes up his bundle, and walks to it.
 
 By Christmas there is a card in the stationer’s window at Wyvern.
 
@@ -18585,13 +18591,19 @@ He has three pupils, of whom Mr Tamworth’s second boy, who has a writership fo
   ]});
 
 ev({ id:'mirzaLicence', follow:true, at:'hall', who:() => null, cond:() => !!agha() && !S.flags.lion, title:'The Lion and the Sun',
-  text:() => `You have worn the star once, at your own table; upon which occasion Lord Cullerne had it off your coat, and carried it to a candle.
+  text:() => `${F('crimcon') ? `You have worn the star once, at the Wyvern Assembly; upon which occasion Lord Cullerne, who has not dined at Hatherley since the trial, was seen to put up his glass at it from the door of the card-room, and to ask Colonel Tamworth what it was.
+
+“A lion, my lord. With the sun behind him.”
+
+“What did he do for it?”
+
+Nobody present could say.` : `You have worn the star once, at your own table; upon which occasion Lord Cullerne had it off your coat, and carried it to a candle.
 
 “A lion. And the sun gettin’ up behind him, with a face like a dairymaid. What did you do for it?”
 
 “I gave a man a bed, my lord.”
 
-“Cheap. Mine cost me two boroughs.”
+“Cheap. Mine cost me two boroughs.”`}
 
 His lordship has since mentioned it in town; and there comes by Thursday’s post a letter from the Heralds’ College, to the effect following. That no subject of His Majesty may accept or wear the Order of a foreign Prince without the Royal licence. That the fees upon such licence, with the entry of it at the College, are thirty-eight pounds fourteen shillings. That the Order of the Lion and Sun having been instituted but ${numWords(Math.max(2, S.year - 1808))} years, and never before borne by a private gentleman in this kingdom, the College are not prepared to say upon which side of the coat it goes. And that as to the further question, whether the wearer of it be a knight, the College would be obliged if it were not put.`,
   choices:[
@@ -20813,7 +20825,7 @@ The Colonel dines in a pair of your stockings.`},
 “Fish by the Coach, 1. 18. 0. Butcher, 7. 10. 0. Poulterer, 2. 4. 0. Grocer and Confectioner, 4. 6. 0. Wine, 11. 11. 0. Wax Lights, 0. 18. 0. Two Waiters from the George, 0. 10. 0. Corn and Hay for 18 strange Horses, 1. 16. 0. Beer and Supper to 9 Coachmen, 1. 7. 0. Glass broke, 0. 19. 0. Cards, 0. 6. 0. To the Cook for her Trouble, 1. 1. 0. Sundries, 0. 14. 0. In all, 35. 0. 0.”
 
 You write beneath it, in pencil, that sixteen dined, and that it comes to two pounds three shillings and ninepence a head.`},
-  {id:'dine-newcomer', earl:true, x:() => `The gentleman who has bought the Grange is asked to meet the county, which has not yet made up its mind about him; and he comes in a new chariot, with a wife in diamonds, and praises everything upon the table by guessing what you gave for it.
+  {id:'dine-newcomer', earl:true, x:() => `The gentleman who has bought Enborne Lodge is asked to meet the county, which has not yet made up its mind about him; and he comes in a new chariot, with a wife in diamonds, and praises everything upon the table by guessing what you gave for it.
 
 At the second course Lady Cullerne enquires, across three persons, from what part of the world his family comes.
 

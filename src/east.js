@@ -75,7 +75,7 @@ East India House, the 9th of April, ${S.year}.
 
 Sir, I am commanded by the Court of Directors to acquaint you, that there landed at Portsmouth, with the last fleet from Bengal, the Maha Rajah Pertaub Sing of Doolghur, in the province of Bundelcund, a Prince in alliance with the Honourable Company; who is come to England without the Company’s leave, and against the advice of the Resident, to lay a memorial before the Court with his own hand.
 
-The Court will receive the memorial of Dhoolgurh in its turn. But as it stands behind the despatches of three Presidencies; and as London, in the mean time, is neither wholesome to an Indian constitution, nor free of persons who make a trade of Indian grievances; the Court desire that His Highness may pass the interval in the country, under the roof of a private gentleman. Hatherley has been named to them as retired, healthy, and four miles from a post town.
+The Court will receive the memorial of Dhoolgurh in its turn. But as it stands behind the despatches of three Presidencies; and as London, in the mean time, is neither wholesome to an Indian constitution, nor free of persons who make a trade of Indian grievances; the Court desire that His Highness may pass the interval in the country, under the roof of a private gentleman. Hatherley has been named to them as retired, healthy, and six miles from a post town.
 
 The Court allow ten guineas a week for the table of the Rajah of Dulgar and his people, to be drawn by the quarter upon the Company’s Treasury. They request, in return, that His Highness be shown every civility; that he be kept from the newspapers; and that he receive no visit from any Member of Parliament whatever, and in particular none from Mr Paull, the Member for Newtown.
 
@@ -524,7 +524,7 @@ ${raneeSkins() ? `“Nothing, Papa. Uncle James was four sides in saying it. The
 Harry has asked already where the standard is kept, having had the whole history of it from his father; and Mrs Bunce is gone for the key of the linen press.` : ''}`,
   choices:[
     {t:'Put him to school with Dr Valpy, at Reading.', note:'£40 a year', go:() => { fl('raneeEnd', 'school'); add({money:-40, family:2}); reg('kitty', 2, 'You put Harry to school');
-      return `Dr Valpy looks at the turban, and then at the boy, and asks him what seven times eight may be; and having his answer in two languages, enters him upon the book as Henry Sing, of Hatherley.
+      return `Dr Valpy looks at the turban, and then at the boy, and holds up a hand, and asks him how many fingers are upon it; and having his answer in two languages, enters him upon the book as Henry Sing, of Hatherley.
 
 In his first week he is flogged, with eleven more, for something that was done to the usher’s wig; from which Kitty concludes that he is settled. She sails in March with the fleet. He has been told not to cry upon the Hard, and does not; but he has hold of your hand as far as Petersfield.
 
@@ -694,7 +694,7 @@ The village cannot say his name. The carters, who see him daily, have made it Mr
     {t:'Tell him that he is nobody’s to give, and put ten guineas into his hand.', note:'£10 10s', go:() => { fl('agha', 'free'); add({money:-10.5, goodwill:2}); if (T('whig')) reg('hartopp', 1); later('mirzaLicence', 1);
       return `You say it in French, and badly; and then, the French giving out, you open the hall door, and show him the avenue, and the road beyond it.
 
-He stands some time looking at the road. It is raining. He asks whether there be a town; and being told four miles, he ties the ten guineas into a corner of his sash, takes up his bundle, and walks to it.
+He stands some time looking at the road. It is raining. He asks whether there be a town; and being told six miles, he ties the ten guineas into a corner of his sash, takes up his bundle, and walks to it.
 
 By Christmas there is a card in the stationer’s window at Wyvern.
 
@@ -704,13 +704,19 @@ He has three pupils, of whom Mr Tamworth’s second boy, who has a writership fo
   ]});
 
 ev({ id:'mirzaLicence', follow:true, at:'hall', who:() => null, cond:() => !!agha() && !S.flags.lion, title:'The Lion and the Sun',
-  text:() => `You have worn the star once, at your own table; upon which occasion Lord Cullerne had it off your coat, and carried it to a candle.
+  text:() => `${F('crimcon') ? `You have worn the star once, at the Wyvern Assembly; upon which occasion Lord Cullerne, who has not dined at Hatherley since the trial, was seen to put up his glass at it from the door of the card-room, and to ask Colonel Tamworth what it was.
+
+“A lion, my lord. With the sun behind him.”
+
+“What did he do for it?”
+
+Nobody present could say.` : `You have worn the star once, at your own table; upon which occasion Lord Cullerne had it off your coat, and carried it to a candle.
 
 “A lion. And the sun gettin’ up behind him, with a face like a dairymaid. What did you do for it?”
 
 “I gave a man a bed, my lord.”
 
-“Cheap. Mine cost me two boroughs.”
+“Cheap. Mine cost me two boroughs.”`}
 
 His lordship has since mentioned it in town; and there comes by Thursday’s post a letter from the Heralds’ College, to the effect following. That no subject of His Majesty may accept or wear the Order of a foreign Prince without the Royal licence. That the fees upon such licence, with the entry of it at the College, are thirty-eight pounds fourteen shillings. That the Order of the Lion and Sun having been instituted but ${numWords(Math.max(2, S.year - 1808))} years, and never before borne by a private gentleman in this kingdom, the College are not prepared to say upon which side of the coat it goes. And that as to the further question, whether the wearer of it be a knight, the College would be obliged if it were not put.`,
   choices:[

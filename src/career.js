@@ -609,7 +609,7 @@ He has been ${inWords(S.year - 1797)} years in the regiment, and is ${edmYears()
 
 “They say in the mess that there is America, sir, for any man who has not had enough. Colonel Colborne asked me whether I had; and I told him that I would first ask my father what land is worth.”${T('soldier') ? `
 
-You were put upon half-pay yourself at the peace of ’83, and were a twelvemonth learning to get up without a drum.` : ''}`,
+You sold out yourself at the peace of ’83, and were a twelvemonth learning to get up without a drum.` : ''}`,
   choices:[
     {t:'Sell, and give him the home farm and the woods.', note:'+£1,500', go:() => { comeHome('army', 'peace'); add({money:1500, family:4}); reg('henrietta',2); reg('edmund',1,'You sold his Company at the peace, and gave him the woods');
       return `Mr Cox sells the Company within nine days, to a Lieutenant of the Guards who has never been out of London, and remits fifteen hundred pounds.
@@ -1603,7 +1603,7 @@ Lord Cullerne signs it upon the huntsman’s back, with a pencil.
 
 “Bargemen? Take the lot. Fellows poach.”
 
-But the Castle is nine miles there and back, and a gang of seamen cannot stand two hours in a stable-yard without its being remarked. When they come to the wharf they take three men, of whom one has a rupture; and Dan Pryor, who has been since noon in the loft over your own cart-house, by whose leave nobody afterwards enquires, is not among them.
+But the Castle is eight miles there and back, and a gang of seamen cannot stand two hours in a stable-yard without its being remarked. When they come to the wharf they take three men, of whom one has a rupture; and Dan Pryor, who has been since noon in the loft over your own cart-house, by whose leave nobody afterwards enquires, is not among them.
 
 In the month following you have a printed letter from the Secretary of the Admiralty, addressed to the magistrates of the kingdom generally; and somebody at the Board has been at the pains to underline two sentences of it in ink.`; }},
     {t:'Back it, and go down to the wharf with him.', if:() => T('captain'), go:() => { fl('navPress', 'picked'); befriend(); add({standing:1}); reg('edmund',2,'You went down to the wharf with his gang, and chose the men');
