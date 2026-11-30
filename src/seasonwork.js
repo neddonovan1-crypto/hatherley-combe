@@ -6,6 +6,9 @@ const swCap = s => s.charAt(0).toUpperCase() + s.slice(1);
 // The farm a paper is set at: the one named if it is let, or any that is, or the home farm.
 const swFarm = id => (id && tenantOf(id)) || let1(() => true) || {name:'the home farm', tenant:'the bailiff'};
 const swWho = f => f.tenant === 'the bailiff' ? f.tenant : called(f), swWHO = f => swCap(swWho(f));
+// A farm with a master to it: not a widow's, nor Edmund's, nor the Captain's house.
+const swMaster = () => let1(f => !f.she && f.tenant !== 'Edmund' && f.id !== 'grange') || {name:'the home farm', tenant:'the bailiff'};
+const swMasters = () => ['longbarrow', 'church', 'kennet'].every(id => { const f = tenantOf(id); return f && !f.she && f.tenant !== 'Edmund'; });
 const swAt = (season, id) => S.season === season && (!id || !!tenantOf(id));
 
 OUTCOMES.ride.push(
@@ -100,7 +103,7 @@ They cheer you as far as the turnpike.`; }},
 “One and twenty shillings, sir. It is a ruinous fair.”
 
 At the turnpike you fall in with the dealer, upon a grey cob, who tells you without being asked that he was never so robbed in his life, and that he gave six and twenty.`; }},
-  {id:'ride-hiring', w:() => swAt(2), x:() => { const f = swFarm(), p = swPro(f); return `It is the hiring fair at Wyvern, the Thursday after Michaelmas, where the carters stand in the market-place with a twist of whipcord in their hats, and the shepherds with a lock of wool; and ${swWho(f)}, who wants a carter, walks along the row.
+  {id:'ride-hiring', w:() => swAt(2), x:() => { const f = swMaster(), p = swPro(f); return `It is the hiring fair at Wyvern, the Thursday after Michaelmas, where the carters stand in the market-place with a twist of whipcord in their hats, and the shepherds with a lock of wool; and ${swWho(f)}, who wants a carter, walks along the row.
 
 ${p.He} stops before a man of forty, and asks what he can do; but it is the carter who has the next question.
 
@@ -181,7 +184,7 @@ Nobody has come to own him, he says, though he has been cried at the church door
 You look over the wall. He is a grey donkey with one white ear; and he has drawn the roller upon your own lawn these six years.
 
 You pay the pinder sixpence, and send the garden boy.`},
-  {id:'ride-godson', x:() => { const f = swFarm(); return `At ${f.name} there is a child of three weeks in the cradle, the seventh; and you are asked, in the kitchen, before the whole family, whether you would do them the honour to stand for him.
+  {id:'ride-godson', x:() => { const f = swMaster(); return `At ${f.name} there is a child of three weeks in the cradle, the seventh; and you are asked, in the kitchen, before the whole family, whether you would do them the honour to stand for him.
 
 You say that you will. It is then mentioned that he is to be called after you.
 
@@ -256,7 +259,7 @@ Henrietta settles it. The ladies shall go in, she says, by the dates of their ma
 Old Mr Tamworth, when it comes to him, gives Miss Arabella Finch.
 
 Nobody under sixty has heard of her. She is drunk standing; and Mr Tamworth, having set down his glass, tells the curate that she had the lightest foot in Berkshire, and that she married a clergyman in the year sixty-one, and went into Northumberland.`},
-  {id:'dine-pineapple', x:() => `There is a pine-apple in the middle of the dessert, upon the silver stand, among the grapes. It is the property of a fruiterer in Reading, who lets it out at half a guinea the evening, upon the understanding that it shall come back to him whole; and it has this month presided, to Henrietta’s certain knowledge, at the Tamworths’, and at the Archdeacon’s.
+  {id:'dine-pineapple', earl:true, x:() => `There is a pine-apple in the middle of the dessert, upon the silver stand, among the grapes. It is the property of a fruiterer in Reading, who lets it out at half a guinea the evening, upon the understanding that it shall come back to him whole; and it has this month presided, to Henrietta’s certain knowledge, at the Tamworths’, and at the Archdeacon’s.
 
 Lady Cullerne, who was at both, says that she will trouble you for a slice.
 
@@ -265,8 +268,8 @@ You cut it. The fruiterer’s bill comes upon the Thursday, at two guineas and a
 
 She will not sit down thirteen. Her mother sat down thirteen at Abingdon, in the year eighty-four, and buried an aunt within the twelvemonth.
 
-A groom is sent for the curate, who lodges over the saddler’s, and who comes in twenty minutes, having dined at two upon a rabbit; and under Mrs Loveday’s eye he goes through the soup, the fish, the saddle of mutton, and both the puddings.`},
-  {id:'dine-coachmen', x:() => `The port giving out at eleven, you go down yourself for the key; and in the servants’ hall you find the nine coachmen of the county about the long table, with the cold sirloin, a cheese, and the great copper jug.
+A groom is sent for the curate, who lodges over the schoolhouse, and who comes in twenty minutes, having dined at two upon a rabbit; and under Mrs Loveday’s eye he goes through the soup, the fish, the saddle of mutton, and both the puddings.`},
+  {id:'dine-coachmen', earl:true, x:() => `The port giving out at eleven, you go down yourself for the key; and in the servants’ hall you find the nine coachmen of the county about the long table, with the cold sirloin, a cheese, and the great copper jug.
 
 They stand up. The eldest of them, who is Lord Cullerne’s, proposes your health, with three times three; and it is drunk.
 
@@ -278,7 +281,7 @@ The bread is one third potato, which is a saving of twopence in the quartern loa
 “You will give me your candid judgement,” he says, with his pencil out.
 
 Colonel Tamworth gives it. Mr Hartopp writes it down.`},
-  {id:'dine-castle', w:() => S.chars.cullerne.r > -2, x:() => `You dine at Cullerne Castle, where the kitchen is a hundred and ten yards from the table, across an open court; and where the dinner, which is of two courses and twenty-four dishes, by a French cook, upon silver, is carried the whole distance by nine footmen walking in file.
+  {id:'dine-castle', earl:true, w:() => S.chars.cullerne.r > -2, x:() => `You dine at Cullerne Castle, where the kitchen is a hundred and ten yards from the table, across an open court; and where the dinner, which is of two courses and twenty-four dishes, by a French cook, upon silver, is carried the whole distance by nine footmen walking in file.
 
 It arrives cold. The gravy has set upon the plates.
 
@@ -295,7 +298,7 @@ The Colonel dines in a pair of your stockings.`},
 “Fish by the Coach, 1. 18. 0. Butcher, 7. 10. 0. Poulterer, 2. 4. 0. Grocer and Confectioner, 4. 6. 0. Wine, 11. 11. 0. Wax Lights, 0. 18. 0. Two Waiters from the George, 0. 10. 0. Corn and Hay for 18 strange Horses, 1. 16. 0. Beer and Supper to 9 Coachmen, 1. 7. 0. Glass broke, 0. 19. 0. Cards, 0. 6. 0. To the Cook for her Trouble, 1. 1. 0. Sundries, 0. 14. 0. In all, 35. 0. 0.”
 
 You write beneath it, in pencil, that sixteen dined, and that it comes to two pounds three shillings and ninepence a head.`},
-  {id:'dine-newcomer', x:() => `The gentleman who has bought the Grange is asked to meet the county, which has not yet made up its mind about him; and he comes in a new chariot, with a wife in diamonds, and praises everything upon the table by guessing what you gave for it.
+  {id:'dine-newcomer', earl:true, x:() => `The gentleman who has bought the Grange is asked to meet the county, which has not yet made up its mind about him; and he comes in a new chariot, with a wife in diamonds, and praises everything upon the table by guessing what you gave for it.
 
 At the second course Lady Cullerne enquires, across three persons, from what part of the world his family comes.
 
@@ -314,12 +317,12 @@ The Colonel stands at her shoulder to turn the leaves, and names each movement t
 “The attack. The Prussians. That is grape.”
 
 At the cries of the wounded old Mr Tamworth wakes, and asks whether anybody is ill.`},
-  {id:'dine-townhours', w:() => S.year >= 1800, x:() => `Your cards say four o’clock, at which hour the county has dined since the Conquest; and at four the county is in the drawing-room, all but Lord and Lady Cullerne, who since their last winter in town do not sit down before six.
+  {id:'dine-townhours', earl:true, w:() => S.year >= 1800, x:() => `Your cards say four o’clock, at which hour the county has dined since the Conquest; and at four the county is in the drawing-room, all but Lord and Lady Cullerne, who since their last winter in town do not sit down before six.
 
 You wait until half past. The dinner is then served, and eaten; and at six, as the ladies are rising, the Castle carriage is heard upon the gravel.
 
 Everything is brought back. Fourteen persons sit and watch two dine; and Mr Loveday, who cannot see a dish go by him, has the turbot a second time.`},
-  {id:'dine-subscription', x:() => `With the wine there goes round a paper for the Wyvern soup kitchen, upon which every gentleman is to write his name, and a sum against it, in the sight of his neighbours.
+  {id:'dine-subscription', earl:true, x:() => `With the wine there goes round a paper for the Wyvern soup kitchen, upon which every gentleman is to write his name, and a sum against it, in the sight of his neighbours.
 
 Lord Cullerne begins it with twenty guineas. The Colonel writes ten, and Mr Loveday, who has looked at the Colonel’s, ten; and it comes down the table by fives and by threes until it reaches Mr Hartopp, who puts on his spectacles, reads the whole of it through from the top, and writes two.
 
@@ -353,12 +356,12 @@ The Bishop’s chaplain says grace after it, at some length. He has made, he say
 It is there nine days. The stable boys feed it with cabbage, and the gardener’s children are brought to see it; and by the Saturday it has a name.
 
 Upon the Thursday the county dines upon mock turtle, made with a calf’s head, which is thought excellent. The other is in the horse pond; and it comes to the bank when the boy whistles.`},
-  {id:'dine-archery', w:() => swAt(1), x:() => `After dinner the ladies shoot at the butts upon the lawn, in green, for a silver arrow; and the gentlemen bring out their wine to the terrace, to judge.
+  {id:'dine-archery', earl:true, w:() => swAt(1), x:() => `After dinner the ladies shoot at the butts upon the lawn, in green, for a silver arrow; and the gentlemen bring out their wine to the terrace, to judge.
 
 Miss Tamworth puts three in the gold. Mrs Loveday puts one through the cucumber frame. Lady Cullerne looses six, with great composure, in the direction of the shrubbery, and sits down.
 
 The judges confer over the decanter for some minutes; and the silver arrow is given, by the voice of them all, to Lady Cullerne.`},
-  {id:'dine-peas', w:() => swAt(1), x:() => `It is a point of honour between your gardener and Lord Cullerne’s, which of them shall send up the first green peas; and the fourth of June being the King’s birthday, and the day of your dinner, a dish of them comes in with the ducks.
+  {id:'dine-peas', earl:true, w:() => swAt(1), x:() => `It is a point of honour between your gardener and Lord Cullerne’s, which of them shall send up the first green peas; and the fourth of June being the King’s birthday, and the day of your dinner, a dish of them comes in with the ducks.
 
 There is a spoonful apiece for sixteen.
 
@@ -382,7 +385,7 @@ You sit among the curates, at the low end, where the talk is of what each has a 
 
 When the reckoning comes round, you tell the waiter that the low end is yours. It is one pound seven; and you are thanked in Latin.`},
   /* Winter */
-  {id:'dine-twelfth', w:() => swAt(3), x:() => `There is a Twelfth cake from the confectioner at Reading, iced, with a crown upon it; and after dinner the characters are drawn out of a hat, every person to keep the one he draws until midnight.
+  {id:'dine-twelfth', earl:true, w:() => swAt(3), x:() => `There is a Twelfth cake from the confectioner at Reading, iced, with a crown upon it; and after dinner the characters are drawn out of a hat, every person to keep the one he draws until midnight.
 
 The Colonel is the King. Mrs Loveday is Queen, and gives him her hand upon it. The curate draws Sir Tunbelly Clumsy; Lady Cullerne draws Dolly the Dairymaid, and lays the paper down by her plate without remark; and the Bishop’s chaplain is found to be Signor Macaroni.
 
@@ -392,13 +395,13 @@ You have Jack Mum; whose part, by the rule printed upon the ticket, is to say no
 The windows are thrown up. It is the week before Christmas, and there is snow upon the sill.
 
 The county dines so, for two hours, with a clear view of one another; the ladies in their pelisses, the Colonel in his hat, by leave of the company, and old Mr Tamworth with the hearth-rug over his knees.`},
-  {id:'dine-mummers', w:() => swAt(3) && S.year >= 1803 && S.year <= 1814, x:() => `The mummers come into the hall while the county is at dessert; and the dining-room doors are set open, that the company may see them.
+  {id:'dine-mummers', earl:true, w:() => swAt(3) && S.year >= 1803 && S.year <= 1814, x:() => `The mummers come into the hall while the county is at dessert; and the dining-room doors are set open, that the company may see them.
 
 There is Father Christmas with a broom, and Saint George in ribbons. The Turkish Knight, whom Saint George has killed in that hall every winter since the Crusades, wears this year a cocked hat laid crossways, and one hand in his waistcoat, and is announced as Boney.
 
 He is killed twice, by desire. The Doctor brings him to life with a pill; and Lady Cullerne sends him out a shilling, upon the head of which he is killed again.`},
   /* By the year, and by the squire */
-  {id:'dine-powder', w:() => S.year <= 1797, x:() => `Mr Pitt has laid a guinea a head upon hair powder; and it is the first dinner of the county since the certificates were to be taken out.
+  {id:'dine-powder', w:() => S.year === 1795 && S.season >= 1, x:() => `Mr Pitt has laid a guinea a head upon hair powder; and it is the first dinner of the county since the certificates were to be taken out.
 
 Old Mr Tamworth comes as white as he has come these fifty years, with the certificate in his pocket-book, which he shows. The Colonel has paid for himself, and for two footmen. Mr Loveday and the curate are in their own hair, the curate’s being red.
 
@@ -410,7 +413,7 @@ It comes at the third bottle, from the Colonel. What has Mr Loveday thought of d
 Mr Loveday has not thought. He would be glad to hear what Mr Tamworth has thought; and Mr Tamworth looks to you.
 
 The decanter goes round twice more. Nobody names a figure; and the county goes home at midnight knowing what it knew at four.`},
-  {id:'dine-paris', w:() => S.year === 1802, x:() => `It is the peace; and Mr Loveday, who went over in June with eleven thousand other persons, is home from Paris, and dines with you upon the strength of it.
+  {id:'dine-paris', w:() => S.year === 1802 && S.season >= 2, x:() => `It is the peace; and Mr Loveday, who went over in June with eleven thousand other persons, is home from Paris, and dines with you upon the strength of it.
 
 He saw the First Consul review his Guards, from a window, at four francs the window. He is a little man, and sits a white horse ill. The dinners are dear, and there is no salt upon the table.
 
@@ -420,7 +423,7 @@ The ladies desire to know what is worn. Mr Loveday looks at his plate, and says 
 The Colonel takes it for the end of Bonaparte. Mr Hartopp, who has kept a register, lays the wheat harvest to it, and the wasps. The curate says that it is distant from us, by Dr Herschel’s computation, one hundred and thirty millions of miles.
 
 “Then it is no affair of ours,” says old Mr Tamworth; and he goes in to the fire.`},
-  {id:'dine-cossack', w:() => S.year === 1814 && S.season >= 1, x:() => `The Emperor of Russia has been in London, and the King of Prussia, and old Marshal Blücher; and Mrs Loveday, who was in town for the fortnight, saw all three of them in one afternoon, from a hired chair in Piccadilly.
+  {id:'dine-cossack', earl:true, w:() => S.year === 1814 && S.season >= 1, x:() => `The Emperor of Russia has been in London, and the King of Prussia, and old Marshal Blücher; and Mrs Loveday, who was in town for the fortnight, saw all three of them in one afternoon, from a hired chair in Piccadilly.
 
 She has also shaken hands with a Cossack. He had a beard, and a lance of eleven feet; and he took her shilling very civilly.
 
@@ -430,7 +433,7 @@ The county hears her to the end of the second course. Lady Cullerne then mention
 When the cloth is drawn you give the King, and then the Fleet. The third is drunk standing, and in silence.
 
 Old Mr Tamworth cannot get up from his chair without help. The Colonel takes him under one arm, and the curate under the other; and he stands so, between the two of them, with his glass held out, a full minute after the rest have sat down.`},
-  {id:'dine-gruel', w:() => gouty(), x:() => `The physician has put you upon a regimen for a month, of gruel, toast and water, and a boiled whiting; and it is your month to dine the county.
+  {id:'dine-gruel', earl:true, w:() => gouty(), x:() => `The physician has put you upon a regimen for a month, of gruel, toast and water, and a boiled whiting; and it is your month to dine the county.
 
 You carve the haunch for fifteen. You send down the claret, and pass it; you help Lady Cullerne to the jelly, and the Bishop’s chaplain, twice, to the fat.
 
@@ -442,7 +445,7 @@ At your own place there is a basin, with a spoon in it.
 After tea Mrs Loveday has a letter for her sister at Exeter, if it would not be a trouble. Mrs Tamworth has two. The curate’s mother lives at Carlisle; and Mr Hartopp has brought eleven covers ready folded, for the Board of Agriculture, and takes it that tomorrow’s ten are not yet spoken for.
 
 You sign until the ink gives out.`},
-  {id:'dine-sirthomas', w:() => swTitled(), x:() => `It is the first time that the county dines with you since the Gazette; and the household has been a week in learning what you are now to be called.
+  {id:'dine-sirthomas', w:() => swTitled() && !F('henriettaAway'), x:() => `It is the first time that the county dines with you since the Gazette; and the household has been a week in learning what you are now to be called.
 
 The footman at the door announces the company to Sir ${firstName()} and her ladyship, without a fault. Mrs Bunce has had the new arms piped in sugar upon the trifle.
 
@@ -584,7 +587,7 @@ The Archdeacon is an hour in proving them his. The hall is close; and the basket
 When the Chairman asks for the apples, that the eldest boy may be confronted with them, the clerk hands up the basket. There are in it eleven cores, laid neatly.
 
 The boys are discharged, there being no evidence.`},
-  {id:'sessions-gleaner', w:() => swAt(2), x:() => `A farmer of Lambourn has a widow before the Bench for gleaning in his wheat stubble against his will; and his attorney reads from the report of a cause in the Common Pleas, by which it was settled, eight years since, that the poor have no right at law to glean.
+  {id:'sessions-gleaner', w:() => swAt(2), x:() => `A farmer of Lambourn has a widow before the Bench for gleaning in his wheat stubble against his will; and his attorney reads from the report of a cause in the Common Pleas, by which it was settled, ${numWords(S.year - 1788)} years since, that the poor have no right at law to glean.
 
 The Bench hears him out. It is the law, the Chairman says, and he is obliged to the gentleman for reading it.
 
@@ -705,7 +708,7 @@ There should be fourteen dozen of the old port, by the book. You count the bin, 
 Nobody has the key of that cellar but yourself and Daniel, and you say as much.
 
 Daniel sets down the candle, and counts the bin himself, touching every bottle. He is some time about it. He makes it fourteen dozen; and he holds the book for you, while you write fourteen.`},
-  {id:'home-aunt', x:() => `Your aunt ${S.sur} comes from Cheltenham for a week, with her maid, a footman, nine boxes, and her own tea.
+  {id:'home-aunt', w:() => !F('auntMarried') && !F('jointureSold'), x:() => `Your aunt ${S.sur} comes from Cheltenham for a week, with her maid, a footman, nine boxes, and her own tea.
 
 She has the fire lit in her room at six. She tells the gardener how the asparagus beds were laid in her father’s time; she hears the housemaids their catechism; and she lets it be known at dinner, upon the Wednesday, that she has not yet made up her mind about her will.
 
@@ -801,7 +804,7 @@ Mrs Bunce has all the windows of it open on Saturday, in the frost, from eight u
 );
 
 OUTCOMES.town.push(
-  {id:'town-lodgings', x:() => `You have the first floor of a house in Clarges Street for ten weeks, at eight guineas a week; and upon the last Saturday the landlady sends up her account of what was not included in it.
+  {id:'town-lodgings', w:() => !inTown(), x:() => `You have the first floor of a house in Clarges Street for ten weeks, at eight guineas a week; and upon the last Saturday the landlady sends up her account of what was not included in it.
 
 “To Fires in the Dressing-room, 3l. 3s. To the Use of the Castors, 10s. 6d. To Blacking, 14s. To a Chair-woman, when your own Servants were from home, 1l. 1s. To the Loan of a Door-knocker of a superior Pattern, 5s. To Wear of the Stair-carpet by Morning Callers, 2l. 2s.”
 
@@ -813,7 +816,7 @@ Henrietta is giddy, and holds by the rail. A lady from Norwich asks the attendan
 There is an old seaman among the company, in a glazed hat, who goes round the whole of it with his stick, naming the ships; and at a seventy-four upon the left he stops.
 
 “That’s her,” he says to you. “I had three dozen in her, off Ushant. They have her very like.”`},
-  {id:'town-gallery', w:() => S.year <= 1805 && !F('mp'), x:() => `You have an order for the gallery of the House of Commons, from the county Member; and as the gallery holds a hundred and twenty, and the orders given out are four hundred, you are at the door by noon, with a sandwich.
+  {id:'town-gallery', w:() => (S.year <= 1801 || S.year === 1805) && !F('mp'), x:() => `You have an order for the gallery of the House of Commons, from the county Member; and as the gallery holds a hundred and twenty, and the orders given out are four hundred, you are at the door by noon, with a sandwich.
 
 The House meets at four. At six Mr Pitt rises, upon the Ways and Means. He is up two hours and forty minutes, without a note; and you understand, towards the close of it, that you are to pay a good deal more.
 
@@ -823,7 +826,7 @@ Mr Fox follows him. You have then been upon the same bench for nine hours; and y
 There are eleven other carriages in the line, with a gentleman in each. At the end of half an hour you know them all by sight. At the end of an hour the one before you has got down, to ask what you think of the wheat; and the one behind has lent you his newspaper.
 
 She comes out at ten minutes before four, with a boy carrying it. You take leave of them both, as of old friends.`},
-  {id:'town-handkerchief', x:() => `Coming out of Drury Lane, in the press at the door, you lose a silk handkerchief from your tail pocket, which was one of a dozen that Henrietta hemmed, and marked with your cipher.
+  {id:'town-handkerchief', w:() => !inTown(), x:() => `Coming out of Drury Lane, in the press at the door, you lose a silk handkerchief from your tail pocket, which was one of a dozen that Henrietta hemmed, and marked with your cipher.
 
 Your landlady’s son, who is clerk to an attorney, says that there is no mystery where it is; and next morning he walks you to Field Lane, by Saffron Hill, where the handkerchiefs hang at every door upon lines, by the hundred.
 
@@ -849,7 +852,7 @@ You see the stuffed birds at a walk. You see the manuscripts, the minerals, and 
 Henrietta asks what it says.
 
 “It is not known, ma’am,” says the under-librarian. “This way.”`},
-  {id:'town-astley', x:() => `You have had the Opera, and the Ancient Music, and a lecture at the Royal Institution; and upon the last Friday, nothing else offering, you take a box at Astley’s Amphitheatre, over Westminster Bridge.
+  {id:'town-astley', w:() => S.year >= 1800, x:() => `You have had the Opera, and the Ancient Music, and a lecture at the Royal Institution; and upon the last Friday, nothing else offering, you take a box at Astley’s Amphitheatre, over Westminster Bridge.
 
 A horse fires a pistol, and lies down dead. Another takes tea at a table. A man rides round the ring upon three at once, standing, with a boy upon his head, and all the lamps are lit by a monkey.
 
@@ -917,7 +920,7 @@ They have every one of them had your custom for years, and stood in their doors 
 
 “A pleasant evening, neighbour,” says the saddler, when you ride by.
 
-You say that it is. He is in the right of it; he has paid his five pounds.`},
+You say that it is. He is in the right of it; he has paid his ten pounds.`},
   {id:'fishing-complaint', x:() => `The water is let to a Mr Budd, of Basinghall Street, at sixty pounds; from whom, in the last week of May, ${steward()} has a letter.
 
 “Sir, I beg leave to acquaint you that I have now been eleven days upon the water, and have taken in that time two trout, an eel, and a boot. I am informed at the inn that there were fish in it in the late Squire’s time. I shall be obliged by your stating to your principal, that I look for some abatement; and remain, Sir, your humble servant.”
@@ -951,7 +954,7 @@ Henrietta’s windows are upon the east front. She comes down to breakfast upon 
 The church path from the Hall goes straight across the park, by the old thorn. The bull has taken a liking to the thorn.
 
 Upon Sunday the family goes to church by the lodge and the turnpike, which is two miles, upon foot, the coachman not being allowed to put to for so short a way; and Henrietta walks the whole of it in her lilac sarsnet, and does not once look at you.`},
-  {id:'grazing-note', x:() => `You have seventy pounds of a Newbury butcher for the park; and upon the fourth morning there is a note upon your dressing-table, folded, with a wafer.
+  {id:'grazing-note', w:() => !F('henriettaAway'), x:() => `You have seventy pounds of a Newbury butcher for the park; and upon the fourth morning there is a note upon your dressing-table, folded, with a wafer.
 
 “Mrs ${S.sur} presents her compliments to Mr ${S.sur}, and begs to be informed whether the red cow now in the green-house is one of those that pay. If she is, Mrs ${S.sur} will say nothing of the geraniums. If she is not, Mrs ${S.sur} would be glad to have her taken out.”
 
@@ -1097,7 +1100,7 @@ You tell him to let it stand until the thaw.`}
 
 /* A second gathering, for the squire who rides every quarter and sits at every Sessions. */
 OUTCOMES.ride.push(
-  {id:'ride-pedlar', x:() => { const f = swFarm(); return `There is a Scotch pedlar in the kitchen at ${f.name}, with his pack open upon the table; and the mistress, her three daughters, and the dairymaid are about it, among the ribbons.
+  {id:'ride-pedlar', x:() => { const f = swMaster(); return `There is a Scotch pedlar in the kitchen at ${f.name}, with his pack open upon the table; and the mistress, her three daughters, and the dairymaid are about it, among the ribbons.
 
 The master of the house stands in the door, with his hands in his pockets. He does not hold with pedlars; and he looks to you.
 
@@ -1137,12 +1140,12 @@ You ride down. A man is mending a kettle. An old woman, who sits upon the shaft 
 She sees a journey, and a dark lady; and she sees that you will go home tonight by a road you did not come.
 
 You give her a shilling. You tell them to be gone by Thursday; and the gate into the home close being tied up with a withy, you go round by the turnpike.`; }},
-  {id:'ride-clubwalk', w:() => swAt(1), x:() => `Upon Whit Monday the Hatherley Friendly Society walks to church, sixty men by two and two, in their Sunday coats, with a blue staff apiece, a band, and a banner of two hands shaking; and you meet the whole of it in the Kintbury lane, which is nine feet wide.
+  {id:'ride-clubwalk', w:() => swAt(1), x:() => `Upon Whit Tuesday the Hatherley Friendly Society walks to church, forty men by two and two, in their Sunday coats, with a blue staff apiece, a band, and a banner of two hands shaking; and you meet the whole of it in the Kintbury lane, which is nine feet wide.
 
 You back your horse into a gateway, and take off your hat to the banner.
 
 Each man pays a shilling a month into the box, and has six shillings a week when he is sick, and five pounds to bury him. The steward of the club, who is the smith, stops the band to tell you so; and you are an honorary member, at a guinea, before the drum begins again.`},
-  {id:'ride-flitting', w:() => swAt(2), x:() => `It is the week after Michaelmas, when every hired servant in the county who has not agreed to stay changes his place; and you cannot ride a mile of lane without meeting a farm cart, with a deal box in it, and a carter or a dairymaid sitting upon the box.
+  {id:'ride-flitting', w:() => swAt(2) && swMasters(), x:() => `It is the week after Michaelmas, when every hired servant in the county who has not agreed to stay changes his place; and you cannot ride a mile of lane without meeting a farm cart, with a deal box in it, and a carter or a dairymaid sitting upon the box.
 
 The Long Barrow carter is going to Church Farm. The Church Farm carter has hired himself to Kennet Bottom, where the last man was a week ago; and he, as you learn at the smithy, is for Long Barrow.
 

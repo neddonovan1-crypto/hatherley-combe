@@ -30,7 +30,7 @@ const LATE = {
     news:() => `Mr Coke has shown three hundred gentlemen over his new farmyard at Holkham; and Hartopp, who was one of them, has paced out the plan of it upon your lawn.` },
   brewery:{ when:() => S.year >= 1804,
     news:() => `Old Mr Sims, who has brewed at Wyvern these forty years, and owns nine of its public houses, is dead; and his widow will sell the copper, the houses and the goodwill together.` },
-  wharf:{ when:() => S.year >= 1810,
+  wharf:{ when:() => S.year >= 1811,
     news:() => `The Kennet and Avon Canal is open from Newbury to Bath; and its engineer has ruled a line upon the map from the nearest pound to Hatherley Mill, of a mile and three furlongs.` },
   clock:{ work:true, when:() => S.year >= 1809,
     news:() => S.year === 1809 ? `Every parish in the county is to mark the King’s Jubilee in October. Kintbury has voted an ox, and Inkpen a clock; and Hatherley tower has shown ten minutes past four since your uncle’s time.`
@@ -157,7 +157,7 @@ Object.assign(VENTURES, {
     name:'A cut from the canal to Hatherley wharf', line:'A mile and three furlongs of canal, with two locks, from the Kennet and Avon to a wharf below the mill. Coal comes up it, and corn goes down.', where:'The Mill', cost:3000,
     well:'Somerset coal upon the wharf at eighteen shillings the ton, which was thirty by wagon.', ill:'Two locks drink a great deal of water in August.', state:v => 'Open to barges since ' + v.year },
   indiaman:{ fx:['+£1,100 if she comes home full', '+£520 if the market is dull', MINUS + ' The share lost if she does not come home'], risk:3, odds:{"well": 0.45, "dull": 0.35, "ill": 0.2}, effects:`One voyage to Bombay and home, about eighteen months. £1,100 if she comes home full, £520 if the market there is dull, and nothing if she is lost or condemned.`,
-    name:'A sixteenth of the Hetty, for Bombay', line:'The Bristol privateer, with her guns out and a new copper bottom. Since April any British ship may trade to India, which till now was the Company’s alone.', where:'The Hetty, 300 tons', cost:500,
+    name:'A sixteenth of the Hetty, for Bombay', line:'The Bristol privateer, with her guns out and a new copper bottom. Since April any British ship may trade to India, which till now was the Company’s alone.', where:'The Hetty, 180 tons', cost:500,
     no:() => S.year > 1814 || (S.year === 1814 && S.season === 3) ? 'She sailed with the September convoy, and takes no more owners until she is home.' : '',
     well:'Cotton piece goods, pepper and indigo, bought at Bombay with Birmingham hardware.', ill:'She was built to chase luggers in the Channel.', state:() => 'Sailed for Bombay in 1814' }
 });
@@ -189,12 +189,14 @@ marks = function(){ const m = marksLate(), put = (k, n, t) => { if (n) { m.why[k
    The papers go on as they did (bubbleTip, bubbleRise, bubbleCall, bubbleEnd in estate.js) and S.bub is still the whole account.
    This puts the shares in the book beside the Funds, where they may be bought and sold between papers at the price of the day.
    Bought at the price and sold at two under it, and no proprietor is allotted above forty: so there is nothing to be made by turning them over in one quarter. */
+/* While the paper that moves the price lies unanswered upon the table, the page neither buys nor sells: the list in the book is last Saturday's (brazPrice moves only as the paper is answered). */
+const brazPaper = () => (S.pending === 'bubbleRise' || S.pending === 'bubbleCall') && byId(S.pending).cond();
 const brazPrice = () => { const b = bub(); return !b.rose ? 70 : !b.called ? 90 : b.fate === 'gone' ? 75 : 95; };
 VENTURES.brazil = { fx:() => ['+ or ' + MINUS + ' the price of the day when sold. It is ' + brazPrice() + ' now', MINUS + ' Calls upon every share, if the Directors make them'], risk:4, odds:{"well": 0.2, "dull": 0.45, "ill": 0.35},
   effects:`Ten shares at the price of the day. They sell at two pounds under it. A proprietor answers for every call the Directors make.`,
   name:'Ten shares in the Brazil Association', line:'Mr Quill’s company at the Jerusalem Coffee-house, for sending British goods to Rio. The Mercury prints the price of its shares on Saturdays.', where:'Cornhill',
   get cost(){ return 10 * brazPrice(); },
-  no:() => { const b = bub(); return b.done ? 'The list is shut.' : b.shares >= 40 ? 'Mr Quill allots no proprietor above forty shares.' : ''; },
+  no:() => { const b = bub(); return b.done ? 'The list is shut.' : brazPaper() ? 'Not until the paper now upon the table is answered.' : b.shares >= 40 ? 'Mr Quill allots no proprietor above forty shares.' : ''; },
   well:'A ship at sea, a list of Directors, and a price that has risen every Saturday.', ill:'It has no charter. Every proprietor answers for its debts with all he has.',
   begin:() => { const b = S.bub, at = brazPrice(); b.shares += 10; b.paid = (b.paid || 0) + 10 * at; },
   state:() => cap1(numWords(bub().shares)) + ' shares, at ' + fmt(brazPrice()) + ' a share to-day',
@@ -202,7 +204,7 @@ VENTURES.brazil = { fx:() => ['+ or ' + MINUS + ' the price of the day when sold
   worth:() => { const b = bub(), n = b.shares, at = brazPrice(), cost = Math.round((b.paid || 0) - (b.off || 0)), known = n > 0 && cost >= 50 * n && cost <= 110 * n && !(b.off === undefined && n % 10 === 5);
     return {paid:known ? cost : null, now:(at - 2) * n, got:numWords(n) + ' shares' + (b.called ? ', with the call' : ''), at, per:'a share', par:(b.called ? '£60' : '£50') + ' paid up on each', sells:at - 2, was:!b.rose ? at : !b.called ? 70 : 100, since:'at the last list'}; },
   get endLabel(){ return 'Sell them at ' + (brazPrice() - 2); },
-  canEnd:() => !bub().done, endWhy:'No broker will name a price until the Directors have met.',
+  canEnd:() => !bub().done && !brazPaper(), get endWhy(){ return S && brazPaper() ? 'Not until the paper now upon the table is answered.' : 'No broker will name a price until the Directors have met.'; },
   end:() => { const b = S.bub, n = b.shares, at = brazPrice() - 2, p = at * n; b.shares = 0; b.off = b.paid; S.money += p; fl('bubbleOut');
     return `Mr Tidmarsh’s London agent has sold your ${numWords(n)} Brazil shares at ${at}. It comes to ${fmt(p)}.`; } };
 /* Keeps the page in step with the papers: shares taken by a paper appear in the book, and shares sold or forfeited by one leave it. */
@@ -311,7 +313,7 @@ PROJECTS.steam = { fx:['+£45 a year saved in threshing', MINUS + '3 Goodwill'],
   done:() => { fl('steam'); add({goodwill:-3});
     return `The engine came from Cornwall to Bristol by sea, and from Bristol by the canal, in nine pieces; and a man of Mr Trevithick’s, who came with it, had it standing in the boiler-house within the fortnight, with an iron chimney through the roof.
 
-Upon its first day it threshes as much barley between breakfast and dusk as the ${live('thresher') || (F('thresher') && !vent('thresher')) ? 'horses in the ring get through in a week; and the men who threshed at Hatherley every winter until the horses came' : 'flails get through in a week; and the eleven men who have threshed at Hatherley every winter since they were boys'} stand in the yard the whole of that day, to see it done.`; }};
+Upon its first day it threshes as much barley between breakfast and dusk as the ${live('thresher') || (F('thresher') && !vent('thresher')) ? 'horses in the ring get through in a week; and the men who threshed at Hatherley every winter until the horses came' : 'flails get through in a week; and the six men who have threshed at Hatherley every winter since they were boys'} stand in the yard the whole of that day, to see it done.`; }};
 PROJECTS.conservatory = { fx:['+4 Standing', '+3 Household', '+2 Henrietta'], effects:`Standing rises, and settles two higher. Henrietta and the household pleased.`, name:'A conservatory of iron and glass',
   line:'A glass house against the south wall of the new wing, upon cast-iron pillars, with a stove under the floor. Orange trees stand in it in tubs.',
   seasons:2, cost:() => 900, ...gated('conservatory'),
@@ -325,7 +327,7 @@ PROJECTS.obelisk = { fx:['+5 Standing', '+2 Goodwill'], effects:`Standing rises,
   seasons:2, cost:() => 520, ...gated('obelisk'),
   blurb:`Mr Repton left the rise bare, and marked it upon his plan with a cross.`, gain:'Standing',
   done:() => { fl('obelisk'); add({standing:5, goodwill:2});
-    if (S.year === 1815 && S.season <= 1) return `The mason from Reading had cut PACI upon the base of the obelisk, and MDCCCXIV under it, and was gilding the last numeral, when the Wyvern coach came by with the news that Bonaparte is landed at Cannes with a thousand men, and is upon the road to Paris.
+    if (S.year === 1815 && S.season === 0) return `The mason from Reading had cut PACI upon the base of the obelisk, and MDCCCXIV under it, and was gilding the last numeral, when the Wyvern coach came by with the news that Bonaparte is landed at Cannes with a thousand men, and is upon the road to Paris.
 
 He has sent up to the Hall to ask whether he is to go on. The stone stands forty feet upon the rise in the park, and may be read from the London road.`;
     if (S.year === 1815) return `The obelisk was begun for the peace of last year, and is finished for the peace of this; and the mason from Reading, having cut PACI upon the base, and MDCCCXIV under it, has had eleven shillings more to take out the last two numerals and put in one.

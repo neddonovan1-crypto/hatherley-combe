@@ -37,7 +37,7 @@ A hundred and ninety pounds is the price, with the lamps, and without the hammer
 
 It is to be eight weeks. The foreman writes the day in a book, and is observed to write it in pencil.` },
   portraits:{ title:'Fifty Inches by Forty',
-    text:() => `Mr Beechey paints in Harley Street, in a room with one window and that to the north, and he paints standing. You sit five mornings in the brown coat, with your hand upon a book which is not yours; ${hh('Henrietta sits five afternoons beside a harp', 'Henrietta is taken from a miniature sent up from Bath, and is set beside a harp')}, which is Mr Beechey’s, and which has been played upon in that room, he says, by nobody since he took it with the lease.
+    text:() => `${beechey()} paints in Harley Street, in a room with one window and that to the north, and he paints standing. You sit five mornings in the brown coat, with your hand upon a book which is not yours; ${hh('Henrietta sits five afternoons beside a harp', 'Henrietta is taken from a miniature sent up from Bath, and is set beside a harp')}, which is ${beechey().replace(' Beechey', '').replace('Mr', 'Mr Beechey')}’s, and which has been played upon in that room, he says, by nobody since he took it with the lease.
 
 He does not talk of likeness. He talks of the Queen, whom he has painted, and of the Princesses, whom he has painted oftener; and upon the fifth morning he steps back, shuts one eye, and asks whether you keep a dog.
 
@@ -125,7 +125,7 @@ He bids at the gate. The price is for the oaks as they stand, to be felled by hi
 
 The sawyers have their pit dug by Thursday. From the terrace, where your great-grandfather set a seat that he might watch them grow, the first can be heard to fall a little after seven.` },
   buyfarm:{ title:'In the Long Room at the George',
-    text:x => { const f = x.f, p = pro(f); return `${f.name} is sold at the George at Wyvern, in the long room, at two in the afternoon, by Mr Faithfull the auctioneer; who reads the particulars from a table, describes ${f.acres} acres, of which eleven lie upon the far side of a road, as within a ring fence, and declares, with his eye upon you, that a gentleman whose land marches with a lot has never yet been known to see it go to a stranger.
+    text:x => { const f = x.f, p = pro(f); return `${f.name} is sold at the George at Wyvern, in the long room, at two in the afternoon, by Mr Skinner the auctioneer; who reads the particulars from a table, describes ${f.acres} acres, of which eleven lie upon the far side of a road, as within a ring fence, and declares, with his eye upon you, that a gentleman whose land marches with a lot has never yet been known to see it go to a stranger.
 
 There is against you an attorney from Newbury, bidding for a client whom he will not name. He leaves off at ${fmt(x.price - 50)}; and the hammer comes down upon your nod at ${fmt(x.price)}${x.borrowed ? `, of which ${fmt(x.borrowed)} is to be found upon mortgage` : ''}.
 

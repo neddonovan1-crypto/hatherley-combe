@@ -6,10 +6,13 @@ LAND.grange = 'A gentleman’s house, with stabling and a home farm';
 
 const grange = () => farm('grange');
 const capOffer = (mult) => five(mult * lettingValue(landFor('grange'), S.year));
+/* What the Captain owes when he comes up: the half-year that was due on Tuesday, his rent having been found until now out of the prize (flush), so that the book shows no arrear. */
+const capOwed = () => { const f = grange(); return Math.round(f.arrears || f.rent / 2); };
+const nextDay = n => QUARTER[(S.season + (n || 1)) % 4];   // the quarter day next to come, or the one after
 const peaceTime = () => S.year === 1802 || (S.year === 1814 && S.season >= 2) || S.year === 1815;
 
-ev({ id:'captainTakes', from:1797, to:1812, weight:3, title:'A Captain in Want of a House',
-  cond:() => (S.year <= 1800 || S.year >= 1804) && S.t >= 4 && !F('captainIn') && !farm('grange') && S.farms.length < MAX_FARMS,
+ev({ id:'captainTakes', from:1797, to:1810, weight:5, title:'A Captain in Want of a House',
+  cond:() => (S.year <= 1800 || (S.year >= 1805 && S.year <= 1810))   /* a Spanish prize: taken before the peace of 1802, or between the seizing of the treasure ships and the rising of 1808, the Court being two years about it */ && S.t >= 4 && !F('captainIn') && !farm('grange') && S.farms.length < MAX_FARMS,
   text:() => `${steward()} sends up from Wyvern a letter that has been round the town twice, being addressed to “The Proprietor of Hatherley Grange, near Newbury”.
 
 Bath, Tuesday.
@@ -22,11 +25,11 @@ I am, Sir, your obedient servant, Roper Lyle, Captain, R.N.
 
 ${steward()} has pinned a slip to the foot.
 
-“The Naval Chronicle puts his eighth at six thousand pounds, sir. The agents are Cooke and Weddell, of Craven Street. I do not know them. The house is worth ${fmt(lettingValue(landFor('grange'), S.year))} to a farmer.”`,
+“${S.year >= 1799 ? 'The Naval Chronicle' : 'Steel’s List'} puts his eighth at six thousand pounds, sir. The agents are Cooke and Weddell, of Craven Street. I do not know them. The house is worth ${fmt(lettingValue(landFor('grange'), S.year))} to a farmer.”`,
   choices:[
     {t:'Let him have it at his figure.', note:() => '+' + fmt(capOffer(1.3)) + ' a year, seven years', go:() => { const r = capOffer(1.3), f = addFarm('grange', {own:false, tenant:'Captain Lyle', rent:r, K:3 * r, flush:true, lease:{type:'term', ends:S.year + 7, years:7, level:'fair'}, since:S.year});
       if (f) { fl('captainIn'); add({standing:2, money:Math.round(r / 2)}); }
-      return f ? `${steward()} writes to Bath that the house is the Captain’s from Midsummer, and the half-year comes by return, in a draft upon Child’s.
+      return f ? `${steward()} writes to Bath that the house is the Captain’s from ${nextDay()}, and the half-year comes by return, in a draft upon Child’s.
 
 Four chaises arrive at the Grange upon a Thursday, the first being full of dishes, and the second having in it a ship’s bell, wrapped in a quilt. The bell is hung over the stable arch, and rung at eight, at noon, and at dusk; and the Wyvern carriers set their watches by it.` : `The house is let to somebody else before the letter is answered.`; }},
     {t:'Ask him for more. He has the Spaniard’s money.', note:() => '+' + fmt(capOffer(1.55)) + ' a year, seven years', go:() => { const r = capOffer(1.55), f = addFarm('grange', {own:false, tenant:'Captain Lyle', rent:r, K:3 * r, flush:true, lease:{type:'term', ends:S.year + 7, years:7, level:'fair'}, since:S.year});
@@ -35,7 +38,7 @@ Four chaises arrive at the Grange upon a Thursday, the first being full of dishe
 
 ${steward()}, having read it over the rent book, says nothing, and enters the Grange at ${fmt(r)}; and the Captain’s wagon is at the door the week after, with a stuffed turtle upon the tail-board.` : `The house is let to somebody else before the letter is answered.`; }},
     {t:'Refuse. A farmer would pay less and go on paying.', go:() => { add({goodwill:1});
-      return `You send word that the Grange is promised to a tenant from the parish, though it is not; and Mr Skinner puts a board up at the gate. By Michaelmas a Reading maltster, having bought the house over the Captain’s head at Bath, writes to ask whose the pew is.`; }}
+      return `You send word that the Grange is promised to a tenant from the parish, though it is not; and Mr Skinner puts a board up at the gate. By ${nextDay(2)} a Reading maltster, having bought the house over the Captain’s head at Bath, writes to ask whose the pew is.`; }}
   ]});
 
 /* Peace. Hot while it lasts: the Captain is on the list the week the ship is paid off. */
@@ -48,7 +51,7 @@ ev({ id:'captainHalfPay', from:1802, to:1815, weight:60, title:'Half-Pay at the 
 
 The Captain comes up on foot, in a plain blue coat with the lace taken off; and being shown into the library, he does not sit.
 
-“The Persephone was paid off at Chatham on the ninth, ${S.sur}. I am put on the list. A Captain’s half-pay at my place on it is eight shillings the day. Mrs Lyle and I have done the sum three times. It makes a hundred and forty-six pounds a year. The rent of the Grange is ${fmt(f.rent)}.”
+“The Persephone was paid off at Chatham on the ninth, ${byName()}. I am put on the list. A Captain’s half-pay at my place on it is eight shillings the day. Mrs Lyle and I have done the sum three times. It makes a hundred and forty-six pounds a year. The rent of the Grange is ${fmt(f.rent)}.”
 
 He takes out of his coat a letter from Cooke and Weddell, of Craven Street, and holds it out; in which they regret that the dividend upon the Spanish prize is deferred, and promise that a further communication will follow.
 
@@ -56,7 +59,7 @@ He takes out of his coat a letter from Cooke and Weddell, of Craven Street, and 
 
 His hat is in both hands, and Mrs Lyle is waiting in the chaise at the lodge.`; },
   choices:[
-    {t:'Strike off the half-year and bring the rent down.', note:() => 'Lose ' + fmt(Math.round(grange().arrears || 0)) + ' owed. ' + (d => d < 0 ? '−' + fmt(-d) + ' a year in rent' : d > 0 ? '+' + fmt(d) + ' a year in rent' : 'The rent as it stands')(five(0.85 * lettingValue(grange(), S.year)) - grange().rent), go:() => { const f = grange(), a = f.arrears || 0; f.arrears = 0; f.rent = five(0.85 * lettingValue(f, S.year)); f.flush = false; f.K = 0.3 * f.rent; fl('captainPeace'); fl('captainPath', 'kept'); add({goodwill:3, standing:1}); later('captainAfter', S.year <= 1802 ? 6 : 3);
+    {t:'Strike off the half-year and bring the rent down.', note:() => 'Lose ' + fmt(capOwed()) + ' owed. ' + (d => d < 0 ? '−' + fmt(-d) + ' a year in rent' : d > 0 ? '+' + fmt(d) + ' a year in rent' : 'The rent as it stands')(five(0.85 * lettingValue(grange(), S.year)) - grange().rent), go:() => { const f = grange(), a = capOwed(); f.arrears = 0; f.rent = five(0.85 * lettingValue(f, S.year)); f.flush = false; f.K = 0.3 * f.rent; fl('captainPeace'); fl('captainPath', 'kept'); add({goodwill:3, standing:1}); later('captainAfter', S.year <= 1802 ? 6 : S.year >= 1814 ? 1 : 3);
       return `${steward()} draws his pen through ${a ? fmt(a) : 'the half-year'}, and you write the new rent upon the margin of the lease, and put your initials to it.
 
 The Captain, having read the figure, folds the paper in four.
@@ -64,12 +67,12 @@ The Captain, having read the figure, folds the paper in four.
 “I had a gunner once who kept a book of what he was owed,” he says. “It was a thin book.”
 
 He bows to ${steward()} as well as to you, and goes out to the chaise.`; }},
-    {t:'Lend him two hundred pounds on his bond, and let the arrears wait on the dividend.', note:() => '−£200. ' + fmt(Math.round(grange().arrears || 0) + 200) + ' owed to you', if:() => S.money >= 200, go:() => { const f = grange(), a = f.arrears || 0; S.capDebt = Math.round(a) + 200; S.capRepays = chance(0.6); f.arrears = 0; f.rent = five(0.85 * lettingValue(f, S.year)); f.flush = false; f.K = 0.4 * f.rent; fl('captainPeace'); fl('captainPath', 'lent'); add({money:-200, goodwill:2}); later('captainAfter', S.year <= 1802 ? 8 : 4);
+    {t:'Lend him two hundred pounds on his bond, and let the arrears wait on the dividend.', note:() => '−£200. ' + fmt(capOwed() + 200) + ' owed to you', if:() => S.money >= 200, go:() => { const f = grange(), a = capOwed(); S.capDebt = Math.round(a) + 200; S.capRepays = chance(0.6); f.arrears = 0; f.rent = five(0.85 * lettingValue(f, S.year)); f.flush = false; f.K = 0.4 * f.rent; fl('captainPeace'); fl('captainPath', 'lent'); add({money:-200, goodwill:2}); later('captainAfter', S.year <= 1802 ? 8 : S.year >= 1814 ? 1 : 4);
       return `${steward()} draws a bond upon a half-sheet, and the Captain signs it standing, at the corner of the table, in the same round hand as his letters; by which he is bound to pay ${fmt(S.capDebt)} with interest at five per cent out of the first money to come from Craven Street.
 
 You count out two hundred pounds, and he puts them in his coat without counting them again.`; }},
     {t:'Write to Lord Cullerne for a ship for him.', note:'Lord Cullerne must be your friend. A ship is not sure', if:() => S.chars.cullerne.r >= 0, go:() => { const f = grange(), war = S.year === 1802, p = war ? 0.7 : 0.45; reg('cullerne', -1, 'You asked him for a ship for a half-pay Captain'); f.flush = false; fl('captainPeace');
-      if (chance(p)) { f.arrears = 0; f.K = 0.6 * f.rent; fl('captainPath', 'ship'); add({standing:3, goodwill:1}); later('captainAfter', S.year <= 1802 ? 6 : 3);
+      if (chance(p)) { f.arrears = 0; f.K = 0.6 * f.rent; fl('captainPath', 'ship'); add({standing:3, goodwill:1}); later('captainAfter', S.year <= 1802 ? 6 : S.year >= 1814 ? 1 : 3);
         return `Lord Cullerne writes upon the back of your own letter, and sends it to the Admiralty by his groom; and the reply comes in nine days.
 
 ${war ? 'The Captain is to have the guardship in the Medway, with full pay from the date of his commission.' : 'The Captain is appointed a Regulating Captain of the Impress Service at Bristol, with a salary and a house of his own to be found.'}
@@ -81,11 +84,11 @@ He rides over to say so, having put the lace back upon his coat. Mrs Lyle stays 
 “Their Lordships have no ship at present for any Captain on the list. Forty-one senior to Captain Lyle have applied.”
 
 You send the Captain the answer, and he sends back a note of thanks, and a second half-year’s rent with a gap where it should be.`; }},
-    {t:'Give him notice at Michaelmas, and forgive what he owes.', note:() => 'Lose ' + fmt(Math.round(grange().arrears || 0)) + ' owed. The house falls in hand', go:() => { const f = grange(), p = pro(f); fl('captainPeace'); fl('captainPath', 'left'); f.flush = false; f.arrears = 0; quit(f); add({goodwill:-1, standing:-1});
+    {t:() => `Give him notice at ${nextDay()}, and forgive what he owes.`, note:() => 'Lose ' + fmt(capOwed()) + ' owed. The house falls in hand', go:() => { const f = grange(), p = pro(f), day = nextDay(); fl('captainPeace'); fl('captainPath', 'left'); f.flush = false; f.arrears = 0; quit(f); add({goodwill:-1, standing:-1});
       return `The notice is written by ${steward()}, and delivered by hand; and the Captain reads it at the gate, with Mrs Lyle at his elbow.
 
-They are gone by Michaelmas to a small house at Dinan, in Brittany, where the Captain has heard that claret is fourpence the bottle. The ship’s bell is taken down from the stable arch, and the bracket left.`; }},
-    {t:'Distrain for the rent.', if:() => (grange().arrears || 0) > 0, note:() => 'About ' + fmt(Math.round(Math.min(grange().arrears || 0, 0.7 * grange().rent) / 5) * 5) + ' from the sale. The house falls in hand', go:() => { const f = grange(), got = Math.round(Math.min(f.arrears || 0, 0.7 * f.rent) / 5) * 5; fl('captainPeace'); fl('captainPath', 'sold'); f.flush = false; add({money:got, goodwill:-7, standing:-3}); quit(f);
+They are gone by ${day} to a small house at Dinan, in Brittany, where the Captain has heard that claret is fourpence the bottle. The ship’s bell is taken down from the stable arch, and the bracket left.`; }},
+    {t:'Distrain for the rent.', if:() => capOwed() > 0, note:() => 'About ' + fmt(Math.round(Math.min(capOwed(), 0.7 * grange().rent) / 5) * 5) + ' from the sale. The house falls in hand', go:() => { const f = grange(), got = Math.round(Math.min(capOwed(), 0.7 * f.rent) / 5) * 5; fl('captainPeace'); fl('captainPath', 'sold'); f.flush = false; add({money:got, goodwill:-7, standing:-3}); quit(f);
       if (at('navy') && !F('edmundDead')) reg('edmund', -1, 'You sold up a post-captain’s chest');
       return `The bailiff goes to the Grange on Monday with two men and a cart, and the Captain, meeting him in the hall in his full-dress coat, stands by while the inventory is called.
 
@@ -125,7 +128,7 @@ I send by the carrier half a pipe of Madeira, taken by me off a Dutchman. I am o
 Your servant, R. Lyle.
 
 The Madeira arrives upon a dray, and the carrier asks if it is meant to be drunk by the pint.`
-      : `Hatherley Grange, Michaelmas.
+      : `Hatherley Grange, Monday.
 
 Sir, The rent is enclosed, in silver, and I have counted it twice. Mrs Lyle has let the second drawing-room to a Lieutenant’s widow and her mother, by which we shall find the next half-year; and two of my girls are learning the harp from a French refugee, who is paid in salmon.
 

@@ -211,11 +211,11 @@ The deal box remains under her bed.`; }}
   ]});
 
 ev({ id:'lydeReturns', from:1814, to:1815, weight:9, cond:() => K() === 'free' && F('lydeWrites'), who:() => 'lyde', title:'The Dover Coach',
-  text:() => { const late = S.year > 1814; return `The prisoners are let go from Verdun upon the entry of the Allies; and there gets down from the Dover coach at your gate, in a French coat, with a portmanteau in one hand and a tin case in the other, Mr Ambrose Lyde.
+  text:() => { const late = S.year > 1814, yr = t => FIRST_YEAR + Math.floor(t / 4), age = 31 + S.year - (S.seen.suitLyde === undefined ? 1802 : yr(S.seen.suitLyde)), freed = S.seen.lydeLetter === undefined ? 1803 : yr(S.seen.lydeLetter); return `The prisoners are let go from Verdun upon the entry of the Allies; and there gets down from the Dover coach at your gate, in a French coat, with a portmanteau in one hand and a tin case in the other, Mr Ambrose Lyde.
 
-He is ${late ? 'three' : 'two'}-and-forty, and grey; he has answered to his name at the Citadel every morning for eleven years; and he has in the tin case, as he tells you before he is well into the hall, four hundred and nineteen mosses of the Meuse.
+He is ${ONES[clamp(age - 40, 1, 9)]}-and-forty, and grey; he has answered to his name at the Citadel every morning for eleven years; and he has in the tin case, as he tells you before he is well into the hall, four hundred and nineteen mosses of the Meuse.
 
-“I released Miss ${S.sur}, sir, in the year three. I have come to learn whether she took it.”
+“I released Miss ${S.sur}, sir, in the year ${numWords(clamp(freed - 1800, 3, 12))}. I have come to learn whether she took it.”
 
 Kitty is ${late ? 'seven' : 'six'}-and-thirty. She has every one of his letters in the deal box, by date.`; },
   choices:[
@@ -271,7 +271,7 @@ KITTY.push(
 “My dear Papa, We have three-and-twenty couple of harriers, and I have the kennel book to keep, Mr Purefoy’s father having found that I can spell. The last litter wanted names; and as nobody could think of nine that began with one letter, I was applied to. They are Ranunculus, Rumex, Reseda, Rosa, and so forward. The huntsman calls the first of them Runner. Giles calls him by the whole of his name, across two fields, and takes off his hat to me when he has done it.”`},
   {id:'kitty-stanmere', kind:'news', w:() => K() === 'wray', x:() => `There is a letter from Kitty, under a frank.
 
-“My dear Papa, There are a hundred and four windows, and the tax upon them is more than Mr Oakes has to live on. Lord Stanmere dines at five, and has spoken to me upon three occasions, each time of the weather in the year ’83. Augustus is at the fourth volume of Mr Gibbon. He reads it aloud to me in the evenings, with his finger under the line, and stops at the long words to see whether I am laughing. I am not. I find that I should be very angry with anybody who did.”`},
+“My dear Papa, There are a hundred and four windows, and the tax upon them is more than ${F('oakesVicar') ? 'a curate' : 'Mr Oakes'} has to live on. Lord Stanmere dines at five, and has spoken to me upon three occasions, each time of the weather in the year ’83. Augustus is at the fourth volume of Mr Gibbon. He reads it aloud to me in the evenings, with his finger under the line, and stops at the long words to see whether I am laughing. I am not. I find that I should be very angry with anybody who did.”`},
   {id:'kitty-ludlow', kind:'news', w:() => K() === 'lyde' && !F('kittyVerdun'), x:() => `There is a letter from Kitty, from Shropshire.
 
 “My dear Papa, The house is as damp as he said. There is a moss upon the north wall of the dining-room, withinside, which Mr Lyde will not have touched until it has fruited. He has sent a paper to the Linnean Society upon the Bryums of the county, with eleven of my drawings; and they have printed it, drawings and all, under his name. He wrote to the Secretary by the same night’s post. It is to be under both names in the next part.”`},

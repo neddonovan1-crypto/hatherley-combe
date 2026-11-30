@@ -75,7 +75,7 @@ Nothing takes fire until the second week of August, when a rick of Mr Hartopp’
 It is put out. He comes down the ladder with the water running from his hat, pulls a handful from the middle of the rick, and holds it under your nose.
 
 “It was burnt hay at breakfast, sir. It is wet hay now.”`; }};
-PROJECTS.monitors = { fx:() => ['+3 Goodwill'].concat(F('gallDead') ? [] : [MINUS + '1 Dr Gall']), effects:`Goodwill rises, and settles one higher. Dr Gall does not love a Quaker.`, name:'Put the school upon Mr Lancaster’s plan',
+PROJECTS.monitors = { fx:() => ['+3 Goodwill'].concat(F('gallDead') ? [] : [MINUS + '1 Dr Gall']), get effects(){ return 'Goodwill rises, and settles one higher.' + (S && S.flags && F('gallDead') ? '' : ' Dr Gall does not love a Quaker.'); }, name:'Put the school upon Mr Lancaster’s plan',
   line:'One master teaches a hundred children, by setting the elder to teach the younger. They learn their letters with a finger in a tray of sand, and are rewarded with tickets.',
   seasons:1, cost:() => 140, ...gated('monitors'),
   blurb:`The dame has thirty children upon two benches, and hears them one at a time.`, gain:'Goodwill',
@@ -189,7 +189,7 @@ Object.assign(VENTURES, {
     endLabel:'Sell him', end:() => { S.money += 200; return `The bull is sold to a grazier at Abingdon for £200, and walks there in a day.`; }},
   cottage:{ fx:['+£80 a year when it is let', MINUS + ' Nothing in a summer when it stands empty', '+£600 if sold'], risk:1, odds:{"well": 0.8, "dull": 0.2, "ill": 0}, effects:`About £80 for the summer when it is let. Nothing in a year when it is not. Sells for £600.`,
     name:'A cottage by the river, to let furnished', line:'A thatched house of eight bedrooms below the mill, with a verandah upon rustic posts, and windows opening to the lawn. It is let by the summer to families from London.', where:'The Mill', cost:850,
-    well:'A hundred guineas, from May to October, for a house with a thatch.', ill:'It stands empty from October to May, and in a wet summer.', state:v => 'Built in ' + v.year,
+    well:'Eighty guineas, from May to October, for a house with a thatch.', ill:'It stands empty from October to May, and in a wet summer.', state:v => 'Built in ' + v.year,
     endLabel:'Sell the cottage', end:() => { S.money += 600; return `The cottage is sold for £600 to a retired linen-draper of Cheapside, who means to live in it the whole year round.`; }},
   troopers:{ no:() => S.t >= 83 ? 'The Commissary has sold them all by now.' : '', fx:['+£630 if the coach proprietors want them', '+£410 if every fair is full of them', '+£230 if they are known for what they are'], risk:3, odds:{"well": 0.35, "dull": 0.4, "ill": 0.25}, effects:`Bought at £11 a head, fed a month, and sold again at Christmas. £630 if they sell well, £410 if the fairs are full, £230 if the farmers send them back.`,
     name:'Thirty cast troop horses, bought at the hammer', line:'Horses of the light dragoons, sold out of the service at Reading, each with the broad arrow clipped upon his quarter. They are to have a month of Hatherley hay, and be sold again.', where:'Reading', cost:330,
@@ -257,7 +257,7 @@ Mr William Smith, the surveyor, who cut the coal canal in Somersetshire, and is 
 
 “That is wood, sir, and it lies upon chalk. I should bore for water.”
 
-The borer comes upon the Monday from Radstock, where they have gone down for coal these five-and-forty years; a spare man, by name Tucker, with a tripod of three fir poles, a windlass, and a cart-load of iron rods that screw one into another. He is to have four shillings a foot for the first hundred feet, and six for every foot beyond. He hears Mr Smith’s opinion repeated to him with great respect, and observes that he has never yet been sent for, by any gentleman, to find chalk.
+The borer comes upon the Monday from Radstock, where they have gone down for coal these five-and-forty years; a spare man, by name Tucker, with a tripod of three fir poles, a windlass, and a cart-load of iron rods that screw one into another. He is to have twenty shillings a foot for the first hundred feet, and five-and-thirty for every foot beyond. He hears Mr Smith’s opinion repeated to him with great respect, and observes that he has never yet been sent for, by any gentleman, to find chalk.
 
 Four men walk round at the windlass. The chisel is let fall, and drawn, and let fall; and at every sixth foot the rods come up, to have another screwed on. By Saturday night he is at forty-one feet, in a blue clay, and has a row of little heaps laid out upon a board beside the hole, each with its depth chalked against it.` };
 VENT_PAPERS.bull = { title:'A Son of Comet',
@@ -275,7 +275,7 @@ VENT_PAPERS.cottage = { title:'Thatch, and a Butler’s Pantry',
 
 Within there are a drawing-room of thirty feet, an eating-room, eight bedrooms, a water-closet upon Mr Bramah’s patent, and a butler’s pantry. The thatcher, who was three weeks upon the roof, and who lives under one himself, asked upon the last day whether he might be shown over it; and came out again without making any observation.
 
-It is taken for the summer, at a hundred guineas, by the lady of an Alderman of the Ward of Portsoken, who arrives in June with two carriages, eleven servants, a harp, and a physician’s opinion in writing that she is to live low. You wait upon her the second morning, and find her upon the verandah in a straw hat.
+It is taken for the summer, at eighty guineas, by the lady of an Alderman of the Ward of Portsoken, who arrives in June with two carriages, eleven servants, a harp, and a physician’s opinion in writing that she is to live low. You wait upon her the second morning, and find her upon the verandah in a straw hat.
 
 “We mean to live quite as cottagers, and to dine at six.”
 

@@ -55,7 +55,7 @@ Neither of you observes at what hour the ladies withdraw.`; }},
     {t:'Ask him to speak for Edmund at the Admiralty.', if:() => at('navy') && !F('edmundDead'), go:() => { fl('capSafe'); add({family:3, standing:1}); reg('edmund', 2, 'Captain Lyle spoke for him at the Admiralty');
       return `The Captain goes up by the Tuesday coach, at his own charge, and sits two mornings in the waiting-room at the Admiralty among the forty who have no ship; where, having at last been admitted to a junior Lord whom he once pulled out of the Hamoaze by the hair, he obtains a promise in writing.
 
-Edmund writes within the quarter that he has been moved into a flagship; and that the first lieutenant, upon reading his name in the books, asked whether he was any relation of the Dryad.`; }},
+Edmund writes within the quarter that he has had a civil letter from the Board, the first in his life; and that the clerk who signed it desires to know whether he is any relation of the Dryad.`; }},
     {t:'Ask for the rent he first offered, since he can find it.', note:() => '+' + fmt(Math.max(0, capOffer(1.3) - grange().rent)) + ' a year', go:() => { const f = grange(); fl('capSafe'); f.rent = Math.max(f.rent, capOffer(1.3)); add({standing:-2, goodwill:-1});
       return `The answer is one line. “Agreed. R. L.”
 
@@ -176,7 +176,7 @@ after('edmundFuture', () => T('oxford') ? `Neither Oriel nor the Provost is name
 /* ================= Rides straight to hounds ================= */
 
 after('hunt', () => T('hunt') && held('hunters') ? `You were one of the forty. Parson took her first gate flying, and the second, as you now learn, with his knees; and there is a piece of the top bar in your own stable, where the groom has it upon a nail.` : '');
-also('hunt', {t:'Pay for the gates, which were yours, and carry the rest to the Master.', note:'£3 10s.', if:() => T('hunt') && held('hunters'), go:() => { add({money:-4, standing:-1, goodwill:4}); reg('thorne',3,'You paid for the gates you broke, and made the Hunt pay for her wheat');
+also('hunt', {t:'Pay for the gates, which were yours, and carry the rest to the Master.', note:'£3 10s.', if:() => T('hunt') && held('hunters'), go:() => { add({money:-3.5, standing:-1, goodwill:4}); reg('thorne',3,'You paid for the gates you broke, and made the Hunt pay for her wheat');
   return `Three pounds ten go down to Long Barrow the same afternoon, with a line to say whose horse it was; and on Thursday, at the meet, you ride up to the Master with the remainder of her bill in your glove.
 
 “Wheat and mangolds, thirteen pounds fourteen. I have paid for my own timber.”
@@ -365,14 +365,14 @@ It makes, with his own, two pounds six shillings a man. The letters come in thro
 
 Henrietta has done the sum upon the back of a milliner’s bill, and has left the bill where you will see it.`; }},
     {t:'Dispute the account in the Court of Admiralty.', note:'£60 to the proctors. The issue is not sure', if:() => S.money >= 60, go:() => { const won = chance(0.5);
-      if (won) { add({money:102, goodwill:3, standing:2});
-        return `You put the nine sheets into the hands of a proctor in Doctors’ Commons, with sixty pounds; and for eleven months you hear nothing from him but what he charges for saying so.
+      if (won) { add({money:337, goodwill:3, standing:2});
+        return `You send the draft to Mr Tidmarsh, and the nine sheets to a proctor in Doctors’ Commons, with sixty pounds; and for eleven months you hear nothing from him but what he charges for saying so.
 
 The Judge of the Admiralty, when at last he has the account before him, asks Mr Weddell to describe a sundry. Mr Weddell is unable. The second survey is struck out, the wharfage halved, and the agents are directed to pay over four hundred and ten pounds more, with costs.
 
 Your part of it is a hundred and two pounds ten. The foremast hand has ten shillings; and from that term there is not a prize agent in London who does not send in his vouchers to a Dryad without being asked.`; }
-      add({money:-60, standing:-1});
-      return `You put the nine sheets into the hands of a proctor in Doctors’ Commons, with sixty pounds; and for eleven months you hear nothing from him but what he charges for saying so.
+      add({money:175, standing:-1});
+      return `You send the draft to Mr Tidmarsh, and the nine sheets to a proctor in Doctors’ Commons, with sixty pounds; and for eleven months you hear nothing from him but what he charges for saying so.
 
 The Judge of the Admiralty finds that the vouchers, though they cannot be produced, are sufficiently sworn to; and that an agent’s sundries are a matter between himself and his conscience. Mr Weddell bows to the court.
 
@@ -543,7 +543,7 @@ I have the honour to be, Sir, your obedient servant, J. Whitlock, Dean.”
 
 A printed list is enclosed. The subscriptions run from five guineas to two hundred; and against the name of ${F('gallDead') ? 'the late Dr Gall' : 'Dr Gall'}, in ink, there is “Twenty”.`,
   choices:[
-    {t:'Subscribe fifty guineas, and take the degree.', note:'50 guineas', if:() => S.money >= 53, go:() => { add({money:-53, standing:5}); if (!F('gallDead')) reg('gall',1,'You are a Master of Arts, and he must write it');
+    {t:'Subscribe fifty guineas, and take the degree.', note:'50 guineas', if:() => S.money >= 53, go:() => { fl('squireMA'); add({money:-53, standing:5}); if (!F('gallDead')) reg('gall',1,'You are a Master of Arts, and he must write it');
       return `Fifty guineas go to Oxford; and in June you are led up the Theatre by a bedel with a silver staff, behind a bishop and before a botanist, and are admitted Master of Arts in Latin, of which you follow the first six words.
 
 The hood is of crimson silk. You wear it into Hatherley church upon the Sunday after, over a brown coat, and sit in the Hall pew with it turned well towards the pulpit.
@@ -720,7 +720,7 @@ An equerry gives your name. His Majesty stops, and turns his face a little to on
 
 You tell him that there is not a farm upon the Kennet without its acre. He has the address put into his own hand, and feels for the seal with his thumb; and he carries it himself the whole length of the Terrace, though the Princess Augusta twice offers to take it from him.`; }});
 
-after('oakes', () => T('oxford') ? `Of the two men in the room, it is the one with forty pounds a year who is a Master of Arts; and Mr Oakes, though he has had your history from Dr Gall at every tithe dinner, has never in your hearing said the word Oriel.` : '');
+after('oakes', () => T('oxford') && !F('squireMA') ? `Of the two men in the room, it is the one with forty pounds a year who is a Master of Arts; and Mr Oakes, though he has had your history from Dr Gall at every tithe dinner, has never in your hearing said the word Oriel.` : '');
 
 after('vaneBall', () => T('lovematch') ? `Henrietta’s own mother, at the Newbury assembly in the year ’73, did not lay down her fan until the fourth dance; and you observe that Henrietta, to whom the same recollection has come at the same moment, has taken hers up again.` : T('brother') && !F('fredAbroad') ? `Captain Vane is known in the family already. Frederick, writing in the spring from Northampton, called him the best fellow in the service; and it was to settle with the best fellow in the service that eleven of the forty pounds were wanted.` : '');
 
@@ -971,7 +971,7 @@ It is remarked in every shop that Mr ${S.sur}, alone of the county, was not ther
   ]});
 
 /* ---- A gambling man ---- */
-ev({ id:'tPlayLuck', from:1797, to:1809, weight:5, cond:() => T('play') && S.season === 3, who:() => null, title:'Nine Mains Together',
+ev({ id:'tPlayLuck', from:1797, to:1809, weight:5, cond:() => T('play') && S.season === 3 && ![E(), S.flags.edmWas, S.flags.edmHeld].includes('army'), who:() => null, title:'Nine Mains Together',
   text:() => `It is the morning after the coursing meeting, and you have slept at the Pelican.
 
 Upon the dressing-table, under your watch, there lies a half-sheet which you do not at first recollect. “I promise to pay ${inFull()} or Bearer Four Hundred Pounds. H. Tamworth.” There was hazard in the back parlour after supper; you held the box from eleven until near two, and threw in nine mains together; and young Harry Tamworth, who is not of age, and who had lost his ready money by midnight, went on upon paper.

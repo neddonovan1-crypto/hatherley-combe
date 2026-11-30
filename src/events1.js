@@ -3,6 +3,13 @@ const hh = (home, away) => F('henriettaAway') ? away : home;
 /* The fixed calendar: what history brings to the door, and when. */
 const EVENTS = [];
 const ev = e => EVENTS.push(e);
+/* Dewey has Starveall on his own land until the squire buys it; he is a tenant only when the farm is the squire's and he in it. */
+const deweyYours = () => { const f = tenantOf('starveall'); return !!f && /Dewey$/.test(f.tenant); };
+/* The tenant who does the sums for the rest: Dewey when he is one of them, and otherwise a farmer who does hold of the squire. */
+const auditTenant = () => { if (deweyYours()) return {n:'Dewey', full:'Old Dewey', his:'his'};
+  const f = let1(x => /^(young )?Mr /.test(x.tenant)) || let1(x => x.tenant !== 'Edmund'); if (!f) return {n:'Dewey', full:'Old Dewey', his:'his'};
+  const she = !!f.she || /^(Widow|Mrs)/.test(f.tenant), full = /^Widow/.test(f.tenant) ? 'The ' + f.tenant : f.tenant.charAt(0).toUpperCase() + f.tenant.slice(1);
+  return {n:she ? called(f) : f.tenant.split(' ').pop(), full, his:she ? 'her' : 'his'}; };
 const K = () => S.flags.kitty || 'free';
 const E = () => S.flags.edmund || null;
 const kittyAge = () => 17 + (S.year - 1795);
@@ -389,7 +396,7 @@ The last line of the last page is left blank, for a name; and the words printed 
 Spurling reads it at the George with his spectacles pushed up, and then reads it again; after which he sends his clerk to the tithe map, to look for a farm that you have left out.
 
 There is none; but it is a fortnight before he can be brought to believe it.`; }},
-    {t:'Declare what the estate was worth in your uncle’s day.', go:() => { fl('taxDodge'); later('taxCaught', 5 + Math.floor(Math.random() * 6));
+    {t:'Declare what the estate was worth in your uncle’s day.', go:() => { fl('taxDodge'); later('taxCaught', 5 + Math.floor(Math.random() * 4));
       return `Your uncle’s rent book for the year 1785 is in the bottom drawer; and it is from that book that you copy the figures.
 
 You sign. ${hh(`For a week you turn the lamp down early, and tell Henrietta that the claret must be made to last.`, `For a week you turn the lamp down early, and drink the table beer.`)}
@@ -403,7 +410,7 @@ There, standing upon a settle, you give them twenty minutes of Englishmen, of li
 The carters cheer you, though there is not a man among them who earns enough to be taxed; and Jem Pryor, very civilly, asks how much it came to.`; }}
   ]});
 
-ev({ id:'taxCaught', follow:true, cond:() => F('taxDodge'), title:'A Ferret in a Good Coat',
+ev({ id:'taxCaught', follow:true, cond:() => F('taxDodge') && S.t < 28, title:'A Ferret in a Good Coat',
   text:() => `Mr Spurling is in the hall; and with Mr Spurling is a clerk, and with the clerk a tin box.
 
 He lays two papers side by side upon your library table. One is your return. The other is older, and is headed “Particulars of the Hatherley Estate, 1791”; having been drawn up by Lord Cullerne’s lawyers when his lordship had a mind to buy the place of your uncle, and giving the rental farm by farm.
@@ -453,7 +460,7 @@ On Sunday three cottage children stand in the lane under the kitchen chimney wit
 It makes two hundred quarts a day. The children come at noon with jugs; and Abigail Thorne, who comes on the second day, stays to ladle.
 
 Dr Gall preaches against it. “Teach a poor man to expect soup, and he will expect it.” On Monday his housekeeper is at the brewhouse door with a quart jug.`; }},
-    {t:'Sell the home farm wheat while the price holds.', note:'+£90', go:() => { fl('hoarder'); add({money:90, goodwill:-11}); reg('pryor',-1,'Counted your wheat wagons leaving in the dearth'); later('rickFire', 2);
+    {t:'Sell the home farm wheat while the price holds.', note:'+£90', go:() => { fl('hoarder'); add({money:90, goodwill:-11}); reg('pryor',-1,'Counted your wheat wagons leaving in the dearth'); if (S.seen.rickFire === undefined && !S.queue.some(x => x.id === 'rickFire')) later('rickFire', 2);
       return `A corn factor comes out from Reading, and offers a hundred and fifteen shillings; which you take, and which comes to ninety pounds more than the quarter’s price would have paid.
 
 His three wagons load at the great barn at ten in the morning; and the only road out lies through the village.
@@ -982,7 +989,7 @@ All that winter there are twelve flails going in the great barn, and you can hea
 Hartopp rides over to tell you that you have put farming back thirty years; and he does not get down from his horse to say it.
 
 On Sunday the hymn book in the third pew has a leaf pasted back into it.`; }},
-    {t:'Keep the machine and set a guard on the barn.', note:'£60', go:() => { if (!luddHas()) { fl('thresher'); } add({money:-60, goodwill:-10, standing:2}); reg('pryor',-2,'You set a guard over the machine'); later('rickFire', 2);
+    {t:'Keep the machine and set a guard on the barn.', note:'£60', go:() => { if (!luddHas()) { fl('thresher'); } add({money:-60, goodwill:-10, standing:2}); reg('pryor',-2,'You set a guard over the machine'); if (S.seen.rickFire === undefined && !S.queue.some(x => x.id === 'rickFire')) later('rickFire', 2);
       return `Mudge sits up in the great barn with two men from Wyvern, two blunderbusses and a dog, at sixty pounds for the winter.
 
 The machine threshes forty quarters in a day, and may be heard at the church.
@@ -999,14 +1006,14 @@ Hartopp calls it “sentimental arithmetic”. On Sunday Jem Pryor is in church,
 ev({ id:'bumper', fixed:'1813-2', title:'A Harvest Too Good',
   text:() => `The wheat upon ${farm('longbarrow') ? 'Long Barrow' : 'the home farm'} stands as high as a man’s chest; and as it is the same upon every farm in the county, and, by the Mercury’s account, in every county in England, the quarter which fetched a hundred and twenty-six shillings last year fetched ninety this week at Newbury, and will fetch less the next.
 
-Your tenants took their leases at the high price. At the audit dinner they eat their beef in silence, while Dewey works something out upon the cloth with the handle of his fork.`,
+Your tenants took their leases at the high price. At the audit dinner they eat their beef in silence, while ${auditTenant().n} works something out upon the cloth with the handle of ${auditTenant().his} fork.`,
   choices:[
     {t:'Tell them now that you will look at the rents if prices keep falling.', go:() => { fl('abatePromised'); add({goodwill:6});
       return `You get up before the cheese.
 
 “If the price goes on falling, I will look at the rents.”
 
-You name no figure; but eleven men have heard you say it, with a round of beef upon the table, and Dewey lays down his fork and asks for the mustard.`; }},
+You name no figure; but eleven men have heard you say it, with a round of beef upon the table, and ${auditTenant().n} lays down ${auditTenant().his} fork and asks for the mustard.`; }},
     {t:'Say nothing. A lease is a lease.', go:() => { add({goodwill:-3});
       return `You carve; you pass the mustard; and you talk of the weather.
 
@@ -1051,10 +1058,10 @@ She does not write of London again; and the Tamworths’ letters are no longer s
   ]});
 
 ev({ id:'abatement', fixed:'1814-2', title:'Sunday Coats',
-  text:() => { meet('thorne'); const dewey = !thorneHolds();
+  text:() => { meet('thorne'); const mrsT = (tenantOf('longbarrow') || {}).tenant === 'Mrs Thorne', a = auditTenant();
     return `Your tenants are in the hall. They have come up in a body, upon a Wednesday, and every one of them is in Sunday clothes.
 
-${dewey ? 'Old Dewey' : 'Mrs Thorne'} has a paper in ${dewey ? 'his' : 'her'} hand, being the one among them who can add.
+${mrsT ? 'Mrs Thorne' : a.full} has a paper in ${mrsT ? 'her' : a.his} hand, being the one among them who can add.
 
 “Wheat was above a hundred when we signed, sir. It was seventy-four on Thursday. At seventy-four, half of us are sold up by Lady Day.”${F('abatePromised') ? ' The paper is turned over. “You said at the audit dinner that you would look at the rents. We have come so that you can look.”' : ''}
 

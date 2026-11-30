@@ -45,7 +45,7 @@ const lotNo = () => (1000 + Math.floor(Math.random() * 18999)).toLocaleString('e
       else if (chance(0.12)) { line('The contract: a delivery of greatcoats condemned', -250); S.notes.push('The Inspector of Army Clothing has opened a bale of the Reading greatcoats at the Tower, and wetted one; and having measured it when it was dry, he has sent back the delivery.'); }
       else { line('A third of the greatcoat contract', 300); S.yearIncome += 300; } }
     if (live('remounts') && y === 1815 && q >= 1) { const r = Math.random();
-      if (r < 0.45) { line('Forty horses, passed by the Commissary at Ostend', 1700); S.flags.remountFate = 'early'; S.notes.push('Your forty horses were landed at Ostend upon the ninth of June, and passed by the Commissary upon the eleventh, at forty pounds a head, and two pounds ten for each that he would not have. The battle was fought upon the eighteenth.'); }
+      if (r < 0.45) { line('Forty horses, passed by the Commissary at Ostend', 1700); S.flags.remountFate = 'early'; S.notes.push('Your forty horses were landed at Ostend upon the ninth of June, and passed by the Commissary upon the eleventh, at forty-two pounds ten a head. The battle was fought upon the eighteenth.'); }
       else if (r < 0.8) { line('Forty horses, sold upon the quay at Ostend', 360); S.flags.remountFate = 'late'; S.notes.push('Your forty horses lay eleven days at Ramsgate for want of a transport, and were landed at Ostend upon the twenty-third of June; by which day the battle had been fought, the Commissary had shut his book, and half the dealers of Kent were upon the quay. They made nine pounds a head.'); }
       else { line('Forty horses, what was left of them', 150); S.flags.remountFate = 'lost'; S.notes.push('The transport that had your forty horses was three days in the Downs with the wind at south-west, and put back to Ramsgate with seven of them dead, and the rest not fit to be shown; where they have been sold for what the knackers and the bathing-machine men would give.'); }
       stopVenture('remounts', 'Sold'); } }; }
@@ -104,7 +104,7 @@ At ten minutes past twelve the chaise goes through Wyvern at a gallop, with the 
 
 ${known ? `It is recollected in Wyvern by Sunday that the chaise stood six hours at your gate upon the Thursday, with your own wheelwright under it; and Hartopp, who sold at eleven o’clock that morning, goes by you in the churchyard without his hat moving.`
   : `The wheelwright, who is deaf, has since been asked by half the county what it was that kept him.`}`; }},
-    {t:'Walk up to the Down, and put fifty pounds and an order for Plymouth into the Lieutenant’s hand.', note:() => '£50, and lays out ' + fmt(newsStake()), if:() => hadShutters() && S.money >= 350, go:() => { const stake = newsStake(), gain = Math.round(stake * .8 / 10) * 10 - 50, found = chance(.35); add({money:found ? -stake : gain}); S.flags.waterloo = found ? 'inquiry' : 'shutters'; S.flags.waterlooGain = gain;
+    {t:'Walk up to the Down, and put fifty pounds and an order for Plymouth into the Lieutenant’s hand.', note:() => '£50, and lays out ' + fmt(newsStake()), if:() => hadShutters() && S.money >= 350, go:() => { const stake = newsStake(), gain = Math.round(stake * .8 / 10) * 10 - 50, found = chance(.35); add({money:found ? -stake - 50 : gain}); S.flags.waterloo = found ? 'inquiry' : 'shutters'; S.flags.waterlooGain = gain;
       if (found) add({standing:-8});
       return `Lieutenant Tregear looks at the fifty pounds for some time, and at the order for longer. He then sends both his seamen down to the Hall for their breakfast, and goes to the ropes himself; and in four minutes, by sixty-three changes of which he has never told you the meaning of one, a prize agent at Plymouth Dock is desired to buy Omnium and Navy bills, for a gentleman in Berkshire, of every officer’s widow and dockyard clerk that will sell.
 
@@ -126,7 +126,7 @@ function hazardNotes(){ const P = [], f = S.flags;
   else if (f.lotTickets >= 3 && !f.lotWon && !f.lotAny) P.push(`He had ${numWords(f.lotTickets)} tickets in the State Lottery. All were blanks.`);
   if (f.contractFate === 'peace') P.push(`He was a partner in army greatcoats when the peace was signed. Some of the coats are worn in Hatherley now, at the plough, with the King’s button cut off.`);
   else if (f.contractFate === 'sold') P.push(`He made greatcoats for the army in Spain, and sold his share while the war lasted. Reading called him timid that winter.`);
-  if (f.remountFate === 'early') P.push(`He landed forty horses at Ostend nine days before the battle. The Commissary paid forty pounds a head.`);
+  if (f.remountFate === 'early') P.push(`He landed forty horses at Ostend nine days before the battle. The Commissary paid forty-two pounds ten a head.`);
   else if (f.remountFate === 'late') P.push(`He landed forty horses at Ostend five days after the battle. They are believed to be drawing Flemish carts.`);
   if (f.hoax === 'bit') P.push(`He bought Omnium upon the morning that Bonaparte was killed by Cossacks. Bonaparte is at St Helena.`);
   else if (f.hoax === 'bells') P.push(`Hatherley bells were rung for the death of Bonaparte in February 1814. He paid the ringers.`);
