@@ -106,5 +106,8 @@ const TRAIT_GROUPS = [
   ['character', 'His character', 'Nothing remarked on']
 ];
 const traitById = id => TRAITS.find(t => t.id === id);
+/* Pasts that cannot both be true: the stranger from Marylebone was not bred to the land, nor known in the parish from a boy. Ned, 30 Nov 2026. */
+const TRAIT_BARS = {stranger:['beloved', 'bred'], beloved:['stranger'], bred:['stranger']};
+const traitBarred = (id, ids) => (ids || []).some(p => p !== id && (TRAIT_BARS[p] || []).includes(id));
 const pointsLeft = ids => TRAIT_POINTS - ids.reduce((a, id) => a + traitById(id).cost, 0);
 const T = id => S.traits && S.traits.includes(id);

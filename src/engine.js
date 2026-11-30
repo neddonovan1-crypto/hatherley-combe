@@ -25,6 +25,8 @@ function edmundRole(){ const e = S.flags.edmund, y = S.year;
   if (e === 'church') return churchRole();
   if (e === 'militia') return 'Captain, Berkshire Militia';
   if (e === 'farmer') return edmundAtKennet() ? 'Farming Kennet Bottom' : 'Late of Kennet Bottom';
+  if (e === 'tour') return F('tourHeld') ? 'Detained by the French, at Verdun' : 'Upon his travels, with Mr Peploe';
+  if (e === 'home' && S.flags.edmTour) return S.flags.edmTour === 'verdun' ? 'At home, out of France' : 'At home, and travelled';
   if (e === 'prisoner') return 'A prisoner of war, at ' + (F('edmBitche') ? 'Bitche' : 'Verdun');
   if (e === 'home' && S.flags.edmWas && S.flags.edmWasHow !== 'early') return S.flags.edmWasRank + (S.flags.edmWas === 'navy' ? ', Royal Navy, on half-pay' : S.flags.edmWasHow === 'peace' ? ', late of the 52nd' : ', half-pay') + '; at home';
   return 'At home, learning the estate'; }
@@ -191,6 +193,7 @@ function beginSeason(){
   if (F('mp') && q === 0) inTown() ? line('The session, sat out from Upper Brook Street', -40, 'Standing rises a point each quarter while you sit.') : line('Lodgings in Half Moon Street for the session', -160, 'Standing rises a point each quarter while you sit.');
   if (F('parrotWill') === 'charge' && q === 0 && typeof parrotKept === 'function' && parrotKept()) line('The parrot’s keep', -5);
   if (F('kittyAllowance') && q === 0) line('Mrs Vane, her allowance', -80);
+  if (S.flags.edmund === 'tour' && q === 0 && !F('edmundDead')) { if (!F('tourHeld')) line('Edmund and Mr Peploe, their credit abroad', -200); else if (S.flags.tourOut === 'wait') line('Edmund, at Verdun', -60); }
   if (F('edmAllowance') && q === 0 && S.flags.edmund === 'church' && !F('edmundDead') && !F('edmundVicar') && !F('edmRector')) line('Edmund, his allowance', -50);
   for (const w of S.works.slice()) { line(PROJECTS[w.id].name, -w.per); w.left--;
     if (w.left <= 0) { S.works.splice(S.works.indexOf(w), 1); S.projectsDone[w.id] = 'done'; S.notes.push(PROJECTS[w.id].done()); S.journal.unshift({when:stamp(), title:'Works', did:'Finished: ' + PROJECTS[w.id].name}); } }
@@ -981,6 +984,8 @@ function reckoning(){
   else if (e === 'army') P.push(`His son, ${F('major') ? 'Major' : 'Captain'} ${S.sur}, ${S.flags.edmundFate || 'served through the Peninsula'}. He is home on half-pay. He has the Volunteers’ old serjeant out on the lawn at six, learning the new drill.`);
   else if (e === 'navy' && F('navPeaceShip')) P.push(`His son is gone to the Cape in the ${navRank() === 2 ? 'Cygnet brig, which he commands' : navRank() === 3 ? 'Hyperion, which he commands' : 'Hyperion'}. It is peace. He writes that there is nothing to do, and that he does it by the watch.`);
   else if (e === 'prisoner') P.push(`His son is a prisoner of war in France. The letters come in threes.`);
+  else if (e === 'tour') P.push(F('tourHeld') ? `His son went to Paris for one winter in the peace, and is detained at Verdun.` : `His son is upon his travels, with a tutor.`);
+  else if (e === 'home' && S.flags.edmTour) P.push(tourReckon());
   else if (e === 'home' && (S.flags.edmWasHow === 'prisoner' || S.flags.edmWasHow === 'parole')) P.push(S.flags.edmWasHow === 'parole' ? `His son was taken by the French, and was bought out of Verdun for three hundred pounds. He gave his word not to serve again, and kept it. He has the home farm.` : `His son was ${inWords(Math.max(1, (S.flags.edmFreeAt || 1814) - S.flags.edmHeldAt))} ${(S.flags.edmFreeAt || 1814) - S.flags.edmHeldAt > 1 ? 'years' : 'year'} a prisoner in France${F('edmBitche') ? ', a part of it under ground' : ''}. He has the home farm and the woods. No gate upon them is ever shut.`);
   else if (e === 'home' && S.flags.edmWas === 'navy') P.push(S.flags.edmWasHow === 'early' ? `His son was five years at sea, and was fetched home from it. He has the home farm. He can still tell the dairymaid which way it will blow by noon.` : `His son came ashore a ${S.flags.edmWasRank === 'Captain' ? 'Post-Captain' : S.flags.edmWasRank}${S.flags.edmWasHow === 'wound' ? ', lame of the left leg' : ''}, and is upon half-pay. He has the home farm and the woods. Every gate upon them has a number.`);
   else if (e === 'home' && S.flags.edmWas === 'army') P.push(S.flags.edmWasHow === 'early' ? `His son was seven years a soldier, and was sold out a Lieutenant. He has the home farm. His sword hangs in the gun room, between the fowling-pieces.` : S.flags.edmWasHow === 'wound' ? `His son left the 52nd ${aRank(S.flags.edmWasRank)}, with a French ball under his collar-bone. He has the home farm and the woods. He has paced every hedge.` : `His son sold out of the 52nd at the peace, ${aRank(S.flags.edmWasRank)}. He has the home farm and the woods. He was not at Waterloo.`);
