@@ -59,7 +59,7 @@ function drawOpening(){ const el = $('opening'); if (!el) return;
   el.hidden = false; el.dataset.key = key; el.className = OPENAT; el.innerHTML = OPENAT === 'heir' ? heirHTML() : willHTML(); el.scrollTop = 0; nameFit(); fitBalloons();
   if (typeof warm === 'function') warm([artURL('opening/heir'), artURL('opening/will')]); }
 function openHeir(){ OPENAT = 'heir'; drawOpening(); const b = $('first'); if (b && innerWidth > 700) b.select(); }
-function start(){ if (pointsLeft(pickList()) < 0) return; const f = ($('first').value || '').trim() || 'Thomas', s = ($('sur').value || '').trim() || 'Merridew'; newGame(f, s, pickList()); render(); window.scrollTo({top:0}); }
+function start(){ if (pointsLeft(pickList()) < 0) return; const f = ($('first').value || '').trim() || 'Thomas', s = ($('sur').value || '').trim() || 'Merridew'; newGame(f, s, pickList()); render(); window.scrollTo({top:0}); if (typeof owedPaper === 'function') owedPaper(); }
 function resume(){ const s = load(); if (s) { S = s; render(); } }
 
 /* The title of the plan, lettered upon the sheet beside the arms, in the name of whoever now has it. */

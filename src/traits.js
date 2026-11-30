@@ -1,5 +1,7 @@
 /* The making of a squire. Boons cost points; encumbrances pay them back. */
 const TRAIT_POINTS = 3;
+/* What is not laid out upon the heir goes with him into the Hall, to the number of three (favours.js). */
+const FAV_MAX = 3, favLeft = () => (S && S.favours) || 0;
 const TRAITS = [
   // boons
   { id:'soldier', fx:['+5 Standing', '+1 in Edmund’s regard', '+Volunteers raised at half cost', '+A duel cannot kill you'], group:'past', name:'Served in the American war', cost:1, effect:'Standing higher; Volunteers at half cost; no duel will kill you',

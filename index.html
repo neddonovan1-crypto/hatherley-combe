@@ -541,6 +541,11 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
 /* the last lot of a section carries no rule under it: the next heading's own rule closes the list, and two rules with a gap between read as an empty row */
 #sheet .sec .lots > details:last-child:not([open]) > summary, #sheet .sec .lots > .lot:last-child, #sheet .sec .lots > details:last-child > div{border-bottom-color:transparent}
 #sheet .sec > div:has(> .lots:last-child){padding-bottom:4px}
+/* Favours in hand, upon the slip: shown only while one is held (favours.js). */
+#cart .favours.kept{justify-content:space-between;margin:10px 2px 0} #cart .favours.kept b{font-weight:400;font-size:1.25rem;letter-spacing:.18em;color:var(--good);font-family:var(--body)}
+.choice em .fav{font-style:normal;font-size:1.05rem} .deltas .fav{letter-spacing:.14em}
+#cart .favours.kept{flex-wrap:nowrap;white-space:nowrap}
+@media (max-width:700px){ #cart .favours.kept{grid-column:1 / -1;justify-content:flex-start;gap:12px;margin:2px 0 0;width:auto} #cart .favours.kept > span{font-size:.7rem} #cart .favours.kept b{font-size:1rem} }
 /* The last plate, held up over the book when the life ends. It borrows the card, print and side sheet of the other plates (plan.css). */
 #lastplate{--leaf:url(art/ui/book-leaf.jpg);position:fixed;inset:0;z-index:21;display:grid;place-items:center;padding:18px max(18px, env(safe-area-inset-right, 0px)) 18px max(18px, env(safe-area-inset-left, 0px));background:rgba(12,18,13,.86);overflow:auto;animation:heldup .25s ease-out}
 #lastplate[hidden]{display:none}
@@ -902,6 +907,8 @@ function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
 function chance(p){ return Math.random() < p; }
 /* The making of a squire. Boons cost points; encumbrances pay them back. */
 const TRAIT_POINTS = 3;
+/* What is not laid out upon the heir goes with him into the Hall, to the number of three (favours.js). */
+const FAV_MAX = 3, favLeft = () => (S && S.favours) || 0;
 const TRAITS = [
   // boons
   { id:'soldier', fx:['+5 Standing', '+1 in Edmund’s regard', '+Volunteers raised at half cost', '+A duel cannot kill you'], group:'past', name:'Served in the American war', cost:1, effect:'Standing higher; Volunteers at half cost; no duel will kill you',
@@ -1152,6 +1159,8 @@ function newGame(first, sur, traits){
   for (const id in PEOPLE) S.chars[id] = {r:PEOPLE[id].r, met:PEOPLE[id].met, notes:[]};
   S.traits = (traits || []).filter(id => traitById(id));
   for (const id of S.traits) traitById(id).apply();
+  /* Favours not spent upon the heir are kept in hand, three at the most; owedBy remembers which answers have already earned one (favours.js). */
+  S.favours = Math.min(FAV_MAX, Math.max(0, pointsLeft(S.traits))); S.owedBy = {};
   /* What he was left, kept for the reckoning of 1816 (estate.js, estateFound). */
   S.found = {net:S.money - S.mortgage, farms:S.farms.map(f => ({id:f.id, base:f.base, cond:f.cond}))};
   for (const id in S.chars) S.chars[id].notes = S.chars[id].notes.map(n => n.replace(/, 1795$/, ''));
@@ -1311,10 +1320,12 @@ function choose(i){ if (!S || S.phase !== 'event') return;
   const e = byId(S.pending); const ch = e.choices.filter(c => !c.if || c.if())[i]; const b = snapshot(); const did = lab(ch);
   const title = e.title;
   S.seen[e.id] = S.t;
-  const text = ch.go();
+  const f0 = favLeft(); const text = ch.go();
+  if (ch.fav) S.favours = Math.max(0, favLeft() - 1);
   if (e.id === 'abatement' && typeof ordersDue === 'function') ordersDue(true);   // the tenants have had their answer in a body: the steward asks for a rule (src/estate.js)
   S.journal.unshift({when:stamp(), title, did});
-  S.outcome = {title, text, d:deltas(b)}; S.phase = 'outcome'; save(); render();
+  const d = deltas(b); if (ch.fav) d.push(['A favour called in', false]); else if (favLeft() > f0) d.push(['A favour owed you', true]);
+  S.outcome = {title, text, d}; S.phase = 'outcome'; save(); render();
 }
 
 /* What a season's undertaking returns. Each outcome has a stable id (a woodcut may be hung on it at art/undertakings/<id>),
@@ -2007,8 +2018,11 @@ function reckoning(){
   if (F('cornAgainst')) P.push(`He set his name against the Corn Bill. Few landed gentlemen of the county did. At Cullerne Castle he is called “the Loaf”.`);
 
   /* Four legs: standing, goodwill, the household, and the estate he leaves against the estate he was left. Four fifths of the score is their weighted mean, and one fifth is whichever of them stands lowest. */
-  const leg = estateLeg(), legs = {standing:S.standing, goodwill:S.goodwill, family:S.family, estate:leg};
-  let score = Math.round(0.8 * (S.standing * 0.2 + S.goodwill * 0.3 + S.family * 0.25 + leg * 0.25) + 0.2 * Math.min(S.standing, S.goodwill, S.family, leg));
+  /* A favour still in hand in 1816 is two points of standing (favours.js). */
+  const st = Math.min(100, S.standing + 2 * favLeft());
+  if (favLeft()) P.push(`He is owed a kindness in ${['', 'one house', 'two houses', 'three houses'][favLeft()]} of this county. He has not asked for it.`);
+  const leg = estateLeg(), legs = {standing:st, goodwill:S.goodwill, family:S.family, estate:leg};
+  let score = Math.round(0.8 * (st * 0.2 + S.goodwill * 0.3 + S.family * 0.25 + leg * 0.25) + 0.2 * Math.min(st, S.goodwill, S.family, leg));
   score = clamp(score, 0, 100);
   const title = end.title;
   P.push(`He is ${S.year - 1795 + 46}, and in tolerable health. He has been heard to say that the next twenty years cannot be as troublesome as the last.`);
@@ -2037,6 +2051,8 @@ function mend(s){ const from = s.v || 1;
   for (let v = from; v < SAVE_VERSION; v++) if (MENDS[v]) MENDS[v](s);
   /* A new estate begins with the uncle's pug in S.soc. One begun before that was so, and which never held anything there, is not to find him in the drawing-room mid-life. */
   if (s.soc === undefined) s.soc = {};
+  /* Nor does an estate begun before favours were kept find three of them in its pocket. */
+  if (s.favours === undefined) { s.favours = 0; s.owedBy = {}; }
   const f = freshState(); if (!f) return s;
   for (const k in f) if (s[k] === undefined) s[k] = f[k];
   for (const id in f.chars) { if (!s.chars[id]) s.chars[id] = f.chars[id]; else for (const k in f.chars[id]) if (s.chars[id][k] === undefined) s.chars[id][k] = f.chars[id][k]; }
@@ -13850,8 +13866,8 @@ function ventPaper(id){ const p = VENT_PAPERS[id]; if (!p) return; const text = 
 function showVentPaper(){ if (!VENTUP || typeof document === 'undefined') return; const p = S.plates[VENTUP.n - 1]; if (!p) return;
   let el = document.getElementById('ventplate'); if (!el) { el = document.createElement('div'); el.id = 'ventplate'; document.body.appendChild(el); }
   el.innerHTML = `<div class="pcard">${printHTML(VENTUP.n, p.src, p.title, p.pub, p.say)}
-    <div class="pside"><article class="sheet came"><p class="kicker">${esc(stamp())}</p><div class="prose lead">${paras(VENTUP.text)}</div>${VENTUP.cost ? `<ul class="deltas"><li class="down">${esc('Purse ' + fmt(-VENTUP.cost))}</li></ul>` : ''}</article>
-    <div class="answer"><div class="row"><button class="go" onclick="shutVentPaper()"><span>Carry on</span></button></div></div></div></div>`;
+    <div class="pside"><article class="sheet came"><p class="kicker">${esc(stamp())}</p><div class="prose lead">${paras(VENTUP.text)}</div>${VENTUP.cost || VENTUP.owed ? `<ul class="deltas">${VENTUP.cost ? `<li class="down">${esc('Purse ' + fmt(-VENTUP.cost))}</li>` : ''}${VENTUP.eased ? `<li class="up">${esc('Purse +' + fmt(VENTUP.eased))}</li><li class="down">A favour called in</li>` : ''}${VENTUP.owed ? `<li class="up">Favours in hand <span class="fav pos">${'●'.repeat(VENTUP.owed)}</span></li>` : ''}</ul>` : ''}</article>
+    <div class="answer">${typeof easeHTML === 'function' ? easeHTML() : ''}<div class="row"><button class="go" onclick="shutVentPaper()"><span>Carry on</span></button></div></div></div></div>`;
   el.hidden = false; document.body.classList.add('plateup'); el.scrollTop = 0; fitBalloons(); requestAnimationFrame(fitBalloons);
   const b = el.querySelector('.go'); if (b) b.focus({preventScroll:true}); }
 function shutVentPaper(){ VENTUP = null; const el = document.getElementById('ventplate'); if (el) { el.hidden = true; el.innerHTML = ''; }
@@ -21811,6 +21827,106 @@ const TRAIT_NOTES = {
 };
 function traitNotes(){ const said = ['captain', 'play', 'enemy'].filter(T).length;
   return (S.traits || []).map(id => TRAIT_NOTES[id] ? TRAIT_NOTES[id]() : '').filter(Boolean).slice(0, Math.max(0, 2 - said)); }
+/* Favours in hand. What the heir does not lay out upon himself at the opening goes into the Hall with him, three at the most (traits.js, engine.js newGame).
+   A favour is spent in one of two ways: upon a paper that prints an answer for it, marked with a green dot where a price would stand; or upon the paper of a
+   thing just paid for, where it brings a third of the money back. A few answers, spread over the years, earn one. When none is in hand the slip says nothing of them.
+   Written in the Hatherley hand (docs/voice/VOICE.md). Whoever is obliged is "under an obligation to Hatherley", so that the words serve a favour left by the uncle and one earned since. */
+
+/* An answer that costs a favour. It is printed last upon its paper, and only while a favour is in hand. */
+function owedOn(id, t, go, more){ const e = byId(id); if (!e) return; e.choices.push(Object.assign({t, fav:true, go}, more, {if:() => favLeft() > 0 && (!more || !more.if || more.if())})); }
+/* An answer that earns one: once in a life for each, and never beyond three in hand. The paper's own words are left as they stand. */
+function gainFavour(key){ if (!S.owedBy) S.owedBy = {}; if (S.owedBy[key] || favLeft() >= FAV_MAX) return false; S.owedBy[key] = S.t + 1; S.favours = favLeft() + 1; return true; }
+function earnOn(id, t){ const e = byId(id), c = e && e.choices.find(x => x.t === t); if (!c) throw new Error('favours.js: no such answer upon ' + id + ': ' + t);
+  const go = c.go; c.go = function(){ const said = go.apply(this, arguments); gainFavour(id); return said; }; }
+
+/* ---------- spent upon a paper ---------- */
+owedOn('ballot', 'Ride over to Sir Gilbert Ansty, who is obliged to the Hall.', () => { add({goodwill:3});
+  return `Sir Gilbert Ansty, who is a Deputy Lieutenant, and who is under an obligation to Hatherley of which he has more than once been heard to speak, hears you out in his gun room; and at the end of it he asks only how tall the man is.
+
+On Saturday the balloted men are brought before the meeting at the Town Hall, where a serjeant stands Will Tanner against the door-post without his shoes, lays a ruler upon his head, and calls him five feet three inches and three quarters; the Act requiring five feet four.
+
+Will has measured five feet seven in your stable these six years. He walks home beside your horse, and says nothing as far as the lodge.
+
+“I never knew I was so short, sir.”`; });
+
+owedOn('windows', 'Send for the surveyor of taxes, who is obliged to the Hall.', () => { add({family:2, standing:1});
+  return `Mr Docwra, the surveyor of taxes for this division, who is under an obligation to Hatherley, and would be glad to be out from under it, comes upon Thursday and walks the north front with his book.
+
+A window that lights a dairy or a cheese room pays nothing, provided the word is painted over it in letters of two inches; and Mr Docwra, having looked for some time at the still room, at the back stairs, and at the maids’ attic, gives it as his opinion that he has seldom seen so much cheese kept in one house.
+
+The painter is a day about it. Eleven windows are struck out of the assessment; and Sarah, who has slept in the attic these four years, goes up to bed that night under the words CHEESE ROOM.`; });
+
+owedOn('edmundFuture', 'Write to General Maunsell, who is obliged to the Hall, for an ensigncy.', () => { fl('edmund','army'); add({family:-1}); reg('edmund',3,'You got him his colours without purchase'); reg('henrietta',-2,'You sent her son to the wars');
+  return `You write to General Maunsell, who is at Bath for his liver, and who is under an obligation to Hatherley which he has acknowledged every Christmas with a brace of pheasants, and in no other manner.
+
+His answer is a fortnight in coming, and is in a shaking hand. He has been to the Horse Guards; he was kept two hours in a passage among the widows; and he begs that the account between the two houses may now be considered as closed.
+
+Within the month the Gazette has it: “52nd Foot. Edmund ${S.sur}, Gent., to be Ensign, without purchase.”
+
+${hh(`Henrietta, who had reckoned upon four hundred and fifty pounds to keep him at home, goes upstairs to count his shirts.`, `Henrietta, who had reckoned upon four hundred and fifty pounds to keep him at home, writes from Gay Street to ask how many shirts he has.`)}`; });
+
+owedOn('navCommission', 'Write to Admiral Garnault, who is obliged to the Hall.', () => { fl('navLtAt', S.year); reg('edmund',2,'You had him made Lieutenant by a friend at the Board');
+  return `You have one. Admiral Garnault has sat at the Board these two years, and is under an obligation to Hatherley of older date than his flag; and you write him four lines, of which the last names the obligation.
+
+He answers by return of post, and at no greater length.
+
+“Sir, It is done. I had hoped you had forgot it. Garnault.”
+
+Steel’s List for the month following has Edmund among the Lieutenants, nine names from the bottom; and Captain Holloway, who was not asked to write, writes notwithstanding, to enquire who the young man’s friends may be, having always understood him to have none.`; });
+
+owedOn('taxCaught', 'Ask Mr Spurling what the Hall has paid him these twenty years.', () => { fl('taxDodge', false); fl('taxHonest'); add({money:-200});
+  return `“Mr Spurling. How long had you my uncle’s will in that box?”
+
+“Nineteen years, sir.”
+
+“And what had you a year from him, for the keeping of it?”
+
+Spurling takes his finger from the totals, and looks for some time at the clerk, who looks at the window. It is then discovered that a return made upon an old rent book is a return made in error; that an error carries no surcharge; and that the arrears, upon a fresh computation, are two hundred pounds.
+
+You write the draft. The paper of 1791 goes back into the tin box; and of the whole business nothing is heard at the George.`; }, {note:'£200'});
+
+owedOn('clarke', 'Burn it, and write to Colonel Strangways, who is obliged to the Hall.', () => { fl('major'); add({standing:1}); reg('edmund',2,'You got him his majority without purchase');
+  return `Mr Dawlish’s letter goes upon the fire; and you write one of your own to Colonel Strangways at the Horse Guards, who is under an obligation to Hatherley, and who has been all this winter the one man in that building whom nobody suspects.
+
+He replies that a Majority in the 52nd is vacant by a death at Corunna, and not by Mrs Clarke; that it is at present the Duke’s wish to be seen giving such things away; and that Captain ${S.sur}’s name went in upon Tuesday.
+
+“52nd Foot. Captain ${S.sur} to be Major, without purchase.”
+
+Edmund reads it at breakfast, and asks whom he is to thank; and being told, he writes the Colonel a letter of four sides, which you advise him to make one.`; });
+
+/* ---------- earned ---------- */
+earnOn('bank', 'Stand on the bank steps and declare you will take Tidmarsh’s paper.');
+earnOn('canal', 'Take one, to be civil.');
+earnOn('poacher', 'Fine him five pounds, and lend him the five pounds.');
+earnOn('battue', 'Go, and fire wide all day.');
+earnOn('census', 'Go round with Nokes yourself.');
+earnOn('ballot', 'Buy him a substitute.');
+earnOn('jubilee', 'Release the parish debtors from Wyvern lock-up, as the King asks.');
+
+/* ---------- spent upon a thing just paid for ---------- */
+/* The paper of an undertaking, a work or a lot (ventpapers.js) offers it once, when the thing cost ninety pounds or more: a third comes back, and never above three hundred. */
+const EASE_MIN = 90, EASE_MAX = 300;
+const easeOf = cost => Math.min(EASE_MAX, Math.round(cost / 3 / 5) * 5);
+const canEase = () => !!VENTUP && !VENTUP.eased && !VENTUP.owed && favLeft() > 0 && VENTUP.cost >= EASE_MIN;
+const EASED = [
+  back => `The account goes first to Mr Spurling, who knows of a gentleman concerned in the business that is under an obligation to Hatherley; and it comes back from Wyvern receipted, and the less by ${fmt(back)}.`,
+  back => `It is recollected, before the money is sent, that one of the parties owes the Hall a kindness. He is written to; and he strikes ${fmt(back)} from the bill with his own pen, adding that he hopes he may now be thought to have paid.`,
+  back => `A note of two lines goes with the order, which names an old obligation and no figure. The figure is supplied in the answer: ${fmt(back)} abated, and compliments.`];
+function easeVent(){ if (!canEase()) return; const back = easeOf(VENTUP.cost); S.money += back; S.favours = favLeft() - 1; S.easedN = (S.easedN || 0) + 1;
+  VENTUP.text += '\n\n' + EASED[(S.easedN - 1) % EASED.length](back); VENTUP.eased = back; save(); showVentPaper();
+  for (const el of document.querySelectorAll('#ventplate, #ventplate .sheet, #ventplate .pside')) el.scrollTop = el.scrollHeight; }
+const easeHTML = () => canEase() ? `<div class="choices"><button class="choice" onclick="easeVent()"><span>Call in a favour.</span><em><span class="fav pos" aria-label="A favour">●</span> ${tinted('+' + fmt(easeOf(VENTUP.cost)))}</em></button></div>` : '';
+
+/* ---------- told at the door ---------- */
+/* The heir who comes in with a favour in hand is shown the half-sheet before anything else is asked of him. */
+function owedPaper(){ const n = favLeft(); if (!n || typeof document === 'undefined') return; if (!S.plates) S.plates = [];
+  const text = `Mr Spurling, having given up the keys, has one paper left in the tin box; and he is some time in deciding whether it goes with the estate.
+
+It is a half-sheet in your uncle’s hand, headed “Owing to me”, and there is not a sum of money upon it. Your uncle, it appears, did in forty years a good many people a service; he wrote every one of them down; and he had most of them back, in venison, or in votes, or in a word to the Bishop. There stand uncancelled at his death ${['', 'one name', 'two names', 'three names'][n]}.
+
+“They are gentlemen who pay, sir,” says Mr Spurling. “But I should not present ${n > 1 ? 'any one of them' : 'it'} twice.”`;
+  S.plates.push({key:'owed', title:'Owing to Me', src:artURL('opening/owed') ? 'opening/owed' : 'opening/will', did:'', pub:quarterDay(), say:''}); save();
+  VENTUP = {text, n:S.plates.length, cost:0, owed:n}; showVentPaper(); }
 /* Which paper comes up, and when (README, "Pacing").
 
    There are more papers than quarters. Every paper therefore has a RANK, which says how hard it presses for the quarter's place,
@@ -22540,7 +22656,7 @@ function plateViewHTML(){
     return `${printHTML(S.plates.length + 1, src, e.title, quarterDay(), sayOf(text))}
       <div class="pside"><article class="sheet${bill ? ' bill' : ''}">${who ? `<div class="from">${medal(who)}<p class="kicker">${esc(stamp())}. ${esc(PEOPLE[who].name)}</p></div>` : `<p class="kicker">${esc(stamp())}</p>`}<div class="prose">${paras(text)}</div></article>
       <div class="answer"><p class="inhand"><span>Your purse <b class="${S.money < 0 ? 'neg' : ''}">${fmt(S.money)}</b></span><span>Outstanding mortgage <b class="neg">${fmt(S.mortgage)}</b></span><button class="quiet" onclick="plateDown()">Look over the plan</button></p>
-      <div class="choices">${dealt(e, cs.length).map(i => `<button class="choice" onclick="choose(${i})"><span>${esc(lab(cs[i]))}</span>${noteOf(cs[i])}</button>`).join('')}</div></div></div>`; }
+      <div class="choices">${dealt(e, cs.length).sort((a, b) => !!cs[a].fav - !!cs[b].fav).map(i => `<button class="choice" onclick="choose(${i})"><span>${esc(lab(cs[i]))}</span>${noteOf(cs[i])}</button>`).join('')}</div></div></div>`; }
 /* The answers to a paper are printed in an order dealt afresh for each paper and each quarter, the same every time that quarter is drawn again; so that no place upon the sheet is the safe one.
    A paper whose answers must keep the order they were written in carries keep:true. */
 function dealt(e, n){ const o = Array.from({length:n}, (_, i) => i); if (e.keep) return o; let h = S.t * 7919 + 17; for (const ch of e.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -22641,6 +22757,7 @@ function cartHTML(){ const vig = (icon, label, v, words) => `<div class="vig${v 
   return `<div class="day">${pic('icons/' + SEASON_ICON[S.season], '')}<b>${esc(QUARTER[S.season])}</b><span>${S.year} · fo. ${Math.min(S.t + 1, 84)} of 84</span></div>
     <div class="purse"><span>Your purse</span><b class="${S.money < 0 ? 'neg' : ''}">${fmt(S.money)}</b><span>Outstanding mortgage <span class="of"><i>${fmt(S.mortgage)}</i>${typeof mortCap === 'function' ? ` of ${fmt(mortCap())}` : ''}</span></span>${typeof creditList === 'function' && S.phase !== 'end' && !S.dead ? creditHTML() : ''}</div>
     <div class="vigs">${vig('standing', 'Standing', S.standing, STANDING_W)}${vig('goodwill', 'Goodwill', S.goodwill, GOODWILL_W)}${vig('household', 'Household', S.family, FAMILY_W)}</div>
+    ${favLeft() ? `<p class="favours kept"><span>Favours in hand</span><b aria-label="${favLeft()}">${'●'.repeat(favLeft())}</b></p>` : ''}
     ${typeof RESUMED !== 'undefined' && RESUMED ? `<p class="resumed"><b>Your estate, as you left it</b><span>${esc(QUARTER[S.season])} ${S.year}. Nothing is lost.</span></p>` : ''}
     ${cueHTML()}
     ${SAVE_FAILED ? '<p class="nosave">This browser will keep no copy of the book. Shut the page, and the estate is gone.</p>' : ''}
@@ -22811,7 +22928,7 @@ function drawOpening(){ const el = $('opening'); if (!el) return;
   el.hidden = false; el.dataset.key = key; el.className = OPENAT; el.innerHTML = OPENAT === 'heir' ? heirHTML() : willHTML(); el.scrollTop = 0; nameFit(); fitBalloons();
   if (typeof warm === 'function') warm([artURL('opening/heir'), artURL('opening/will')]); }
 function openHeir(){ OPENAT = 'heir'; drawOpening(); const b = $('first'); if (b && innerWidth > 700) b.select(); }
-function start(){ if (pointsLeft(pickList()) < 0) return; const f = ($('first').value || '').trim() || 'Thomas', s = ($('sur').value || '').trim() || 'Merridew'; newGame(f, s, pickList()); render(); window.scrollTo({top:0}); }
+function start(){ if (pointsLeft(pickList()) < 0) return; const f = ($('first').value || '').trim() || 'Thomas', s = ($('sur').value || '').trim() || 'Merridew'; newGame(f, s, pickList()); render(); window.scrollTo({top:0}); if (typeof owedPaper === 'function') owedPaper(); }
 function resume(){ const s = load(); if (s) { S = s; render(); } }
 
 /* The title of the plan, lettered upon the sheet beside the arms, in the name of whoever now has it. */
@@ -22934,7 +23051,8 @@ function hintHTML(h){ if (!h) return ''; const m = /^Costs (.+)$/.exec(h);
   const bits = m ? m[1].split(' and ').map(x => '−' + x) : h.split(', ').map(x => /^[+−]/.test(x) ? x : '+' + x);
   return `<small class="fxs">${bits.map(b => `<b class="${signOf(b)}">${esc(b)}</b>`).join(' ')}</small>`; }
 /* A choice's note. A sum with a plus, or after "Saves", or from a sale, is money in; a bare sum is money out. Rents on a letting are money in. A sum laid upon the mortgage is debt, and goes red though it carries a plus. */
-function noteOf(c){ if (!c.note) return ''; const n = typeof c.note === 'function' ? c.note() : c.note;
+function noteOf(c){ if (c.fav) { const m = c.note ? (typeof c.note === 'function' ? c.note() : c.note) : ''; return `<em><span class="fav pos" aria-label="A favour">●</span>${m ? ' ' + tinted(m, -1) : ''}</em>`; }
+  if (!c.note) return ''; const n = typeof c.note === 'function' ? c.note() : c.note;
   if (/^Mortgage /.test(n)) return `<em>${tinted(n, 0, true)}</em>`;
   const rent = S.phase === 'event' && RENT_PAPERS.has(S.pending) && / a year/.test(n) && !/^Strike/.test(n);
   return `<em>${tinted(n, /^(\+|Saves|About)/.test(n) || rent ? 1 : -1)}</em>`; }

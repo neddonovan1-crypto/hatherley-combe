@@ -180,3 +180,8 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
 /* the last lot of a section carries no rule under it: the next heading's own rule closes the list, and two rules with a gap between read as an empty row */
 #sheet .sec .lots > details:last-child:not([open]) > summary, #sheet .sec .lots > .lot:last-child, #sheet .sec .lots > details:last-child > div{border-bottom-color:transparent}
 #sheet .sec > div:has(> .lots:last-child){padding-bottom:4px}
+/* Favours in hand, upon the slip: shown only while one is held (favours.js). */
+#cart .favours.kept{justify-content:space-between;margin:10px 2px 0} #cart .favours.kept b{font-weight:400;font-size:1.25rem;letter-spacing:.18em;color:var(--good);font-family:var(--body)}
+.choice em .fav{font-style:normal;font-size:1.05rem} .deltas .fav{letter-spacing:.14em}
+#cart .favours.kept{flex-wrap:nowrap;white-space:nowrap}
+@media (max-width:700px){ #cart .favours.kept{grid-column:1 / -1;justify-content:flex-start;gap:12px;margin:2px 0 0;width:auto} #cart .favours.kept > span{font-size:.7rem} #cart .favours.kept b{font-size:1rem} }

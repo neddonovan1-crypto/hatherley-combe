@@ -138,8 +138,8 @@ function ventPaper(id){ const p = VENT_PAPERS[id]; if (!p) return; const text = 
 function showVentPaper(){ if (!VENTUP || typeof document === 'undefined') return; const p = S.plates[VENTUP.n - 1]; if (!p) return;
   let el = document.getElementById('ventplate'); if (!el) { el = document.createElement('div'); el.id = 'ventplate'; document.body.appendChild(el); }
   el.innerHTML = `<div class="pcard">${printHTML(VENTUP.n, p.src, p.title, p.pub, p.say)}
-    <div class="pside"><article class="sheet came"><p class="kicker">${esc(stamp())}</p><div class="prose lead">${paras(VENTUP.text)}</div>${VENTUP.cost ? `<ul class="deltas"><li class="down">${esc('Purse ' + fmt(-VENTUP.cost))}</li></ul>` : ''}</article>
-    <div class="answer"><div class="row"><button class="go" onclick="shutVentPaper()"><span>Carry on</span></button></div></div></div></div>`;
+    <div class="pside"><article class="sheet came"><p class="kicker">${esc(stamp())}</p><div class="prose lead">${paras(VENTUP.text)}</div>${VENTUP.cost || VENTUP.owed ? `<ul class="deltas">${VENTUP.cost ? `<li class="down">${esc('Purse ' + fmt(-VENTUP.cost))}</li>` : ''}${VENTUP.eased ? `<li class="up">${esc('Purse +' + fmt(VENTUP.eased))}</li><li class="down">A favour called in</li>` : ''}${VENTUP.owed ? `<li class="up">Favours in hand <span class="fav pos">${'●'.repeat(VENTUP.owed)}</span></li>` : ''}</ul>` : ''}</article>
+    <div class="answer">${typeof easeHTML === 'function' ? easeHTML() : ''}<div class="row"><button class="go" onclick="shutVentPaper()"><span>Carry on</span></button></div></div></div></div>`;
   el.hidden = false; document.body.classList.add('plateup'); el.scrollTop = 0; fitBalloons(); requestAnimationFrame(fitBalloons);
   const b = el.querySelector('.go'); if (b) b.focus({preventScroll:true}); }
 function shutVentPaper(){ VENTUP = null; const el = document.getElementById('ventplate'); if (el) { el.hidden = true; el.innerHTML = ''; }

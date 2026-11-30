@@ -115,7 +115,8 @@ function hintHTML(h){ if (!h) return ''; const m = /^Costs (.+)$/.exec(h);
   const bits = m ? m[1].split(' and ').map(x => '−' + x) : h.split(', ').map(x => /^[+−]/.test(x) ? x : '+' + x);
   return `<small class="fxs">${bits.map(b => `<b class="${signOf(b)}">${esc(b)}</b>`).join(' ')}</small>`; }
 /* A choice's note. A sum with a plus, or after "Saves", or from a sale, is money in; a bare sum is money out. Rents on a letting are money in. A sum laid upon the mortgage is debt, and goes red though it carries a plus. */
-function noteOf(c){ if (!c.note) return ''; const n = typeof c.note === 'function' ? c.note() : c.note;
+function noteOf(c){ if (c.fav) { const m = c.note ? (typeof c.note === 'function' ? c.note() : c.note) : ''; return `<em><span class="fav pos" aria-label="A favour">●</span>${m ? ' ' + tinted(m, -1) : ''}</em>`; }
+  if (!c.note) return ''; const n = typeof c.note === 'function' ? c.note() : c.note;
   if (/^Mortgage /.test(n)) return `<em>${tinted(n, 0, true)}</em>`;
   const rent = S.phase === 'event' && RENT_PAPERS.has(S.pending) && / a year/.test(n) && !/^Strike/.test(n);
   return `<em>${tinted(n, /^(\+|Saves|About)/.test(n) || rent ? 1 : -1)}</em>`; }
