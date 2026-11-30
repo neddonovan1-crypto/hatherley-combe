@@ -7,6 +7,8 @@ out="${1:?usage: tools/site.sh <empty folder>}"
 mkdir -p "$out"
 sed '1s|^<!doctype html>$|<!doctype html>\n<html lang="en-GB">|' index.html > "$out/index.html"
 python3 tools/press.py "$out"
+# the script and stylesheet without their comments and spare spaces, for the site only
+! command -v node >/dev/null 2>&1 || node tools/thin.js "$out"
 [ ! -d sound ] || cp -r sound "$out/"
 # A pressed picture's name changes whenever the picture does, so it never need be asked for twice. A sound keeps its name, and is kept a week.
 cat > "$out/_headers" <<'H'
