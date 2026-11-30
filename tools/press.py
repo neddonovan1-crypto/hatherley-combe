@@ -31,7 +31,7 @@ RULES = [
     ('endings/*',      1500, 1000), ('opening/*', 1500, 1000),
     ('places/*',       1000, 720),
     ('seasons/*',      1000, 720),
-    ('portraits/*',    480, 480, {'t': 200}),   # a portrait is never shown wider than some 410 dots, and in a medal never wider than 280
+    ('portraits/*',    480, 480, {'t': 280}),   # a portrait is never shown wider than some 410 dots, and in a medal never wider than 280
     ('arms/*',         400, 240),
     ('icons/*',        CELL, CELL),
     ('ui/*',           None, None),  # named by the stylesheet, which has one size for everybody

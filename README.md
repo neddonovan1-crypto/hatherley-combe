@@ -48,8 +48,10 @@ test/personas.js   shuts and opens an idle squire's book every season, then play
 tools/play.js      walks the built page at desk and phone widths
 tools/voicecheck.js  the checker for docs/voice/VOICE.md
 tools/site.sh      lays out a folder a plain web host can serve
-tools/press.py     presses art/ for the web: WebP, two sizes, the icons on one sheet (site.sh calls it)
+tools/press.py     presses art/ for the web: AVIF, two sizes and a few more by rule, the icons on one sheet (site.sh calls it)
 tools/weigh.js     counts what a laid-out site sends a desk, a small laptop and a phone
+tools/life.js      plays a whole life on a laid-out site by real clicks and counts every byte sent, and the widest each kind of picture was shown
+tools/thin.js      takes the comments and spare spaces out of the site's page (site.sh calls it; wants esbuild, and goes without if there is none)
 ```
 
 After changing anything in `src/`, run `./build.sh`, then `node test/sim.js 500`. The random squire of the sim acts every season; `node test/personas.js` plays the ones who do not, and is to be run whenever saving, `newGame` or a clock in `S` is touched.
