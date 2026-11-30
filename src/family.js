@@ -250,6 +250,7 @@ ${hh('Henrietta laughs. It is the first time since the news; and she is very ang
 const kitGuard = () => ['free', 'oakes', 'purefoy', 'wray', 'peverell', 'pinch'].includes(K()) || (K() === 'lyde' && !kitAbroad()) || (K() === 'vane' && !!F('vaneGone'));
 const kitAlone = () => K() === 'free' || K() === 'vane' || (K() === 'pinch' && !!F('kittyWidow'));
 const KIT_MAN = { oakes:'Mr Oakes', purefoy:'Mr Purefoy', wray:'Mr Wray', peverell:'Captain Peverell', lyde:'Mr Lyde', pinch:'Mr Pinch' };
+const kitAt = () => K() === 'oakes' && !F('oakesVicar') ? 'the schoolhouse' : K() === 'vane' && !(F('vaneGone') && F('kittyAllowance')) ? (F('kittyNorthampton') ? 'Northampton' : 'the town where the regiment lies') : KIT_AT[K()];
 const KIT_AT = { oakes:'the vicarage', purefoy:'Shalbourne', wray:'Stanmere', peverell:'Gosport', lyde:'Ludlow', pinch:'Clifton', vane:'Wyvern' };
 const KIT_MAN_SAYS = {
   purefoy:'Mr Purefoy, who has read nothing through but the kennel book, asks whether he may have the choosing of the pony.',
@@ -272,7 +273,7 @@ ${meAtHall() ? `His mother has said nothing. But she has asked Mr Spurling’s c
 
 Lord Cullerne has sent a groom with a note. “Shall be glad to have the care of your boy. A minority wants a man. C.”` : ''}${kitGuard() ? `
 
-${kitAlone() ? (K() === 'free' ? `Kitty says that she is ${inWords(kittyAge())}, that she has nothing to do, and that the boy ${n < 2 ? 'has never yet cried when she took him' : 'comes to her already for his stories'}.` : `Kitty has sent word from ${KIT_AT[K()]}, that she has nothing to do there, and a room that faces south.`) : `Kitty has sent word from ${KIT_AT[K()]}, that there is a room there which faces south; and that ${KIT_MAN[K()]}, upon being asked, has said that she is to do as she thinks best.`}` : ''}
+${kitAlone() ? (K() === 'free' ? `Kitty says that she is ${inWords(kittyAge())}, that she has nothing to do, and that the boy ${n < 2 ? 'has never yet cried when she took him' : 'comes to her already for his stories'}.` : `Kitty has sent word from ${kitAt()}, that she has nothing to do there, and a room that faces south.`) : `Kitty has sent word from ${kitAt()}, that there is a room there which faces south; and that ${KIT_MAN[K()]}, upon being asked, has said that she is to do as she thinks best.`}` : ''}
 
 And Mr Josiah ${S.sur} of Birmingham, who stands next in the entail after the child, has written four sides, to say that he conceives himself the natural person; that he would take the boy into his own house at Edgbaston, where there are six of his own, and a commercial academy within the mile; and that he would be obliged by a line, at your convenience, upon the child’s weight, and whether he has had the measles.
 
@@ -359,7 +360,7 @@ ${here ? `Mr Ferris has slept two nights in the house. Upon the third, a little 
 
 “A ${boy ? 'boy' : 'girl'}, sir. ${boy ? 'Nine pounds, and the lungs of a serjeant.' : 'Seven pounds and a half; and she has opened her eyes already, to see who is in the room.'} The mother does very well.”` : `The express comes in at breakfast. Mrs Edmund was brought to bed a little after two upon the Wednesday morning, of a ${boy ? 'boy, of nine pounds' : 'girl, of seven pounds and a half'}; and the mother does very well, and has asked for her account-book.`}
 
-${boy ? `There is one name that he can have; and ${hh('Henrietta has given it to him before he is dressed', 'it is written to Gay Street before the candles are out')}. The line in the estate book may be filled.` : `She is to be Harriet, after her grandmother${hh('; and Henrietta, who was never called so but by her own father, goes up to the blue room, and is an hour there', '; and it is written to Gay Street before the candles are out')}. But Hatherley is settled upon heirs male. The line in the estate book stays as it was; and by the settlement, which knows nothing of girls, the next name to be written upon it is Josiah.`}`; },
+${boy ? `There is one name that he can have; and ${hh(here ? 'Henrietta has given it to him before he is dressed' : 'Henrietta has said it before the express is laid down', here ? 'it is written to Gay Street before the candles are out' : 'it is written to Gay Street before the cloth is off')}. The line in the estate book may be filled.` : `She is to be Harriet, after her grandmother${hh('; and Henrietta, who was never called so but by her own father, goes up to ' + (here ? 'the blue room' : 'her own room') + ', and is an hour there', here ? '; and it is written to Gay Street before the candles are out' : '; and it is written to Gay Street before the cloth is off')}. But Hatherley is settled upon heirs male. The line in the estate book stays as it was; and by the settlement, which knows nothing of girls, the next name to be written upon it is Josiah.`}`; },
   choices:[
     {t:'Send the express to Birmingham in your own hand.', note:'11s.', go:() => { const boy = posthBoy(); posthBorn(); add({family:boy ? 8 : 3, standing:boy ? 1 : 0});
       return `You write it standing. “Sir, Mrs Edmund ${S.sur} was this morning brought to bed of a ${boy ? 'son' : 'daughter'}. Mother and child do well. I am, Sir, your obedient servant.”
@@ -386,7 +387,7 @@ ${boy ? 'He is asleep, with one fist out of the flannel.' : 'She is awake, and i
 
 “${boy ? 'He' : 'She'} has his hands, sir. I looked at those first.”
 
-${boy ? 'You find that you are expected to say something; and it wanting some hours yet of daylight, you say that it is a fine morning.' : `Upon the table by the bed, under her account-book, there lies a copy of the settlement, open at the limitations. You say that it is a fine ${here ? 'morning' : 'evening'}; and she agrees that it is.`}`; }}
+${boy ? (here ? 'You find that you are expected to say something; and it wanting some hours yet of daylight, you say that it is a fine morning.' : 'You find that you are expected to say something; and the candles being already lit, you say that it is a fine evening.') : `Upon the table by the bed, under her account-book, there lies a copy of the settlement, open at the limitations. You say that it is a fine ${here ? 'morning' : 'evening'}; and she agrees that it is.`}`; }}
   ]});
 
 GRIEF.forEach(id => { const e = byId(id); if (e) e.rank = 'turn'; });
@@ -400,6 +401,8 @@ ventureTick = function(line){ famTick(line); const f = S.flags;
   if (f.edmSon && f.edmSonAt === undefined) f.edmSonAt = S.year;
   if (meAtHall() && f.meT === undefined) f.meT = S.t;
   griefWatch();
+  /* The button-maker is not sent for while the paper that names an heir is still waiting to be read; he is put off, and not struck out. */
+  if (S.year < 1815 && S.seen.heir === undefined && S.queue.some(x => x.id === 'heir')) S.queue.forEach(x => { if (x.id === 'buttonHall' && x.at <= S.t + 1) x.at = S.t + 2; });
   if (!meAtHall() || S.queue.some(x => GRIEF.includes(x.id) || ME_RAIL.some(a => a.ev === x.id))) return;
   if (S.t - (f.meLast === undefined ? -99 : f.meLast) < ME_GAP || (f.famGrief > 0 && S.t - f.famGrief < 4)) return;
   for (const a of ME_RAIL) { if (S.seen[a.ev] !== undefined || S.t - f.meT < a.wait) continue; const e = byId(a.ev); if (e.cond && !e.cond()) continue;
@@ -409,7 +412,9 @@ ventureTick = function(line){ famTick(line); const f = S.flags;
 { const go = next; next = function(){
     if (S && !S.dead && S.phase === 'outcome' && !(S.pace && S.pace.t === S.t && S.pace.from === 'biz')) { griefWatch();
       if (S.flags.griefAt !== S.t) { const due = S.queue.filter(x => x.at <= S.t && GRIEF.includes(x.id) && S.seen[x.id] !== S.t).sort((a, b) => a.at - b.at || GRIEF.indexOf(a.id) - GRIEF.indexOf(b.id));
-        for (const d of due) { const e = byId(d.id); S.queue.splice(S.queue.indexOf(d), 1); if (!e || (e.cond && !e.cond())) continue;
+        for (const d of due) { const e = byId(d.id);
+          if (e && d.id === 'buttonHall' && S.seen.heir === undefined && S.queue.some(x => x.id === 'heir') && !e.cond()) { d.at = S.t + 1; continue; }
+          S.queue.splice(S.queue.indexOf(d), 1); if (!e || (e.cond && !e.cond())) continue;
           S.flags.griefAt = S.t; S.pending = d.id; S.phase = 'event'; if (S.pace && S.pace.t === S.t) S.pace.n++; save(); render(); window.scrollTo({top:0, behavior:'smooth'}); return; } } }
     return go(); }; }
 

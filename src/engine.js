@@ -77,7 +77,7 @@ Pocock the miller walks twice round it with his hands behind him, and stops wher
 Nobody speaks. The men put the flat of their hands against the walls, as they would to a horse; and one woman, who has got as far as the foot of the stairs, stops there with her youngest upon her arm.
 
 “Is the upstairs ours and all, sir?”`; }},
-  school:{ fx:["+ Goodwill", "− Dr Gall"], effects:`Goodwill rises. Dr Gall cools.`, name:'Endow a dame school in the old tithe barn', line:'A woman of the parish teaches the labourers’ children their letters. You find the room, the slates and her wages.', seasons:1, cost:() => 160,
+  school:{ fx:() => ["+ Goodwill"].concat(S && F('gallDead') ? [] : ["− Dr Gall"]), get effects(){ return S && F('gallDead') ? `Goodwill rises.` : `Goodwill rises. Dr Gall cools.`; }, name:'Endow a dame school in the old tithe barn', line:'A woman of the parish teaches the labourers’ children their letters. You find the room, the slates and her wages.', seasons:1, cost:() => 160,
     blurb:`Letters, the catechism and plain sewing for forty children.`, gain:'Goodwill',
     done:() => { fl('school'); add({goodwill:6}); if (!F('gallDead')) reg('gall',-1); return `The school is opened in the old tithe barn, with forty children upon the forms, twenty slates between them, and Hannah Gurney’s niece to teach letters, the catechism and knitting.
 
@@ -226,7 +226,8 @@ function beginSeason(){
 }
 
 const FIXED = {};
-function indexEvents(){ for (const e of EVENTS){ if (e.fixed) for (const k of [].concat(e.fixed)) (FIXED[k] = FIXED[k] || []).push(e); atHall(e); bankWrap(e); } }   // atHall reads the paper's own words, so it must look before they are wrapped
+function indexEvents(){ for (const e of EVENTS){ if (e.id === 'thorneLease') e.cond = samuelHolds;   // the paper that buries Samuel asks for Samuel: thorneHolds() is his widow's, and is false until this paper is answered
+    if (e.fixed) for (const k of [].concat(e.fixed)) (FIXED[k] = FIXED[k] || []).push(e); atHall(e); bankWrap(e); } }   // atHall reads the paper's own words, so it must look before they are wrapped
 /* When the bank at Wyvern breaks, another man opens it again, and everything written after that quarter names him. What was written before keeps the old name. */
 const BANKER_OLD = /Tidmarsh/g, BANKER_NEW = 'Slocock';
 const bankIsNew = () => !!S && S.bankNew !== undefined && S.t > S.bankNew;
@@ -329,7 +330,9 @@ const holderName = (id, was) => called(holder(id, was));
 const holderSur = (id, was) => { const f = holder(id, was); return /^(Widow|Mrs)/.test(f.tenant) ? called(f) : f.tenant.split(' ').pop(); };
 const HolderSur = (id, was) => { const s = holderSur(id, was); return s.charAt(0).toUpperCase() + s.slice(1); };
 const wifeAt = (id, was) => 'Mrs ' + holder(id, was).tenant.split(' ').pop();
-const thorneHolds = () => { const f = tenantOf('longbarrow'); return !!f && /Thorne$/.test(f.tenant); };
+/* Long Barrow begins in Samuel Thorne's name. His widow holds it only once he is buried and she has her lease (thorneLease). */
+const samuelHolds = () => { const f = tenantOf('longbarrow'); return !!f && f.tenant === 'Mr Thorne' && S.seen.thorneLease === undefined; };
+const thorneHolds = () => { const f = tenantOf('longbarrow'); return !!f && /Thorne$/.test(f.tenant) && S.seen.thorneLease !== undefined && !F('nephewFarm'); };
 // Where the parish gathers: the common while it lies open, the green once it is inclosed.
 const ground = () => F('enclosed') ? 'the green' : 'the common';
 const keepsCarriage = () => estIdx() > 0;
@@ -795,7 +798,7 @@ The eldest goes too high, and is sick; the second falls off; and the youngest bi
 Henrietta has not been so happy since the wedding.`}
   ],
   town:[
-    {id:'town-siddons', x:() => `${inTown() ? 'The house in Upper Brook Street is opened for ten weeks.' : 'You take a house in Upper Brook Street for ten weeks.'} You see Mrs Siddons in Lady Macbeth, and for a fortnight after sleep with a candle.
+    {id:'town-siddons', w:() => S.year <= 1812, x:() => `${inTown() ? 'The house in Upper Brook Street is opened for ten weeks.' : 'You take a house in Wimpole Street for ten weeks.'} You see Mrs Siddons in Lady Macbeth, and for a fortnight after sleep with a candle.
 
 Henrietta goes to the Drawing Room in a hoop and feathers; and for three days she comes through every door sideways.`},
     {id:'town-duke', x:() => `You are in London; where a man treads upon you at the Opera, and Tattersall’s sells you a bay with a spavin.
@@ -901,7 +904,7 @@ function undertakingOptions(){ const rode = S.rode || [];
   o.push({id:'rest', t:(S.rides || 0) ? 'Let the rest of the season go' : 'Let the season go', hint:'−Standing, −Goodwill, −Household', run:() => ''});
   return o;
 }
-function undertake(i){ if (!S || S.phase !== 'undertake' || ridesLeft() <= 0) return; const u = undertakingOptions()[i]; if (!u) return;
+function undertake(i){ if (!S || S.phase !== 'undertake') return; if (ridesLeft() <= 0) return next(); const u = undertakingOptions()[i]; if (!u) return;
   if (u.id === 'rest') { add({standing:-1, goodwill:-1, family:-1}); S.rides = RIDES; S.phase = 'undone'; return next(); }
   const b = snapshot(); LAST_CUT = null; const text = bankSay(u.run());
   S.rides = (S.rides || 0) + 1; S.rode = (S.rode || []).concat(u.id);
@@ -914,6 +917,7 @@ function pendingStands(){ const e = S.pending && byId(S.pending); if (!e) return
 function next(){
   if (S.phase === 'ledger') { if (S.dead) return finish(); if (S.pending && !pendingStands()) S.pending = null; S.phase = S.pending ? 'event' : 'undertake'; }
   else if (S.phase === 'outcome') { if (S.dead) return finish(); S.phase = 'undertake'; }
+  else if (S.phase === 'undertake' && ridesLeft() <= 0) { S.phase = 'undone'; return next(); }   // a paper withdrawn after the last ride leaves nothing to take: the season is over
   else if (S.phase === 'undone' && ridesLeft() > 0 && !S.dead) S.phase = 'undertake';
   else if (S.phase === 'undone') { S.rides = 0; S.rode = []; S.t++; if (S.t >= (LAST_YEAR - FIRST_YEAR + 1) * 4) return finish(); S.year = FIRST_YEAR + Math.floor(S.t / 4); S.season = S.t % 4; beginSeason(); }
   save(); render(); window.scrollTo({top:0, behavior:'smooth'});
@@ -922,12 +926,13 @@ function finish(){ S.phase = 'end'; if (typeof strikeEnding === 'function') stri
 
 
 /* ---------- the reckoning ---------- */
+const aRank = r => (/^[AEIOU]/.test(r || '') ? 'an ' : 'a ') + r;
 function reckoning(){
   const net = S.money - S.mortgage + ownLandValue(), k = S.flags.kitty || 'free', e = S.flags.edmund, P = []; const end = ending();
-  if (S.dead === 'duel') { P.push(`DIED, on Thursday last, on Hatherley Down, of a pistol ball, ${styled()}, of Hatherley Combe in this county, in the ${nth(S.year - 1795 + 46)} year of his age. The Coroner’s jury sat one quarter of an hour. Verdict, Misadventure while shooting rooks.`);
-    P.push(`Captain Vane has gone abroad for his health. The estates pass to the widow. She is reported to have said that she told him so.`);
+  if (S.dead === 'duel') { P.push(`DIED, on Thursday last, on Hatherley Down, of a pistol ball, ${styled()}, of Hatherley Combe in this county, in the ${nth(S.year - 1795 + 47)} year of his age. The Coroner’s jury sat one quarter of an hour. Verdict, Misadventure while shooting rooks.`);
+    P.push(`Captain Vane has gone abroad for his health. The estates pass to ${F('edmundDead') ? 'the heir at law' : 'his son'}. The widow is reported to have said that she told him so.`);
     return {title:end.title, P, score:null, end}; }
-  if (S.dead === 'ruin') { P.push(`TO BE SOLD BY AUCTION, by Mr Skinner, at the George Inn, Wyvern, by order of the Mortgagees: the capital Freehold Estate of HATHERLEY COMBE, comprising a Mansion House of fifty-four windows, ${(S.farms || []).length ? (['no','one','two','three','four','five','six','seven','eight','nine'][(S.farms || []).length] || 'several') + ' Farm' + ((S.farms || []).length === 1 ? '' : 's') + ', ' : ''}a Water Corn Mill${F('enclosed') ? ', and four hundred acres of newly inclosed Land' : ', with Rights over an extensive Common'}. Particulars of Mr Spurling, Attorney, Wyvern.`);
+  if (S.dead === 'ruin') { P.push(`TO BE SOLD BY AUCTION, by Mr Skinner, at the George Inn, Wyvern${S.mortgage > 0 ? ', by order of the Mortgagees' : ''}: the capital Freehold Estate of HATHERLEY COMBE, comprising a Mansion House of fifty-four windows, ${endFarms() ? (['no','one','two','three','four','five','six','seven','eight','nine'][endFarms()] || 'several') + ' Farm' + (endFarms() === 1 ? '' : 's') + ', ' : ''}a Water Corn Mill${F('enclosed') ? ', and four hundred acres of newly inclosed Land' : ', with Rights over an extensive Common'}. Particulars of Mr Spurling, Attorney, Wyvern.`);
     P.push(end.news);
     P.push(`The Earl of Cullerne is expected to bid.`);
     return {title:end.title, P, score:null, end}; }
@@ -937,12 +942,17 @@ function reckoning(){
   if (T('play')) P.push(`He is known at every card table between Reading and Bath. He is welcome at all of them. He loses.`);
   if (T('enemy')) P.push(S.chars.cullerne.r >= 1 ? `He and Lord Cullerne now speak. The matter of the pointer lay between them near fifty years.` : `Lord Cullerne has not forgiven the pointer. The dog has been dead forty years.`);
   if (typeof traitNotes === 'function') P.push(...traitNotes());
-  P.push(net > 4000 ? `He is a richer man than his uncle was. The estate stands clear by some ${fmt(net)}.`
-    : net > -1500 ? `His affairs balance. Set the mortgage against the purse and there is ${net >= 0 ? fmt(net) + ' to the good' : fmt(-net) + ' wanting'}. Few landed gentlemen can show as much at the end of this war.`
-    : `His debts are put at ${fmt(-net)}${S.mortgage > 0 ? ', secured upon every acre' : ''}. The clerks at Tidmarsh’s take off their hats when he passes the Bank.`);
-  { const now = five(leftRental()), was = foundRental();
+  /* What is printed of his fortune. The farm his uncle bought before him (endLeftOwn) is no gain of his, and is left out of the sum; and he is called
+     richer than his uncle only where the estate he leaves is also no less than the one he was left. The ending leaves it out likewise (endNet); the score still goes by net and by estateLeg(). */
+  { const made = net - endLeftOwn();
+    P.push(made > 4000 && estateLeg() >= 50 ? `He is a richer man than his uncle was. The estate stands clear by some ${fmt(made)}.`
+    : made > -1500 ? `His affairs balance. Set the mortgage against the purse and there is ${made >= 0 ? fmt(made) + ' to the good' : fmt(-made) + ' wanting'}. Few landed gentlemen can show as much at the end of this war.`
+    : `His debts are put at ${fmt(-made)}${S.mortgage > 0 ? ', secured upon every acre' : ''}. The clerks at Tidmarsh’s take off their hats when he passes the Bank.`); }
+  /* The surveyor sets the farms he walks against what the same farms were: a farm sold is not a farm run down. With no farm left but the Grange he is not sent for. */
+  { const kept = foundBook().farms.every(f => f.id) ? foundBook().farms.filter(f => farm(f.id)) : foundBook().farms;
+    const now = five(leftRental()), was = kept.reduce((a, f) => a + five(market(S.year) * COND[f.cond] * f.base), 0);
     const uncle = S.farms.some(f => f.own) ? `The land his uncle left him would fetch ${fmt(was)}, in the order it then stood.` : `As his uncle left them they would fetch ${fmt(was)}.`;
-    if (S.farms.length && was > 0) P.push(now >= 1.1 * was ? `A land surveyor from Reading has been over the farms with his chain. At the rents of this year he puts them at ${fmt(now)} a year. ${uncle}`
+    if (endFarms() && was > 0) P.push(now >= 1.1 * was ? `A land surveyor from Reading has been over the farms with his chain. At the rents of this year he puts them at ${fmt(now)} a year. ${uncle}`
       : now > 0.9 * was ? `A land surveyor from Reading has been over the farms with his chain. He finds them much as his uncle left them, and worth ${fmt(now)} a year.`
       : `A land surveyor from Reading has been over the farms with his chain. At the rents of this year he puts them at ${fmt(now)} a year. ${uncle} He counted eleven gates off their hinges.`); }
   if (typeof hazardNotes === 'function') P.push(...hazardNotes());
@@ -953,7 +963,7 @@ function reckoning(){
   else P.push(F('covenant') ? `Hatherley Common lies open still; and by a deed under his hand it is to lie open for ever. Some forty cows are turned out upon it. Their owners can show a skin of parchment for every one.` : `Hatherley Common lies open still. Some forty cows are turned out upon it.`);
   if (F('speen')) P.push(`He was of the party at the Pelican in ’95. The Speenhamland scale is cursed today by the men who pay it. It is cursed by the men who draw it.`);
   if (F('wages')) P.push(`He paid his labourers nine shillings when his neighbours paid seven. Most of his neighbours speak to him again.`);
-  P.push(S.standing >= 70 ? `Among the gentry he is a man of weight.${F('crimcon') ? '' : ' Lord Cullerne calls him “a coming man”. His Lordship first said so in 1796.'}`
+  P.push(S.standing >= 70 ? `Among the gentry he is a man of weight.${F('crimcon') || S.chars.cullerne.r < 0 ? '' : ' Lord Cullerne calls him “a coming man”. His Lordship first said so in 1796.'}`
     : S.standing >= 40 ? `Among the gentry he is received everywhere. His opinion is not much asked.`
     : `Among the gentry he is asked to the large parties.`);
   if (F('mp')) P.push(`He sits for the borough of Wyvern. He has spoken in the House twice. The second time he had risen to leave.`);
@@ -970,7 +980,7 @@ function reckoning(){
   if (S.flags.heir === 'kitty') P.push(`The land is settled on his daughter.`);
   if (S.flags.heir === 'cousin') P.push(`The heir is a button-maker of Birmingham. He has asked twice about the chimneys.`);
   if (F('edmundDead') && S.flags.edmundTomb) P.push(S.flags.edmundTomb);
-  else if (F('edmundDead')) P.push(`His son, ${F('major') ? 'Major' : 'Captain'} ${S.sur} of the 52nd, lies in the orchard of a farm in Brabant. There is a tablet in Hatherley church. His mother has had the pew moved to face it.`);
+  else if (F('edmundDead')) P.push(`His son, ${F('major') ? 'Major' : 'Captain'} ${S.sur} of the 52nd, lies in the orchard of a farm in Brabant. There is a tablet in Hatherley church.${hh(' His mother has had the pew moved to face it.', '')}`);
   else if (e === 'army') P.push(`His son, ${F('major') ? 'Major' : 'Captain'} ${S.sur}, ${S.flags.edmundFate || 'served through the Peninsula'}. He is home on half-pay. He has the Volunteers’ old serjeant out on the lawn at six, learning the new drill.`);
   else if (e === 'navy' && F('navPeaceShip')) P.push(`His son is gone to the Cape in the ${navRank() === 2 ? 'Cygnet brig, which he commands' : navRank() === 3 ? 'Hyperion, which he commands' : 'Hyperion'}. It is peace. He writes that there is nothing to do, and that he does it by the watch.`);
   else if (e === 'prisoner') P.push(`His son is a prisoner of war in France. The letters come in threes.`);
@@ -978,14 +988,14 @@ function reckoning(){
   else if (e === 'home' && S.flags.edmTour) P.push(tourReckon());
   else if (e === 'home' && (S.flags.edmWasHow === 'prisoner' || S.flags.edmWasHow === 'parole')) P.push(S.flags.edmWasHow === 'parole' ? `His son was taken by the French, and was bought out of Verdun for three hundred pounds. He gave his word not to serve again, and kept it. He has the home farm.` : `His son was ${inWords(Math.max(1, (S.flags.edmFreeAt || 1814) - S.flags.edmHeldAt))} ${(S.flags.edmFreeAt || 1814) - S.flags.edmHeldAt > 1 ? 'years' : 'year'} a prisoner in France${F('edmBitche') ? ', a part of it under ground' : ''}. He has the home farm and the woods. No gate upon them is ever shut.`);
   else if (e === 'home' && S.flags.edmWas === 'navy') P.push(S.flags.edmWasHow === 'early' ? `His son was five years at sea, and was fetched home from it. He has the home farm. He can still tell the dairymaid which way it will blow by noon.` : `His son came ashore a ${S.flags.edmWasRank === 'Captain' ? 'Post-Captain' : S.flags.edmWasRank}${S.flags.edmWasHow === 'wound' ? ', lame of the left leg' : ''}, and is upon half-pay. He has the home farm and the woods. Every gate upon them has a number.`);
-  else if (e === 'home' && S.flags.edmWas === 'army') P.push(S.flags.edmWasHow === 'early' ? `His son was seven years a soldier, and was sold out a Lieutenant. He has the home farm. His sword hangs in the gun room, between the fowling-pieces.` : S.flags.edmWasHow === 'wound' ? `His son left the 52nd a ${S.flags.edmWasRank}, with a French ball under his collar-bone. He has the home farm and the woods. He has paced every hedge.` : `His son sold out of the 52nd at the peace, a ${S.flags.edmWasRank}. He has the home farm and the woods. He was not at Waterloo.`);
+  else if (e === 'home' && S.flags.edmWas === 'army') P.push(S.flags.edmWasHow === 'early' ? `His son was seven years a soldier, and was sold out a Lieutenant. He has the home farm. His sword hangs in the gun room, between the fowling-pieces.` : S.flags.edmWasHow === 'wound' ? `His son left the 52nd ${aRank(S.flags.edmWasRank)}, with a French ball under his collar-bone. He has the home farm and the woods. He has paced every hedge.` : `His son sold out of the 52nd at the peace, ${aRank(S.flags.edmWasRank)}. He has the home farm and the woods. He was not at Waterloo.`);
   else if (e === 'navy' && navRank() === 3) P.push(`His son is a Post-Captain. The Calliope is paid off, and he is ashore at Hatherley. There are seven hundred names above his in Steel’s List. He reads the Deaths first.`);
   else if (e === 'navy' && navRank() < 2) P.push(`His son is a Lieutenant on half-pay, at five shillings a day. He is ashore at Hatherley. He has the Thetis in a bottle, upon the library chimney-piece.`);
   else if (e === 'navy') P.push(`His son commands a sloop of war. She is laid up. He is ashore at Hatherley. He walks the terrace eight paces each way.`);
   else if (e === 'church' && F('edmRector')) P.push(F('edmundVicar') ? `His son is vicar of the parish, and Rector of Upton Monachorum besides. He keeps a curate there at ${S.flags.chCurate === 75 ? 'seventy-five' : 'fifty'} pounds. His sermons are twelve minutes.` : `His son is Rector of Upton Monachorum, in Wiltshire. He farms his own glebe. He tolled the bell three times.`);
   else if (e === 'church') P.push(F('edmundVicar') ? `His son is vicar of the parish. His sermons are twelve minutes.` : `His son is in orders, in Hampshire. He writes on Sundays.`);
   else if (e === 'farmer') P.push(`His son ${edmundAtKennet() ? 'farms' : 'farmed'} Kennet Bottom. There are three grandchildren. One of them bites.`);
-  else if (e === 'militia') P.push(`His son came home from the Militia a captain. He brought a wife with him from Dover.`);
+  else if (e === 'militia') P.push(`His son came home from the Militia a captain.${/Finnis/.test(S.flags.edmWife || '') ? ' He brought a wife with him from Dover.' : ''}`);
   else P.push(`His son is at home still. He is forty. He manages everything. He waits.`);
   if (S.flags.edmWife && !F('edmundDead')) P.push(`His son married ${S.flags.edmWife}${/Houzelle/.test(S.flags.edmWife) ? ', the daughter of a clock-maker of Verdun' : ''}.${S.flags.edmSon ? ` There is a grandson, ${S.flags.edmSon}. The button-maker of Birmingham has left off asking about the chimneys.` : ''}`);
   if (F('clarenceMan') && !F('edmundDead')) P.push(F('clarenceReview') ? `His son carried the Duke of Clarence’s telescope before two crowned heads. The Duke has his name right two times in three.` : `His son is upon the Duke of Clarence’s list. So are forty others.`);
@@ -1014,7 +1024,7 @@ function reckoning(){
   let score = Math.round(0.8 * (st * 0.2 + S.goodwill * 0.3 + S.family * 0.25 + leg * 0.25) + 0.2 * Math.min(st, S.goodwill, S.family, leg));
   score = clamp(score, 0, 100);
   const title = end.title;
-  P.push(`He is ${S.year - 1795 + 46}, and in tolerable health. He has been heard to say that the next twenty years cannot be as troublesome as the last.`);
+  P.push(`He is ${S.year - 1795 + 47}, and in tolerable health. He has been heard to say that the next twenty years cannot be as troublesome as the last.`);
   return {title, P, score, end, legs};
 }
 
@@ -1031,8 +1041,9 @@ const MENDS = {
   // 29 Nov 2026: a new estate now carries its duty clocks from the start, so a book without them is an old one. It is let off once, here, and not again at every opening.
   3: s => { if (s.duty === undefined && s.t > 8) s.duty = {ride:s.t, county:s.t, home:s.t}; if (s.laid === undefined && s.t > 8) s.laid = s.t; }
 };
-function save(){ if (NOSAVE || !S) return; S.v = SAVE_VERSION;
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); SAVE_FAILED = false; } catch (err) { SAVE_FAILED = true; }
+let LAST_RAW = null;   // the book as this page last wrote or read it
+function save(){ if (NOSAVE || !S) return; S.v = Math.max(S.v || 1, SAVE_VERSION);
+  try { const raw = JSON.stringify(S); localStorage.setItem(SAVE_KEY, raw); LAST_RAW = raw; SAVE_FAILED = false; } catch (err) { SAVE_FAILED = true; }
   /* Safari clears a site's storage after a week unvisited unless asked to keep it. */
   if (!ASKED_KEEP) { ASKED_KEEP = true; try { if (typeof navigator !== 'undefined' && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (err) {} } }
 function freshState(){ const keep = S, was = NOSAVE; let f = null; NOSAVE = true; try { newGame('Thomas', 'Merridew', []); f = S; } catch (err) {} S = keep; NOSAVE = was; return f; }
@@ -1054,11 +1065,13 @@ function mend(s){ const from = s.v || 1;
   s.works = (s.works || []).filter(w => w && PROJECTS[w.id]);
   if (s.pending && !known(s.pending)) { s.pending = null; if (s.phase === 'event') s.phase = 'undertake'; }
   if ((s.phase === 'outcome' || s.phase === 'undone') && !s.outcome) s.phase = 'undertake';
-  s.v = SAVE_VERSION; return s; }
+  s.v = Math.max(s.v || 1, SAVE_VERSION); return s; }
 function load(){ let raw = null;
-  try { raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; const s = JSON.parse(raw);
+  try { raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; LAST_RAW = raw; const s = JSON.parse(raw);
     if (s && s.chars && s.phase) { if ((s.v || 1) !== SAVE_VERSION) { try { localStorage.setItem(SAVE_BACKUP, raw); } catch (err) {} } return mend(s); } }
-  catch (err) { try { if (raw) localStorage.setItem(SAVE_BACKUP, raw); } catch (e2) {} }
+  catch (err) { try { if (raw) localStorage.setItem(SAVE_KEY + '-unreadable', raw); } catch (e2) {} }   // a book that cannot be read is put by under its own name, and the good copy of an older one is left alone
   return null; }
 function wipe(){ try { localStorage.removeItem(SAVE_KEY); } catch (err) {} S = null; render(); }
-if (typeof addEventListener === 'function') { addEventListener('pagehide', () => save()); addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); }); }
+if (typeof addEventListener === 'function') { /* A page left open in one window is not to write its old book over a newer one kept by another: on leaving, it saves only if the book in store is still the one it knew. */
+  const saveOwn = () => { try { const now = localStorage.getItem(SAVE_KEY); if (now && LAST_RAW && now !== LAST_RAW) return; } catch (err) {} save(); };
+  addEventListener('pagehide', saveOwn); addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveOwn(); }); }

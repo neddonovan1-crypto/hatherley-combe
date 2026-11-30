@@ -42,6 +42,7 @@ body.reading #verso::after{content:none}
 
 
 /* plates, tipped in */
+#stage .plate{min-height:104px}   /* the leaf may squeeze the season's picture, but not to a rule */
 .plate{position:relative;margin:0;border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:3px;background:#dcd8c4;overflow:hidden;line-height:0}
 .plate svg{display:block;width:100%;height:auto}
 .plate.has svg{visibility:hidden}
@@ -156,6 +157,7 @@ table.acct tr.total .n{font-size:1.3rem}
 .who .dealings{margin:2px 0 4px;padding:0 0 0 1.1em;font-size:.92rem;line-height:1.35;max-height:11.5rem;overflow-y:auto;align-self:stretch}
 .people .medal{width:46px;height:58px} .people .medal span{font-size:1.7rem}
 .people b{font-family:var(--display);font-weight:400;font-size:1.05rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){ .people b{white-space:normal;overflow:visible} .people .pp > *{overflow-wrap:anywhere} }
 .people small{color:var(--muted);font-size:.78rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .people .r{font-family:var(--hand);font-size:1.3rem;line-height:1}
 .lots{display:flex;flex-direction:column;border-top:2px solid var(--ink)}

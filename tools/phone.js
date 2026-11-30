@@ -14,7 +14,7 @@ const {chromium, devices} = require('playwright');
   const key = () => p.evaluate(() => {
     if (!S) return 'none|' + (typeof OPENAT === 'string' ? OPENAT : '');   // the opening has two plates, and no estate behind either
     const pl = document.querySelector('#plate'), lp = document.getElementById('lastplate');
-    return [S.t, S.phase, S.pending, S.used, PLATEUP, SHEET, VIEW, pl ? pl.innerText.length : 0, lp ? lp.hidden : ''].join('|');
+    return [S.t, S.phase, S.pending, S.used, PLATEUP, SHEET, VIEW, pl ? pl.innerText.length : 0, lp ? lp.hidden : '', (document.getElementById('ventplate') || {}).hidden].join('|');
   });
   const tap = async sel => {
     const k = await key();
@@ -47,6 +47,7 @@ const {chromium, devices} = require('playwright');
       if (!s) break;
       if (i % 25 === 0) { const m = await measure(); if (m.o > 0) over++; m.out.forEach(x => ovl.add(x)); }
       if (s.ph === 'end') break;
+      if (await tap('#ventplate .go')) continue;   // an honours paper raises its own plate, over everything
       if (s.view === 'book') { if (!await tap('#stage .go')) await p.evaluate(() => next()); continue; }
       if (s.up) {
         if (!await tap('#plate .choice')) if (!await tap('#plate .go')) { errs.push('plate with no button ' + await key()); await p.evaluate(() => S.phase === 'event' ? choose(0) : next()); }
