@@ -78,7 +78,7 @@ earnOn('ballot', 'Buy him a substitute.');
 earnOn('jubilee', 'Release the parish debtors from Wyvern lock-up, as the King asks.');
 
 /* ---------- spent upon a thing just paid for ---------- */
-/* The paper of an undertaking, a work or a lot (ventpapers.js) offers it once, when the thing cost ninety pounds or more: a third comes back, and never above three hundred. */
+/* The paper of an undertaking, a work or a lot (ventpapers.js) offers it once, beneath Carry on, when the thing cost ninety pounds or more: a third comes back, and never above three hundred. */
 const EASE_MIN = 90, EASE_MAX = 300;
 const easeOf = cost => Math.min(EASE_MAX, Math.round(cost / 3 / 5) * 5);
 const canEase = () => !!VENTUP && !VENTUP.eased && !VENTUP.owed && !VENTUP.noEase && favLeft() > 0 && VENTUP.cost >= EASE_MIN;
