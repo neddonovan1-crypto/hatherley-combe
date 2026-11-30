@@ -36,18 +36,42 @@ function heirHTML(){
       <div class="answer"><div class="row"><button class="go" id="takeit" type="submit" form="begin"><span>Take possession</span></button></div></div></div>
     </div>`; }
 
-/* Each heading is a printed row. One opens at a time, upon the page, with the advantages to the left and the burdens to the right;
-   and the row last settled keeps its paragraph under it. */
-function picksHTML(){ const left = pointsLeft(pickList());
+/* The heir is made in one paragraph, and each heading is a blank in it. BLANKS has what stands in each: under the heading's own name the plain answer, and under a trait's id what is printed when it is chosen.
+   Every phrase must follow the words before its blank: "You ...", "the estate comes to you ...", "Your wife Henrietta ...", "In the county you ...", "and you ...". */
+const BLANKS = {
+  past:'have done nothing as yet that anybody speaks of', soldier:'carried the colours of the 23rd in the American war', captain:'were twenty-two years at sea, and came ashore a post-captain',
+  court:'once held the King’s horse at Windsor, and have been in favour at Court since', stranger:'were brought up in Marylebone, a stranger to the country', trade:'had a father in sugar at Bristol', oxford:'left Oxford in your second year, without a degree',
+  fortune:'as your uncle left it', legacy:'with twelve hundred pounds from an aunt in Bath beside it', coldharbour:'with Coldharbour added to it, which your uncle bought upon borrowed money', clear:'with the mortgage half paid',
+  debts:'with your uncle’s debts of honour upon it', second:'with a second mortgage upon it, which the attorneys found behind a stuffed pike', jointure:'charged with a jointure to your uncle’s widow',
+  marriage:'was a sensible match', lovematch:'married you for love, against her mother’s advice', dean:'has an uncle who is Dean of Wells', portion:'brought you eight thousand pounds, and was married for them',
+  mother:'has her mother living at the Hall', taste:'has her gowns from Bond Street, and a taste for town', brother:'has a brother in the Militia, who borrows',
+  name:'are neither loved nor hated', beloved:'have been known to the parish from a boy', connexions:'have good connexions, your mother having been second cousin to a marquess', hunt:'are known to ride straight to hounds',
+  enemy:'have an enemy at the Castle, having once shot his lordship’s pointer', whig:'are a Whig among Tories', lawsuit:'have a lawsuit with the Tamworths, about a pew',
+  character:'are not otherwise remarked on', bred:'were bred to the land', silver:'have a persuasive tongue', figures:'have a head for figures', play:'are a gambling man', gout:'have the gout in your left foot', bottle:'drink three bottles of port a day'
+};
+/* A blank opens its list under its own line (over the whole page on a phone), one at a time; what is chosen is reckoned up in small type beneath, and the heading last settled keeps its paragraph there. */
+function picksHTML(){ const left = pointsLeft(pickList()), G = g => TRAIT_GROUPS.find(r => r[0] === g), picked = TRAIT_GROUPS.map(r => PICKS[r[0]] && traitById(PICKS[r[0]])).filter(Boolean);
+  const blank = g => `<span role="button" tabindex="0" class="blank${OPENROW === g ? ' open' : ''}" data-g="${g}" aria-haspopup="listbox" aria-expanded="${OPENROW === g}" title="${G(g)[1]}" onclick="openRow('${g}')" onkeydown="blankKey(event, '${g}')">${esc(BLANKS[PICKS[g] || g])}<i aria-hidden="true">▾</i></span>`;
+  const list = g => { const [, label, plain] = G(g), cur = PICKS[g] && traitById(PICKS[g]), room = left + (cur ? cur.cost : 0);
+    const opt = (id, name, cost, fx) => `<button type="button" role="option" aria-selected="${(PICKS[g] || '') === id}" ${cost > room || traitBarred(id, pickList()) ? 'disabled' : ''} onclick="setPick('${g}', '${id}')"><b>${esc(name)}</b>${favour(cost)}${fx && fx.length ? `<small>${fx.map(esc).join(' · ')}</small>` : ''}</button>`;
+    return `<div class="oopts" role="listbox" aria-label="${label}"><p class="ohd"><span>${label}</span><button type="button" onclick="openRow('${g}')" aria-label="Shut the list">×</button></p>${opt('', plain, 0, '')}${[1, -1].map(sg => `<div>${TRAITS.filter(t => t.group === g && Math.sign(t.cost) === sg).map(t => opt(t.id, t.name, t.cost, t.fx)).join('')}</div>`).join('')}</div>`; };
+  const last = LASTROW && PICKS[LASTROW] && traitById(PICKS[LASTROW]);
   return `<p class="favours"><span>Favours in hand</span><b id="pts" aria-label="${left}">${'●'.repeat(Math.max(0, left))}<i>${'○'.repeat(Math.max(0, TRAIT_POINTS - Math.max(0, left)))}</i></b></p>
-    ${TRAIT_GROUPS.map(([g, label, plain]) => { const cur = PICKS[g] && traitById(PICKS[g]), room = left + (cur ? cur.cost : 0), open = OPENROW === g;
-      const opt = (id, name, cost, fx) => `<button type="button" role="option" aria-selected="${(PICKS[g] || '') === id}" ${cost > room || traitBarred(id, pickList()) ? 'disabled' : ''} onclick="setPick('${g}', '${id}')"><b>${esc(name)}</b>${favour(cost)}${fx && fx.length ? `<small>${fx.map(t => `<i class="${signOf(t) || 'neg'}">${esc(t)}</i>`).join('')}</small>` : ''}</button>`;
-      return `<div class="orow${open ? ' open' : ''}"><button type="button" class="ohead" aria-expanded="${open}" onclick="openRow('${g}')"><span>${label}</span><b>${esc(cur ? cur.name : plain)}</b>${cur ? favour(cur.cost) : ''}</button>
-        ${open ? `<div class="oopts" role="listbox" aria-label="${label}"><p class="ohd"><span>${label}</span><button type="button" onclick="openRow('${g}')" aria-label="Shut the list">×</button></p>${opt('', plain, 0, '')}${[1, -1].map(sg => `<div>${TRAITS.filter(t => t.group === g && Math.sign(t.cost) === sg).map(t => opt(t.id, t.name, t.cost, t.fx)).join('')}</div>`).join('')}</div>`
-          : LASTROW === g && cur ? `<p class="pickblurb">${esc(cur.blurb)}</p>` : ''}</div>`; }).join('')}`; }
-function drawPicks(){ const el = $('picks'); if (el) el.innerHTML = picksHTML(); }
-function openRow(g){ OPENROW = OPENROW === g ? '' : g; drawPicks(); }
-function setPick(g, id){ PICKS[g] = id || null; OPENROW = ''; LASTROW = g; drawPicks(); }
+    <div class="squire">You ${blank('past')}; and the estate comes to you ${blank('fortune')}. Your wife Henrietta ${blank('marriage')}. In the county you ${blank('name')}; and you ${blank('character')}.${OPENROW ? list(OPENROW) : ''}</div>
+    ${last ? `<p class="pickblurb">${esc(last.blurb)}</p>` : ''}
+    ${picked.length ? `<div class="reck"><h5>What it comes to</h5>${picked.map(t => `<p><b>${esc(t.name)}</b>${favour(t.cost)} ${t.fx.map(esc).join(' · ')}</p>`).join('')}</div>` : ''}`; }
+/* The list is seated under the last line of its blank, and the sheet moved until the whole of it can be seen. */
+function seatList(){ const b = document.querySelector('#picks .blank.open'), o = document.querySelector('#picks .oopts'), p = document.querySelector('#picks .squire'); if (!b || !o || !p) return;
+  if (innerWidth <= 1080) { o.style.top = ''; return; }
+  const rs = b.getClientRects(); o.style.top = Math.round(rs[rs.length - 1].bottom - p.getBoundingClientRect().top + 4) + 'px'; o.scrollIntoView({block:'nearest'}); }
+function drawPicks(){ const el = $('picks'); if (!el) return; el.innerHTML = picksHTML(); seatList(); }
+function openRow(g){ OPENROW = OPENROW === g ? '' : g; drawPicks(); const f = document.querySelector(OPENROW ? '#picks .oopts [aria-selected="true"]' : `#picks .blank[data-g="${g}"]`); if (f) f.focus({preventScroll:true}); }
+function setPick(g, id){ PICKS[g] = id || null; OPENROW = ''; LASTROW = g; drawPicks(); const f = document.querySelector(`#picks .blank[data-g="${g}"]`); if (f) f.focus({preventScroll:true}); }
+function blankKey(e, g){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRow(g); } }
+/* A touch anywhere else upon the plate, or Escape, shuts an open list. */
+document.addEventListener('click', e => { if (OPENROW && !S && !e.target.closest('.blank, .oopts')) openRow(OPENROW); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && OPENROW && !S) openRow(OPENROW); });
+addEventListener('resize', () => { if (OPENROW && !S) seatList(); });
 
 /* The name is the title of the plate, and each word of it is as broad as what is written there. */
 function nameFit(){ const m = $('namefit'); if (!m) return; for (const id of ['first', 'sur']) { const el = $(id); m.textContent = el.value || 'M'; el.style.width = Math.ceil(m.getBoundingClientRect().width) + 4 + 'px'; } }
