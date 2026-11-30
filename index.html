@@ -1903,7 +1903,7 @@ function undertakingOptions(){ const rode = S.rode || [];
   o.push({id:'rest', t:(S.rides || 0) ? 'Let the rest of the season go' : 'Let the season go', hint:'−Standing, −Goodwill, −Household', run:() => ''});
   return o;
 }
-function undertake(i){ if (!S || S.phase !== 'undertake' || ridesLeft() <= 0) return; const u = undertakingOptions()[i]; if (!u) return;
+function undertake(i){ if (!S || S.phase !== 'undertake') return; if (ridesLeft() <= 0) return next(); const u = undertakingOptions()[i]; if (!u) return;
   if (u.id === 'rest') { add({standing:-1, goodwill:-1, family:-1}); S.rides = RIDES; S.phase = 'undone'; return next(); }
   const b = snapshot(); LAST_CUT = null; const text = bankSay(u.run());
   S.rides = (S.rides || 0) + 1; S.rode = (S.rode || []).concat(u.id);
@@ -1916,6 +1916,7 @@ function pendingStands(){ const e = S.pending && byId(S.pending); if (!e) return
 function next(){
   if (S.phase === 'ledger') { if (S.dead) return finish(); if (S.pending && !pendingStands()) S.pending = null; S.phase = S.pending ? 'event' : 'undertake'; }
   else if (S.phase === 'outcome') { if (S.dead) return finish(); S.phase = 'undertake'; }
+  else if (S.phase === 'undertake' && ridesLeft() <= 0) { S.phase = 'undone'; return next(); }   // a paper withdrawn after the last ride leaves nothing to take: the season is over
   else if (S.phase === 'undone' && ridesLeft() > 0 && !S.dead) S.phase = 'undertake';
   else if (S.phase === 'undone') { S.rides = 0; S.rode = []; S.t++; if (S.t >= (LAST_YEAR - FIRST_YEAR + 1) * 4) return finish(); S.year = FIRST_YEAR + Math.floor(S.t / 4); S.season = S.t % 4; beginSeason(); }
   save(); render(); window.scrollTo({top:0, behavior:'smooth'});
@@ -2028,8 +2029,9 @@ const MENDS = {
   // 29 Nov 2026: a new estate now carries its duty clocks from the start, so a book without them is an old one. It is let off once, here, and not again at every opening.
   3: s => { if (s.duty === undefined && s.t > 8) s.duty = {ride:s.t, county:s.t, home:s.t}; if (s.laid === undefined && s.t > 8) s.laid = s.t; }
 };
-function save(){ if (NOSAVE || !S) return; S.v = SAVE_VERSION;
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); SAVE_FAILED = false; } catch (err) { SAVE_FAILED = true; }
+let LAST_RAW = null;   // the book as this page last wrote or read it
+function save(){ if (NOSAVE || !S) return; S.v = Math.max(S.v || 1, SAVE_VERSION);
+  try { const raw = JSON.stringify(S); localStorage.setItem(SAVE_KEY, raw); LAST_RAW = raw; SAVE_FAILED = false; } catch (err) { SAVE_FAILED = true; }
   /* Safari clears a site's storage after a week unvisited unless asked to keep it. */
   if (!ASKED_KEEP) { ASKED_KEEP = true; try { if (typeof navigator !== 'undefined' && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (err) {} } }
 function freshState(){ const keep = S, was = NOSAVE; let f = null; NOSAVE = true; try { newGame('Thomas', 'Merridew', []); f = S; } catch (err) {} S = keep; NOSAVE = was; return f; }
@@ -2049,14 +2051,16 @@ function mend(s){ const from = s.v || 1;
   s.works = (s.works || []).filter(w => w && PROJECTS[w.id]);
   if (s.pending && !known(s.pending)) { s.pending = null; if (s.phase === 'event') s.phase = 'undertake'; }
   if ((s.phase === 'outcome' || s.phase === 'undone') && !s.outcome) s.phase = 'undertake';
-  s.v = SAVE_VERSION; return s; }
+  s.v = Math.max(s.v || 1, SAVE_VERSION); return s; }
 function load(){ let raw = null;
-  try { raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; const s = JSON.parse(raw);
+  try { raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; LAST_RAW = raw; const s = JSON.parse(raw);
     if (s && s.chars && s.phase) { if ((s.v || 1) !== SAVE_VERSION) { try { localStorage.setItem(SAVE_BACKUP, raw); } catch (err) {} } return mend(s); } }
-  catch (err) { try { if (raw) localStorage.setItem(SAVE_BACKUP, raw); } catch (e2) {} }
+  catch (err) { try { if (raw) localStorage.setItem(SAVE_KEY + '-unreadable', raw); } catch (e2) {} }   // a book that cannot be read is put by under its own name, and the good copy of an older one is left alone
   return null; }
 function wipe(){ try { localStorage.removeItem(SAVE_KEY); } catch (err) {} S = null; render(); }
-if (typeof addEventListener === 'function') { addEventListener('pagehide', () => save()); addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); }); }
+if (typeof addEventListener === 'function') { /* A page left open in one window is not to write its old book over a newer one kept by another: on leaving, it saves only if the book in store is still the one it knew. */
+  const saveOwn = () => { try { const now = localStorage.getItem(SAVE_KEY); if (now && LAST_RAW && now !== LAST_RAW) return; } catch (err) {} save(); };
+  addEventListener('pagehide', saveOwn); addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveOwn(); }); }
 /* Henrietta at the Hall, or at Bath: hh(home, away) picks the reading for dated papers. */
 const hh = (home, away) => F('henriettaAway') ? away : home;
 /* The fixed calendar: what history brings to the door, and when. */
@@ -21844,6 +21848,7 @@ const PACE = { on:true,
   peril:0.04,      // a paper that puts Edmund in danger is read, in a quarter that has one to read
   room:0.6,        // the share of quarters to come that a pressing paper may count upon, the rest being dated
   weigh:{ quest:4, family:4, colour:1 },
+  wait:2,          // quarters a queued paper may lie before it goes ahead of a pressing one, or follows a dated one
   closing:[8, 4, 2] };   // the weight of an unread paper in the last quarter of its years, the last year, the last two
 
 const RANK = {
@@ -21890,9 +21895,15 @@ function pressing(){
 /* The queued paper that presses hardest: by rank, then by how long it has waited. One that has lost its occasion is struck out, as before. */
 function drawQueued(){
   for (;;) { const due = S.queue.filter(x => x.at <= S.t); if (!due.length) return null;
-    due.sort((a, b) => { const ea = byId(a.id), eb = byId(b.id); return (eb ? RANK_ORDER[rankOf(eb)] : 0) - (ea ? RANK_ORDER[rankOf(ea)] : 0) || a.at - b.at; });
+    // A paper gains a rank for every two quarters it has waited, so that a family paper is not kept for ever behind the squire's own.
+    const press = x => { const e = byId(x.id); return (e ? RANK_ORDER[rankOf(e)] : 0) + Math.floor((S.t - x.at) / 2); };
+    due.sort((a, b) => press(b) - press(a) || a.at - b.at);
     const d = due[0], e = byId(d.id); S.queue.splice(S.queue.indexOf(d), 1);
+    // A copy of a paper that has been read since it was sent for (drawn loose, or as pressing) is struck out, and not read twice.
+    if (e && !e.repeatGap && S.seen[d.id] !== undefined && S.seen[d.id] >= d.at) continue;
     if (e && (!e.cond || e.cond())) return e; } }
+/* A queued paper that has waited this long goes before a pressing one, and may follow a dated paper as the quarter's second. */
+const overdue = () => S.queue.some(x => S.t - x.at >= PACE.wait && byId(x.id));
 
 /* 1. The paper of the day. Called from pickEvent, beneath whatever else has been laid over it (the Gazette of Waterloo, Edmund's rail). */
 function paced(){ const P = S.pace = {t:S.t, n:0}, dated = datedNow();
@@ -21902,6 +21913,7 @@ function paced(){ const P = S.pace = {t:S.t, n:0}, dated = datedNow();
       S.queue.splice(S.queue.indexOf(take), 1); if (dated) S.queue.push({id:dated.id, at:S.t + 1}); P.why = 'turn'; return take.id; } }
   if (dated) { P.why = 'turn'; return dated.id; }
   if (chance(PACE.peril)) { const h = drawLoose(EVENTS.filter(e => e.hazard && looseNow(e))); if (h) { P.why = 'peril'; return h.id; } }
+  if (overdue()) { const q = drawQueued(); if (q) { P.why = 'queued'; return q.id; } }
   const p = pressing(); if (p) { P.why = 'pressing'; return p.id; }
   const q = drawQueued(); if (q) { P.why = 'queued'; return q.id; }
   if (!chance(PACE.loose)) return null;
@@ -21936,7 +21948,9 @@ let HUSH = false, SNAP = null;
   const take = undertake; undertake = function(i){ const u = undertakingOptions()[i], e = u && carried(u.id); if (!e) return take(i);
     { const was = S.pending; S.pending = e.id; const ok = pendingStands(); S.pending = was; if (!ok) { delete S.biz.of[u.id]; return take(i); } }
     // The undertaking is done and paid for as ever. Its paper is read in place of the piece it would have returned.
-    const b = snapshot(); let said = ''; HUSH = true; try { said = bankSay(u.run()) || ''; } finally { HUSH = false; }
+    const whole = JSON.stringify(S), b = snapshot(); let said = ''; HUSH = true; try { said = bankSay(u.run()) || ''; } finally { HUSH = false; }
+    // The undertaking may itself take away the paper's occasion (an evening at home mends the quarrel the paper was about). Then it is done again plainly, with its own piece.
+    { const was = S.pending; S.pending = e.id; const ok = pendingStands(); S.pending = was; if (!ok) { S = JSON.parse(whole); delete S.biz.of[u.id]; return take(i); } }
     S.rides = (S.rides || 0) + 1; S.rode = (S.rode || []).concat(u.id);
     S.journal.unshift({when:stamp(), title:'The season’s undertaking', did:u.t});
     S.biz.done = true; if (S.biz.piece[u.id]) { S.did = S.did || {}; S.did[S.biz.piece[u.id]] = S.t; }
@@ -21958,7 +21972,7 @@ let HUSH = false, SNAP = null;
       // A paper brought by the season's business is answered: back to the season.
       else if (S.phase === 'outcome' && P.from === 'biz') { delete P.from; S.phase = 'undone'; return go(); }
       // 2. The second paper of the quarter.
-      else if (S.phase === 'outcome' && P.why !== 'turn' && !P.second && P.n < PACE.cap && !(S.flags.gazetteAt === S.t)) { const id = second(); if (id) { P.second = id; P.n++; S.pending = id; if (pendingStands()) { S.phase = 'event'; save(); render(); window.scrollTo({top:0, behavior:'smooth'}); return; } S.pending = null; P.n--; } } }
+      else if (S.phase === 'outcome' && (P.why !== 'turn' || (overdue() && !WINDFALLS.includes(P.first) && P.first !== 'hammer' && P.first !== 'lastWrit')) && !P.second && P.n < PACE.cap && !(S.flags.gazetteAt === S.t)) { const id = second(); if (id) { P.second = id; P.n++; S.pending = id; if (pendingStands()) { S.phase = 'event'; save(); render(); window.scrollTo({top:0, behavior:'smooth'}); return; } S.pending = null; P.n--; } } }
     return go(); }; }
 /* Something still queued, by rank; or a colour paper that the business is not already carrying. */
 function second(){ const P = S.pace; P.second = true;
@@ -22806,7 +22820,7 @@ function nameFit(){ const m = $('namefit'); if (!m) return; for (const id of ['f
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(nameFit);
 
 function drawOpening(){ const el = $('opening'); if (!el) return;
-  if (S) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; } OPENAT = 'will'; OPENROW = ''; return; }
+  if (S) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; } OPENAT = 'will'; OPENROW = ''; LASTROW = ''; PICKS = {}; return; }
   const key = OPENAT; if (!el.hidden && el.dataset.key === key) return;
   el.hidden = false; el.dataset.key = key; el.className = OPENAT; el.innerHTML = OPENAT === 'heir' ? heirHTML() : willHTML(); el.scrollTop = 0; nameFit(); fitBalloons();
   if (typeof warm === 'function') warm([artURL('opening/heir'), artURL('opening/will')]); }
@@ -22892,6 +22906,7 @@ let STEP = '', LEAFUP = true;
 function render(){
   const stage = $('stage');
   if (S && S.phase === 'event' && typeof pendingStands === 'function' && !pendingStands()) { S.pending = null; S.phase = 'undertake'; save(); }
+  if (S && S.phase === 'undertake' && !S.dead && typeof ridesLeft === 'function' && ridesLeft() <= 0) return next();
   if (typeof planSync === 'function') planSync();
   if (!S) { LEAF = -1; stage.classList.remove('turn'); stage.innerHTML = ''; $('verso').innerHTML = ''; $('tabs').innerHTML = ''; if (typeof drawPlan === 'function') drawPlan(); drawOpening(); window.scrollTo({top:0}); return; }
   drawOpening();
