@@ -59,6 +59,7 @@ function parlFx(dial, lvl){ const h = PARL[dial][lvl], out = [], d = (h.cull || 
   for (const k of ['standing', 'goodwill', 'family']) if (h[k]) out.push((h[k] > 0 ? '+' : '−') + Math.abs(h[k]) + ' ' + ({standing:'Standing', goodwill:'Goodwill of the parish', family:'Peace of the household'})[k]);
   if (d) out.push((d > 0 ? '+' : '−') + Math.abs(d) + ' Lord Cullerne'); if (h.fx) out.push(...h.fx());
   if (dial === 'votes' && lvl !== 'min' && placeHeld()) out.push('The Green Wax is given to another');
+  if (dial === 'seat' && lvl === 'pair' && placeHeld()) out.push('The Green Wax is not paid while you are paired');
   return out; }
 
 const PARL_LOTS = {
@@ -133,6 +134,7 @@ function takeParl(id){ if (!F('mp')) return false; const x = parlList().lots.fin
 /* The quarter's reckoning with the House. */
 function parlQuarter(line){ const c = S.parl; if (!c) return; c.said = '';
   if (c.place && !c.placeLost && !F('mp')) { c.placeLost = S.year; S.notes.push(`As the Green Wax was given to the Member for Wyvern, and you are no longer he, it is given within the month to the gentleman who is; and the deputy in Chancery Lane sends his last account, with a balance of four shillings in your favour.`); }
-  if (!F('mp')) return;
+  // Out of the House, the three matters go back to rest, and the Treasury's year is to be served again from the day he next gives it his vote.
+  if (!F('mp')) { for (const dial in PARL) { const now = c[dial], rest = PARL[dial].rest; if (now && now !== rest) { const d = (PARL[dial][rest].cull || 0) - (PARL[dial][now].cull || 0); if (d) reg('cullerne', d); c[dial] = rest; } } delete c.minSince; return; }
   for (const dial in PARL) { const h = parlOf(dial); if (h.cost) line(h.bill, -h.cost / 4); }
-  if (placeHeld()) line('Surveyor of the Green Wax, less the deputy', PLACE_PAY / 4); }
+  if (placeHeld() && !parlAway()) line('Surveyor of the Green Wax, less the deputy', PLACE_PAY / 4); }

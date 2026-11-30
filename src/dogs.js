@@ -185,7 +185,7 @@ Mr Hawkes rides nine miles back. He charges the ten shillings to you, as before;
 
 /* ---------- the pointer ---------- */
 
-ev({ id:'dogPoint', follow:true, at:'copse', who:() => null, cond:() => dogHas('pointer'), title:'The First of September',
+ev({ id:'dogPoint', follow:true, at:'copse', who:() => null, cond:() => dogHas('pointer') && S.season === 2 && !F('crimcon'), title:'The First of September',
   text:() => `It is the first of September; and as the Castle turnips and your own are parted only by a ditch, Lord Cullerne and you walk them in one line, as his father did with your uncle, each with his own keeper and his own dogs.
 
 His lordship has out a brace of pointers, Juno and Ponto, bred at the Castle. They quarter their ground very handsomely as far as the second field; where Ponto, winding birds, runs in upon them, and Juno after him, and a covey of fourteen goes away over the hedge at eighty yards.
@@ -196,7 +196,7 @@ Don is then cast off. He goes to the end of the turnips and back, drops to his p
 
 Mudge, behind you, is heard to draw in his breath. His lordship’s keeper is looking at Ponto.`,
   choices:[
-    {t:'Take the fifty guineas, and Ponto.', note:'+£52 10s.', go:() => { add({money:52}); reg('cullerne', 2, 'You sold him the pointer'); dogGone('pointer', 'Sold to Lord Cullerne');
+    {t:'Take the fifty guineas, and Ponto.', note:'+£52 10s.', go:() => { add({money:52.5}); reg('cullerne', 2, 'You sold him the pointer'); dogGone('pointer', 'Sold to Lord Cullerne');
       return `Don goes up to the Castle that evening behind the keeper’s pony, and looks back twice from the lodge. A draft for fifty-two pounds ten comes down in the morning; and with it Ponto, upon a cord.
 
 It is known in the county by Michaelmas that Lord Cullerne has the best pointer in Berkshire, and of whom he had him. Ponto is tried once upon your own stubbles, where he runs in upon the first covey, upon the second, and upon a hen-coop of Hartopp’s; after which he is given to the miller, to bark at night.`; }},
@@ -337,14 +337,14 @@ The picture hangs in the library. ${DOG[dogNow()].name} measures in it, from his
 
 ${isPug() ? 'Tippoo now sits in Mr Beechey’s canvas, upon Henrietta’s knee, with the harp behind him' : 'Don now lies in Mr Beechey’s canvas, across your feet, with his nose upon your shoe'}; and as Mr Orpwood’s browns are a good deal warmer than Mr Beechey’s, he is the first thing in the room upon which the eye falls.
 
-Mr Beechey, who is not told of it, has sixty guineas for a head. It is the opinion of those who dine at Hatherley that the best head of the three cost one.`; }},
+Mr Beechey, who is not told of it, has sixty guineas for a head. It is the opinion of those who dine at Hatherley that the best head of the three cost three.`; }},
     {t:'Give him his dinner, and send him on to Hartopp, who has a ram.', go:() => { reg('hartopp', 1, 'You sent him the animal painter');
       return `Mr Orpwood dines in the steward’s room, puts up his red chalk, and walks over to Hartopp’s; where he is four days upon a New Leicester ram, at eight guineas, and a guinea more for Hartopp in the distance.
 
 Hartopp, having measured the ram upon the canvas with a two-foot rule, and afterwards the ram in the fold, sends the picture back to Wyvern to have three inches added to the loin.`; }}
   ]});
 
-ev({ id:'dogMad', follow:true, at:'wyvern', who:() => null, cond:() => !!dogFav(), title:'The Dog-Days',
+ev({ id:'dogMad', follow:true, at:'wyvern', who:() => null, cond:() => !!dogFav() && S.season === 1, title:'The Dog-Days',
   text:() => `It is the third week of the dog-days, and Wyvern has had a mad dog.
 
 He came in by the bridge upon Tuesday, a yellow cur that nobody owned, with his tail down; went the whole length of the Market Place without turning his head; and bit, in that distance, a pig, two dogs, and the skirt of the beadle’s coat, before a drover killed him against the pump with a hay-fork. The pig is tied up, and is looked at through a hurdle. The beadle has gone by the coach to Southampton, to be dipped nine times in the salt water.
@@ -452,7 +452,7 @@ ev({ id:'dogWalkBill', follow:true, at:'hall', who:() => null, cond:() => dogHas
 
 Of the feeding there is an account. It has been kept by Mrs Bunce, in the back of the linen book, from the day they came; and ${steward()}, who has cast it up, lays it before you with his thumb at the foot.
 
-It sets forth one leg of mutton, taken from the spit; four pounds of candles; the half of a Cheshire cheese; the cook’s Sunday shoe, and its fellow upon the Sunday after; a saddle-flap; two hassocks out of the Hall pew; ${F('gallDead') ? 'the curate’s' : 'Dr Gall’s'} hat; and eleven ducks, the property of Mr Hartopp, who has sent in for them at a shilling the duck. The whole is four pounds seven shillings.
+It sets forth one leg of mutton, taken from the spit; four pounds of candles; the half of a Cheshire cheese; the cook’s Sunday shoe, and its fellow upon the Sunday after; a saddle-flap; two hassocks out of the Hall pew; ${F('oakesVicar') ? 'Mr Oakes’s' : F('gallDead') ? 'the curate’s' : 'Dr Gall’s'} hat; and eleven ducks, the property of Mr Hartopp, who has sent in for them at a shilling the duck. The whole is four pounds seven shillings.
 
 The couple sit side by side upon the flags while it is read, and look at Foote.`,
   choices:[
@@ -516,10 +516,10 @@ A hook is put into the wall beside the breakfast-room fire, and a cushion under 
       return `Mudge receives the coop as he would receive a warrant. Muley is given the empty stall beyond the cob’s, a chain of eight feet, and a horse-rug; and within the week he has learnt to draw the bolt of the corn-bin, to ride the cob to water, sitting very far back, and to pick Mudge’s pocket of his tobacco, which he does not smoke, but hands on to the stable boy.
 
 Upon Sunday, after church, there are forty people at the yard gate. Mudge takes a halfpenny a head from the children of other parishes.`; }},
-    {t:'Send him on to Mr Pidcock’s menagerie, at Exeter ’Change.', note:'+£10 10s.', go:() => { fl('ape', 'sold'); add({money:9}); reg('edmund', -1, 'You sold his ape to a menagerie');
+    {t:'Send him on to Mr Pidcock’s menagerie, at Exeter ’Change.', note:'+£9 4s. 6d.', go:() => { fl('ape', 'sold'); add({money:9}); reg('edmund', -1, 'You sold his ape to a menagerie');
       return `The coop goes on to London by the same wagon, with the cord untouched; and Mr Pidcock, who keeps over the shops in the Strand a lion, a tiger and an elephant, writes that he is happy to give ten guineas for an ape of Barbary, in a jacket, who can take snuff.
 
-You had not known that he took snuff. You write as much to Edmund, and enclose the ten guineas; and Edmund replies, in six lines, that the money was not what he sent home.`; }}
+You had not known that he took snuff. You write as much to Edmund, and name the ten guineas; and Edmund replies, in six lines, that the money was not what he sent home.`; }}
   ]});
 
 ev({ id:'apeWig', follow:true, hen:false, at:'hall', who:() => null, cond:apeKept, title:'The Archdeacon’s Left',
@@ -592,7 +592,7 @@ He coughs until the end of February. Upon the first warm morning of April he is 
     {t:'Send him to Exeter ’Change, where the rooms are kept by stoves.', note:'+£8 8s.', go:() => { fl('ape', 'sold'); add({money:8, family:-1});
       return `The menagerie sends its own man down for him, with a box lined in baize; and gives, the animal being out of health, eight guineas in place of ten.
 
-The cook does not come up to see the box go. A lady of the county, who visits the ’Change in May, reports that there is an ape of Barbary in the second room, in a blue jacket, very stout; who took her muff from her through the bars, turned it inside out, and handed it back.`; }},
+The cook does not come up to see the box go. A lady of the county, who visits the ’Change in May, reports that there is an ape of Barbary in the second room, in a red jacket, very stout; who took her muff from her through the bars, turned it inside out, and handed it back.`; }},
     {t:'Send him back to Edmund, and the sea.', if:() => at('navy') && !F('edmundDead'), note:'£2', go:() => { fl('ape', 'sea'); add({money:-2}); reg('edmund', 1, 'You sent Muley back to the fleet');
       return `He goes down to Portsmouth by the wagon, in the coop, with a blanket; and from Portsmouth, by the first store-ship, to the fleet.
 
@@ -620,16 +620,16 @@ Junot is hung in the south window of the breakfast-room. He says nothing for thr
       return `Dacey has his guinea, and his dinner; and Junot is hung over the kitchen dresser, out of the draught.
 
 By the end of the month he has the cook’s voice, the scullery-maid’s cough, and the creak of the jack; and he calls the dairyman, every morning at six, by a name which the dairyman has had from nobody but his wife.`; }},
-    {t:'Send him on to the Castle, with your compliments.', note:'+Lord Cullerne', go:() => { fl('parrot', 'castle'); add({money:-1}); reg('cullerne', 1, 'You sent him the parrot'); reg('edmund', -1, 'You gave his parrot to Lord Cullerne');
+    {t:'Send him on to the Castle, with your compliments.', if:() => !F('crimcon'), note:'£1 1s., +Lord Cullerne', go:() => { fl('parrot', 'castle'); add({money:-1}); reg('cullerne', 1, 'You sent him the parrot'); reg('edmund', -1, 'You gave his parrot to Lord Cullerne');
       return `Dacey has his guinea, and walks the cage two miles farther. Lord Cullerne, who has the bird hung in his billiard-room, is so well pleased with him that he keeps Dacey also, as an under-porter, at fourteen pounds a year, and a coat with one sleeve.
 
 His lordship writes you a note of four lines. He has not, he says, heard such language since the Westminster election; and he begs to be told the English of three words, which he encloses, as his chaplain will not tell him.`; }}
   ]});
 
 ev({ id:'parrotCry', follow:true, hen:false, at:'hall', who:() => null, cut:() => 'parrotCry-' + (F('gallDead') ? 'loveday' : 'gall'), cond:() => parrotKept() && S.year <= 1814, title:'A Seditious Cry',
-  text:() => `${F('gallDead') ? 'Mr Loveday of Wyvern, who is in the commission of the peace, has ridden over in the heat' : 'Dr Gall has walked up from the vicarage in the heat'}, which he does not do for a small matter; and he has brought the churchwarden with him, for a witness.
+  text:() => `${F('gallDead') ? 'Mr Loveday of Wyvern, who is in the commission of the peace, has ridden over' : 'Dr Gall has walked up from the vicarage'}${S.season === 1 || S.season === 2 ? ' in the heat' : ''}, which he does not do for a small matter; and he has brought the churchwarden with him, for a witness.
 
-“There has been a seditious cry, sir, from a window of this house, three mornings together.”
+“There has been a seditious cry, sir, from ${F('parrot') === 'stable' ? 'the stables' : 'a window'} of this house, three mornings together.”
 
 The Volunteers were marching past the park pale to their drill upon each of the three; and upon each, as the fifes came abreast of ${parrotRoom()}, a voice from within it was heard by the whole company to call for the Emperor of the French, twice, and then to laugh. The churchwarden has it written down, as near as he could spell it. ${benchMan()}, as a magistrate, is bound to observe that there is an Act of the year ’95 against such expressions, and that it makes no exception of the houses of his brother justices.
 
@@ -650,7 +650,7 @@ It is not. It is heard, upon the Monday following, by eleven laundry-women, who 
   ]});
 
 ev({ id:'parrotBugle', follow:true, hen:false, at:'hall', who:() => null, cond:() => parrotKept() && !F('edmundDead'), title:'The Rouse',
-  text:() => `It is a quarter before five, and not yet light, when the whole house is brought out of its beds by a bugle.
+  text:() => `It is a quarter before five, ${S.season === 1 ? 'and scarcely' : 'and not yet'} light, when the whole house is brought out of its beds by a bugle.
 
 There is no bugle. There is Junot, in ${parrotRoom()}, with the baize half off his cage; and he has given the Rouse, which is sounded to the Light Brigade an hour before day, and which he heard at Belem every morning for six weeks. He gives it again while you stand before him in your night-cap; and he follows it with a serjeant.
 
@@ -879,10 +879,10 @@ They do not design him for the fire. He is to be drawn through the parish in the
       return `He is drawn through Hatherley from the turnpike to the church, with the paper hat upon his head; and as he has for ${beastYears('apeT')} kept his walnuts in the breast of his jacket, his hand is in it the whole way. He is hissed by three hundred people. He takes off the hat to them.
 
 The exchange is made behind the pound, and the straw burns very well. Muley sees it from the top of the sign-post of the Cullerne Arms, with a mug; and he comes home at two in the morning upon the smith’s shoulders, among the ringers, who are singing.`; }},
-    {t:'Lend him; but he goes as Lord Wellington, upon the cob.', note:'+Goodwill, +Standing', go:() => { add({goodwill:2, standing:1});
+    {t:'Lend him; but he goes as the Duke of Wellington, upon the cob.', note:'+Goodwill, +Standing', go:() => { add({goodwill:2, standing:1});
       return `You will not have the King’s coat hissed in your own parish. The straw figure rides in the cart from the beginning; and before the cart, upon the old cob, with a sprig of laurel in his collar, and Mudge at the bridle, goes Muley for the Duke.
 
-He is cheered from the turnpike to the church. The cob, who has not been cheered since she won the farmers’ plate in the year ’96, carries her head like a three-year-old; and the parish clerk, when the faggots are lit, proposes the health of his lordship, and of the gentleman who has stood for him.`; }},
+He is cheered from the turnpike to the church. The cob, who has not been cheered since she won the farmers’ plate in the year ’96, carries her head like a three-year-old; and the parish clerk, when the faggots are lit, proposes the health of his Grace, and of the gentleman who has stood for him.`; }},
     {t:() => 'Refuse. He has worn the King’s coat ' + beastYears('apeT') + '.', note:'−Goodwill', go:() => { add({goodwill:-1, standing:1});
       return `The deputation goes away with a guinea for the ringers, and makes shift with the straw.
 
@@ -981,7 +981,7 @@ He walks up to the Hall every Sunday after church, in the red coat, to see the b
       return `The cage is carried out into the yard, and Dacey sits by it the whole afternoon upon an upturned bucket, with his beer. He tells the bird how the French came up the hill in column, and what was done to them; and Junot, who was at that time in a French mess in Lisbon, hears him out.
 
 At dusk Dacey puts on his cap, and takes the London road. He is called after, as far as the turnpike, in the voice of a serjeant; and he does not turn round, but he is seen to mend his step.`; }},
-    {t:'Send him to the Castle. His lordship wants a man for the gate.', note:'+Lord Cullerne', go:() => { add({goodwill:1}); reg('cullerne', 1, 'You sent him Corporal Dacey');
+    {t:'Send him to the Castle. His lordship wants a man for the gate.', if:() => !F('crimcon'), note:'+Lord Cullerne', go:() => { add({goodwill:1}); reg('cullerne', 1, 'You sent him Corporal Dacey');
       return `You give him a line to Lord Cullerne, who has been without an under-porter since Lady Day, and likes a man that has been shot at. Dacey is taken at fourteen pounds a year, with his coals.
 
 He has every other Sunday to himself, and spends it at Hatherley, before the cage. His lordship complains to you, at the Sessions, that the man has taught the Castle peacocks nothing; and asks whether you would part with the bird.`; }}
@@ -1090,7 +1090,7 @@ There were two words that he said, most evenings, in a voice which is not now to
       return `The mahogany caddy, which has had no lock since your aunt’s time, is lined by ${hh('Henrietta', 'Mrs Bunce')} with a piece of the green baize. He is laid in it by the cook; and the gardener digs the place, close under the sill, where the sun is by nine.
 
 A sweet-briar is planted over him. The cage is not taken down; and the footman, at seven the next morning, has the baize in his hand before he remembers.`; }},
-    {t:'Send for Corporal Dacey, and bury him as a soldier.', note:'+Goodwill', go:() => { fl('parrot', 'dead'); fl('parrotGrave', 'volley'); add({goodwill:2, family:1, money:-1});
+    {t:'Send for Corporal Dacey, and bury him as a soldier.', note:'+Goodwill', go:() => { fl('parrot', 'dead'); fl('parrotGrave', 'volley'); add({goodwill:2, family:1});
       return `Dacey comes${F('daceyLodge') ? ' up from the lower gate' : ''} in the red coat, with a crape upon the sleeve that has an arm in it. Three of the Volunteers are had from the village with their firelocks; the box is carried by the stable boy to the corner of the kitchen garden; and Dacey has the three rounds fired over it, blank, at his own word.
 
 When it is done he stands a minute at the place, and gives, not very loud, the word for a column to form line. There is nobody now at Hatherley to give it back. The powder is four shillings.`; }},

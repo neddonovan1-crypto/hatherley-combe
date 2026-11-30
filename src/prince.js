@@ -24,7 +24,7 @@ const prBondYear = () => S.seen.royalBond === undefined ? 1806 : FIRST_YEAR + Ma
 
 /* The papers are sent for by the calendar, so that the luck of the draw cannot lose them. One that is put off by a dated paper, and has missed its season, is sent for again the next year. */
 const PR_WHEN = {prCastle:() => S.season === 2 && [1799, 1801, 1802].includes(S.year), prBrighton:() => S.season === 1 && S.year >= 1807 && S.year <= 1809,
-  prIn:() => S.year === 1811 && S.season === 0, prAdonis:() => S.year === 1812 && S.season === 0, prPurse:() => (S.year === 1812 && S.season >= 2) || S.year === 1813, prSwans:() => S.year === 1811 && S.season >= 2, prLots:() => S.year === 1814 && S.season === 3, prCottage:() => S.year === 1815 && S.season >= 2};
+  prIn:() => S.year === 1811 && S.season === 0, prAdonis:() => S.year === 1812 && S.season <= 2, prPurse:() => (S.year === 1812 && S.season >= 2) || S.year === 1813, prSwans:() => S.year === 1811 && S.season >= 2, prLots:() => (S.year === 1814 && S.season >= 2) || (S.year === 1815 && S.season <= 1), prCottage:() => S.year === 1815 && S.season >= 1};
 const ventureTickPrince = ventureTick;
 ventureTick = function(line){ ventureTickPrince(line);
   for (const id in PR_WHEN) { const e = byId(id); if (PR_WHEN[id]() && S.seen[id] === undefined && !S.queue.some(x => x.id === id) && (!e.cond || e.cond())) later(id, 0); } };
@@ -125,8 +125,8 @@ The Tamworths go, to the house upon the Steyne; and in September Mrs Tamworth ca
 
 /* ---------- February 1811: his lordship comes in ---------- */
 
-ev({ id:'prIn', follow:true, hen:false, who:() => 'cullerne', cond:() => S.year === 1811, title:'We Are In',
-  text:() => `The King has been three months shut up at Windsor; the Regency Bill has passed both Houses; and upon the day that the Great Seal is put to it, Lord Cullerne’s travelling chariot, which has not been out of the coach-house since the Talents went out, stands at your door with four horses to it.
+ev({ id:'prIn', follow:true, rank:'turn', hen:false, who:() => 'cullerne', cond:() => S.year === 1811 && S.season <= 1 && !F('crimcon'), title:'We Are In',
+  text:() => `The King has been ${S.season ? 'six' : 'three'} months shut up at Windsor; the Regency Bill has passed both Houses; and ${S.season ? 'the Great Seal having been put to it' : 'upon the day that the Great Seal is put to it'}, Lord Cullerne’s travelling chariot, which has not been out of the coach-house since the Talents went out, stands at your door with four horses to it.
 
 His lordship does not sit. He has in one hand a list, in Lord Grey’s writing as he says; and in the other a tailor’s pattern of blue cloth, with gold lace.
 
@@ -245,8 +245,8 @@ ${steward()} folds it into the bond, and the bond into the deed chest. He has en
 
 /* ---------- October 1814: the Jubilee, in lots ---------- */
 
-ev({ id:'prLots', follow:true, hen:false, at:'hall', who:() => null, cond:() => S.year === 1814 || (S.year === 1815 && S.season === 0), title:'The Temple of Concord, in Lots',
-  text:() => `The Jubilee of the first of August, at which the Regent gave the people of London a Chinese bridge, a sea-fight upon the Serpentine, and a Gothic castle in the Green Park that turned at midnight into a Temple of Concord and went round, has been over these ten weeks; the pagoda upon the bridge is burnt, and a man with it; and the Temple is to be sold where it stands.
+ev({ id:'prLots', follow:true, rank:'turn', hen:false, at:'hall', who:() => null, cond:() => (S.year === 1814 && S.season >= 2) || (S.year === 1815 && S.season <= 1), title:'The Temple of Concord, in Lots',
+  text:() => `The Jubilee of the first of August, at which the Regent gave the people of London a Chinese bridge, a sea-fight upon the Serpentine, and a Gothic castle in the Green Park that turned at midnight into a Temple of Concord and went round, has been over these ${S.year === 1814 ? (S.season === 2 ? 'six weeks' : 'ten weeks') : S.season === 0 ? 'seven months' : 'ten months'}; the pagoda upon the bridge is burnt, and a man with it; and the Temple is to be sold where it stands.
 
 ${hh('Henrietta has the catalogue from Mrs Tamworth, who had it from the auctioneer.', 'Henrietta has sent the catalogue from Gay Street, with three lots marked in ink.')}
 
@@ -288,7 +288,7 @@ The six columns, it is afterwards heard, are holding up the roof of a skittle-gr
 
 /* ---------- 1815: the Cottage ---------- */
 
-ev({ id:'prCottage', follow:true, at:'home', who:() => null, cond:() => S.year === 1815, title:'A Hundred and Seventy Feet of Thatch',
+ev({ id:'prCottage', follow:true, at:'home', who:() => null, cond:() => S.year === 1815 && S.season >= 1, title:'A Hundred and Seventy Feet of Thatch',
   text:() => `The Regent has a cottage. It stands in the Great Park at Windsor, three miles from the Castle where his father is kept; Mr Nash was engaged three years since to add a verandah to it, for two thousand seven hundred and fifty pounds; and it has now a front of a hundred and seventy feet, a conservatory, an eating-room, and a bill of thirty thousand. His Royal Highness slept in it for the first time in Ascot week.
 
 As it is a cottage, it is thatched; and as there is more roof to it than to Hatherley church, there comes into your rick-yard upon a Tuesday a Mr Crouch, clerk of the works under Mr Nash, who has been through eleven parishes looking into barns, and who pulls a handful out of your wheat straw without asking.

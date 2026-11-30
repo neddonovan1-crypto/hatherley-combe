@@ -11,7 +11,7 @@
    Checked against the sources 28 Nov 2026: Bence Jones on the Institution, J. T. Smith on Nollekens, the Covent Garden Journal, Williams on Lawrence, Gronow, the Annual Register for 1814, Mavor’s Berkshire, Fortescue’s County Lieutenancies, and the Birmingham Account of the Jubilee.
    Invented: the Wyvern Agricultural Society, the Wyvern battalion and its adjutant, the Assembly Rooms in the Butts, the hatter, and the subscription to the Institution at a hundred guineas, the price of a window, and every sum but those above. */
 
-const townGone = { sovereigns:() => S.year > 1814 || (S.year === 1814 && S.season > 1), jubilee:() => S.year > 1809 || (S.year === 1809 && S.season > 2) };
+const townGone = { sovereigns:() => S.year > 1814 || (S.year === 1814 && S.season > 1), jubilee:() => S.year > 1809 };
 Object.assign(LATE, {
   institution:{ soc:true, when:() => S.year >= 1803,
     news:() => `Mr Davy, who is four-and-twenty, lectures upon chemistry at the Royal Institution to five hundred persons at a time, of whom the half are ladies; and the Tamworths have come home from town able to say what water is made of.` },
@@ -21,7 +21,7 @@ Object.assign(LATE, {
     news:() => `Mr Pitt is buried in the Abbey; and Mr Nollekens, who took a mask of the face, is cutting him in marble at a hundred and twenty guineas, for as many noblemen and gentlemen as put down their names.` },
   colonel:{ soc:true, when:() => sinceQ(1808, 2),
     news:() => `There is to be a Local Militia, of three regiments for the county of Berks, into which the Volunteers are invited to go over in a body, and the rest to be found by ballot; and the Lord Lieutenant has three Lieutenant-Colonels to find.` },
-  jubilee:{ soc:true, when:() => sinceQ(1809, 1),
+  jubilee:{ soc:true, when:() => sinceQ(1809, 3),
     news:() => `The King enters upon the fiftieth year of his reign on the twenty-fifth of October. Windsor is to roast an ox whole in Bachelors’ Acre, and Maidenhead another; and Wyvern has called a meeting, to learn which of its gentlemen will find one.` },
   cgbox:{ soc:true, when:() => sinceQ(1809, 2),
     news:() => `The new theatre in Covent Garden opens this month, with Mr Kemble and Mrs Siddons in Macbeth; the pit is raised to four shillings; and the whole third tier is made into private boxes, at three hundred pounds.` },
@@ -36,20 +36,21 @@ Object.assign(LATE, {
 });
 
 const henHome = () => !F('henriettaAway');
+const henPleased = () => S && S.flags && !henHome() ? 'The household pleased.' : 'Henrietta and the household pleased.';
 Object.assign(SOCIETY, {
-  institution:{ effects:`Standing settles two higher. Henrietta and the household pleased. Nothing to keep.`, name:'A subscription to the Royal Institution', line:'The Royal Institution in Albemarle Street has a theatre for nine hundred, and a laboratory under it. A subscriber for life has tickets to every lecture of the season.', where:'Albemarle Street', cost:105, mark:2, held:'A subscriber for life', verb:'Subscribe',
+  institution:{ get effects(){ return `Standing settles two higher. ${henPleased()} Nothing to keep.`; }, name:'A subscription to the Royal Institution', line:'The Royal Institution in Albemarle Street has a theatre for nine hundred, and a laboratory under it. A subscriber for life has tickets to every lecture of the season.', where:'Albemarle Street', cost:105, mark:2, held:'A subscriber for life', verb:'Subscribe',
     well:'A ticket for yourself, and one that may be lent.', ill:'A hundred guineas, to be told what air is made of.',
     begin:() => { add({family:2}); if (henHome()) reg('henrietta', 1, 'You took her to the lectures in Albemarle Street'); }},
   bust:{ effects:`Standing settles two higher. The household pleased. Nothing to keep.`, name:'Your bust in marble, by Mr Nollekens', line:'Mr Nollekens of Mortimer Street is the first maker of busts in England. He models the head in clay at four sittings, and his men cut it in marble.', where:'The library', cost:126, mark:2, held:'Upon a pedestal', verb:'Sit to him',
     well:'A hundred and twenty guineas; which is what was given for Mr Pitt.', ill:'His men have cut nothing but Mr Pitt since January.',
     begin:() => { add({family:2}); }},
-  cgbox:{ effects:`Standing settles two higher. Henrietta and the household pleased. Nothing to keep.`, name:'A private box at Covent Garden', line:'The theatre was burnt in the year ’8, and is built up again behind a portico of stone, with a tier of private boxes, each having a room behind it and a door that locks.', where:'Bow Street', cost:300, mark:2, held:'Upon the third tier', verb:'Take it',
+  cgbox:{ get effects(){ return `Standing settles two higher. ${henPleased()} Nothing to keep.`; }, name:'A private box at Covent Garden', line:'The theatre was burnt in the year ’8, and is built up again behind a portico of stone, with a tier of private boxes, each having a room behind it and a door that locks.', where:'Bow Street', cost:300, mark:2, held:'Upon the third tier', verb:'Take it',
     well:'Six-and-twenty boxes upon the tier, and a key to each.', ill:'The pit paid three and sixpence at the old house, and has not forgotten it.',
     begin:() => { add({family:2}); if (henHome()) reg('henrietta', 1, 'You took the box at Covent Garden'); }},
   lawrence:{ effects:`Standing settles three higher. The household pleased. Nothing to keep.`, name:'A whole length by Mr Lawrence', line:'Mr Lawrence paints the Regent’s friends at four hundred guineas the whole length. He wants the head for eight or nine sittings, and puts in the figure at his leisure.', where:'Mr Lawrence’s painting-room', cost:420, mark:3, held:'Sat for, and paid for', verb:'Sit to him',
     well:'Yourself, seven feet high, with a column, a curtain, and a thunderstorm.', ill:'He has canvases in his passage that were begun in the year ’94.',
     begin:() => { add({family:3}); }},
-  almacks:{ effects:`Standing settles three higher. Henrietta much pleased. £40 every season.`, name:'Vouchers for Almack’s', line:'Almack’s Rooms in King Street hold a ball upon every Wednesday of the season. No ticket is sold without a voucher, and a committee of ladies of rank decides who shall have one.', where:'King Street, St James’s', cost:42, keep:40, mark:3, held:'Upon the list', verb:'Apply to the Patronesses',
+  almacks:{ get effects(){ return `Standing settles three higher. ${S && S.flags && !henHome() ? 'The household pleased.' : 'Henrietta much pleased.'} £40 every season.`; }, name:'Vouchers for Almack’s', line:'Almack’s Rooms in King Street hold a ball upon every Wednesday of the season. No ticket is sold without a voucher, and a committee of ladies of rank decides who shall have one.', where:'King Street, St James’s', cost:42, keep:40, mark:3, held:'Upon the list', verb:'Apply to the Patronesses',
     if:() => held('townhouse'), ifWhy:'The Patronesses give no voucher to a family that has not a door in town. Take the house in Upper Brook Street first.',
     needs:() => [standNeed(62, 'The Lady Patronesses strike out three names in four, and keep such as they have heard of')],
     well:'A ball every Wednesday, and nobody in the room who was not chosen.', ill:'Tea, lemonade, and bread and butter; and the door is shut at eleven.',
@@ -78,6 +79,8 @@ Object.assign(SOCIETY, {
 Object.assign(SOCIETY_FX, {
   institution:['+2 Household', '+1 Henrietta'], bust:['+2 Household'], cgbox:['+2 Household', '+1 Henrietta'], lawrence:['+3 Household'], almacks:['+3 Household', '+2 Henrietta'], sovereigns:['+3 Household'],
   premiums:['+2 Goodwill'], colonel:['+1 Lord Cullerne'], jubilee:['+3 Goodwill'], rooms:['+2 Household'] });
+/* Her regard is given for these three only while she is at home to be taken (begin, above); the list says so. */
+{ const was = societyFx; societyFx = function(id){ const x = was(id); return henHome() || !['institution', 'cgbox', 'almacks'].includes(id) || held(id) ? x : x.filter(s => !/Henrietta/.test(s)); }; }
 
 /* A lot of these is listed from the quarter it is announced; and the two that belong to one summer leave the book when the summer is over, unless they were bought. */
 { const all = societyList;

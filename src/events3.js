@@ -224,7 +224,7 @@ Tippoo keeps the chair; and as the rug cannot be come at from the chair, nor the
 He bites Dr Gall in October, and the piano tuner at Christmas; and he is carried up and down stairs by John.
 
 On Lady Day Mr Stroud comes out from Bath, and having looked at the dog for a full minute, writes “Alive” in a pocket-book.`; }},
-    {t:'Board him with the Widow Harris at two shillings a week.', note:'£5, once', go:() => { fl('pompey'); add({money:-5, goodwill:2});
+    {t:'Board him with the Widow Harris at two shillings a week.', note:'£5, once', if:() => (tenantOf('kennet') || {}).tenant === 'Widow Harris', go:() => { fl('pompey'); add({money:-5, goodwill:2});
       return `The Widow Harris has never had two shillings a week from anybody.
 
 Pompey sleeps in her bed, and has the top of the milk; and by Christmas he is seen walking as far as the gate.
@@ -360,7 +360,7 @@ ev({ id:'tLove', from:1797, to:1806, weight:5, cond:() => T('lovematch'), title:
 
 “My mother is sinking. She asks for you. She does not ask for Mr ${S.sur} and I think it better you should come alone. Jas. Venn.”
 
-Mrs Venn had a baronet in view for her daughter in the year ’74; and she has not written your name in twenty years, but directs her letters to “Miss Venn, at Hatherley”.
+Mrs Venn had a baronet in view for her daughter in the year ’74; and she has not written your name in ${S.year < 1800 ? 'twenty' : S.year < 1805 ? 'five-and-twenty' : 'thirty'} years, but directs her letters to “Miss Venn, at Hatherley”.
 
 Henrietta folds the sheet.
 
@@ -425,7 +425,7 @@ She puts it in her work-box, and turns the key; and with her foot she moves the 
 He does not answer you. He writes to his sister.
 
 Henrietta comes in to dinner with the letter in her hand, and lays it by her plate; and she does not open it at table, having no need to.`; }},
-    {t:'Take the letter in to her, and ask what she would have.', go:() => { add({money:-200, family:6}); reg('henrietta',2,'You showed her the letter and asked what she wanted');
+    {t:'Take the letter in to her, and ask what she would have.', note:'£200', go:() => { add({money:-200, family:6}); reg('henrietta',2,'You showed her the letter and asked what she wanted');
       return `She reads it, and goes on with the chair until the tack that she is holding is in.
 
 “I knew it was the roof.”
@@ -477,7 +477,7 @@ The proprietors of the Bath mail send a letter to the Chairman of Quarter Sessio
 ev({ id:'tConnexions', from:1796, to:1808, weight:5, cond:() => T('connexions'), title:'A Cousin of the Marquess',
   text:() => `Stanmore House, Piccadilly.
 
-“My dear ${S.sur}, You are, I think, my cousin, through the Lofts. I write on behalf of another: Mr Peregrine Loft, a young man of the first fashion, who finds it convenient to be out of London for a twelvemonth. There was a misunderstanding at Brooks’s. There was also a tailor.
+“My dear ${byName()}, You are, I think, my cousin, through the Lofts. I write on behalf of another: Mr Peregrine Loft, a young man of the first fashion, who finds it convenient to be out of London for a twelvemonth. There was a misunderstanding at Brooks’s. There was also a tailor.
 
 “He is no trouble in a house. He shoots a little. I shall take it very kindly.
 
@@ -491,7 +491,7 @@ The Marquess has not written to you before; and Mr Loft’s valet has written al
 He drinks ${held('cellar') ? 'the ’88 claret' : 'Mrs Bunce’s cherry brandy'} to the last bottle; he teaches the Miss Tamworths the waltz, until their mother stops it; and the county calls every day of the week to look at his neckcloth.
 
 In March the Marquess sends a haunch, a civil letter, and a draft for the tailor; and Mr Loft leaves on the Tuesday, taking John with him as second footman.`; }},
-    {t:'Offer him the Dower House and thirty pounds, and no more.', note:'£60', go:() => { add({money:-60, standing:2});
+    {t:'Offer him the Dower House and sixty pounds, and no more.', note:'£60', go:() => { add({money:-60, standing:2});
       return `Mr Loft views the Dower House from his chaise, without getting down.
 
 He stays a month, and is heard to say at the Wyvern Assembly that he is rusticated among the Goths; and then he goes on to a cousin in Wiltshire.
@@ -508,7 +508,7 @@ ev({ id:'tSilver', from:1797, to:1797, weight:9, cond:() => T('silver'), title:'
 
 There are six hundred in the hall, and more upon the stairs. Lord Cullerne’s people have a Loyal Address ready to move against it, and Hartopp has the petition in his coat; and each has been to you at the inn.
 
-“You have a voice, ${S.sur}. Speak for us.”
+“You have a voice, ${byName()}. Speak for us.”
 
 The Sheriff is looking down the hall for the next man; and somebody behind you says your name.`,
   choices:[
@@ -542,12 +542,12 @@ Both sides cheer, and each prints the speech as its own.
 You say it again; upon which the hall begins to stamp, and the Sheriff calls the next man.`; }}
   ]});
 
-ev({ id:'tFigures', from:1803, to:1808, weight:5, cond:() => T('figures'), title:'The Overseer’s Book',
+ev({ id:'tFigures', from:1803, to:1808, weight:5, cond:() => T('figures') && S.season === 0, title:'The Overseer’s Book',
   text:() => `It is the Easter vestry; and Mr Nokes the overseer lays the poor book upon the table for the ratepayers to pass, as he has done these nine years, during which nobody has opened it.
 
 You open it.
 
-“To Widow Gurney, 2s. weekly, 52 weeks.” Hannah Gurney was buried in March of last year. “To shoes for Jno. Coombes’s boy, 4s. 6d.” Five times.
+“To Widow Gurney, 2s. weekly, 52 weeks.” Hannah Gurney was buried in March of ${F('gurneyDead') && S.year > 1803 ? '1802' : 'last year'}. “To shoes for Jno. Coombes’s boy, 4s. 6d.” Five times.
 
 You add the right-hand column, upward; and it comes to thirty-eight pounds more than the parish has paid out.
 
@@ -656,7 +656,7 @@ His lordship is upon the steps, in a shooting jacket; and he looks at the bitch,
 
 “No, my lord.”
 
-“Hm.” He takes the cord. “You’d better have some sherry.”${castle().court === 'attend' || F('port75') === 'sold' || F('prPlate') ? '' : `
+“Hm.” He takes the cord. “You’d better have some sherry.”${castle().court === 'attend' || F('port75') === 'sold' || F('prPlate') || F('cullerneMan') || F('mp') ? '' : `
 
 It is the first time that you have been inside the house.`}`; }},
     {t:'Send her home with Mudge, and a note.', go:() => { reg('cullerne',1);
@@ -675,14 +675,14 @@ There is no answer. But at church on Sunday his lordship nods, an inch.`; }},
 The groom puts half a crown upon the mounting block, and takes the dog.`; }}
   ]});
 
-ev({ id:'tWhig', from:1797, to:1800, weight:8, cond:() => T('whig') && S.season === 3, title:'Mr Fox’s Birthday',
+ev({ id:'tWhig', from:1798, to:1800, weight:8, cond:() => T('whig') && S.season === 3, title:'Mr Fox’s Birthday',
   text:() => `There is a card, by hand, from the Crown at Reading.
 
 “The Friends of Freedom in the County of Berks will dine together on the 24th of January, being the Birth-Day of the Right Hon. C. J. FOX. Dinner on Table at Four. Tickets 10s. 6d., Wine included.”
 
 Hartopp has written upon the back. “You will come. We are thirty.”
 
-Last year, at the dinner in London, the Duke of Norfolk gave the toast “Our Sovereign, the People”; and within the week the King struck him off as Lord Lieutenant. The names of those who dine at Reading will be in the Mercury.`,
+${S.year === 1798 ? 'Last year' : 'In ’98'}, at the dinner in London, the Duke of Norfolk gave the toast “Our Sovereign, the People”; and within the week the King struck him off as Lord Lieutenant. The names of those who dine at Reading will be in the Mercury.`,
   choices:[
     {t:'Dine, and drink every toast.', note:'10s. 6d.', go:() => { fl('foxite'); add({money:-1, standing:-5, goodwill:4}); reg('hartopp',2,'You drank “the People” at Mr Fox’s dinner'); reg('cullerne',-1);
       return `Thirty-one sit down, with a brewer in the chair.

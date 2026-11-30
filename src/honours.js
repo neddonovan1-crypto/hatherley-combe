@@ -32,7 +32,7 @@ He dines in the steward’s room, and is gone by four, with the box empty upon h
 };
 
 /* The paper is held up in the venture's frame (ventpapers.js), and struck into The Progress with the rest. */
-function honourPaper(id){ const p = HONOUR_PAPERS[id]; if (!p) return; const text = p.text();
+function honourPaper(id){ const p = HONOUR_PAPERS[id]; if (!p) return; const raw = p.text(), text = bankIsNew() ? raw.replace(BANKER_OLD, BANKER_NEW) : raw;   // the banker's new name, and the Gazette's "Esq." left as it is
   if (typeof document === 'undefined' || typeof printHTML !== 'function') return;
   if (!S.plates) S.plates = [];
   const src = artURL('honours/' + id) ? 'honours/' + id : placeCut(id === 'baronet' ? 'hall' : 'london');
@@ -61,7 +61,7 @@ ventureTick = function(line){ ventureTickHonours(line);
 
 /* ---------- after the knighthood ---------- */
 
-ev({ id:'honFirstCouple', follow:true, at:'wyvern', who:() => null, cond:() => held('knight') && !F('henriettaAway'), title:'The First Couple',
+ev({ id:'honFirstCouple', follow:true, at:'wyvern', who:() => null, cond:() => held('knight') && !F('henriettaAway') && S.season === 3, title:'The First Couple',
   text:() => `As the lady of the first rank in the room has, at every assembly in England, the right to call the first dance and to stand at the top of it, the Wyvern Assembly has for nineteen winters been opened by Mrs Tamworth; whose husband’s grandfather was a serjeant-at-law, and who has called the Triumph upon every one of those occasions.
 
 The fiddles are tuned, and the set is forming, when Mr Loveday, who is steward for the night, comes down the room, and makes his bow before Henrietta’s chair.
@@ -77,7 +77,7 @@ Henrietta has not risen. Her fan is shut, and she is looking at you.`,
 
 No basket comes from the Tamworths at Christmas. It was a brace of pheasants last year, and a brace the year before.`; }},
     {t:'Beg that Mrs Tamworth will keep her place.', note:'−Henrietta, +Goodwill', go:() => { add({goodwill:2, family:-2}); reg('henrietta', -1, 'You gave her place to Mrs Tamworth');
-      return `You tell Mr Loveday that Lady ${S.sur} could not think of it. Mrs Tamworth, without turning her head from the chandelier, calls the Triumph, for the twentieth winter; and Henrietta, who dances it at the bottom of the set with the curate, is not seen to speak to you again until the carriage has passed the turnpike.
+      return `You tell Mr Loveday that Lady ${S.sur} could not think of it. Mrs Tamworth, without turning her head from the chandelier, calls the Triumph, for the twentieth winter; and Henrietta, who dances it at the bottom of the set with ${F('oakesVicar') ? 'Mr Oakes' : 'the curate'}, is not seen to speak to you again until the carriage has passed the turnpike.
 
 Mr Tamworth walks across the card-room on purpose to shake your hand.`; }},
     {t:'Take Henrietta in to cards.', note:'+£1', go:() => { add({money:1, family:1});
@@ -138,7 +138,7 @@ It costs, with the first sheet, a hundred and ten pounds; and it hangs in the ha
 Your patent is good without him. But in the roll which the College prints of the Baronets of England, between a name in M and the next, yours is not found; and at the Sessions dinner there is a gentleman, at the lower end of the table, who has the book in his pocket.`; }}
   ]});
 
-ev({ id:'honSirEdmund', follow:true, at:'hall', who:() => null, cond:() => held('baronet') && !F('edmundDead') && S.year >= 1797 && at('home', 'farmer', 'army', 'militia'), title:'The Fourteenth Line',
+ev({ id:'honSirEdmund', follow:true, at:'hall', who:() => null, cond:() => held('baronet') && !F('edmundDead') && S.year >= 1797 && at('home', 'farmer', 'army', 'militia') && !(typeof kingIn === 'function' && kingIn()), title:'The Fourteenth Line',
   text:() => `Edmund${at('army') ? ', who has a fortnight’s leave from the 52nd,' : at('militia') ? ', who is over from the Militia for two nights,' : ''} has had the patent out of the deed chest, and has it open upon the library table when you come in, with the tin box of the Great Seal set upon one corner to keep the vellum from rolling up.
 
 “It is in the fourteenth line, sir. I have only to be of age, and to ask.”
@@ -181,7 +181,7 @@ ${hh('Henrietta has the address unrolled upon the hall table, and is counting th
 ev({ id:'honOfferBaronet', follow:true, at:'hall', who:() => null, cond:() => honourOpen('baronet'), get title(){ return 'A Name to be Laid before the ' + (S && S.year >= 1811 ? 'Regent' : 'King'); },
   text:() => `A letter comes from Downing Street, under the Minister’s own frank.
 
-“Sir, ${F('mp') ? 'Your steady attendance in the House of Commons' : 'The consequence which you hold in the County of Berks'} has not passed unobserved; and I am to acquaint you that, should it be agreeable to you, your name will be laid before ${S.year < 1811 ? 'the King' : 'His Royal Highness the Prince Regent'}, with some others, for the dignity of a Baronet of ${S.year < 1801 ? 'Great Britain' : 'the United Kingdom'}. I am to add, that the fees upon the patent, which are payable at the several offices through which it must pass, are understood to amount to twelve hundred pounds.
+“Sir, ${F('mp') && !parlAway() && parlAt('votes') !== 'opp' ? 'Your steady attendance in the House of Commons' : 'The consequence which you hold in the County of Berks'} has not passed unobserved; and I am to acquaint you that, should it be agreeable to you, your name will be laid before ${S.year < 1811 ? 'the King' : 'His Royal Highness the Prince Regent'}, with some others, for the dignity of a Baronet of ${S.year < 1801 ? 'Great Britain' : 'the United Kingdom'}. I am to add, that the fees upon the patent, which are payable at the several offices through which it must pass, are understood to amount to twelve hundred pounds.
 
 “I have the honour to be, Sir, your most obedient humble servant,”
 

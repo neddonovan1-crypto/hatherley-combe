@@ -96,13 +96,13 @@ const whenIdle = f => (window.requestIdleCallback || (g => setTimeout(g, 200)))(
 /* While the will is being read: the sheet for the season the game opens in (or was left in), with everything that may stand on it. */
 function warmIntro(){ let q = 0, first = 'events/speen'; try { const s = load(); if (s) { q = s.season; first = ''; } } catch (err) {}
   warm([artURL('plan/' + q), artURL('arms/esquire'), artURL('plan/hand'), artURL('plan/wheel'), artURL('ui/book-leaf'), artURL('ui/seal'), artURL(first)]
-    .concat(ICONS ? ['p/' + ICONS.u] : [], [...ART].filter(a => a.startsWith('plan/s/') || (a.startsWith('plan/f/') && a.includes('-' + q + '.')) || (!ICONS && a.startsWith('icons/'))).map(artAt))); }
+    .concat(ICONS ? ['p/' + ICONS.u] : [], [...ART].filter(a => a.startsWith('plan/s/') || (a.startsWith('plan/f/') && a.includes('-' + q + '.')) || (!ICONS && a.startsWith('icons/'))).map(a => artAt(a)))); }
 /* In the quarter: the view of every place on the sheet, the cut of whatever is waiting, and next quarter's sheet. */
 function warmQuarter(){ if (!S || S.phase === 'end') return; const q = (S.season + 1) % 4, e = S.phase === 'event' && S.pending && byId(S.pending);
   const cut = e ? eventCut(e) : '';
   warm([artURL(cut), artURL('ui/balloon'), artURL('seasons/' + S.season)].concat(Object.keys(PLACES).filter(placeOn).map(id => artURL(PLACES[id].pic())), [artURL('plan/' + q)],
     piecesOn().map(id => { for (const p of ['plan/f/' + id + '-' + q, 'plan/f/' + id, 'plan/' + id + '-' + q, 'plan/' + id.replace('hall-', '') + '-' + q]) { const u = artURL(p); if (u) return u; } return ''; }))); }
-function planSync(){ if (!S) { VIEW = 'book'; SHEET = ''; PLATEUP = false; PROGRESS = -1; PSTEP = ''; const lp = document.getElementById('lastplate'); if (lp) { lp.hidden = true; lp.innerHTML = ''; } document.body.classList.remove('plateup'); whenIdle(warmIntro); return; }
+function planSync(){ if (!S) { VIEW = 'book'; SHEET = ''; PLATEUP = false; PROGRESS = -1; PSTEP = ''; SEC = ''; SECAT = {}; if (typeof FOLD === 'object') FOLD.clear(); if (typeof RESUMED !== 'undefined') RESUMED = false;   /* a new life is not told that it was left, and does not open at the last one's folds */ const lp = document.getElementById('lastplate'); if (lp) { lp.hidden = true; lp.innerHTML = ''; } document.body.classList.remove('plateup'); whenIdle(warmIntro); return; }
   if (!S.plates) S.plates = [];
   const k = S.t + ':' + S.phase + ':' + S.pending; if (k === PSTEP) return; if (PSTEP && typeof RESUMED !== 'undefined') RESUMED = false; PSTEP = k;
   VIEW = (S.phase === 'ledger' && S.dead) || S.phase === 'end' ? 'book' : 'plan'; PLATEUP = S.phase === 'outcome' || S.phase === 'undone'; PROGRESS = -1;
@@ -204,7 +204,8 @@ function fitBalloons(){ for (const q of document.querySelectorAll('.balloon')) {
 let TAILS = 0;
 { let pending = false; addEventListener('resize', () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; fitBalloons(); }); }); } /* the italic is fetched when first set, and is broader than what stood in for it */
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => requestAnimationFrame(fitBalloons));
-function printHTML(n, src, title, pub, say){ const cut = pic(src, title); return `<figure class="print"><div class="mark"><span class="pn">Plate ${n}</span><div class="cutwrap${cut ? '' : ' nocut'}">${cut}${cut ? balloonHTML(src, say) : ''}</div><figcaption><b>${esc(title)}</b><small>${imprint(pub)}</small></figcaption></div></figure>`; }
+function printHTML(n, src, title, pub, say){ if (!pic(src, title) && pic(bareCut(src), title)) src = bareCut(src);   // an old book may name an aged drawing that has since been withdrawn: it has the plain cut
+  const cut = pic(src, title); return `<figure class="print"><div class="mark"><span class="pn">Plate ${n}</span><div class="cutwrap${cut ? '' : ' nocut'}">${cut}${cut ? balloonHTML(src, say) : ''}</div><figcaption><b>${esc(title)}</b><small>${imprint(pub)}</small></figcaption></div></figure>`; }
 function plateViewHTML(){
   if (S.phase === 'event') { const e = byId(S.pending), bill = BILLS.has(e.id), text = e.text(), who = bill ? null : e.who ? e.who() : whoOf(e.title + ' ' + text), cs = e.choices.filter(c => !c.if || c.if());
     const src = eventCut(e) || placeCut(eventPlace(e)); S.plateCut = src;
@@ -220,7 +221,7 @@ function dealt(e, n){ const o = Array.from({length:n}, (_, i) => i); if (e.keep)
   return `${printHTML(S.plates.length, p.src, o.title, p.pub, p.say)}
     <div class="pside"><article class="sheet came"><p class="kicker">${esc(stamp())}</p><div class="prose lead">${paras(o.text)}</div>
       ${o.d.length ? `<ul class="deltas">${o.d.map(([t, up]) => `<li class="${up ? 'up' : 'down'}">${esc(t)}</li>`).join('')}</ul>` : ''}</article>
-    <div class="answer"><div class="row"><button class="go" onclick="next()"><span>${S.dead ? 'And then' : S.phase === 'undone' ? (S.t === 83 ? 'Close the books' : 'Turn the page') : 'Carry on'}</span></button></div></div></div>`; }
+    <div class="answer"><div class="row"><button class="go" onclick="next()"><span>${S.dead ? 'And then' : S.phase === 'undone' && ridesLeft() <= 0 ? (S.t === 83 ? 'Close the books' : 'Turn the page') : 'Carry on'}</span></button></div></div></div>`; }
 /* The Progress: every plate struck so far, a dozen to the leaf, and any one of them taken up to look at. */
 function progressHTML(){ const P = S.plates, i = Math.max(0, Math.min(P.length - 1, PROGRESS)), per = 8, leaf = Math.floor(i / per), from = leaf * per, leaves = Math.ceil(P.length / per), p = P[i];
   if (!p) return `<div class="progress"><h2>The Progress</h2><p class="fine">No plate is struck yet.</p><button class="inkbtn" onclick="shutProgress()">Put them away</button></div>`;

@@ -27,7 +27,7 @@ The new steward is a Scotchman of six-and-twenty, named Lark. On his first morni
 At Lady Day there is a new line in the quarter’s accounts, written in his best hand: “Sundries. £45.” At Midsummer it is there again, and at Michaelmas, in the same figure.`; }}
   ]});
 
-ev({ id:'thorneLease', from:1795, to:1800, weight:4, cond:() => thorneHolds(), title:'The Widow of Long Barrow',
+ev({ id:'thorneLease', from:1795, to:1800, weight:4, cond:() => samuelHolds(), title:'The Widow of Long Barrow',
   text:() => { meet('thorne'); const st = F('crabbeGone') ? 'Lark' : 'Crabbe';
     return `They buried Samuel Thorne on Tuesday; and on Wednesday, at nine o’clock, his widow is in your estate office with the farm book under her arm.
 
@@ -102,7 +102,7 @@ Pryor takes her up, and runs his thumb down her spine.
 He puts her back inside his frock, and nods to you; and as Mudge will not open the door for him, he opens it himself.`; }}
   ]});
 
-ev({ id:'pryorFriend', from:1798, to:1814, weight:3, cond:() => S.chars.pryor.r >= 2, title:'Something at the Back Door',
+ev({ id:'pryorFriend', from:1798, to:1814, weight:3, cond:() => S.chars.pryor.r >= 2 && (S.season === 3 || S.season === 0), title:'Something at the Back Door',
   text:() => `Every Friday this winter there has been a brace of pheasants upon the kitchen step, plucked, drawn, and wrapped in a cabbage leaf; and Mrs Bunce has roasted them without asking any questions.
 
 They are your pheasants.
@@ -135,7 +135,7 @@ On Saturday night Pocock’s mill burns to the wheel, and the great barn goes wi
 On Friday there is a brace of pheasants upon the kitchen step. They have not been plucked.`; }}
   ]});
 
-ev({ id:'rickFire', follow:true, title:'Fire in the Stackyard',
+ev({ id:'rickFire', follow:true, cond:() => S.seen.rickFire === undefined, title:'Fire in the Stackyard',
   text:() => `${hh(`It is Henrietta who shakes you awake`, `It is one of the Johns who shakes you awake`)}; and the bedroom ceiling is orange.
 
 From the window you can see the home stackyard, where two wheat ricks are burning; and as there is no wind, the flames go straight up, and the sparks higher.
@@ -215,7 +215,7 @@ A month afterwards there comes by post a copy of the Annals of Agriculture, in w
 The line is underscored in ink, and no letter comes with it.`; }}
   ]});
 
-ev({ id:'vaneBall', from:1796, to:1799, weight:4, cond:() => K() === 'free', title:'The Militia Come to Wyvern',
+ev({ id:'vaneBall', from:1796, to:1799, weight:4, cond:() => K() === 'free' && S.season <= 1, title:'The Militia Come to Wyvern',
   text:() => { meet('vane'); return `The Northamptonshire Militia are quartered at Wyvern for the summer, and there are red coats in every shop.
 
 On Thursday there is a ball at the Assembly Rooms, where a Captain Lucius Vane dances with Kitty; dances with her again; and, after Henrietta has laid down her fan, dances with her a third time.
@@ -234,7 +234,7 @@ She goes up to her room, where there are three volumes from the Newbury circulat
 The answer is back within the hour, upon paper that smells of bergamot, and with a flourish under the signature as long as the signature itself.
 
 Mrs Bunce is told eight to dinner. Kitty comes down in the white sash; goes up, and comes down in the blue; and then it is the white again.`; }},
-    {t:'Let it run. She is eighteen and it is summer.', go:() => { add({family:2}); reg('kitty',2); later('elope', 2);
+    {t:() => `Let it run. She is ${inWords(kittyAge())} and it is ${S.season === 0 ? 'spring' : 'summer'}.`, go:() => { add({family:2}); reg('kitty',2); later('elope', 2);
       return `You let it run.
 
 There are picnics upon the Down, to every one of which Kitty takes her sketch-book; and when you look into it one evening, the pages are blank.
@@ -247,7 +247,7 @@ There are picnics upon the Down, to every one of which Kitty takes her sketch-bo
 ev({ id:'vaneDines', follow:true, cond:() => K() === 'free', title:'Captain Vane Over the Port',
   text:() => `Captain Vane dines. He admires Henrietta’s china; he turns the pages for Kitty at the pianoforte; and before the cloth is drawn he has called you “sir” eleven times.
 
-When the ladies are gone up, he moves the decanter an inch towards you.
+${hh('When the ladies are gone up', 'When Kitty is gone up')}, he moves the decanter an inch towards you.
 
 “I find myself embarrassed, sir. For the moment only. Two hundred pounds would set me entirely right. I have expectations.” He fills his glass. “An aunt at Kettering. Very old, sir. Very fond of me. And very nearly dead.”`,
   choices:[
@@ -430,7 +430,7 @@ What ought I to do? Pray tell me.”
 
 It is the first time she has asked your advice since her wedding day.`,
   choices:[
-    {t:'Advise her to sell Jamaica and come home.', go:() => { fl('kittyWidow'); add({family:10}); reg('kitty',3,'You told her to sell the plantation and come home');
+    {t:'Advise her to sell Jamaica and come home.', go:() => { fl('kittyWidow'); fl('kittySold'); add({family:10}); reg('kitty',3,'You told her to sell the plantation and come home');
       return `She sells Jamaica, at a loss, to a Liverpool man, who will work it as it was worked before; and this she tells you in her letter, and tells you twice.
 
 She comes home in black, and takes the Dower House, being now very rich, and looking thirty.
@@ -517,7 +517,7 @@ He stands very straight.
 
 “I have a small property near Saint-Malo. An old mother. The half-pay of a lieutenant. I ask for Miss Kitty.”
 
-Kitty is ${kittyAge()}, and has for two years read Racine with him on Tuesdays and Saturdays. She is standing by the window; and it is at you that she is looking.`,
+Kitty is ${inWords(kittyAge())}, and has for more than a year read Racine with him on Tuesdays and Saturdays. She is standing by the window; and it is at you that she is looking.`,
   choices:[
     {t:'Give them your blessing.', go:() => { fl('kitty','dubreuil'); add({family:-3, standing:-7}); reg('kitty',5,'You let her marry a Frenchman in the middle of the war'); reg('dubreuil',4,'You gave him your daughter'); reg('henrietta',-2);
       return `They are married by licence at Wyvern, on a weekday, with the church door shut; and they cross to France in the cartel, among the returning prisoners.
@@ -555,7 +555,7 @@ Peace was proclaimed nine days ago.`,
 
 “Leipzig,” he says, touching the scar. “They put the sailors to the guns.”
 
-Kitty is upon the steps. She is ${kittyAge()}, and she has on the old blue pelisse; and you find, at that moment, that the gravel wants raking, and stop some time to look at it.
+Kitty is upon the steps. She is ${inWords(kittyAge())}, and she has on the old blue pelisse; and you find, at that moment, that the gravel wants raking, and stop some time to look at it.
 
 They are married in the autumn, and the Tamworths send a silver teapot.`; }},
     {t:'Send word that Miss Kitty is not at home.', go:() => { add({family:-10}); reg('kitty',-5,'You turned the Lieutenant away after he had waited six years'); reg('dubreuil',-5);
@@ -571,7 +571,7 @@ The living is four hundred a year, and it is yours to give; and by Wednesday you
 
 Lord Cullerne recommends his chaplain, a Mr Spragg. A clerical agent in Holborn offers fourteen hundred pounds for the presentation, and adds that “no enquiries will be made”. ${E() === 'church' ? 'Henrietta has not written; but Edmund is in orders, and she has had the vicarage measured for carpets. ' : ''}The third letter is two lines from Mr Oakes${K() === 'oakes' ? ', your son-in-law' : ''}, who has taken the services for years upon forty pounds, and who asks only whether he is to take them next Sunday.`; },
   choices:[
-    {t:'Present Mr Oakes.', go:() => { fl('gallDead'); fl('oakesVicar'); add({goodwill:8, family: K() === 'oakes' ? 8 : 1}); reg('oakes',4,'You gave him the living'); if (K() === 'oakes') reg('kitty',3,'You kept your promise about the living'); reg('cullerne',-1); if (E() === 'church') reg('henrietta',-2,'You gave the living away from Edmund');
+    {t:'Present Mr Oakes.', go:() => { fl('gallDead'); fl('oakesVicar'); add({goodwill:8, family: K() === 'oakes' ? 8 : 1}); reg('oakes',4,'You gave him the living'); if (K() === 'oakes') reg('kitty',3, F('livingPromised') ? 'You kept your promise about the living' : 'You gave her husband the living'); reg('cullerne',-1); if (E() === 'church') reg('henrietta',-2,'You gave the living away from Edmund');
       return `Oakes is inducted on a wet Thursday; and the form requiring that he toll the bell himself, he tolls it.
 
 On Friday he raises the new curate to eighty pounds.
@@ -678,7 +678,7 @@ You pay Ferris’s bill; and you send to London for a fishing rod with a brass r
 But one evening the boy is upon the bridge with it, sitting, because he cannot stand long; and as you go by, he lifts one hand an inch off the rail.` : `The traps and the guns go into the pond before noon.
 
 For six Sundays Dr Gall preaches standing upon a cushion; and his text being upon every one of them forgiveness, he looks, while he gives it out, at your pew.`; }},
-    {t:() => F('gallDead') ? 'Leave them. The board was plain enough.' : 'Leave them set, and send the Doctor a ham.', go:() => { add({goodwill:-6, money:-3}); if (!F('gallDead')) reg('gall',-3,'You left the spring-guns set after one shot him'); else reg('pryor',-2);
+    {t:() => F('gallDead') ? 'Leave them. The board was plain enough.' : 'Leave them set, and send the Doctor a ham.', go:() => { add({goodwill:-6, money:F('gallDead') ? 0 : -3}); if (!F('gallDead')) reg('gall',-3,'You left the spring-guns set after one shot him'); else reg('pryor',-2);
       return F('gallDead') ? `“The board was plain enough.”
 
 Tom Gurney cannot read.
@@ -709,7 +709,7 @@ A cow, which you know for Jem Pryor’s, walks past the library window; and stop
       return `The notice goes up on the church door, “Hatherley Inclosure”, and hangs there three Sundays running, as the Act requires; and since most of the men whom it concerns cannot read it, their children read it to them.
 
 A surveyor comes, with a chain and a boy, and for a week walks the common driving in pegs; and the geese walk behind him in a body, hissing.`; }},
-    {t:'Promote it, but set aside sixty acres in allotments for the cottagers.', note:'£1,400 over three seasons', go:() => { fl('allotments'); startProject('enclosure'); reg('cullerne',1); meet('thorne'); reg('thorne',1); reg('pryor',-1,'You enclosed the common, but left him an acre');
+    {t:'Promote it, but set aside sixty acres in allotments for the cottagers.', note:'£1,400 over three seasons', go:() => { fl('allotments'); startProject('enclosure'); reg('cullerne',1); if (thorneHolds() && tenantOf('longbarrow').tenant === 'Mrs Thorne') { meet('thorne'); reg('thorne',1); } reg('pryor',-1,'You enclosed the common, but left him an acre');
       return `“Sixty acres to the cottagers. An acre and a cow-gate to every house that used the common.”
 
 “A premium upon idleness,” says Lord Cullerne; and when he has said it a second time, and you have not moved, he says no more.
@@ -837,7 +837,7 @@ ev({ id:'bath', from:1796, to:1814, weight:1, repeatGap:24, get title(){ return 
     {t:() => bathNow().home, go:() => { const p = bathNow(); S.bathN = (S.bathN || 0) + 1; add({family:-5}); reg('henrietta',-2, p.why); return p.c; }}
   ]});
 
-ev({ id:'chinese', from:1802, to:1812, weight:1, title:'The Chinese Taste',
+ev({ id:'chinese', from:1806, to:1812, weight:1, title:'The Chinese Taste',
   text:() => `Henrietta has La Belle Assemblée open upon her knee, at an account of the Prince of Wales’s Pavilion at Brighton, with its bamboo, and its lanterns, and its dragons, and its wallpaper of mandarins fishing from bridges; and having read it, she looks round the yellow drawing-room, and then at the yellow sofa.
 
 “I cannot sit in this room another week.”
@@ -864,7 +864,7 @@ She closes the magazine.
 For a year the Bond Street drawings lie open upon her writing table, and she dusts round them; and she cannot pass the drawing-room door without a sigh, of a strength to be heard in the library with the door shut.`; }}
   ]});
 
-ev({ id:'ballot', from:1796, to:1811, weight:2, repeatGap:20, title:'The Militia Ballot',
+ev({ id:'ballot', from:1796, to:1811, weight:2, repeatGap:20, cond:() => S.seen.ballot === undefined, title:'The Militia Ballot',
   text:() => `The Militia ballot is drawn in the vestry, for nine men to serve five years in the county regiment; and the seventh name out of the hat is Will Tanner, your groom, who has a wife and two children, and without whom the bay mare will let no man into her box.
 
 A balloted man may find a substitute to go for him; and the price of one in Wyvern, which was twenty-five pounds at Christmas, is this week thirty.
@@ -901,7 +901,7 @@ ${F('crabbeGone') ? 'Lark' : 'Crabbe'} has walked round the house with a pencil,
 “Nobody looks out of them, sir. Only the housemaids.”`,
   choices:[
     {t:'Brick up the eleven.', go:() => { fl('bricked'); add({family:-3, standing:-1});
-      return `The mason is two days about the eleven windows; and the saving is nine pounds a year.
+      return `The mason is two days about the eleven windows; and the saving is twelve pounds a year.
 
 The back stairs are now dark at noon, and so is the still room, and so is the maids’ attic.
 
@@ -976,7 +976,7 @@ The lambs come in the spring; and though the wool is fine, the butcher, when he 
 He tells you so again at the Bench, and again at the Tamworths’; and every quarter he sends you the sale prices, cut from the Farmer’s Journal.`; }}
   ]});
 
-ev({ id:'allotments', from:1796, to:1808, weight:2, cond:() => !F('enclosed') && !F('allotments') && !F('nephewFarm') && thorneHolds(), title:'A Rood for Every Cottage',
+ev({ id:'allotments', from:1797, to:1808, weight:6, cond:() => !F('enclosed') && !F('allotments') && !F('nephewFarm') && thorneHolds() && tenantOf('longbarrow').tenant === 'Mrs Thorne', title:'A Rood for Every Cottage',
   text:() => { meet('thorne'); return `Mrs Thorne drives over from Long Barrow in her gig, with a bundle of the printed reports of the Society for Bettering the Condition of the Poor upon the seat beside her; and being shown in, she does not sit down.
 
 “A quarter of an acre, sir. A labourer with a quarter of an acre grows potatoes for his family the year round. He stays off the parish. He does not need to steal yours.”
@@ -1032,7 +1032,7 @@ At the last drive the head keeper stops by your stand; and having looked at your
       return `You send your regrets; and your place in the line is given to the brewer from Reading, who kills fourteen pheasants and a spaniel.`; }}
   ]});
 
-ev({ id:'hunt', from:1797, to:1814, weight:2, cond:() => !F('nephewFarm') && S.chars.thorne.met && thorneHolds(), title:'Forty Gentlemen in Pink',
+ev({ id:'hunt', from:1797, to:1814, weight:2, cond:() => !F('nephewFarm') && S.chars.thorne.met && thorneHolds() && tenantOf('longbarrow').tenant === 'Mrs Thorne', title:'Forty Gentlemen in Pink',
   text:() => `The Craven hounds ran a fox across Long Barrow on Tuesday; and forty gentlemen in scarlet, going after them, went through Mrs Thorne’s winter wheat, two of her gates, and a clamp of mangolds.
 
 On Wednesday a paper comes up to the Hall, in her round hand.
@@ -1107,6 +1107,8 @@ const edmWhere = () => F('edmundVicar') ? 'vicar' : (E() || 'home');
 const edmAway = () => ['army', 'navy', 'militia', 'church', 'prisoner'].includes(edmWhere());
 const edmR = () => S.chars.edmund.r;
 const yr = (a, b) => S.year >= a && S.year <= b;
+/* From a season of a year onward: a battle is not written of before it is fought. Seasons count from 0, the spring. */
+const yq = (y, s) => S.year > y || (S.year === y && S.season >= s);
 const at = (...w) => w.includes(edmWhere());
 const lbAtStake = () => farm('longbarrow') && !F('soldLongBarrow') && !F('lbWord') && (S.mortgage >= 6000 || S.money < 0);
 /* Long Barrow sold in the teeth of the word given to Edmund. */
@@ -1116,46 +1118,46 @@ const EDMUND = [
   /* ---------- the Army: 52nd Foot ---------- */
   {id:'edmund-chelmsford', kind:'news', w:() => at('army') && yr(1796, 1800), x:() => `“Chelmsford Barracks. My dear Father, It has rained here nineteen days, and we have been reviewed four times since we came, each General telling us that we were a fine body of men, and riding away to his dinner. I can shave in cold water now. Tamworth of ours keeps a jackdaw, which says Damn the French very distinctly; and as it says one thing more, pray do not let my mother ask what.”`},
   {id:'edmund-colour', kind:'news', w:() => at('army') && yr(1796, 1799) && armRank() === 0, x:() => `“Chelmsford. My dear Father, I carried the King’s colour on Thursday for the first time, and found it weigh more than I had been told, there being a wind. An Ensign has four shillings and eightpence a day, of which the mess takes three shillings, and my servant sixpence, and the washerwoman what she can find; so that I have dined twice this week with the Major, to save candles.”`},
-  {id:'edmund-ferrol', kind:'news', w:() => at('army') && yr(1800, 1801), x:() => `“At sea, off Ferrol. My dear Father, We were landed on the 25th in boats, and marched up a hill, from which the Generals looked at the town through their glasses for a day; and then we marched down the hill, and were put on board again, and nobody has told us why. I lost a shoe in the surf going in, and found another coming out. It is not a pair.”`},
+  {id:'edmund-ferrol', kind:'news', w:() => at('army') && yr(1800, 1801) && yq(1800, 2), x:() => `“At sea, off Ferrol. My dear Father, We were landed on the 25th in boats, and marched up a hill, from which the Generals looked at the town through their glasses for a day; and then we marched down the hill, and were put on board again, and nobody has told us why. I lost a shoe in the surf going in, and found another coming out. It is not a pair.”`},
   {id:'edmund-aboukir', kind:'news', w:() => at('army') && yr(1801, 1802), x:() => `“Camp before Alexandria. My dear Father, We came ashore at Aboukir in the flat boats, the French having guns upon the sandhills, and giving us grape all the way in; and the man upon the next thwart was killed. We beat them again here on the 21st, where Sir Ralph had a ball in the thigh, and is dead of it. I have seen the Pyramids from nine miles off; after which I took the ophthalmia with half the regiment, and saw nothing at all for three weeks. I am mended, and can tell a camel from a field officer at forty yards.”`},
-  {id:'edmund-reduced', kind:'news', w:() => at('army') && yr(1802, 1803), x:() => `“Chatham. My dear Father, It is Peace, and the Army is to be reduced. Nine of our subalterns go upon half-pay at Michaelmas, and I am eleventh on the list; and the talk in the mess is all of curacies and coal merchants. Tamworth has sold his jackdaw to a Major of Marines. If I should be the tenth, is there work for me at Hatherley? I can keep a company’s books.”`},
+  {id:'edmund-reduced', kind:'news', w:() => at('army') && yr(1802, 1803) && !yq(1803, 1), x:() => `“Chatham. My dear Father, It is Peace, and the Army is to be reduced. Nine of our subalterns go upon half-pay at Michaelmas, and I am eleventh on the list; and the talk in the mess is all of curacies and coal merchants. Tamworth has sold his jackdaw to a Major of Marines. If I should be the tenth, is there work for me at Hatherley? I can keep a company’s books.”`},
   {id:'edmund-beacon', kind:'news', w:() => at('army') && yr(1803, 1805), x:() => `“Shorncliffe. My dear Father, We sleep in our boots. On Tuesday night the beacon upon the hill was seen alight, and the whole brigade stood to arms, and was three hours on the beach in the dark with sixty rounds a man; until at four a dragoon rode in, to say that it was a lime kiln at Folkestone. Sir John said that we had turned out very well, and might do it again on Thursday.”`},
-  {id:'edmund-shorncliffe', kind:'news', w:() => at('army') && yr(1805, 1806), x:() => `“Shorncliffe Camp. My dear Father, Sir John Moore has us out at five. We are to fight in pairs, one man loading while the other fires; and the men are to be told the reason of an order, and nobody flogged without cause; so that Major Pott says the service is ruined. I was never so tired in my life, and I would not be anywhere else. On a clear day we see the French camp at Boulogne from the cliff; and on Monday they had their washing out.”`},
+  {id:'edmund-shorncliffe', kind:'news', w:() => at('army') && yr(1804, 1805) && !yq(1805, 2), x:() => `“Shorncliffe Camp. My dear Father, Sir John Moore has us out at five. We are to fight in pairs, one man loading while the other fires; and the men are to be told the reason of an order, and nobody flogged without cause; so that Major Pott says the service is ruined. I was never so tired in my life, and I would not be anywhere else. On a clear day we see the French camp at Boulogne from the cliff; and on Monday they had their washing out.”`},
   {id:'edmund-zealand', kind:'news', w:() => at('army') && ((S.year === 1807 && S.season >= 2) || (S.year === 1808 && S.season === 0)), x:() => `“Before Copenhagen. My dear Father, We have burnt a good part of this town, and taken the Danish fleet out of the harbour, though the Danes were not at war with us in July. Our picquet is in a gentleman’s garden, among his currant bushes; and his wife sells us cream at the gate every morning, and will not look at us while she does it. I am very well fed.”`},
-  {id:'edmund-vimeiro', kind:'news', w:() => at('army') && yr(1808, 1808), x:() => `“Vimeiro, Portugal. My dear Father, I have now seen the French come on, which they do in a column forty men across, with the drums beating. We stood upon the hill in a line two deep, and fired into the head of it; and in a quarter of an hour they were going down the hill again. Sir Arthur called for the dragoons. But then Sir Harry Burrard came ashore, who is the senior, and said that we had done enough for one day.”`},
+  {id:'edmund-vimeiro', kind:'news', w:() => at('army') && yr(1808, 1808) && S.season >= 2, x:() => `“Vimeiro, Portugal. My dear Father, I have now seen the French come on, which they do in a column forty men across, with the drums beating. We stood upon the hill in a line two deep, and fired into the head of it; and in a quarter of an hour they were going down the hill again. Sir Arthur called for the dragoons. But then Sir Harry Burrard came ashore, who is the senior, and said that we had done enough for one day.”`},
   {id:'edmund-corunna', kind:'news', w:() => at('army') && yr(1809, 1809), x:() => `“Plymouth. My dear Father, I am alive, and have both my feet. We marched to Corunna in the snow, two hundred and fifty miles, with Marshal Soult a day behind; and at Bembibre men sold their shoes for rum, and lay down in the road, and we left them. Sir John was struck by a round shot on the 16th, and they buried him upon the rampart, in his cloak, before it was light. I have no stockings; and I have eaten part of a mule, of which my mother need not hear.”`},
-  {id:'edmund-busaco', kind:'news', w:() => at('army') && yr(1810, 1810), x:() => `“Busaco. My dear Father, We lay down behind the crest in the fog, and heard them climbing, General Craufurd standing alone upon a rock in front; and when their drums were forty yards off he took off his hat, and called us up, and eighteen hundred men stood up out of the heather at once. I saw the faces of their front rank. We did not fire above three rounds. I have a French serjeant’s pipe.”`},
-  {id:'edmund-hounds', kind:'news', w:() => at('army') && yr(1810, 1811), x:() => `“Behind the Lines, near Arruda. My dear Father, Lord Wellington keeps a pack of hounds, and hunts three days a week. On Saturday the fox ran straight for the French outposts, whose picquet turned out, and cheered him through, and then cheered us; and the Field Marshal was not pleased with the huntsman. Pray ask Mudge what is given for mange, as two couple have it.”`},
+  {id:'edmund-busaco', kind:'news', w:() => at('army') && yr(1810, 1810) && S.season >= 2, x:() => `“Busaco. My dear Father, We lay down behind the crest in the fog, and heard them climbing, General Craufurd standing alone upon a rock in front; and when their drums were forty yards off he took off his hat, and called us up, and eighteen hundred men stood up out of the heather at once. I saw the faces of their front rank. We did not fire above three rounds. I have a French serjeant’s pipe.”`},
+  {id:'edmund-hounds', kind:'news', w:() => at('army') && yq(1810, 3) && !yq(1811, 2), x:() => `“Behind the Lines, near Arruda. My dear Father, Lord Wellington keeps a pack of hounds, and hunts three days a week. On Saturday the fox ran straight for the French outposts, whose picquet turned out, and cheered him through, and then cheered us; and his Lordship was not pleased with the huntsman. Pray ask Mudge what is given for mange, as two couple have it.”`},
   {id:'edmund-rodrigo', kind:'news', w:() => at('army') && yr(1812, 1812), x:() => `“Ciudad Rodrigo. My dear Father, We went up the lesser breach at seven on the night of the 19th, and in half an hour it was over. General Craufurd was hit at the foot of it, and died on the 24th; and the Division carried him to the breach, and buried him in it. Marching back we came to a pool across the road, and nobody went round. He never let us go round.”`},
   {id:'edmund-badajoz', kind:'news', w:() => at('army') && yr(1811, 1812), x:() => `“Camp before Badajoz. My dear Father, We are in the trenches, and the trenches are full of water. Lord Wellington rode by on Tuesday, in a grey frock and a plain hat, and having looked at our parallel for one minute, said that it would do; and the men speak of it still. My servant Pedro has stolen a pig from the Spaniards, for which I reprimanded him before the company. We dine on it Thursday.”`},
-  {id:'edmund-vitoria', kind:'news', w:() => at('army') && yr(1813, 1813), x:() => `“Vitoria. My dear Father, We have taken King Joseph’s whole baggage upon the road east of the town, to the number of two thousand carriages. I saw a private of ours in a lady’s ball dress, carrying a ham, and another boiling his kettle on a fire of muskets; and dollars, being too heavy to carry, are sold tonight at eight for a guinea. I have a silver dish and a French dictionary. Pedro has a monkey.”`},
-  {id:'edmund-pyrenees', kind:'news', w:() => at('army') && yr(1813, 1814), x:() => `“St Jean de Luz. My dear Father, We are in France. The country people bring us eggs and fowls, and take dollars for them, his Lordship having last week hanged two men for plundering a farm; and a woman here told my serjeant that she would sooner quarter us than her own army. I am as brown as a saddle. On Sunday I slept in a bed, and did not like it. Tell my mother I wear the flannel.”`},
-  {id:'edmund-toulouse', kind:'news', w:() => at('army') && yr(1814, 1814), x:() => `“Toulouse. My dear Father, It is Peace. We fought here on Easter Sunday, and lost four thousand men; and on the Tuesday a Colonel rode in from Paris, with the news that Bonaparte had abdicated four days before the battle, which nobody had told Marshal Soult, or us. The theatre is open, and the people throw white cockades into the boxes. I sat through an opera, not having sat in a chair since Lisbon.”`},
+  {id:'edmund-vitoria', kind:'news', w:() => at('army') && yr(1813, 1813) && S.season >= 1, x:() => `“Vitoria. My dear Father, We have taken King Joseph’s whole baggage upon the road east of the town, to the number of two thousand carriages. I saw a private of ours in a lady’s ball dress, carrying a ham, and another boiling his kettle on a fire of muskets; and dollars, being too heavy to carry, are sold tonight at eight for a guinea. I have a silver dish and a French dictionary. Pedro has a monkey.”`},
+  {id:'edmund-pyrenees', kind:'news', w:() => at('army') && yq(1813, 3) && !yq(1814, 1) && sawSpain(1813), x:() => `“St Jean de Luz. My dear Father, We are in France. The country people bring us eggs and fowls, and take dollars for them, his Lordship having last week hanged two men for plundering a farm; and a woman here told my serjeant that she would sooner quarter us than her own army. I am as brown as a saddle. On Sunday I slept in a bed, and did not like it. Tell my mother I wear the flannel.”`},
+  {id:'edmund-toulouse', kind:'news', w:() => at('army') && yr(1814, 1814) && S.season >= 1 && sawSpain(1813), x:() => `“Toulouse. My dear Father, It is Peace. We fought here on Easter Sunday, and lost four thousand men; and on the Tuesday a Colonel rode in from Paris, with the news that Bonaparte had abdicated four days before the battle, which nobody had told Marshal Soult, or us. The theatre is open, and the people throw white cockades into the boxes. I sat through an opera, not having sat in a chair since Lisbon.”`},
   {id:'edmund-cantonments', kind:'news', w:() => at('army'), x:() => `“My dear Father, There is nothing to tell. We drill, and are inspected, and are moved nine miles to drill again. My company is sixty-one men, of whom eleven can read, and I write the letters of the rest on Sundays. Most begin ‘Dear Mother, this comes hoping’; but one began ‘Dear Mary’, and wanted a deal of altering when the man remembered that his wife’s name was Ann.”`},
 
   /* ---------- the Navy ---------- */
   {id:'edmund-ushant', kind:'news', w:() => at('navy') && yr(1796, 1799), x:() => `“Off Ushant. My dear Father, We have been eleven weeks upon this station, where every morning we stand in, and count the French in Brest Water, and they count us, and we stand out again. The purser’s goat has eaten the Captain’s signal book, private signals and all, and the Captain wished her shot, until the surgeon reminded him that she gives milk. I am rated master’s mate; and taking the noon sight yesterday, I put the ship within four miles of where she was.”`},
   {id:'edmund-berth', kind:'news', w:() => at('navy') && yr(1796, 1800), x:() => `“At sea. My dear Father, There are eleven of us in the midshipmen’s berth, and one candle. The biscuit is alive, and we tap it upon the table before we bite, when the weevils walk out. The rats are fed upon it in a cask by a boy named Lott, who sells them at threepence, skinned. I have not bought one; but as I have tasted one, do not tell my mother.”`},
   {id:'edmund-copenhagen', kind:'news', w:() => at('navy') && yr(1801, 1802), x:() => `“Yarmouth Roads. My dear Father, We were at Copenhagen on the 2nd, under Lord Nelson. Sir Hyde made the signal to leave off; and they say that his Lordship put the glass to his blind eye, and declared he could not see it. I had three guns on the main deck, and heard nothing for two days after, and there is a singing in my head still. I have passed for Lieutenant. Captain Holloway said, ‘I suppose you will do’; and the gunroom tells me that he never said so much to any man before.”`},
-  {id:'edmund-paidoff', kind:'news', w:() => at('navy') && yr(1802, 1803), x:() => `“Portsmouth. My dear Father, The ship is paid off; and there are in this town four hundred Lieutenants upon half-pay, and one coffee-room. I share a lodging over a sail-maker’s with two of them; and having one good coat among the three, we take it in turn to call upon the Port Admiral. Tuesday is my day, and he has not yet been at home on a Tuesday.”`},
+  {id:'edmund-paidoff', kind:'news', w:() => at('navy') && yr(1802, 1803) && !yq(1803, 1), x:() => `“Portsmouth. My dear Father, The ship is paid off; and there are in this town four hundred Lieutenants upon half-pay, and one coffee-room. I share a lodging over a sail-maker’s with two of them; and having one good coat among the three, we take it in turn to call upon the Port Admiral. Tuesday is my day, and he has not yet been at home on a Tuesday.”`},
   {id:'edmund-toulon', kind:'news', w:() => at('navy') && S.year === 1805 && S.season <= 1, x:() => `“Off Toulon. My dear Father, We are two years upon this station this month, and I have not been ashore in fourteen. The beef cask that we opened on Monday was branded 1789; but we have lemons from Sardinia. I dined in the Victory last week, where I could think of nothing to say, and spoke of your turnips; and on Thursday Lord Nelson hailed our boat, and asked how the turnips did.”`},
-  {id:'edmund-tetuan', kind:'news', w:() => at('navy') && yr(1805, 1806), x:() => `“Gibraltar. My dear Father, We were not in the battle, having been sent to Tetuan with Admiral Louis on the 3rd of October, for water and bullocks; and we came back with the bullocks on the 30th. The Victory was towed in here under jury masts, with the flag at half mast, and our people stood along the side, and said nothing. I am now the only Lieutenant of my standing who has missed the Nile and Trafalgar both.”`},
+  {id:'edmund-tetuan', kind:'news', w:() => at('navy') && yq(1805, 3) && !yq(1806, 2), x:() => `“Gibraltar. My dear Father, We were not in the battle, having been sent to Tetuan with Admiral Louis on the 3rd of October, for water and bullocks; and we came back with the bullocks on the 30th. The Victory was towed in here under jury masts, with the flag at half mast, and our people stood along the side, and said nothing. I am now the only Lieutenant of my standing who has missed the Nile and Trafalgar both.”`},
   {id:'edmund-skaw', kind:'news', w:() => at('navy') && yr(1806, 1810), x:() => `“Off the Skaw. My dear Father, There are no French at sea. We bring two hundred merchantmen down from the Baltic at four knots, and fire a gun at any that straggle; and the event of the quarter was the wardroom cheese, which went overboard in a gale on the 9th. Captain Holloway has the gout, and keeps his cabin; so that I am First Lieutenant, and work the ship, and find that I can.”`},
-  {id:'edmund-prize', kind:'news', w:() => at('navy') && yr(1808, 1810), x:() => `“The Nore. My dear Father, We have taken a Danish brig off Anholt, laden with tar, deals, and nine hundred cheeses, and the Prize Court gives her to us. My share is sixty-one pounds four shillings, less the agent, whose own share is not stated. We kept forty of the cheeses for the gunroom. They are a hard red cheese; and the carpenter says that he could plank a boat with them.”`},
-  {id:'edmund-flushing', kind:'news', w:() => at('navy') && ((S.year === 1809 && S.season >= 2) || S.year === 1810), x:() => `“Off Flushing. My dear Father, We carried six hundred soldiers to the island of Walcheren in August, who went ashore singing; and we are now carrying them home, laid in rows upon the gun deck, and shaking. It is a fever out of the ditches. We have buried forty-one over the side between this and the Downs; and as not a man of ours has it, the surgeon puts it down to rum.”`},
+  {id:'edmund-prize', kind:'news', w:() => at('navy') && yr(1808, 1810) && navRank() <= 1, x:() => `“The Nore. My dear Father, We have taken a Danish brig off Anholt, laden with tar, deals, and nine hundred cheeses, and the Prize Court gives her to us. My share is sixty-one pounds four shillings, less the agent, whose own share is not stated. We kept forty of the cheeses for the gunroom. They are a hard red cheese; and the carpenter says that he could plank a boat with them.”`},
+  {id:'edmund-flushing', kind:'news', w:() => at('navy') && ((S.year === 1809 && S.season >= 2) || S.year === 1810) && navRank() <= 1, x:() => `“Off Flushing. My dear Father, We carried six hundred soldiers to the island of Walcheren in August, who went ashore singing; and we are now carrying them home, laid in rows upon the gun deck, and shaking. It is a fever out of the ditches. We have buried forty-one over the side between this and the Downs; and as not a man of ours has it, the surgeon puts it down to rum.”`},
   {id:'edmund-sandyhook', kind:'news', w:() => at('navy') && yr(1811, 1812), x:() => `“Halifax. My dear Father, We are sent to the American station. Their frigates carry twenty-four pounders, and are built like seventy-fours; and meeting one off Sandy Hook, she looked at us, and we at her, our orders being to give no offence. Captain Holloway has gone home with his gout, and I am made Commander into the Sparrow sloop, of 18 guns. She makes fourteen inches of water in a watch, and I would not change her for a three-decker.”`},
   {id:'edmund-java', kind:'news', w:() => at('navy') && yr(1813, 1814), x:() => `“Halifax. My dear Father, The American frigates carry twenty-four pounders, and sail two feet to our one, and they have taken the Guerriere and the Java; and the London papers reach us six weeks old, and very angry. We have had nobody to fight these seven years, and our gunnery shows it. The Sparrow makes fourteen inches of water in a watch; and I exercise the great guns every day but Sunday.”`},
-  {id:'edmund-shannon', kind:'news', w:() => at('navy') && yr(1813, 1814), x:() => `“Halifax. My dear Father, The Shannon has taken the Chesapeake off Boston, in fifteen minutes, and brought her in here on Sunday during morning service; when somebody opening the church door, and calling it out, the whole congregation got up, and went down to the wharves, and the clergyman with them. Captain Broke was carried ashore with his head laid open. He had drilled his gunners every day for seven years.”`},
+  {id:'edmund-shannon', kind:'news', w:() => at('navy') && yq(1813, 2) && yr(1813, 1814), x:() => `“Halifax. My dear Father, The Shannon has taken the Chesapeake off Boston, in fifteen minutes, and brought her in here on Sunday during morning service; when somebody opening the church door, and calling it out, the whole congregation got up, and went down to the wharves, and the clergyman with them. Captain Broke was carried ashore with his head laid open. He had drilled his gunners every day for seven years.”`},
   {id:'edmund-middlewatch', kind:'news', w:() => at('navy'), x:() => `“At sea. My dear Father, I write in the middle watch, and there is no news. Yesterday we sighted a sail, which proved a Portuguese, with salt; and the day before, we scrubbed hammocks. I have read the Hatherley letters until they come apart at the folds. Tell me how the wheat looks in Twelve Acres. Tell me who has the mill. Tell me anything that grows.”`},
 
   /* ---------- the Militia ---------- */
   {id:'edmund-ipswich', kind:'news', w:() => at('militia') && yr(1803, 1808), x:() => `“Ipswich Barracks. My dear Father, I have ninety Berkshire ploughmen in red coats, of whom forty are substitutes at ten guineas a head, and one has been a substitute in three counties. They drill well enough; but they will not keep step past a field of wheat without looking over the hedge, and yesterday the whole company, as it marched by, gave its opinion of a Suffolk ploughing. The opinion was low.”`},
-  {id:'edmund-dover', kind:'news', w:() => at('militia') && yr(1804, 1810), x:() => `“Dover Castle. My dear Father, We mount guard upon the Western Heights, and look at France; and on a clear morning I can count the windows in Calais. They are building round towers along this shore, one to every half mile, with a gun on top, which the men call Mr Pitt’s pepper-pots. A tower costs seven thousand pounds; and my company has not had new shoes since Reading.”`},
+  {id:'edmund-dover', kind:'news', w:() => at('militia') && yr(1805, 1810), x:() => `“Dover Castle. My dear Father, We mount guard upon the Western Heights, and look at France; and on a clear morning I can count the windows in Calais. They are building round towers along this shore, one to every half mile, with a gun on top, which the men call Mr Pitt’s pepper-pots. A tower costs seven thousand pounds; and my company has not had new shoes since Reading.”`},
   {id:'edmund-hythe', kind:'news', w:() => at('militia') && yr(1805, 1809), x:() => `“Hythe. My dear Father, We are lent to the Engineers, to dig. There is to be a canal from here to Rye, thirty feet wide, to keep out the French; it being supposed that a Frenchman who has crossed the Channel will be stopped by a ditch. My ploughmen dig it better than the navigators, and for less, of which the Colonel is very proud; but the men would sooner have the navigators’ wages.”`},
-  {id:'edmund-volunteering', kind:'news', w:() => at('militia') && yr(1807, 1812), x:() => `“My dear Father, A serjeant of the Line has been through the barracks with a drum, offering ten guineas to any Militia man who will go into the regulars; and I have lost thirty-four from my company in a week, who go to Portugal. I asked the Colonel for leave to go with them as a volunteer. He said that I was a married man, or ought to be, and that somebody must teach the next thirty-four their left feet.”`},
+  {id:'edmund-volunteering', kind:'news', w:() => at('militia') && yr(1809, 1812), x:() => `“My dear Father, A serjeant of the Line has been through the barracks with a drum, offering ten guineas to any Militia man who will go into the regulars; and I have lost thirty-four from my company in a week, who go to Portugal. I asked the Colonel for leave to go with them as a volunteer. He said that I was a married man, or ought to be, and that somebody must teach the next thirty-four their left feet.”`},
   {id:'edmund-normancross', kind:'news', w:() => at('militia') && yr(1808, 1813), x:() => `“Norman Cross. My dear Father, We are guarding six thousand French prisoners, in wooden barracks, upon a heath. They hold a market at the gate every forenoon, where they sell ships made of mutton bones, with all their rigging, and straw hats, and one of them lessons in fencing. I have bought my mother a work-box, of a man who was a dragoon at Marengo; and he asked me whether we had any news of peace.”`},
   {id:'edmund-huddersfield', kind:'news', w:() => at('militia') && yr(1812, 1813), x:() => `“Huddersfield. My dear Father, We are marched into Yorkshire, to guard shearing frames against Englishmen. The croppers come at night, with their faces blacked, and break the frames with a great hammer, which they call Enoch. My men are quartered upon the town, at five to a house, and nobody here will sell us an egg. I joined to keep the French out of Kent.”`},
-  {id:'edmund-disembodied', kind:'news', w:() => at('militia') && yr(1814, 1815), x:() => `“Reading. My dear Father, It is Peace, and the Regiment is to be disembodied. The men give in their arms on Monday, and have fourteen days’ pay to carry them home, though most have been eleven years from their parishes; and my serjeant asked me what a man does who has been a serjeant, which I could not tell him. I shall be at Hatherley on Thursday week, with one trunk and a dog.”`},
+  {id:'edmund-disembodied', kind:'news', w:() => at('militia') && yr(1814, 1815) && yq(1814, 1) && !(S.did && S.did['edmund-disembodied'] !== undefined), x:() => `“Reading. My dear Father, It is Peace, and the Regiment is to be disembodied. The men give in their arms on Monday, and have fourteen days’ pay to carry them home, though most have been eleven years from their parishes; and my serjeant asked me what a man does who has been a serjeant, which I could not tell him. I shall be at Hatherley on Thursday week, with one trunk and a dog.”`},
   {id:'edmund-guardroom', kind:'news', w:() => at('militia'), x:() => `“My dear Father, I am Captain of the day, and write from the guard-room. Nothing has happened here since we came. The men mount guard over a magazine, a pump, and a hay-stack; and a private of mine being found asleep on Sunday against the hay-stack, he said in his defence that nobody had ever tried to take it. The Colonel gave him seven days.”`},
 
   /* ---------- the Church, before he has a living ---------- */
@@ -1168,7 +1170,7 @@ const EDMUND = [
   {id:'edmund-waiting', kind:'news', w:() => at('church') && yr(1804, 1815), x:() => `“My dear Father, I have now been a curate ${ONES[S.year - 1800] || 'eleven'} years, counting from my Deacon’s orders. The Rector is seventy-four, and takes the waters; and upon my asking his agent who has the next presentation, I learnt that it is sold already to a gentleman in the City, for his nephew, who is nine. I keep a pig, a pony, and a school for six farmers’ sons. How does ${F('gallDead') ? 'the new man do at Hatherley' : 'Dr Gall do'}?”`},
 
   /* ---------- at home, the heir ---------- */
-  {id:'edmund-rentbook', kind:'talk', ta:'Let him raise it.', tb:'Go through the book with him.', tc:'Think about it.', w:() => at('home') && !!tenantOf('church'), x:() => `Edmund comes to the book-room with the rent book under his arm.
+  {id:'edmund-rentbook', kind:'talk', ta:'Let him raise it.', tb:'Go through the book with him.', tc:'Think about it.', w:() => at('home') && (f => !!f && f.tenant === 'Mr Froome' && f.since === undefined)(tenantOf('church')), x:() => `Edmund comes to the book-room with the rent book under his arm.
 
 “Church Farm has paid the same rent since 1784, sir. Wheat was forty shillings then.”
 
@@ -1230,7 +1232,7 @@ By spring the five acres are dry enough to walk; and he walks you over them twic
     c:() => `“Not this year.”
 
 He takes the clay off your desk. It has left a mark upon the leather, which is there still.`},
-  {id:'edmund-thirty', kind:'talk', ta:'Give him the woods.', tb:'Tell him how the estate stands.', tc:'He has the estate to learn.', w:() => at('home') && yr(1806, 1815), x:() => `It is Edmund’s birthday. He is ${19 + S.year - 1795}.
+  {id:'edmund-thirty', kind:'talk', ta:'Give him the woods.', tb:'Tell him how the estate stands.', tc:'He has the estate to learn.', w:() => at('home') && yr(1806, 1815), x:() => `It is Edmund’s birthday. He is ${inWords(19 + S.year - 1795)}.
 
 He comes in after dinner, and stands with his back to the fire.
 
@@ -1280,7 +1282,7 @@ ${S.flags.edmWas === 'army' ? `“It is forty more than I had from the Army,” 
 “For my grandchildren.”
 
 He leaves it lying there; and on Tuesday Sophia sends for it, with her thanks.`},
-  {id:'edmund-christening', kind:'talk', ta:'Stand godfather to Barnaby.', tb:'Walk down and see the child.', tc:'Not Barnaby.', w:() => at('farmer') && yr(1805, 1815) && S.year >= (S.flags.edmWedAt || 0) + 3, x:() => `Edmund and Sophia have another child, and he comes to ask whether you will stand godfather.
+  {id:'edmund-christening', kind:'talk', ta:'Stand godfather to Barnaby.', tb:'Walk down and see the child.', tc:'Not Barnaby.', w:() => at('farmer') && yr(1805, 1815) && S.year >= (S.flags.edmWedAt || 0) + 3 && !(S.did && S.did['edmund-christening'] !== undefined), x:() => `Edmund and Sophia have another child, and he comes to ask whether you will stand godfather.
 
 “Sophia would like him called Barnaby, sir. For the estate.”
 
@@ -1375,7 +1377,7 @@ He bows, and goes down the drive bareheaded, in the rain.`},
 “Loveday has a brown gelding to sell, sir. Six years old. He asks seventy guineas and would take pounds.”
 
 He has ridden the same cob since he was sixteen, and does not say so.`},
-  {id:'edmund-ram', kind:'ask', sum:60, w:() => at('farmer'), x:() => `Edmund is back from Hartopp’s shearing.
+  {id:'edmund-ram', kind:'ask', sum:20, w:() => at('farmer'), x:() => `Edmund is back from Hartopp’s shearing.
 
 “There is a New Leicester shearling ram to be let for the season, sir. Sixty pounds. I have forty. He would put four pounds of wool on every lamb I breed.”
 
@@ -1404,7 +1406,7 @@ He names the twenty that he wants, and the day upon which he will repay it.`},
   {id:'edmund-cold-letter', kind:'cold', w:() => edmAway() && edmR() <= -2, x:() => `“Sir, I have received my mother’s letter of the 4th and beg you will thank her for the flannel. I am in good health. The weather has been wet. I have nothing further to communicate. I remain, Sir, your dutiful son, Edmund ${S.sur}.”
 
 It is the whole letter, and does not cover one side.`},
-  {id:'edmund-cold-room', kind:'cold', w:() => !edmAway() && edmR() <= -2, x:() => `Edmund has not dined at your table since ${['Lady Day', 'Midsummer', 'Michaelmas', 'Christmas'][(S.season + 3) % 4]}.
+  {id:'edmund-cold-room', kind:'cold', w:() => at('home') && edmR() <= -2, x:() => `Edmund has not dined at your table since ${['Lady Day', 'Midsummer', 'Michaelmas', 'Christmas'][(S.season + 3) % 4]}.
 
 You meet him in the stable yard, and he takes off his hat.
 
@@ -1415,7 +1417,7 @@ And he stands with it off until you have gone by.`}
 
 const edmNow = () => { S.did = S.did || {};
   if (S.edm && S.edm.t === S.t) { const p = EDMUND.find(x => x.id === S.edm.id); if (p) return p; }
-  const ok = EDMUND.filter(p => p.w()), fresh = ok.filter(p => S.did[p.id] === undefined);
+  const ok = EDMUND.filter(p => p.w() && !(F('henriettaAway') && pieceAtHall(p))), fresh = ok.filter(p => S.did[p.id] === undefined);
   const special = fresh.filter(p => p.kind !== 'news' && p.kind !== 'talk');
   let pool = special.length && chance(0.5) ? special : fresh.length ? fresh : ok.slice().sort((a, b) => S.did[a.id] - S.did[b.id]).slice(0, 3);
   // news that belongs to one year goes before news that would keep
@@ -1430,9 +1432,9 @@ const PREFACE = [
 const mates = () => at('army') ? 'the mess' : at('navy') ? 'the gunroom' : at('militia') ? 'the mess' : F('edmRector') ? 'his clerk' : 'his landlady';
 
 ev({ id:'edmundLetter', from:1797, to:1815, weight:7, repeatGap:5, cond:() => !F('edmundDead') && !!E() && E() !== 'prisoner' && (!at('army', 'navy') || S.year >= 1798),
-  get title(){ return S.pending === 'edmundLetter' && !edmAway() ? 'Edmund at the Book-room Door' : 'A Letter from Edmund'; },
+  get title(){ return !edmAway() ? 'Edmund at the Book-room Door' : 'A Letter from Edmund'; },
   cut:() => edmNow().id,
-  text:() => { const p = edmNow(); return edmAway() ? `${PREFACE[S.t % PREFACE.length]}\n\n${p.x()}` : p.x(); },
+  text:() => { const p = edmNow(); return edmAway() ? `${PREFACE[F('henriettaAway') ? [0, 3][S.t % 2] : S.t % PREFACE.length]}\n\n${p.x()}` : p.x(); },
   choices:[
     /* a letter of news */
     {t:'Send him fifty pounds.', note:'£50', if:() => edmKind('news'), go:() => { add({money:-50, family:2}); reg('edmund',1,'You sent money when he was away');
@@ -1459,7 +1461,7 @@ He answers every paragraph in its order; and against the stoat he has written, �
         `You write on Sunday evening four sides, crossed, upon the rent audit, the new hedge, and the death of old Dewey’s dog.
 
 He writes back that he read it aloud to ${mates()}, and that nobody believed in the dog.`]); }},
-    {t:'Let Henrietta answer. She has knitted him something.', if:() => edmKind('news'), go:() => { add({family:1}); reg('henrietta',1);
+    {t:'Let Henrietta answer. She has knitted him something.', if:() => edmKind('news') && !F('henriettaAway'), go:() => { add({family:1}); reg('henrietta',1);
       return pick([
         `Henrietta writes eleven sides, and packs with them two flannel waistcoats, a plum cake, and a receipt against the flux.
 
@@ -1502,7 +1504,7 @@ He thanks you for the draft, and says that he has read the advice to ${mates()},
     {t:'Advice only.', if:() => edmKind('ask'), go:() => { add({family:-2}); reg('edmund',-2,'You sent advice when he asked for money');
       return edmAway() ? `You write two sides upon debt, and enclose nothing.
 
-There is no answer for eleven weeks; and then Henrietta has a letter, from which it appears that he has sold his watch.`
+There is no answer for eleven weeks; and then Henrietta has a letter${hh('', ' at Bath')}, from which it appears that he has sold his watch.`
       : `“We cannot run to it this year.”
 
 “No, sir.”
@@ -1531,7 +1533,7 @@ The lady releases Edmund from his word; and he tells you so in four lines.`; }},
 
 His answer is short. “Sir, I have told ${p.lady} what you say. She did not cry. I had rather she had.”
 
-Henrietta does not speak of it; nor, for that week, does she speak to you of much else.`; }},
+${hh('Henrietta does not speak of it; nor, for that week, does she speak to you of much else.', 'Henrietta does not write of it; nor, for that month, does she write to you of much else.')}`; }},
     /* the settlement */
     {t:'Show him the accounts, every page.', if:() => edmKind('settle'), go:() => { add({family:2}); reg('edmund',2,'You showed him the accounts');
       return edmAway() ? `You have ${F('crabbeGone') ? 'Lark' : 'Crabbe'} copy the whole account, the mortgage, and the interest, and the rental, and what your uncle owed at Brooks’s; and it makes nine sheets.
@@ -1578,12 +1580,10 @@ It is acknowledged. “Sir, I have received fifty pounds, for which I am obliged
 
 He does not mention it. But on Sunday he walks to church beside you, as he has not done since the spring.`; }},
     {t:'Let him come round in his own time.', if:() => edmKind('cold'), go:() => { add({family:-2});
-      return edmAway() ? `You do not answer. Henrietta does; and of the four sides that she writes him she shows you none.
+      return edmAway() ? `You do not answer. ${hh('Henrietta does; and of the four sides that she writes him she shows you none.', 'Henrietta does, from Gay Street.')}
 
 His next letter is to her.`
-      : `You say nothing, and he says nothing.
-
-Henrietta has taken to dining with a book, which she lays open between the two of you, and reads.`; }}
+      : `You say nothing, and he says nothing.${hh('\n\nHenrietta has taken to dining with a book, which she lays open between the two of you, and reads.', '')}`; }}
   ]});
 
 ev({ id:'edmundHome', from:1803, to:1806, weight:3, cond:() => E() === 'home' && !F('edmundDead') && !!tenantOf('kennet') && !S.flags.edmWas && !F('edmundMarried'), title:'Edmund and the Volunteers',
@@ -1620,7 +1620,7 @@ But in the evenings he reads the Gazette by himself, and keeps one finger under 
   ]});
 
 ev({ id:'kittyBotany', from:1806, to:1812, weight:2, cond:() => K() === 'free' && !F('dubreuilWaits'), title:'Miss Kitty and the Orchids',
-  text:() => `Kitty is ${kittyAge()}, and has refused four men, of whom the last was a rural dean.
+  text:() => `Kitty is ${inWords(kittyAge())}, and has refused four men, of whom the last was a rural dean.
 
 She walks upon Hatherley Down every morning with a tin box; and she has found there a small green orchid, to be found neither in Withering nor in Hudson, of which she has made a drawing at four times the size of life, and dried a specimen. Both of these she wishes to send to Sir Joseph Banks.
 
@@ -1708,7 +1708,7 @@ In other years the threshing lasted from Martinmas to Candlemas, and twelve men 
 From Martinmas the sound comes out of the great barn all day, two men to a floor, stroke and stroke; and at Candlemas it stops, twelve families having had ten shillings a week through the winter.`; }}
   ]});
 
-ev({ id:'cobbett', from:1805, to:1814, weight:1, title:'A Man on a Grey Cob',
+ev({ id:'cobbett', from:1805, to:1814, weight:1, cond:() => !(yq(1810, 1) && !yq(1812, 2)) /* he was in Newgate from July 1810 to July 1812 */, title:'A Man on a Grey Cob',
   text:() => `A big red-faced man on a grey cob has been in the village since nine, stopping at every cottage door to ask what the man earns, and what was in the pot on Sunday, and writing the answers in a book.
 
 The landlord of the Bell sends up his name. It is Mr William Cobbett, of the Political Register.
@@ -1810,7 +1810,7 @@ The midshipman, who is twelve, walks under the loft, and looks up; and through a
 You speak to the lieutenant for twenty minutes, as captain to lieutenant, and he takes his gang away without them.
 
 By noon it is all over Wyvern that the Squire hides deserters.`; }},
-    {t:'Muster them and let any man volunteer who chooses.', go:() => { fl('crewGone'); add({standing:4, family:3}); reg('edmund',1);
+    {t:'Muster them and let any man volunteer who chooses.', go:() => { fl('crewGone'); add({standing:4, family:3}); if (!F('edmundDead')) reg('edmund',1);
       return `You muster them upon the gravel.
 
 “The King wants seamen. No man of mine shall be pressed. No man of mine shall be hindered.”
@@ -1873,7 +1873,7 @@ The rug does not lie flat, and at Christmas Mr Tamworth falls over it.
 She moves the sofa over the path; by which the sofa is brought to the middle of the room, facing nothing.
 
 There it stays, and callers walk round it.`},
-  {id:'henrietta-chariot', kind:'want', ta:'Order the chariot from Hatchett’s.', tb:'Have the old coach new lined and painted.', sum:120, w:() => S.standing >= 35 && !(typeof held === 'function' && held('chariot')), x:() => `The Tamworths have a new landaulet, yellow, with the crest upon both doors; and Henrietta, having seen it at church, saw it again in Wyvern on Thursday.
+  {id:'henrietta-chariot', kind:'want', ta:'Order the chariot from Hatchett’s.', tb:'Have the old coach new lined and painted.', sum:120, w:() => S.standing >= 35 && !(typeof held === 'function' && held('chariot')) && !(S.soc && S.soc.chariot), x:() => `The Tamworths have a new landaulet, yellow, with the crest upon both doors; and Henrietta, having seen it at church, saw it again in Wyvern on Thursday.
 
 “Our coach was built for your uncle in the year of the Gordon riots. The lining is his hair-powder. A chariot from Hatchett’s is a hundred and twenty.”`,
     /* It is the chariot of the Society page, and is entered there as held: kept at fifty pounds a year, to be sold when he pleases, and not to be bought twice. */
@@ -1970,7 +1970,7 @@ A card comes back within the week, with a coronet upon it of nine points; and He
     c:() => `“Not while the Queen will not.”
 
 Henrietta stays at home; and Mrs Tamworth, who calls at Benham on Thursday, has a great deal to tell, and tells it at your table.`},
-  {id:'henrietta-housemaid', kind:'matter', ta:'Have them married.', tb:'Let Henrietta deal with them.', tc:'Turn both off.', x:() => `The second housemaid has been found in the linen closet with the under-footman, at three in the afternoon.
+  {id:'henrietta-housemaid', kind:'matter', ta:'Have them married.', tb:'Let Henrietta deal with them.', tc:'Turn both off.', w:() => !(S.did && S.did['henrietta-housemaid'] !== undefined), x:() => `The second housemaid has been found in the linen closet with the under-footman, at three in the afternoon.
 
 “Sarah is nineteen and can get up fine linen,” says Henrietta. “Thomas is the only footman tall enough for the back of the coach. Mrs Bunce wishes both turned off before supper.”
 
@@ -2109,7 +2109,7 @@ She is patient, and gives you the same verb four evenings running.`,
 The grammar goes back upon Edmund’s shelf. But taking down, a month later, the Horace that stands beside it, you find it full of pencil; and the hand is not Edmund’s.`},
   {id:'kitty-assembly', kind:'matter', ta:'Let her stay at home.', tb:'An hour, and she shall name it.', tc:'She is to go.', w:() => kittyAtHome() && kittyAge() >= 21, x:() => `It is the night of the Wyvern Assembly, and Kitty comes down in her old green.
 
-“I have danced with the same nine men for ${kittyAge() - 17} winters, Mamma. I know what each will say at the bottom of the set. Might I stay at home?”
+“I have danced with the same nine men for ${inWords(kittyAge() - 17)} winters, Mamma. I know what each will say at the bottom of the set. Might I stay at home?”
 
 The coach is at the door, and Henrietta has her gloves on.`,
     a:() => `Kitty stays at home, with a candle and the dog.
@@ -2143,7 +2143,7 @@ Nobody at the table knows.`,
 “No, sir.”
 
 She has the rest from the laundry-maid by Friday, and it is a great deal more than you knew.`},
-  {id:'kitty-telescope', kind:'want', ta:'Order the telescope from Dollond’s.', tb:'A new glass for the spy-glass.', tc:'She may look without one.', sum:12, w:() => kittyAtHome() && S.year === 1811, x:() => `There is a comet, which stands every evening over the stable clock, with a tail as long as your arm; and Kitty has been three nights upon the leads with your spy-glass.
+  {id:'kitty-telescope', kind:'want', ta:'Order the telescope from Dollond’s.', tb:'A new glass for the spy-glass.', tc:'She may look without one.', sum:12, w:() => kittyAtHome() && S.year === 1811 && S.season >= 2, x:() => `There is a comet, which stands every evening over the stable clock, with a tail as long as your arm; and Kitty has been three nights upon the leads with your spy-glass.
 
 “Mr Dollond has a two-foot achromatic telescope on a brass stand. Twelve pounds. One could see the head of it, sir. One could draw it.”`,
     a:() => `It comes from St Paul’s Churchyard in a mahogany box, and she has it upon the leads the same night.
@@ -2181,7 +2181,7 @@ The direction is care of a pastry-cook.`},
   {id:'kitty-vane-march', kind:'news', w:() => K() === 'vane' && !F('vaneGone'), x:() => `There is a letter from Kitty.
 
 “My dear Papa, The Regiment has marched again, and this is my eleventh lodging; so that I can now pack everything we own in forty minutes. The Captain is upon the recruiting service, and is a great success at fairs. I have learnt to make a pudding without eggs, and a fire without coals. ${F('kittySettled') ? 'The forty pounds came at Lady Day. I have not told him which day it comes.' : 'Do not send money to him. If you send any, send it to me.'}”`},
-  {id:'kitty-vane-child', kind:'news', w:() => K() === 'vane' && S.year >= 1800 && !F('vaneGone') && !F('kittyDoor'), x:() => `There is a letter from Kitty.
+  {id:'kitty-vane-child', kind:'news', w:() => K() === 'vane' && S.year >= 1800 && !F('vaneGone') && !F('kittyDoor') && !(S.did && S.did['kitty-vane-child'] !== undefined), x:() => `There is a letter from Kitty.
 
 “My dear Papa, You have a grandson. He was born on Tuesday, in a room over a saddler’s, the Captain being at Newmarket; and the Surgeon of the Regiment came, and the Colonel’s lady sent a fowl. He is to be Edmund Barnaby. He has your uncle’s nose; for I looked for anybody else’s, and could not find it.”`},
   /* Mrs Pinch */
@@ -2191,7 +2191,7 @@ The direction is care of a pastry-cook.`},
   {id:'kitty-clifton-black', kind:'news', w:() => K() === 'pinch' && !F('kittyWidow'), x:() => `There is a letter from Kitty.
 
 “My dear Papa, There is a black boy in the house named Scipio, who is twelve, and hands the coffee in a silver collar. I asked Mr Pinch what he was paid; and Mr Pinch laughed until he coughed. I have begun to teach Scipio his letters in the still-room, and he had A to K in a week. Pray do not mention it if you write to my husband.”`},
-  {id:'kitty-widow', kind:'news', w:() => F('kittyWidow') && !F('kittyManumit'), x:() => `There is a letter from Kitty, with a black edge.
+  {id:'kitty-widow', kind:'news', w:() => F('kittyWidow') && !F('kittyManumit') && !F('kittySold'), x:() => `There is a letter from Kitty, with a black edge.
 
 “My dear Papa, I have let the house at Clifton, and taken a smaller, where I keep four servants, and speak to all of them. The attorneys send me accounts from Bristol each quarter, with the hogsheads set down in one column and the people in the next; and I sign where the pencil cross is. I have a garden. Nothing in it comes from farther off than Somerset.”`},
   {id:'kitty-manumit', kind:'news', w:() => F('kittyManumit'), x:() => `There is a letter from Kitty.
@@ -2207,10 +2207,10 @@ The smallest gets out during the Litany, and walking up the aisle to the Hall pe
 
 He sleeps through the sermon upon her muff. It is his father’s sermon.`},
   /* Madame Dubreuil */
-  {id:'kitty-reading-parole', kind:'news', w:() => K() === 'dubreuil' && S.year <= 1813, x:() => `There is a letter from Kitty, from Reading.
+  {id:'kitty-reading-parole', kind:'news', w:() => false /* she is in France from her wedding day (dubreuilAsks); the piece is kept for its id */, x:() => `There is a letter from Kitty, from Reading.
 
 “My dear Papa, We have two rooms in Friar Street. The Lieutenant may walk one mile out upon the turnpike, and must be indoors at five; and as I may walk where I please, I walk the mile with him, and then one more by myself, to say I did. He has ten shillings and sixpence a week from the Agent. He teaches French to an attorney’s daughters, and I teach him to say ‘th’; and neither of us makes much progress.”`},
-  {id:'kitty-stmalo', kind:'news', w:() => K() === 'dubreuil' && S.year >= 1814, x:() => `There is a letter from Kitty, with the French King’s head upon the postmark.
+  {id:'kitty-stmalo', kind:'news', w:() => K() === 'dubreuil' && yq(1814, 1) && !(S.year === 1815 && S.season <= 1), x:() => `There is a letter from Kitty, with the French King’s head upon the postmark.
 
 “My dear Papa, We are at Saint-Malo. The house is granite, and has been in the family since a Dubreuil took a ship from the English in 1693; and they have told me which ship. My husband’s mother speaks no English, and I have not French enough to be rude in, so that we get on. There are eleven hives. The bees are very like Berkshire bees, and do not seem to know that they are French.”`}
 ];
@@ -2279,9 +2279,9 @@ function drawOwn(pool, slot){ S.did = S.did || {};
 function pooled(id, pool, slot, opt){ const now = () => drawOwn(pool, slot);
   const hotNow = () => pool.some(p => p.hot && (!S.did || S.did[p.id] === undefined) && (!p.w || p.w()));
   ev({ id, from:opt.from, to:opt.to, get weight(){ return hotNow() ? opt.weight * 3 : opt.weight; }, get repeatGap(){ return hotNow() ? 1 : opt.repeatGap; },
-    cond:() => (!opt.cond || opt.cond()) && pool.some(p => (!p.w || p.w()) && !(p.once && S.did && S.did[p.id] !== undefined) && !(F('henriettaAway') && pool !== GAYST && pieceAtHall(p))),
+    cond:() => (!opt.cond || opt.cond()) && pool.some(p => (!p.w || p.w()) && !(p.once && S.did && S.did[p.id] !== undefined && !(S[slot] && S[slot].t === S.t && S[slot].id === p.id)) && !(F('henriettaAway') && pool !== GAYST && pieceAtHall(p))),
     get title(){ return now().title; }, cut:() => now().id, text:() => now().x(),
-    choices:[0, 1, 2].map(i => ({ t:() => now().o[i].t, note:() => now().o[i].note || '', go:() => now().o[i].go() })) }); }
+    choices:[0, 1, 2].map(i => ({ t:() => { const t = now().o[i].t; return typeof t === 'function' ? t() : t; }, note:() => { const n = now().o[i].note; return (typeof n === 'function' ? n() : n) || ''; }, if:() => { const c = now().o[i]; return !c.if || c.if(); }, go:() => now().o[i].go() })) }); }
 const stew = () => F('crabbeGone') ? 'Lark' : 'Crabbe';
 const vicar = () => F('gallDead') ? 'The Vicar' : 'Dr Gall';
 
@@ -2308,7 +2308,7 @@ An old Member for a Cornish borough, who has sat thirty years, and has never sai
 
   {id:'member-franks', title:'Free of Postage', x:() => `A Member’s letters go free, if he writes his name and the date upon the cover with his own hand; and he may send ten a day.
 
-The county has found it out. There are forty-three covers upon the hall table, waiting for your name; of which ${vicar()} has sent nine, and Mrs Tamworth six, for her sister at Bath, and one is from a man in Wyvern whom you have never met, and who has enclosed a second cover for the answer.
+The county has found it out. There are forty-three covers upon the hall table, waiting for your name; of which ${vicar().replace('The', 'the')} has sent nine, and Mrs Tamworth six, for her sister at Bath, and one is from a man in Wyvern whom you have never met, and who has enclosed a second cover for the answer.
 
 Postage to Bath is eightpence.`,
     o:[{t:'Sign them all.', go:() => { add({goodwill:2, standing:1});
@@ -2328,7 +2328,7 @@ The man whom you never met writes again, paying this time, to call you a placema
 
 The postmaster at Wyvern charges every one; so that forty-three people pay eightpence for a letter with your name upon it.`; }}]},
 
-  {id:'member-place', title:'A Place in the Customs', x:() => `Mr Dodd, who holds a burgage plot in Pig Lane, and who polled for you, is in the library, with his hat upon his knee.
+  {id:'member-place', once:true, title:'A Place in the Customs', x:() => `Mr Dodd, who holds a burgage plot in Pig Lane, and who polled for you, is in the library, with his hat upon his knee.
 
 His son William is twenty-two, and writes a fair hand; and there is a tide-waiter’s place vacant at Bristol, of forty pounds a year, and what the ships give.
 
@@ -2668,12 +2668,12 @@ There are forty people in the lane, and Widow Tubb has put a plate by the door.`
       return `You pay your penny. The egg lies in a basin upon the dresser, on a clean cloth, with REPENT upon it in brown; and the hen, a common barn-door fowl, is under the table, with a ribbon on her leg.
 
 Widow Tubb takes eleven shillings in the week. Then the hen goes broody, and lays nothing; and the Widow says that that is a sign too.`; }},
-    {t:'Send the curate to examine the egg.', go:() => { add({goodwill:-1, standing:1});
-      return `The curate takes the egg to the window, and smells it, and wetting his finger, rubs.
+    {t:() => `Send ${F('oakesVicar') ? 'Mr Oakes' : 'the curate'} to examine the egg.`, go:() => { add({goodwill:-1, standing:1});
+      return `${F('oakesVicar') ? 'Mr Oakes' : 'The curate'} takes the egg to the window, and smells it, and wetting his finger, rubs.
 
 “Vinegar, ma’am. A quill dipped in vinegar. It eats the shell.”
 
-Widow Tubb has no quill, and cannot write. But she has a grandson of nine, who goes to the dame school; and he being fetched from behind the pigsty, and set to write REPENT upon a slate for the curate, the N is backwards.`; }},
+Widow Tubb has no quill, and cannot write. But she has a grandson of nine, who goes to the dame school; and he being fetched from behind the pigsty, and set to write REPENT upon a slate for ${F('oakesVicar') ? 'Mr Oakes' : 'the curate'}, the N is backwards.`; }},
     {t:'Buy the hen.', note:'£1', go:() => { add({money:-1});
       return `You give a guinea, and the hen comes up to the Hall in a basket.
 
@@ -2755,7 +2755,7 @@ On Monday the stables are empty by five; and the men are back on Tuesday at noon
 
   {id:'county-flood', hot:true, once:true, title:'The Water Out', w:() => S.year === 1809 && S.season === 0 && !!farm('kennet'), x:() => `The frost broke on the twenty-fourth of January, and the snow went in a day.
 
-The Kennet is half a mile wide at Kennet Bottom, where ${kenMan()} is at an upper window, and the cows are swimming in the yard.
+The Kennet is half a mile wide at Kennet Bottom, where ${(f => f ? called(f) + ' is at an upper window, and ' : '')(tenantOf('kennet'))}the cows are swimming in the yard.
 
 The six cottages by the ford have water to the bedroom sills, and there are people upon the thatch; one of whom, a woman, has brought her clock up with her.`,
     o:[{t:'The people first. Bring them to the Hall.', note:'£20', go:() => { add({money:-20, goodwill:4});
@@ -2767,7 +2767,7 @@ Eleven cows are drowned at Kennet Bottom, and are counted from the upper window.
     {t:'The stock first.', go:() => { add({goodwill:-3});
       return `The boats go to the farm; and the cows, being roped by the horns, are swum to the bank one at a time, and all but two saved.
 
-The people sit upon the thatch until dark, and the curate takes them bread in a punt.
+The people sit upon the thatch until dark, and ${F('oakesVicar') ? 'Mr Oakes' : 'the curate'} takes them bread in a punt.
 
 They are fetched off by lantern at nine; and the woman will not step into the boat until her clock has been handed down first.`; }},
     {t:'Send to Newbury wharf for the barge-men.', note:'£10', go:() => { add({money:-10, goodwill:2});
@@ -2801,7 +2801,7 @@ The Woodley Cavalry ride in at five; upon which the Militia take up their arms, 
 
 Lord Liverpool writes that such conduct cannot go unpunished; and it is the Volunteers who are broke. They hand in their coats at the Town Hall, and several coats come in without buttons.`; }}]},
 
-  {id:'county-barclay', hot:true, once:true, title:'A Thousand Miles in a Thousand Hours', w:() => S.year === 1809 && S.season >= 1, x:() => `Captain Barclay has engaged to walk a thousand miles in a thousand hours at Newmarket, one mile in every hour, day and night, for a thousand guineas; and having begun on the first of June, he has done six hundred.
+  {id:'county-barclay', hot:true, once:true, title:'A Thousand Miles in a Thousand Hours', w:() => S.year === 1809 && S.season === 1, x:() => `Captain Barclay has engaged to walk a thousand miles in a thousand hours at Newmarket, one mile in every hour, day and night, for a thousand guineas; and having begun on the first of June, he has done six hundred.
 
 He walks in a flannel jacket, with pistols in his belt, along a course lit by lamps upon poles; and the lamps are shot at. On the twenty-sixth day he fell asleep walking, and his man beat him awake with a stick.
 
@@ -3286,15 +3286,15 @@ const peril = (kind, p, how) => { S.peril = {kind, p, how}; later('edmundFate', 
 const fate = () => { const P = S.peril || {kind:'walcheren', p:0}; if (P.dead === undefined) P.dead = chance(P.p); return P; };
 const TOMB = {
   walcheren:() => ['Died of the fever at Walcheren, 1809', `His son, Captain ${S.sur} of the 52nd, died of the fever at Walcheren in 1809, and is buried upon the island; and there is a tablet in Hatherley church.`],
-  badajoz:() => ['Killed in the breach at Badajoz, 1812', `His son, ${F('major') ? 'Major' : 'Captain'} ${S.sur} of the 52nd, fell in the great breach at Badajoz. There is a tablet in Hatherley church, and his mother has had the pew moved to face it.`],
-  fever:() => ['Died of the yellow fever at Port Royal, ' + S.year, `His son, ${navRank() >= 2 ? 'a Commander' : navRank() === 1 ? 'a Lieutenant' : 'a Master’s Mate'} in the Navy, died of the yellow fever at Port Royal, and is buried at the Palisadoes; and his quadrant is upon the library table.`],
+  badajoz:() => ['Killed in the breach at Badajoz, 1812', `His son, ${F('major') ? 'Major' : 'Captain'} ${S.sur} of the 52nd, fell in the great breach at Badajoz. There is a tablet in Hatherley church${hh(', and his mother has had the pew moved to face it', '')}.`],
+  fever:() => ['Died of the yellow fever at Port Royal, ' + S.year, `His son, a Lieutenant in the Navy, died of the yellow fever at Port Royal, and is buried at the Palisadoes; and his quadrant is upon the library table.`],
   duel:() => ['Shot on Hatherley Down, ' + S.year, `His son was shot upon Hatherley Down by a Cornet of Dragoons, at ${edmAge()}, and lies in the churchyard. The Cornet is believed to be in Ostend.`]
 };
 function edmundDies(blame){ const P = fate(), t = TOMB[P.kind](); fl('edmundDead'); fl('edmundRoleDead', t[0]); fl('edmundTomb', t[1]);
   add({family:-25, standing: P.kind === 'duel' ? -2 : 3}); if (P.how === 'let') reg('henrietta', -2, 'You let Edmund go'); S.peril = null; later('heir', 3); }
 function edmundLives(){ const P = fate(); if (P.kind === 'badajoz') { fl('major'); fl('edmundFate', 'was in the breach at Badajoz'); } if (P.kind === 'walcheren' && P.p > 0) fl('edmundFate', 'came through Walcheren and the Peninsula'); S.peril = null; }
 
-ev({ id:'walcheren', from:1809, to:1809, weight:40, cond:() => E() === 'army' && !F('edmundDead') && !S.peril && !F('perilDone') && S.season >= 1, title:'Ordered for the Scheldt',
+ev({ id:'walcheren', from:1809, to:1809, weight:40, cond:() => E() === 'army' && !F('edmundDead') && !S.peril && !F('perilDone') && S.season >= 1 && S.season <= 2, title:'Ordered for the Scheldt',
   text:() => `Edmund writes from Deal.
 
 “My dear Father, We embark on Friday. Forty thousand men, and ships past counting; I made it two hundred from the beach and left off. Nobody will say where. The sutlers say Flushing. Our Surgeon has asked for bark and been told there is none to spare, this not being the West Indies. I have my Corunna boots, which let water.”
@@ -3380,7 +3380,7 @@ ev({ id:'edmundDuel', from:1800, to:1812, weight:3, cond:() => (E() === 'home' |
 
 They meet upon the Down at six tomorrow, and young Hartopp is to second him. But Edmund has no pistols of his own; and he is standing in the gun room doorway.
 
-“May I have my uncle’s, sir?”`,
+“May I have my great-uncle’s, sir?”`,
   choices:[
     {t:'Bind them both over to keep the peace.', go:() => { fl('perilDone'); add({standing:-2}); reg('edmund',-3,'You bound him over like a poacher'); reg('henrietta',2); peril('duel', 0, 'kept');
       return `The constable is at the Bell before supper, with two warrants; and both gentlemen are bound over, in two hundred pounds, to keep the peace for a twelvemonth.
@@ -3482,7 +3482,7 @@ You give her the letter. She reads it standing. She folds it in four and puts it
 “Not aloud,” she says.
 
 She reads it in the passage. She folds it in four and puts it inside her gown. The other three ladies have not moved.`)}`; }},
-    {t:'Put up a tablet in the church.', note:'£40', if:() => fate().dead, go:() => { const rank = edmRank(), role = TOMB[fate().kind]()[0], age = edmAge(); edmundDies(); add({money:-40, standing:1});
+    {t:'Put up a tablet in the church.', note:'£40', if:() => fate().dead, go:() => { const rank = fate().kind === 'fever' ? 'Lieutenant' : edmRank(), role = TOMB[fate().kind]()[0], age = edmAge(); edmundDies(); add({money:-40, standing:1});
       return `A tablet of white marble is put up on the north wall, by a mason from Reading, for forty pounds.
 
 “${rank} Edmund ${S.sur}. ${role}. Aged ${age}.”
@@ -3524,7 +3524,7 @@ No letter comes for you that week. But one comes for Edmund on Thursday, and he 
       return `You say nothing, but fold the paper, and lay it by his plate.
 
 After dinner he brings the decanter round to your end of the table himself.`; }},
-    {t:'Say that a hat is cheaper.', if:() => !fate().dead && fate().kind === 'duel' && fate().p === 0, go:() => { edmundLives();
+    {t:'Say that a hat is cheaper.', if:() => !fate().dead && fate().kind === 'duel' && fate().p > 0, go:() => { edmundLives();
       return `“A hat would have been twelve guineas, Edmund.”
 
 “Yes, sir.”
@@ -3552,7 +3552,7 @@ ${hh('Henrietta receives him in the yellow drawing-room, and does not ask him to
 
 At the door he presses your hand, and hopes that you may be spared many years; and then he asks your age.`; }},
     {t:'Tell him every chimney smokes.', go:() => { fl('heir','cousin'); add({family:1});
-      return `“Every one of them smokes, Mr ${S.sur}. The roof wants two thousand pounds. There is dry rot in the hall.”
+      return `“Every one of them smokes, Mr\u00a0${S.sur}. The roof wants two thousand pounds. There is dry rot in the hall.”
 
 He looks at the ceiling, and goes back to Birmingham by the night coach.
 
@@ -3640,7 +3640,7 @@ He goes down the drive, and not round by the back; and at the lodge there are ni
 “No. Well. I was sent.”
 
 Pryor, as he goes, puts his hand upon the stone lion by the step; and on Saturday the lion has no nose.`; }}]},
-  {id:'parish-audit', title:'Three Cheers', w:() => S.season === 2 || S.season === 3, x:() => `It is harvest supper in the great barn, where a hundred sit down to your beef and your beer; and by custom the oldest labourer rises at the end, and calls three cheers for the master.
+  {id:'parish-audit', title:'Three Cheers', w:() => S.season === 2, x:() => `It is harvest supper in the great barn, where a hundred sit down to your beef and your beer; and by custom the oldest labourer rises at the end, and calls three cheers for the master.
 
 The oldest is Abel Ilsley, who is seventy-nine. He rises, and looks for some time down the table.
 
@@ -3673,7 +3673,7 @@ There is no message. But the corner that you turned down has been turned up agai
     o:[{t:'Give a dinner regardless.', note:'£40', go:() => { add({money:-40, standing:3});
       return `You send cards to fourteen houses, and lay out forty pounds in turbot, venison, and a pine-apple.
 
-Three accept: Mr Hartopp, the curate, and an attorney from Wyvern, who was not asked, and who says that the card must have miscarried.
+Three accept: Mr Hartopp, ${F('oakesVicar') ? 'Mr Oakes' : 'the curate'}, and an attorney from Wyvern, who was not asked, and who says that the card must have miscarried.
 
 The table is laid for sixteen. The attorney eats for four, and is very good company.`; }},
     {t:'Ride over and ask Loveday why.', go:() => { add({standing:1});
@@ -3686,7 +3686,7 @@ He walks you to your horse, and holds the stirrup, having first looked round to 
       return `You put it back in the case, it being a good card, and having cost twopence.
 
 No carriage turns in at the lodge that month; and the gravel, raked on Saturday, is found upon the next Saturday as the rake left it.`; }}]},
-  {id:'cold-bench', title:'The Chair at Sessions', x:() => `It is Quarter Sessions at Reading, where the justices sit in a row of eleven chairs under the King’s arms; and the fourth from the left, which you have had for nine years, has Lord Cullerne’s chaplain in it, who was put in the Commission at Easter.
+  {id:'cold-bench', title:'The Chair at Sessions', x:() => `It is Quarter Sessions at Reading, where the justices sit in a row of eleven chairs under the King’s arms; and the fourth from the left, which you have had since you came into the estate, has Lord Cullerne’s chaplain in it, who was put in the Commission at Easter.
 
 There is no twelfth chair. The Chairman is reading a paper very closely; and the Clerk of the Peace, having dropped his pen, is a long time under the table.`,
     o:[{t:'Stand behind the chair all day.', go:() => { add({standing:2});
@@ -3696,7 +3696,7 @@ The chaplain does not turn his head; but by three the back of his neck is red.
 
 At the next Sessions there are twelve chairs, of which yours is the twelfth, being from the Clerk’s office, and without arms.`; }},
     {t:'Write to the Lord Lieutenant.', go:() => { add({standing:-1});
-      return `You write to Lord Radnor, having been in the Commission of the Peace since ’89.
+      return `You write to Lord Radnor, having been in the Commission of the Peace since ’95.
 
 His lordship’s secretary answers, that the seating of the bench is a matter for the Chairman, and that his lordship is confident no slight was intended.
 
@@ -3838,7 +3838,7 @@ He will himself take nothing but barley water, and the eleven gentlemen take the
 
 “A good house. Old. Don’t pull it about. They all pull ’em about.”
 
-The chair that he sat in is not sat in again, Henrietta having tied a ribbon across the arms.`; }},
+The chair that he sat in is not sat in again, ${hh('Henrietta', 'Mrs Bunce')} having tied a ribbon across the arms.`; }},
     {t:'Tell him what bread costs in Hatherley.', go:() => { fl('royalKnown'); fl('royalPlain'); add({goodwill:4, standing:2}); later('royalTerrace', 4);
       return `“The turnips are well enough, sir. It is the bread. The quartern loaf is ${wheatNow() >= 100 ? 'eighteen pence' : 'a shilling'} and a man has nine shillings a week.”
 
@@ -4150,7 +4150,7 @@ On Sunday evening twenty-six women are in Dewey’s barn, where a shoemaker from
 
 Mr Oakes walks past the barn, with his hat pulled down, and does not go in; and then he walks past it again.`; }}]},
 
-  {id:'clergy-burial', hot:true, once:true, title:'A Child at the Lich-gate', w:() => yr(1809, 1810), x:() => `A child of two has died at Wyvern, whose father is a Baptist weaver, and who was baptised in his meeting-house, with water and the proper words. Mr Twisleton will not bury her; for he says that in the eye of the Church she was never baptised, and is no Christian; and he has locked the lich-gate.
+  {id:'clergy-burial', hot:true, once:true, title:'A Child at the Lich-gate', w:() => S.year === 1809 && S.season <= 2, x:() => `A child of two has died at Wyvern, whose father is a Baptist weaver, and who was baptised in his meeting-house, with water and the proper words. Mr Twisleton will not bury her; for he says that in the eye of the Church she was never baptised, and is no Christian; and he has locked the lich-gate.
 
 The coffin has been upon two chairs in the road since ten o’clock, with forty people standing by it, and the father with his hat off; and it has begun to rain.
 
@@ -4198,7 +4198,7 @@ At the church he does the four hundred and sixty in forty minutes, and is at New
 
 Nothing comes of it that year. But the chaplain writes to Mr Oakes for a copy of a sermon.`; }}]},
 
-  {id:'clergy-hunting', title:'The Rector of Wyvern Takes a Funeral', x:() => `Mr Twisleton hunts three days a week with Lord Cullerne’s hounds, and keeps two horses upon a living of four hundred.
+  {id:'clergy-hunting', once:true, title:'The Rector of Wyvern Takes a Funeral', x:() => `Mr Twisleton hunts three days a week with Lord Cullerne’s hounds, and keeps two horses upon a living of four hundred.
 
 Old Mrs Gabb was to be buried at Wyvern on Tuesday, at eleven. But the hounds, meeting at Hatherley Copse at half past ten, found at once, and ran straight through Wyvern churchyard; where Mr Twisleton, pulling up at the grave, read the service from the saddle in eleven minutes, and was with the hounds again at the second check.
 
@@ -4214,7 +4214,7 @@ He keeps his word; for at the next hunting funeral he gets down, and gives a boy
 
 “The Gabbs are hurt, Twisleton.”
 
-“I gave her every word, ${S.sur}. I left nothing out. Old Gabb hunted till he was seventy. He would have had me do it.”
+“I gave her every word, ${byName()}. I left nothing out. Old Gabb hunted till he was seventy. He would have had me do it.”
 
 The hounds find, and he is gone before you have answered.
 
@@ -4355,7 +4355,7 @@ John Pryor’s discharge comes in a month, and he walks out of the loft by dayli
 
 Jem Pryor comes to the back door with his hat in his hand; and not being able to get anything said, he goes away again.`; }}]},
 
-  {id:'war-prisoner', title:'A Prisoner Missing', w:() => yr(1804, 1813), x:() => `Two hundred French prisoners were marched through Wyvern on Tuesday, for the depot at Bristol, most of them seamen, who sold straw boxes and bone toothpicks in the market place while the escort dined; and a hundred and ninety-nine marched out.
+  {id:'war-prisoner', once:true, title:'A Prisoner Missing', w:() => yr(1804, 1813), x:() => `Two hundred French prisoners were marched through Wyvern on Tuesday, for the depot at Bristol, most of them seamen, who sold straw boxes and bone toothpicks in the market place while the escort dined; and a hundred and ninety-nine marched out.
 
 The two hundredth is in your cart-shed. He is about seventeen, and has no shoes, and has eaten a raw turnip, and been sick; and Mrs Bunce, who found him, has given him the cold mutton, and locked him in the dairy.
 
@@ -4381,7 +4381,7 @@ In the morning he is gone, and so are the footman’s shoes, and a loaf.
 
 He is taken at Hungerford on Thursday, asking the way to France; and the Hungerford magistrate, who has the ten shillings, writes to ask how the lad came by a Hatherley loaf.`; }}]},
 
-  {id:'war-remount', once:true, title:'Oats for Portugal', w:() => yr(1808, 1813) && held('hunters') && keepsCarriage(), x:() => `A Mr Deputy-Commissary Fisk is at the George, who buys for the army in the Peninsula, and wants oats, hay and horses, and pays in Treasury bills at ninety days.
+  {id:'war-remount', once:true, title:'Oats for Portugal', w:() => yr(1810, 1813) && held('hunters') && keepsCarriage(), x:() => `A Mr Deputy-Commissary Fisk is at the George, who buys for the army in the Peninsula, and wants oats, hay and horses, and pays in Treasury bills at ninety days.
 
 Having looked at your stables through the gate, he offers forty pounds apiece for the two carriage bays and the brown hunter; and he will take every quarter of oats in the granary, at a shilling over the Reading price.
 
@@ -4443,7 +4443,7 @@ She has walked sixty miles, and is at the vestry door. But Mr Nokes the overseer
 
 She has four shillings a week, and a room at her father’s, and takes in the Hall’s plain sewing.
 
-In the autumn there comes a letter for her from before Burgos, in a serjeant’s hand, which she brings up to be read. It is her husband’s, by dictation; and he asks whether the child has teeth.`; }},
+In the autumn there comes a letter for her from the Peninsula, in a serjeant’s hand, which she brings up to be read. It is her husband’s, by dictation; and he asks whether the child has teeth.`; }},
     {t:'Pass her on to Lancashire.', go:() => { add({goodwill:-5, standing:1});
       return `The order of removal is signed by two justices, of whom you are one.
 
@@ -4457,7 +4457,7 @@ She is the best ironer that the Hall has had, and irons a shirt as it is done fo
 
 Every Saturday she asks the footman to read her the casualty returns of the 43rd; and he reads them slowly, and while he reads she leaves off ironing.`; }}]},
 
-  {id:'war-guineas', hot:true, once:true, title:'Guineas at Twenty-seven Shillings', w:() => yr(1811, 1812), x:() => `There is no gold to be seen. The Bank pays in paper, and has done since ’97; and a guinea is worth twenty-seven shillings in notes to anyone who will melt it, or carry it to Spain, though to sell one over twenty-one is against the law.
+  {id:'war-guineas', hot:true, once:true, title:'Guineas at Twenty-seven Shillings', w:() => S.year === 1811 && S.season <= 1, x:() => `There is no gold to be seen. The Bank pays in paper, and has done since ’97; and a guinea is worth twenty-seven shillings in notes to anyone who will melt it, or carry it to Spain, though to sell one over twenty-one is against the law.
 
 Lord King has given his tenants notice, that he will have his rents in gold, or in notes enough to buy it; and the House of Lords has talked of nothing else for a week.
 

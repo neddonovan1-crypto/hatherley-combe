@@ -7,7 +7,7 @@
    Written in the Hatherley hand (docs/voice/VOICE.md). That Aga Firooz is a eunuch is said twice in east.js and nowhere here. */
 
 Object.assign(PEOPLE, {
-  mrsEdmund: {name:'Mrs Edmund', role:() => wifeRole(), at:() => wifeAtHall() ? 'hall' : 'turnpike', r:0, met:false},
+  mrsEdmund: {name:'Mrs Edmund', role:() => wifeRole(), at:() => wifeAtHall() ? 'hall' : F('edmundDead') || wifeApart() ? 'turnpike' : at('vicar') ? 'vestry' : edmundAtKennet() ? 'kennet' : 'turnpike', r:0, met:false},
   rajah: {name:'The Rajah of Doolghur', role:() => rajHere() ? 'A prince of Bundelcund, lodged at the Hall' : rajDead() ? 'Late Rajah of Doolghur' : ranee() ? 'Your son-in-law, at Doolghur' : 'A prince of Bundelcund, gone home',
     at:() => rajHere() ? 'hall' : 'turnpike', r:0, met:false},
   firooz: {name:'Aga Firooz', role:() => agha() === 'house' ? 'Keeps your house. Late of Shiraz' : agha() === 'office' ? 'In the estate office. Late of Shiraz' : 'Teaches Persian at Wyvern',
@@ -17,7 +17,7 @@ Object.assign(PEOPLE, {
 const rajDead = () => !!S.seen && S.seen.raneeWidow !== undefined;
 const rajDeedWaits = () => F('rajPaper') && !S.flags.rajDeed;
 const wifeApart = () => S.flags.edmCuckoo === 'apart' || S.flags.edmWidow === 'board';
-const wifeAtHall = () => S.flags.edmWifeAt === 'hall' || (!F('edmundDead') && !edmAway() && !wifeApart());
+const wifeAtHall = () => S.flags.edmWifeAt === 'hall' || (!F('edmundDead') && at('home') && !wifeApart() && !/Loveday/.test(S.flags.edmWife || ''));
 function wifeRole(){
   if (F('edmundDead')) return S.flags.edmWidow === 'hall' || (!S.flags.edmWidow && wifeAtHall()) ? 'Edmund’s widow, at the Hall' : S.flags.edmWidow === 'funds' ? 'Edmund’s widow, at her father’s' : 'Edmund’s widow';
   if (S.flags.edmCuckoo === 'apart') return 'Edmund’s wife, at her father’s';
@@ -89,10 +89,10 @@ function personRank(id){
   if (SUITORS.has(id)) return K() === id ? (id === 'pinch' && F('kittyWidow') ? 4 : 1) : kittyHome() && ((SUIT_WAITS[id] && SUIT_WAITS[id]()) || personAge(id) < PERSON_STALE) ? 2 : 4;
   if (id === 'oakes') return K() === 'oakes' ? 1 : 3;
   if (id === 'gall') return F('gallDead') ? 4 : 3;
-  if (id === 'thorne') return F('nephewFarm') ? 4 : 3;
+  if (id === 'thorne') return thorneGone() ? 4 : 3;
   return 3; }
-/* Where a person is to be found upon the plan. Those of the family who are from home are upon the road, and the dead are nowhere. */
-const personPlace = id => (id === 'edmund' && F('edmundDead')) || (id === 'rajah' && rajDead()) ? '' : ['henrietta', 'kitty', 'edmund'].includes(id) && personRank(id) === 1 ? 'turnpike' : livesAt(id);
+/* Where a person is to be found upon the plan. Those of the family who are from home are upon the road; the dead, and those whose business is done, are nowhere. */
+const personPlace = id => (id === 'edmund' && F('edmundDead')) || (id === 'rajah' && rajDead()) || personRank(id) === 4 || (id === 'vane' && F('vaneGone')) ? '' : ['henrietta', 'kitty', 'edmund'].includes(id) && personRank(id) === 1 ? 'turnpike' : livesAt(id);
 const personShown = id => !!PEOPLE[id] && !!S.chars[id] && S.chars[id].met && (personRank(id) < 4 || personAge(id) < (SUITORS.has(id) && !kittyHome() && K() !== id ? SUITOR_STALE : PERSON_STALE));
 const HOUSE_ORDER = ['henrietta', 'kitty', 'edmund', 'mrsEdmund', 'rajah', 'firooz', 'crabbe'];
 function personsList(){ personsSync(); const order = HOUSE_ORDER.concat(Object.keys(PEOPLE).filter(id => !HOUSE_ORDER.includes(id)));

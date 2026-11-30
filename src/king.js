@@ -81,7 +81,7 @@ halfRent = function(){ const r = kingHeld() ? rentRoll().find(x => x.id === S.ki
 /* The King cannot be hunting a stag into the horse-pond, nor walking the Terrace, while he is hoeing at Hatherley; and after it he does not ask whose house this is. */
 for (const [id, no] of [['royalStag', () => !!S.king && S.king.st !== 'no'], ['royalTerrace', () => kingIn()]]) { const e = byId(id); if (e) { const was = e.cond; e.cond = () => (!was || was()) && !no(); } }
 
-ev({ id:'kingLetter', follow:true, who:() => null, get at(){ const f = kingPick(); return f ? f.id : ''; }, cond:() => !S.king && !!kingPick(), title:'A Letter from Kew',
+ev({ id:'kingLetter', follow:true, who:() => null, get at(){ const f = kingPick(); return f ? f.id : ''; }, cond:() => !S.king && !!kingPick() && kingSeason(), title:'A Letter from Kew',
   text:() => { const f = kingPick(), p = pro(f), R = kingRent(f), sim = kingDocIs() === 'Simmons', years = f.lease.type === 'will' ? 0 : Math.max(1, f.lease.ends - S.year);
     return `The letter is brought by a groom in a plain drab coat, upon a horse worth eighty guineas, who will neither come into the kitchen nor say whose the horse is; and as he has orders to carry back an answer, he walks the animal up and down under the window while you read.
 
@@ -103,7 +103,7 @@ I am, Sir, your most obedient humble servant, ${sim ? 'S. F. Simmons' : 'John Wi
 
 ${Called(f)} has had ${f.name} ${years ? `upon a lease, of which ${numWords(years)} year${years > 1 ? 's are' : ' is'} to run` : `from year to year since ${f.since || 1788}`}; and ${steward()}, to whom you have shown the figure and nothing else, has written it at the head of a clean page.`; },
   choices:[
-    {t:() => `Give ${called(kingPick())} notice, and let the Doctor have the house.`, note:() => { const f = kingPick(), c = evictCost(f.id); return '+' + fmt(kingRent(f)) + ' a year while it lasts. −Goodwill, −Standing' + (c.buy ? '. ' + fmt(c.buy) + ' to buy out the lease' : ''); },
+    {t:() => `Give ${called(kingPick())} notice, and let the Doctor have the house.`, note:() => { const f = kingPick(), c = evictCost(f.id); return '+' + fmt(kingRent(f)) + ' a year while it lasts. −Goodwill, −Standing' + (c.buy ? '. ' + fmt(c.buy) + ' to buy out the lease' : ''); }, if:() => { const f = kingPick(); return !!f && evictCost(f.id).can; },
       go:() => { const f = kingPick(), p = pro(f), k = kingBegins(f, false), w = kingWas(); evictTenant(f.id, true); kingShuts(f); add({money:k.paid});
         return `${steward()} serves the notice upon the Tuesday. ${w.Called}, having read it through twice in the yard, asks what ${p.he} has done; and being told that ${p.he} has done nothing, and that the house is wanted for a gentleman out of health, ${p.he} asks what the gentleman has done.
 
@@ -135,17 +135,17 @@ ${steward()}, who was shown the figure, keeps it to himself for the better part 
 
 /* What he recollects of the landlord: the sword, the swans, and which way the squire took him when the stag was in the pond. The two flags are put down here,
    since the hunt did not keep them; a squire hunted over before this was written gets the turnips. */
-{ const stag = byId('royalStag'); if (stag) [['royalRam', 0], ['royalHall', 1]].forEach(([k, i]) => { const c = stag.choices[i], go = c.go; c.go = function(){ fl(k); return go.apply(this, arguments); }; }); }
+{ const stag = byId('royalStag'); if (stag) [['royalRam', 0], ['royalHall', 1]].forEach(([k, i]) => { const c = stag.choices[i], go = c.go; c.go = function(){ fl(k); return go.apply(this, arguments); }; c.go.toString = () => String(go); }); }   // atHall and the pacing read the answer's own words
 /* What the King has to remember the squire by, for any paper that has him, or his son, speak of it. A squire who knows him only as Mr Robinson's landlord was never sent a ram. */
 const kingMind = () => F('royalRam') ? 'ram' : F('royalHall') ? 'hall' : F('royalPlain') ? 'plain' : S.seen && S.seen.royalStag !== undefined ? (swans() ? 'swans' : 'turnips') : S.king && S.king.letter ? 'robinson' : 'none';
 const KING_TERRACE = {
-  ram:() => `“${S.sur}! The turnips! How is my ram? Dead? What? They told me it would stand the wet.”`,
-  hall:() => `“${S.sur}! The old house! I sat in it in my boots. You have not pulled it about? What? They all pull ’em about.”`,
-  plain:() => `“${S.sur}! Nine shillings! Is it twelve yet? What? I said twelve. Tell ’em the King said twelve.”`,
-  swans:() => `“${S.sur}! My swan-keeper! Have they shown you a swan? What? Not one? Who keeps ’em? Write it down.”`,
-  turnips:() => `“${S.sur}! The turnips! Did you hoe ’em twice? What? Twice, I said. Twice.”`,
-  robinson:() => `“${S.sur}! How does the pump draw? Sweet? What? I hoed this man’s turnips, three rows of ’em. Ask the Doctor.”`,
-  none:() => `“${S.sur}! Berkshire! Good land. What? Good land. Do you hoe your turnips twice?”` };
+  ram:() => `“${byName()}! The turnips! How is my ram? Dead? What? They told me it would stand the wet.”`,
+  hall:() => `“${byName()}! The old house! I sat in it in my boots. You have not pulled it about? What? They all pull ’em about.”`,
+  plain:() => `“${byName()}! Nine shillings! Is it twelve yet? What? I said twelve. Tell ’em the King said twelve.”`,
+  swans:() => `“${byName()}! My swan-keeper! Have they shown you a swan? What? Not one? Who keeps ’em? Write it down.”`,
+  turnips:() => `“${byName()}! The turnips! Did you hoe ’em twice? What? Twice, I said. Twice.”`,
+  robinson:() => `“${byName()}! How does the pump draw? Sweet? What? I hoed this man’s turnips, three rows of ’em. Ask the Doctor.”`,
+  none:() => `“${byName()}! Berkshire! Good land. What? Good land. Do you hoe your turnips twice?”` };
 const PRINCE_APES = {
   ram:['You are the man with my father’s ram.', 'Stands the wet, hey?'],
   hall:['You are the man whose chair my father sat in.', 'Not pulled it about, hey?'],
@@ -311,13 +311,13 @@ ${st} finds the key upon the kitchen table in the morning, and under it a half-s
 
 ${key}
 
-The Mercury of Monday has the rest. “We have the Happiness to state, from the first Authority, that His Majesty is perfectly recovered of his late Indisposition, and will shortly remove to Weymouth for the Benefit of the Sea Bathing.”`
+The Mercury of Monday has the rest. “We have the Happiness to state, from the first Authority, that His Majesty is perfectly recovered of his late Indisposition, and ${S.season === 1 || S.season === 2 ? 'will shortly remove to Weymouth for the Benefit of the Sea Bathing' : 'is returned to Windsor'}.”`
       : `There is no notice. A carter going early to Wyvern meets two chaises in the lane with the blinds down, and four men riding close beside the second; and when ${st} rides over at nine, upon the carter’s word, he finds the yard gate standing open, the leaden bath put out of doors, and the key of the house upon the kitchen table, with a half-sheet under it.
 
 ${key}
 
 The Mercury of Monday has the bulletin, to which there are five physicians’ names, and nothing more. “His Majesty has passed a restless Night, and is not better this Morning.”`;
-    const sum = `${f.name} has been let ${numWords(k.qs)} quarter${k.qs > 1 ? 's' : ''}, for which Drummond’s have paid, first and last, ${pounds(k.paid)}. The land is in hand; and ${k.keep ? `${w.called} is at Thatcham, with your promise in ${w.p.his} Bible` : `${w.called} has forty acres at Inkpen, under Mr Hartopp`}.`;
+    const sum = `${f.name} has been let ${k.n > 1 ? 'this second time ' : ''}${numWords(k.qs)} quarter${k.qs > 1 ? 's' : ''}, for which Drummond’s have paid${k.n > 1 ? '' : ', first and last,'} ${pounds(k.paid)}. The land is in hand; and ${k.keep ? `${w.called} is at Thatcham, with your promise in ${w.p.his} Bible` : `${w.called} has forty acres at Inkpen, under Mr Hartopp`}.`;
     const ret = kingRetainer() ? `
 
 A second sheet comes by the post from Kew. “Should the house be kept shut, and aired, against any future occasion, I am empowered to continue half of what the farmer paid, being ${fmt(five(k.was.rent * S.rentAdj / 2))} a year. Of the likelihood I say nothing. ${kingSig()}”` : '';
@@ -332,7 +332,7 @@ By Tuesday the pigs are drinking out of it.`; }},
     {t:() => `Ask ${kingWas().called} back, upon ${kingWas().p.his} own terms.`, if:() => !S.king.keep, note:() => fmt(five(0.85 * lettingValue(kingF(), S.year))) + ' a year, upon a lease of seven years. +Goodwill', go:() => { const w = kingWas(), p = w.p, f = kingF(); kingOver(f, 'lease'); add({goodwill:5});
       return `${steward()} rides to Inkpen with the offer. ${w.Called} hears him at the door, without asking him in; and ${p.his} terms, which ${p.he} has plainly had by heart for some time, are fifteen in the hundred off the rent, and a lease for seven years, upon one skin, to be signed before ${p.he} moves a cart.
 
-“I have been from year to year, sir,” ${p.he} says. “I know now what it is worth.”
+“${S.king.was.lease.type === 'will' ? 'I have been from year to year, sir' : 'I had a lease, sir, and it was bought'},” ${p.he} says. “I know now what it is worth.”
 
 The lease is signed at Wyvern upon the Thursday, at ${fmt(f.rent)} a year until Lady Day ${f.lease.ends}.`; }},
     {t:'Advertise the farm in the Mercury.', note:() => 'In hand a year, then let in worse order' + (S.king.keep ? '. −Goodwill' : ''), go:() => { const k = S.king, w = kingWas(), p = w.p, f = kingF(); kingOver(f, 'let'); if (k.keep) add({goodwill:-6, standing:-1});
@@ -413,7 +413,8 @@ No card comes back. But within the month a groom in the Windsor livery walks up 
 
 /* The sword is offered once. A squire who has had the King's card, and did not kneel, is not sent up afterwards with the county's address. */
 { const needs = SOCIETY.knight.needs; SOCIETY.knight.needs = () => needs().concat(S.king && S.seen.kingThanks !== undefined && !soc('knight') && !held('baronet')
-    ? [{ok:false, t:'You were bid to the Levee once, and sent your duty. The county does not send up with its address a gentleman who has already stayed away.'}] : []); }
+    ? [{ok:false, t:'You were bid to the Levee once, and sent your duty. The county does not send up with its address a gentleman who has already stayed away.'}] : [])
+    .concat(kingIn() ? [{ok:false, t:'No Levee is held at St James’s while His Majesty is out of health.'}] : []); }
 
 /* What follows the last paper: the Levee for the man who posted the letter, and the King's long memory for the man who gave it up. */
 { const gone = byId('kingGone'); for (const c of gone.choices) { const go = c.go; c.go = function(){ const k = S.king, end = k.end, text = go();
