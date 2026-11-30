@@ -8751,7 +8751,7 @@ function offerLease(id){ const f = farm(id); if (S.phase === 'end' || S.dead || 
    leaseTerms(id) lists them with what each does to the rent, and grantLease(id, i) signs one and returns what was said. S.leaseSaid keeps the last for the page to print under the farm. */
 function asLetting(id, fn){ const x = {id, why:'offer'}; S.letQueue.unshift(x); try { return fn(byId('leaseFalls')); } finally { const i = S.letQueue.indexOf(x); if (i >= 0) S.letQueue.splice(i, 1); } }
 function leaseTerms(id){ const f = farm(id); if (!f || f.void || f.lease.type !== 'will' || S.phase === 'end' || S.dead || S.letQueue.some(x => x.id === id) || (goneNow() && goneNow().id === id)) return [];
-  return asLetting(id, e => e.choices.slice(1).map((c, i) => ({i, label:lab(c), note:typeof c.note === 'function' ? c.note() : c.note || ''}))); }
+  return asLetting(id, e => e.choices.slice(1).map((c, i) => ({i, on:!c.if || c.if(), label:lab(c), note:typeof c.note === 'function' ? c.note() : c.note || ''})).filter(c => c.on)); }
 function grantLease(id, i){ if (!leaseTerms(id)[i]) return false; const f = farm(id);
   const said = asLetting(id, e => { const c = e.choices[i + 1], did = lab(c), text = c.go(); S.journal.unshift({when:stamp(), title:'The Letting of ' + f.name, did}); return text; });
   S.leaseSaid = {id, t:S.t, text:said}; save(); render(); return said; }
@@ -8951,7 +8951,26 @@ ${old} leaves with two wagons and a crate of fowls, and ${n[0]} signs for seven 
       f.rent = cornNow(f); add({goodwill:2});
       return `The rent of ${f.name} is fixed in wheat, and not in money; so that each rent day ${steward()} is to take the Wyvern price, and work the sum. He works it now, twice, and this year it comes to ${fmt(asPaid(f.rent))}.
 
-${f.tenant} asks to see the working, and signs.`; }}
+${f.tenant} asks to see the working, and signs.`; }},
+    /* A lease that has run its term gives the tenant no claim, and the farm may be taken in hand without a notice to quit: his stock at a valuation if the purse will stand it, and a caretaker if it will not. Ned, 30 Nov 2026. */
+    {t:'Give no new lease. Take the stock at a valuation, and farm it yourself.', if:() => letting().why !== 'offer',
+      note:() => { const {f} = letting(), cost = stockCost(f), m = five(farmedMakes(f, handYear())); return S.money >= cost ? MINUS + fmt(cost) + ' for the stock. ' + (m < 0 ? MINUS : '+') + fmt(Math.abs(m)) + ' this year, wheat being at ' + wheatOf(handYear()) + 's.; more when it is dearer, and a loss when it is cheap. −Goodwill' : 'The purse will not stand ' + fmt(cost) + ' for the stock. In hand a year, then let in worse order. −Goodwill'; },
+      go:() => { const {f} = letting(), p = pro(f), st = steward(), old = f.tenant, cost = stockCost(f), can = S.money >= cost;
+        if (old === 'Mrs Thorne') reg('thorne', -4, 'You took Long Barrow in hand when her lease was out'); if (old === 'Edmund') { reg('edmund', -3, 'You took Kennet Bottom in hand over his head'); add({family:-6}); f.edmundOut = true; }
+        S.letQueue.shift(); S.payQueue = S.payQueue.filter(x => x !== f.id); Object.assign(f, {void:2, arrears:0, lease:{type:'will'}, level:'fair'}); delete f.rebate; add({goodwill:-4});
+        if (!can) return `“There will be no new lease, ${old}.”
+
+As the purse will not stand ${pounds(cost)} for ${p.his} stock, ${p.he} drives it before ${p.him} to Wyvern market, and is out by the month’s end.
+
+${st} puts a man in. ${f.name} is in hand.`;
+        add({money:-cost}); S.laid = S.t; f.hand = {t:S.t, paid:cost};
+        return `“There will be no new lease, ${old}; I mean to farm it.”
+
+${p.He} takes up the old one from the table, and asks only who is to value.
+
+Two valuers walk ${f.name} upon the Wednesday, one for each side, with a third man from Hungerford to stand between them; and what they cannot agree in the rickyard they agree at the Bear, the ewes, the horses and the wheat in the ground being put at ${pounds(cost)}. ${old} is paid upon the Friday in notes, counts them twice in the porch, and leaves by the Hungerford road.
+
+${st} has a bailiff out of Wiltshire by the month’s end, at forty pounds a year and his house.`; }}
   ]});
 
 /* The steward's rule for arrears. A player's report, 29 Nov 2026: the same asking, one farm at a time, through the last two years, crowded out the family's papers.
