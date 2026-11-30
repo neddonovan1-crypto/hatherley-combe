@@ -3294,7 +3294,7 @@ function edmundDies(blame){ const P = fate(), t = TOMB[P.kind](); fl('edmundDead
   add({family:-25, standing: P.kind === 'duel' ? -2 : 3}); if (P.how === 'let') reg('henrietta', -2, 'You let Edmund go'); S.peril = null; later('heir', 3); }
 function edmundLives(){ const P = fate(); if (P.kind === 'badajoz') { fl('major'); fl('edmundFate', 'was in the breach at Badajoz'); } if (P.kind === 'walcheren' && P.p > 0) fl('edmundFate', 'came through Walcheren and the Peninsula'); S.peril = null; }
 
-ev({ id:'walcheren', from:1809, to:1809, weight:40, cond:() => E() === 'army' && !F('edmundDead') && !S.peril && !F('perilDone') && S.season >= 1 && S.season <= 2, title:'Ordered for the Scheldt',
+ev({ id:'walcheren', say:noHead, from:1809, to:1809, weight:40, cond:() => E() === 'army' && !F('edmundDead') && !S.peril && !F('perilDone') && S.season >= 1 && S.season <= 2, title:'Ordered for the Scheldt',
   text:() => `Edmund writes from Deal.
 
 “My dear Father, We embark on Friday. Forty thousand men, and ships past counting; I made it two hundred from the beach and left off. Nobody will say where. The sutlers say Flushing. Our Surgeon has asked for bark and been told there is none to spare, this not being the West Indies. I have my Corunna boots, which let water.”
@@ -3321,7 +3321,7 @@ The fleet sails on the twenty-eighth of July. Flushing is bombarded, and in a fo
 Then nothing comes for seven weeks.`; }}
   ]});
 
-ev({ id:'badajoz', fixed:'1812-0', cond:() => E() === 'army' && !F('edmundDead') && !S.peril && !F('stormDone') && S.season <= 1, title:'The Forlorn Hope',
+ev({ id:'badajoz', say:noHead, fixed:'1812-0', cond:() => E() === 'army' && !F('edmundDead') && !S.peril && !F('stormDone') && S.season <= 1, title:'The Forlorn Hope',
   text:() => `Edmund writes from the lines before Badajoz.
 
 “My dear Father, The breaches will be practicable within the month. A storming party goes in first with ladders and hay-bags. It is all volunteers. The officer who leads it and lives has his step without purchase. ${F('major') ? 'I have my majority already, by your kindness, and have no need of it. I have put my name down notwithstanding. Eleven of my company have put theirs.' : 'I am a Captain, and eleven hundred pounds short of a majority. I have put my name down.'} The men call it the Forlorn Hope. The Adjutant says that is Dutch and means only a lost troop. I did not find that it helped.”
@@ -3348,7 +3348,7 @@ The breaches were stormed on the night of the sixth of April, and the Gazette ha
 ${hh(`Henrietta asks what you wrote; and when you have told her, she goes out of the room.`, `Henrietta writes from Gay Street to ask what you wrote; and when you have told her, she sends no answer.`)}`; }}
   ]});
 
-ev({ id:'jamaica', from:1803, to:1810, weight:5, cond:() => E() === 'navy' && !F('edmundDead') && !S.peril && !F('perilDone') && navRank() === 1, title:'The Jamaica Station',
+ev({ id:'jamaica', say:'', from:1803, to:1810, weight:5, cond:() => E() === 'navy' && !F('edmundDead') && !S.peril && !F('perilDone') && navRank() === 1, title:'The Jamaica Station',
   text:() => `Edmund writes from Spithead.
 
 “My dear Father, We are ordered to the Jamaica station with the convoy. The First Lieutenant has been out before. He says there are two seasons, the sickly and the very sickly, and that a frigate buries a third of her people in the first year. The vacancies make promotion brisk. He told me this as good news. I am to bring a cask of bark and six dozen of port, if I have a friend to pay for them.”
@@ -3459,7 +3459,7 @@ He eats four eggs. ${hh(`Henrietta, coming down at eight, asks why the gun room 
 };
 const fateText = () => { const P = fate(), f = FATES[P.kind]; return P.dead ? f.dead(P) : P.p === 0 ? f.kept(P) : f.alive(P); };
 
-ev({ id:'edmundFate', follow:true, cond:() => !!S.peril && !F('edmundDead'),
+ev({ id:'edmundFate', say:noHead, follow:true, cond:() => !!S.peril && !F('edmundDead'),
   get title(){ const P = fate(); return P.dead ? (P.kind === 'duel' ? 'Twenty Past Six' : 'A Letter in a Strange Hand') : P.kind === 'duel' && P.p > 0 ? 'Wet Boots' : 'Edmund Writes'; },
   cut:() => 'fate-' + fate().kind + (fate().dead ? '-dead' : fate().p === 0 ? '-kept' : '-alive'),
   text:() => fateText(),
