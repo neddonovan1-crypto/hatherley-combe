@@ -2060,6 +2060,14 @@ Edmund’s next is from Palermo. The dealer, he writes, was paid upon the Tuesda
 The Prince gives his note of hand at twelve months. He has Edmund three times to breakfast, to be sung to, and once to hear a clock that he has bought; and upon the night in December when the Court goes on board the Vanguard, with the French at Capua, it is one of His Royal Highness’s gentlemen who knocks at the door in the Chiaia at two in the morning, so that Edmund and Mr Peploe are in a boat by three.
 
 They are at Palermo within the week. The twelve months run out there; and the note is not spoken of, upon either side.`; }},
+    {t:'Buy the Bacchus, and oblige the Prince.', note:'£176', go:() => { fl('augustusSeen'); fl('tourBuy'); fl('sussexMan'); add({money:-176, standing:2}); reg('edmund', 2, 'You bought him his Bacchus');
+      return `Tidmarsh makes the two sums into one bill, for a hundred and seventy-six pounds; and having asked whether it is the Prince or the Bacchus that he is to think of as the security, and been told that he may take his choice, he sends it by the Hamburg mail, and enters the whole against you.
+
+It is at Naples in December. The dealer is paid upon the Tuesday; and upon the Wednesday His Royal Highness, who has given his note of hand at twelve months, comes down to the Strada di Chiaia to see what a private gentleman buys, walks twice round the Bacchus, and sings to him.
+
+Edmund’s next is from Palermo, the King of Naples having marched upon Rome and run back from it, and the whole Court gone on board the Vanguard by night, with the French at Capua.
+
+“One of the Prince’s gentlemen knocked at two in the morning, and we were in a boat by three; and as His Royal Highness’s cart was going down to the mole with his clocks, our nine cases went upon it, and are in a hired transport. Mr Peploe saw every one nailed down. I have the note safe. The Prince has twice asked me whether I have it.”`; }},
     {t:'Tell him to keep his money, and his eyes open.', go:() => { fl('augustusSeen'); add({family:1});
       return `You write that a Bacchus without a head is no rarity in Berkshire, and that a Prince who wants fifty pounds will be found to want a hundred.
 
