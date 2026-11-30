@@ -79,7 +79,7 @@ A redrawn picture leaves the host under its old name the moment a new site is la
 
 ## Pacing
 
-There are more papers than quarters. `src/pacing.js` decides which comes up: a dated paper keeps its day and has the quarter to itself; then a quest or family paper whose years are running out; then whatever a chain has queued; then a loose draw. A second paper may follow the first, and an undertaking in the season's business may carry a paper of its own theme (goodwill, standing, household, London), named under it. Never more than two papers in a quarter.
+There are more papers than quarters. `src/pacing.js` decides which comes up: a dated paper keeps its day and has the quarter to itself; then a quest or family paper whose years are running out; then whatever a chain has queued; then a loose draw. A second paper may follow the first, and an undertaking in the season's business may carry a paper of its own theme (goodwill, standing, household, London), named under it. Never more than two papers in a quarter. A paper may instead belong to one piece of business and to nothing else (`by:'sessions'`): it is never drawn loose, and that business brings it for certain when its occasion allows. The Jem Pryor appeal and its three sequels (`src/pryor.js`) come this way.
 
 A paper's rank and theme are read from its own words, so a new paper needs no marking; it may say `rank:`, `theme:` or `hazard:true` outright if the reading is wrong. The dials are in `PACE` at the top of the file.
 
