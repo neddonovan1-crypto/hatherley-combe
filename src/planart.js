@@ -51,7 +51,6 @@ const PLAN_BOX = {
   'starvepond':[85.75, 57.125, 6.542, 4.5],
   'limekiln':[89.542, 51.062, 5.25, 9.625],
   'withybarn':[9.917, 71.125, 7.417, 8.0],
-  'spa':[43.875, 60.875, 5.792, 8.875],
   'mill':[47.792, 71.0, 10.333, 15.0],
   'malthouse':[56.417, 70.812, 8.208, 12.5],
   /* PR 61: the later years. Each was drawn into the season's sheet (tools/plan), and is what the drawing changed. */

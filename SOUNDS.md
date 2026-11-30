@@ -54,7 +54,7 @@ All made with Magnific's sound-effect and music makers (ElevenLabs underneath), 
 | `sitar1-2` | Rajah Doolghur's papers | "A sitar plays a slow rising alap into a gentle jhala over a drone, with tabla keeping a soft slow teental" and "the tabla opens with a quick rolling tihai pattern then the sitar answers with a bright melodic run in raga Yaman" |
 | `persian` | The Persian prince and Aga Firooz | "Santur and ney flute with a light tombak drum, a slow modal melody in dastgah Shur" |
 | `fiddle` | Harvest home, Twelfth Night, the shearing | "Solo country fiddle with a tambourine playing a lively English country dance tune in the style of 1800, a jig in six-eight" |
-| `minuet` | The Spa, Richmond, the Steyne | "A string trio of violin, cello and harpsichord playing a polite slow minuet in the Pump Room at Bath" |
+| `minuet` | Richmond, the Steyne | "A string trio of violin, cello and harpsichord playing a polite slow minuet in the Pump Room at Bath" |
 | `fife` | The Army, the militia | "Fife and side drum playing a brisk British militia march of about 1800" |
 | `gallery` | The clergy | "A west gallery church band of serpent, bassoon, clarinet and fiddle playing a plain rustic psalm tune" |
 | `fanfare` | The Prince, the Regent, honours | "A short stately ceremonial fanfare for natural trumpets and harpsichord" |

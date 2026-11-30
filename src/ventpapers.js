@@ -95,15 +95,6 @@ Thirty-five pounds a year is agreed upon, you finding the rails and a rubbing-ho
 
 They are out upon the down at five every morning. By six there is commonly a gentleman or two of the neighbourhood sitting upon his hack by the rails, each of whom has ridden that way by accident; and Mr Scaife, who knows what brings them, takes his string to the other end.` },
 
-  spa:{ title:'The Hatherley Waters',
-    text:() => `The spring rises in the bottom below the Hall, and has stained its own ditch the colour of a rusty nail for longer than anybody can remember. Cattle will not drink at it; and Mrs Bunce is reported to have used it once, with success, upon a wart. A gallon goes in stone bottles to Mr Tugwell, apothecary and chymist at Reading, who returns his analysis within the week: so many grains of iron to the pint, so many of Epsom salt, a trace of sulphur, and of fixed air a sufficiency.
-
-He comes over to taste it at the source, and holds the glass a good while to the light before he will carry it to his mouth.
-
-“It is perfectly nauseous, sir. I give you joy of it.”
-
-No water, he explains, was ever yet resorted to that was pleasant to drink; and the company at Cheltenham would think themselves cheated by anything they could get down without a struggle. Upon this assurance a pump room is contracted for, in stone, with columns to the front; lodgings for twelve families are begun in the paddock; a woman is engaged to stand at the pump in a clean apron; and Mr Tugwell’s analysis is printed as a pamphlet, at your expense, with a list of the disorders in which the Hatherley water is sovereign, that fills four pages, and begins with the gout.` },
-
   privateer:{ title:'A Sixteenth of the Hetty',
     text:() => `She lies at the Bristol quay, three tides from the sea, with the mud up to her bends at low water: a brig of a hundred and eighty tons, built at Bideford for the Newfoundland fishery, and since pierced for fourteen guns. Messrs. Farr and Penny, her agents, have your draft for six hundred pounds, and have entered you in their book as owner of one sixteenth part of her hull, her guns, her stores, and whatever it shall please Providence to send her.
 
@@ -152,7 +143,7 @@ beginVenture = function(id){ const ok = beginVenturePlain(id); if (ok) ventPaper
 const VENT_AFTER = {
   telegraph:{ev:'ventTelegraph', wait:3}, racecourse:{ev:'ventRaces', wait:2, q:1}, turnpike:{ev:'ventGate', wait:3}, sheepfair:{ev:'ventFair', wait:2, q:2},
   warren:{ev:'ventWarren', wait:3, q:0}, gravel:{ev:'ventGravel', wait:4}, limekiln:{ev:'ventKiln', wait:2, q:3}, hops:{ev:'ventHops', wait:4, q:2},
-  gallops:{ev:'ventGallops', wait:2, q:0}, spa:{ev:'ventSpa', wait:2, q:1}, privateer:{ev:'ventPrize', wait:3}, thresher:{ev:'ventThresher', wait:2, q:3} };
+  gallops:{ev:'ventGallops', wait:2, q:0}, privateer:{ev:'ventPrize', wait:3}, thresher:{ev:'ventThresher', wait:2, q:3} };
 const ventureTickPapers = ventureTick;
 ventureTick = function(line){ ventureTickPapers(line); if (!S.vent) return;
   if ((FIXED[S.year + '-' + S.season] || []).some(e => !e.cond || e.cond()) || S.queue.some(x => x.at <= S.t)) return;
@@ -324,23 +315,6 @@ He puts up the watch. The colt is entered for the Fifty Pound Plate at Abingdon 
     {t:'Twenty guineas upon the colt.', note:'+£63 or −£21', go:() => scaifeColt(21)},
     {t:'Five, for civility.', note:'+£15 15s. or −£5 5s.', go:() => scaifeColt(5.25)},
     {t:'Wish him luck, and keep your money.', go:() => scaifeColt(0)}
-  ]});
-
-ev({ id:'ventSpa', follow:true, at:'hall', who:() => null, cond:() => live('spa'), title:'A Master of the Ceremonies',
-  text:() => `The pump room has been open three weeks; and the subscription book, which lies upon a desk beside the door with a new pen, has four names in it: a General’s widow from Clifton, with a pug; a gentleman late of Madras, of the colour of a guinea, who is wheeled; and two Miss Tubneys of Reading, who share a glass.
-
-Into this company there walks, upon a Monday, a thin person in pumps and a blue coat, who makes one bow to the widow, a second to the pug, and a third, of greater depth, to yourself. He is a Mr Capper; he has taught dancing at Reading these nineteen years; and he is come to offer himself.
-
-“A watering-place without a Master of the Ceremonies, sir, is nothing but a pump.”
-
-His terms are thirty guineas for the season, and a ball for his own benefit at the end of it. For this he will receive the company, regulate the hours, settle the precedence at the pump, lead out the lady of highest rank, and find two fiddles and a harp at his own cost. The widow has been heard to say, that at Clifton there was at least somebody to tell one who everybody was.`,
-  choices:[
-    {t:'Engage Mr Capper.', note:'£31 10s.', go:() => { add({money:-31.5, standing:2});
-      return `Mr Capper is in office by Wednesday, with a white wand. He draws up eleven rules, which are framed and hung beside the pump, and of which the ninth forbids gentlemen to appear in boots; and at the first ball, the company consisting of nine ladies and two gentlemen, one of whom is wheeled, he opens it himself with the General’s widow, dances every dance after, and gives out from the top of the room that the Hatherley season is begun.`; }},
-    {t:'Let the pump-woman keep the book.', go:() => { add({standing:-1});
-      return `Mr Capper makes three bows in going out, each shallower than the last. The pump-woman keeps the book, and receives the company by asking each person, at the door, whether it is to be warm or cold. The General’s widow drinks her three glasses a day for a fortnight in entire silence; and she is then understood to have removed to Cheltenham, where she informs a card-table that the Hatherley water is very well, but that there is nobody there.`; }},
-    {t:'Give a public breakfast yourself, and save the thirty guineas.', note:'£12', go:() => { add({money:-12, goodwill:1, standing:1});
-      return `You give a breakfast in the pump room upon the Thursday, with tea, hot rolls, a cold ham, and the Wyvern band of music upon the grass; to which come the four subscribers, ${vicarNow()}, eleven of your tenants with their wives, and the whole of the village as far as the door. The ham is finished by ten. ${steward()} sends a paragraph to the Reading Mercury, which prints it upon the Monday, under the head of Fashionable Intelligence, between Brighton and Weymouth.`; }}
   ]});
 
 ev({ id:'ventPrize', follow:true, at:'hall', who:() => null, cond:() => live('privateer') && atWar(S.year), title:'From the Agents at Bristol',
