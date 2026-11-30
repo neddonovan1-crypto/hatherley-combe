@@ -171,7 +171,7 @@ Edmund reads it three times, and packs the same night. ${hh(`Henrietta sews his 
 He writes every Sunday: the weather at Oxford, the text of the sermon, and his duty to his mother; and every letter covers one side of the sheet exactly.
 
 ${hh(`Henrietta keeps them in her work-box. Dr Gall`, `A second letter goes by the same post to Gay Street, and covers both sides. Dr Gall`)}, who has heard for what purpose the boy was sent, stops you at the vestry door to ask whether you find him looking ill.`; }},
-    {t:'Send him abroad with a tutor, to go round the French.', note:'£200 a year', go:() => { goTour(); reg('edmund',1,'You sent him abroad'); reg('henrietta',-1,'You sent her son abroad');
+    {t:'Send him upon the Grand Tour of Europe, with a tutor.', note:'£200 a year', go:() => { goTour(); reg('edmund',1,'You sent him abroad'); reg('henrietta',-1,'You sent her son abroad');
       return tourSetOut(`“You shall see the world first, Edmund, and choose afterwards.”
 
 “The world is shut, sir. The French have it.”
