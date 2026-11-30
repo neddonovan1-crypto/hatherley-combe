@@ -1535,6 +1535,15 @@ He is directed by the Commander-in-Chief to acquaint you, that Captain ${S.sur} 
 
 Edmund goes back to Hythe with the mule, and Ortiz behind him. Mr Cox strikes one name out of his book, and the eleven gentlemen who wait to purchase are still eleven.`; }});
 
+/* What the King says he knows the squire by, when he hears him upon the Terrace (the same causes as KING_TERRACE in king.js, by kingMind). */
+const KING_PARSON = {
+  ram:'My stag was in his pond, and I sent him a ram.',
+  hall:'I sat in his house in my boots. An old house.',
+  plain:'Nine shillings! He told me nine, in his own yard.',
+  swans:'My swan-keeper! Have they shown him a swan yet?',
+  turnips:'The turnips! I told him to hoe ’em twice.',
+  robinson:'I was this man’s tenant. What? He came about the pump.',
+  none:'Berkshire! Good land.' };
 ev({ id:'chQueen', weight:30, hen:false, at:'hall', who:() => 'edmund', from:1805, to:1809, cond:() => edmServes('church') && !F('chQueenSeen'), title:'A Quinsy at Windsor', say:'The harvest truly is plenteous.',   // the cut shows him in the pulpit: the balloon is his text, and not the head of his letter
   text:() => { const kg = S.king && S.king.end;
     return `Edmund writes from Windsor, upon paper with a crown in the water-mark; and the letter is dated upon a Sunday, at eleven at night.
@@ -1562,7 +1571,13 @@ At Hatherley he is called the Queen’s Chaplain by everybody but ${steward()}, 
     {t:'Carry your answer to Windsor yourself.', note:'£55', if:() => F('royalKnown'), go:() => { fl('chQueenSeen'); fl('chRoyal'); add({money:-55, standing:6, family:3}); reg('edmund',1); reg('henrietta',1);
       return `You are upon the Terrace at six, ${hh('with Henrietta upon your arm, ', '')}among two hundred people who have come to see the Family walk.
 
-The King is led past, and stops. He cannot see you, and he knows your voice at the second word. He cries out that here is the parson’s father; that it was twelve minutes, sir, twelve; and that he has sat under Bishops for fifty years, and not a man of them could do it. He calls the Queen back to look at you; and she tells you, with her snuff-box open, that your son is a good young man, who looks at his book.
+The King is led past; and as he can no longer tell one face from another at a yard, you have said two words of your duty, and no more, when he stops, and puts out his hand to find you.
+
+“${byName()}! I know the voice. ${KING_PARSON[kingMind()]} And here he is the parson’s father. What? Twelve minutes, sir. Twelve! I have sat under Bishops these fifty years, and not a man of them could do it.”
+
+He will have the Queen fetched back to look at you; and she comes with her snuff-box open.
+
+“He is a good young man, your son. He looks at his book.”
 
 The warrant is made out that week. You pay the fees, the curate, and the mercer; and you are bowed to in Wyvern by two persons who had left it off.`; }},
     {t:'Write to the Colonel, that a son does not answer for his father’s toasts.', note:'£45', if:() => F('foxite') && !F('royalKnown'), go:() => { fl('chQueenSeen'); fl('chRoyal'); add({money:-45, standing:2}); reg('edmund',1);
