@@ -17178,6 +17178,35 @@ He takes it standing; says that he is obliged to you for a plain answer; and goe
 The sextant comes by the carrier a week afterwards, in its case, directed to Miss ${S.sur}. She takes the altitude of the sun from the leads upon every fine day until Michaelmas, and enters each in a book.`; }}
   ]});
 
+/* ---------- a portion found upon the land ---------- */
+/* Where the purse will not stand a portion, the same answer is offered with the want of it raised upon the land (Ned, 30 Nov 2026). The purse pays what it has; the rest goes
+   upon the mortgage in hundreds, within what the estate will carry (mortCap), and upon the terms of any other borrowing (raiseFor, borrowGets: nine tenths in a tight year,
+   or when the county has cut him). The purse answer and this one are never shown together, and an answer that may be refused borrows only if the money is paid.
+   Each twin stands next below its original, so that a favour still comes last. Nothing new is kept in the save. */
+const portionLoan = short => { const loan = raiseFor(short), rate = F('cheapCredit') ? 4 : 5; return {loan, gets:Math.round(loan * borrowGets() / 500), fee:Math.round(loan * (500 - borrowGets()) / 500), rate:rate === 4 ? 'four' : 'five', yearly:Math.round(loan * rate / 100)}; };
+const portionShort = sum => sum - Math.max(0, S.money);
+const portionCan = sum => S.money < sum && S.mortgage + portionLoan(portionShort(sum)).loan <= mortCap();
+const portionNote = (sum, maybe) => { const L = portionLoan(portionShort(sum)), purse = Math.max(0, Math.round(sum - L.gets));
+  return 'Mortgage +' + fmt(L.loan) + (purse ? ' and ' + fmt(purse) + ' from the purse' : '') + (maybe ? ', ' + maybe : '') + '. ' + (L.fee ? 'The lender’s attorney keeps ' + fmt(L.fee) + '. ' : '') + fmt(L.yearly) + ' a year in interest'; };
+/* Who lends, and upon what terms: the one clause that every such paper has, to be set into a period of the paper's own. */
+const portionLent = L => L.fee ? `a gentleman at Newbury, whose attorney keeps ${pounds(L.fee)} for the finding, lends ${pounds(L.loan)} upon the land at ${L.rate} per cent.` : `Mr Tidmarsh finds ${pounds(L.loan)} upon the land at ${L.rate} per cent.`;
+function portionTwin(id, at, sum, t, maybe, line, where){ const e = byId(id), c = e.choices[at], g0 = c.go;
+  const go = () => { const m0 = S.money, text = g0(), spent = m0 - S.money; if (spent <= 0 || S.money >= 0) return text;
+    const L = portionLoan(Math.min(spent, -S.money)); S.mortgage += L.loan; S.money += L.gets;
+    const P = text.split('\n\n'); P.splice(where < 0 ? P.length : where, 0, line(L)); return P.join('\n\n'); };
+  go.toString = () => String(g0);
+  e.choices.splice(at + 1, 0, {t, note:() => portionNote(sum(), maybe), if:() => portionCan(sum()), go}); }
+portionTwin('suitPurefoy', 1, () => 1200, 'Tell Kitty that the answer is hers, and look to the land for her portion.', 'if she takes him',
+  L => `${cap1(portionLent(L))}, so that the portion is at Shalbourne before the bride; and you are entered in the ${L.fee ? 'lender’s' : 'banker’s'} book, the same day, for ${pounds(L.yearly)} a year.`, -1);
+portionTwin('suitPurefoy', 0, () => 2000, 'Close with old Mr Purefoy at two thousand, and find it upon the land.', '',
+  L => `There is a fourth skin drawn with them, which is your own; for ${portionLent(L)}, and the mortgage is signed at Wyvern after the settlement, with the one pen. The interest is ${pounds(L.yearly)} a year.`, 1);
+portionTwin('suitWray', 1, () => wrayPortion() / 2, 'Offer half, to be raised upon the land, and bid him carry it to Stanmere.', 'if his lordship will take it',
+  L => `As his lordship’s roof is not to be mended upon expectations, ${portionLent(L)}; the draft goes up to Lincoln’s Inn by the mail; and ${steward()} rules a new line in the estate book, for ${pounds(L.yearly)} a year.`, 2);
+portionTwin('suitWray', 0, () => wrayPortion(), 'Raise what his lordship asks upon the land.', '',
+  L => `Mr Pettiward is two nights at the George before he has it; in which time ${portionLent(L)}, Mr Spurling engrosses the mortgage, and you set your finger upon two wafers, and your name to ${pounds(L.yearly)} a year.`, 0);
+portionTwin('suitLyde', 0, () => 1000, 'Consent, with a thousand pounds raised upon the land, and upon one condition.', '',
+  L => `The thousand pounds is not in the house. But ${portionLent(L)}, for which you are to pay ${pounds(L.yearly)} a year; and the notes, being handed to Mr Lyde in the hall, are put by him for safety into the deal box, between two sheets of moss.`, 2);
+
 /* ---------- her letters, when she is married ---------- */
 KITTY.push(
   {id:'kitty-shalbourne', kind:'news', w:() => K() === 'purefoy', x:() => `There is a letter from Kitty, from Shalbourne.
