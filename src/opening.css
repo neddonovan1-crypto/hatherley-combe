@@ -13,10 +13,8 @@
 #opening.heir .print{width:min(44vw, calc((100dvh - 215px) * .75 + 62px));transform:rotate(.4deg)}
 #opening.heir .print img{aspect-ratio:3/4}
 .signed{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .32em;margin:0;max-width:100%}
-.signed input, .signed b, #namefit{font-family:var(--hand);font-weight:400;font-size:clamp(1.7rem,3.2vw,2.7rem);line-height:1.05;color:var(--ink)}
-.signed input{box-sizing:content-box;min-width:1.2em;max-width:100%;padding:2px 2px 0;margin:0;background:none;border:0;border-bottom:1px dotted rgba(42,35,32,.55);border-radius:0;text-align:center}
-.signed input:hover, .signed input:focus{background:rgba(255,255,255,.4);border-bottom-style:solid;outline:0}
-.signed b{margin-left:-.3em} #namefit{position:absolute;left:0;top:0;visibility:hidden;white-space:pre;pointer-events:none}
+.signed span, .signed b{font-family:var(--hand);font-weight:400;font-size:clamp(1.7rem,3.2vw,2.7rem);line-height:1.05;color:var(--ink)}
+.signed b{margin-left:-.3em}
 /* the heir's paragraph, and the blanks in it */
 #opening #picks{display:block} #opening .favours{margin:0 0 2px}
 .squire{position:relative;margin:2px 0 0;font-family:var(--display);font-size:1.2rem;line-height:1.9;color:var(--ink)}
@@ -47,7 +45,7 @@
   #opening .pside, #opening.heir .pside{max-height:none;gap:10px} #opening .pside .sheet{padding:12px 14px 14px;gap:6px} #opening .pside .sheet::before, #opening .sheet .kicker{display:none} #opening .prose p{font-size:.86rem;line-height:1.44;margin-bottom:.55em}
   #opening .answer{position:sticky;bottom:0;z-index:2;padding:8px 12px}
   #opening.heir .print{width:auto;transform:none} #opening.heir .print img{aspect-ratio:5/2;object-position:50% 34%}
-  .signed input, .signed b, #namefit{font-size:1.9rem}
+  .signed span, .signed b{font-size:1.9rem}
   .squire{font-size:1.08rem;line-height:1.85} #opening .pickblurb{display:none} #opening .favours{margin:0} .reck p{font-size:.8rem}
   /* a list is read by itself, over the page */
   .oopts{position:fixed;inset:0;z-index:40;margin:0;padding:10px 16px 20px;display:block;overflow-y:auto;overscroll-behavior:contain;background:#f3ead0 var(--leaf) 12% 50%/150% 150%;border:0;box-shadow:none}
