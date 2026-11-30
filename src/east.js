@@ -828,6 +828,25 @@ function rajDid(){ const r = S.raj, did = [];
   if (r.cows) did.push('would take no price for his red cattle');
   if (!did.length) did.push('kept an open door to a stranger');
   return did.slice(0, 5).join('; '); }
+/* The grant as it was taken down in English. The paper reads it out; the Rent Roll keeps it, upon the page ruled for Peeplee. */
+const rajGrant = () => `“Whereas the English chief ${S.name}, Bahadur, of Hatherley, being the lord of one village, ${rajDid()}; and whereas a kindness that is not written is forgotten by the grandsons of both houses:
+
+Be it known to the officers, present and to come, of the district of Doolghur, that the village of Peeplee, with its tank, its eleven wells, and its grove of mango trees, yielding by the year nine hundred rupees, is given free of rent to the said chief, and to his heirs, for as long as the sun and the moon shall last; he sending every year to Doolghur one hawk.”`;
+/* Peeplee upon the Rent Roll (30 Nov 2026). It is entered as soon as the grant has been read, S.flags.rajDeed, and before a rupee is had of it. It is no farm: it is not in
+   rentRoll() or farmsList(), is not counted among the eight, and cannot be let, racked or sold. The money still passes through eastTick in the summer. The leaf is drawn by
+   farmsHTML in ui.js from what is returned here. */
+function peepleeRoll(){ const d = S.flags && S.flags.rajDeed; if (!d || !S.raj) return null;
+  const p = S.flags.peeplee, rent = p === 'rent' ? 104 : p === 'half' ? 52 : 0, due = `Rent, 112l. 10s.`;
+  const fx = [], note = !p && d === 'asked' ? `${due} In arrear, ${yearsOf(deedYears())}. ${S.t >= (S.flags.rajDeedT || 0) + 3 ? 'Referred by the India House to the Governor-General in Council.' : 'A letter is gone to the India House.'}`
+    : !p && d === 'hung' ? `${due} None asked, and none had. The grant hangs in the justice room.`
+    : !p ? `${due} A hawk is gone out by the Indiaman. No account is yet come from the village.` : '';
+  if (p === 'rent') fx.push(['pos', '+' + fmt(104) + ' a year, by a bill upon Messrs Porcher']);
+  if (p === 'half') fx.push(['pos', '+' + fmt(52) + ' a year, the lord’s half'], ['', 'In a year of no rain, the half of nothing']);
+  if (p === 'tank') fx.push(['', 'The rent is laid out upon the tank']);
+  if (p) fx.push(['neg', '−' + fmt(9) + ' a year, for a hawk']);
+  return {id:'peeplee', name:'Peeplee', rent, small:rent ? '' : p === 'tank' ? 'the rent to its tank' : 'nothing yet received', between:d === 'asked' && !p,
+    land:`A village in Bundelcund, with its tank, its eleven wells, and its grove of mango trees. ${p ? 'Bhowany Deen, headman' : 'Tenant, not named'}.`,
+    tenure:['By grant of the Rajah of Doolghur', 'To you and your heirs, for as long as the sun and the moon shall last'], note, fx, why:'Held of the Rajah for one hawk by the year, and not to be sold.', grant:rajGrant()}; }
 ev({ id:'aghaReads', follow:true, at:'hall', who:() => null, cond:() => !!agha() && F('rajPaper') && !S.flags.rajDeed, title:'What the Rajah Wrote',
   text:() => { const n = deedYears(), who = reader();
     return `The Rajah’s paper has lain ${yearsOf(n)} in the drawer of the library table, under his seal; there being nobody between Hatherley and Leadenhall Street who could read the Persian character, and nobody in Leadenhall Street whom you chose to ask.
@@ -836,9 +855,7 @@ ${aghaIn() ? 'Aga Firooz is sent for, and comes up from the still-room with his 
 
 ${who ? `He gives it out in French, a line at a time; and ${who}, at the end of the table, takes it down in English.` : `He gives it out in English, a line at a time, in such English as he has; and you take it down yourself.`}
 
-“Whereas the English chief ${S.name}, Bahadur, of Hatherley, being the lord of one village, ${rajDid()}; and whereas a kindness that is not written is forgotten by the grandsons of both houses:
-
-Be it known to the officers, present and to come, of the district of Doolghur, that the village of Peeplee, with its tank, its eleven wells, and its grove of mango trees, yielding by the year nine hundred rupees, is given free of rent to the said chief, and to his heirs, for as long as the sun and the moon shall last; he sending every year to Doolghur one hawk.”
+${rajGrant()}
 
 Under the Persian there are two lines which want no interpreter. They are in English, in the round hand of a man who had his letters of a serjeant of artillery.
 

@@ -266,9 +266,15 @@ function farmsHTML(only){ const live = typeof farmsList === 'function', list = l
   /* The steward's rule for arrears (src/estate.js, ordersNow): what stands, and a button to send for him. */
   const o = live && typeof ordersNow === 'function' ? ordersNow() : null;
   const rule = !o || !o.can ? '' : `<p class="terms rule">${o.line ? esc(o.who) + '’s rule for arrears. ' + esc(o.line) + '.' : esc(o.who) + ' has no rule for arrears. Every man who is behind comes up to you.'} ${o.sent ? '<em>He is sent for, and comes up next quarter.</em>' : `<button class="quiet" onclick="ordersAsk()">${o.line ? 'Change the rule' : 'Give him a rule'}</button>`}</p>`;
+  /* Peeplee (src/east.js, peepleeRoll) has a page of its own once the Rajah's grant has been read. It is no farm, and is left out of the rental, the acres and the count. Crabbe
+     ruled it between Kennet Bottom and Long Barrow when he first entered it; after the hawk it goes last. */
+  const pe = live && typeof peepleeRoll === 'function' ? peepleeRoll() : null, rows = list.map(held);
+  if (pe) { const ids = list.map(f => f.id), a = ids.indexOf('longbarrow'), b = ids.indexOf('kennet');
+    const leaf = `<details name="lot"${LOT === pe.id ? ' open' : ''} ontoggle="if(this.open)LOT='${pe.id}';else if(LOT==='${pe.id}')LOT=''"><summary><b>${esc(pe.name)} <small>${pe.rent ? amt(pe.rent, 1) + ' a year' : esc(pe.small)}</small></b><span><i class="tag">Rent</i>one hawk</span></summary><div><p>${esc(pe.land)}</p><p class="tenure fast"><b>${esc(pe.tenure[0])}</b><span>${esc(pe.tenure[1])}</span></p>${pe.note ? `<p>${esc(pe.note)}</p>` : ''}${pe.fx.length ? `<ul class="fx">${pe.fx.map(([c, t]) => `<li${c ? ` class="${c}"` : ''}>${esc(t)}</li>`).join('')}</ul>` : ''}<p class="terms">The grant, out of the Persian</p><div class="prose said">${paras(pe.grant)}</div><p class="terms"><em>${esc(pe.why)}</em></p></div></details>`;
+    rows.splice(pe.between && a >= 0 && b >= 0 && Math.abs(a - b) === 1 ? Math.max(a, b) : rows.length, 0, leaf); }
   if (only) { const f = list.find(x => x.id === only), s = sale.find(x => x.id === only); return `<div class="lots flat">${f ? held(f) : s ? lot(s) : ''}</div>`.replace(/<details name="lot"( open)?/, '<details name="lot" open') + (f ? rule : ''); }
   return `<dl class="bal slim"><div><dt>The rental</dt><dd>${amt(list.reduce((a, f) => a + f.rent, 0), 1)}</dd></div><div><dt>Acres let</dt><dd>${list.reduce((a, f) => a + f.acres, 0).toLocaleString('en-GB')}</dd></div><div><dt>Farms</dt><dd>${list.length} of 8</dd></div></dl>
-    ${rule}<div class="lots flat">${list.map(held).join('')}</div>${sale.length ? `<h3 class="orn">To be had</h3><div class="lots">${sale.map(lot).join('')}</div>` : ''}`; }
+    ${rule}<div class="lots flat">${rows.join('')}</div>${sale.length ? `<h3 class="orn">To be had</h3><div class="lots">${sale.map(lot).join('')}</div>` : ''}`; }
 /* One list serves Ventures and Society: a name and a price, opened one at a time. */
 function lotsHTML(list, live, begin, end, verb){
   const row = v => v.state === 'ended' ? `<div class="lot done"><b>${esc(v.name)}</b><span>${esc(v.note || 'Ended')}</span></div>`

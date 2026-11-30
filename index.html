@@ -18797,6 +18797,25 @@ function rajDid(){ const r = S.raj, did = [];
   if (r.cows) did.push('would take no price for his red cattle');
   if (!did.length) did.push('kept an open door to a stranger');
   return did.slice(0, 5).join('; '); }
+/* The grant as it was taken down in English. The paper reads it out; the Rent Roll keeps it, upon the page ruled for Peeplee. */
+const rajGrant = () => `“Whereas the English chief ${S.name}, Bahadur, of Hatherley, being the lord of one village, ${rajDid()}; and whereas a kindness that is not written is forgotten by the grandsons of both houses:
+
+Be it known to the officers, present and to come, of the district of Doolghur, that the village of Peeplee, with its tank, its eleven wells, and its grove of mango trees, yielding by the year nine hundred rupees, is given free of rent to the said chief, and to his heirs, for as long as the sun and the moon shall last; he sending every year to Doolghur one hawk.”`;
+/* Peeplee upon the Rent Roll (30 Nov 2026). It is entered as soon as the grant has been read, S.flags.rajDeed, and before a rupee is had of it. It is no farm: it is not in
+   rentRoll() or farmsList(), is not counted among the eight, and cannot be let, racked or sold. The money still passes through eastTick in the summer. The leaf is drawn by
+   farmsHTML in ui.js from what is returned here. */
+function peepleeRoll(){ const d = S.flags && S.flags.rajDeed; if (!d || !S.raj) return null;
+  const p = S.flags.peeplee, rent = p === 'rent' ? 104 : p === 'half' ? 52 : 0, due = `Rent, 112l. 10s.`;
+  const fx = [], note = !p && d === 'asked' ? `${due} In arrear, ${yearsOf(deedYears())}. ${S.t >= (S.flags.rajDeedT || 0) + 3 ? 'Referred by the India House to the Governor-General in Council.' : 'A letter is gone to the India House.'}`
+    : !p && d === 'hung' ? `${due} None asked, and none had. The grant hangs in the justice room.`
+    : !p ? `${due} A hawk is gone out by the Indiaman. No account is yet come from the village.` : '';
+  if (p === 'rent') fx.push(['pos', '+' + fmt(104) + ' a year, by a bill upon Messrs Porcher']);
+  if (p === 'half') fx.push(['pos', '+' + fmt(52) + ' a year, the lord’s half'], ['', 'In a year of no rain, the half of nothing']);
+  if (p === 'tank') fx.push(['', 'The rent is laid out upon the tank']);
+  if (p) fx.push(['neg', '−' + fmt(9) + ' a year, for a hawk']);
+  return {id:'peeplee', name:'Peeplee', rent, small:rent ? '' : p === 'tank' ? 'the rent to its tank' : 'nothing yet received', between:d === 'asked' && !p,
+    land:`A village in Bundelcund, with its tank, its eleven wells, and its grove of mango trees. ${p ? 'Bhowany Deen, headman' : 'Tenant, not named'}.`,
+    tenure:['By grant of the Rajah of Doolghur', 'To you and your heirs, for as long as the sun and the moon shall last'], note, fx, why:'Held of the Rajah for one hawk by the year, and not to be sold.', grant:rajGrant()}; }
 ev({ id:'aghaReads', follow:true, at:'hall', who:() => null, cond:() => !!agha() && F('rajPaper') && !S.flags.rajDeed, title:'What the Rajah Wrote',
   text:() => { const n = deedYears(), who = reader();
     return `The Rajah’s paper has lain ${yearsOf(n)} in the drawer of the library table, under his seal; there being nobody between Hatherley and Leadenhall Street who could read the Persian character, and nobody in Leadenhall Street whom you chose to ask.
@@ -18805,9 +18824,7 @@ ${aghaIn() ? 'Aga Firooz is sent for, and comes up from the still-room with his 
 
 ${who ? `He gives it out in French, a line at a time; and ${who}, at the end of the table, takes it down in English.` : `He gives it out in English, a line at a time, in such English as he has; and you take it down yourself.`}
 
-“Whereas the English chief ${S.name}, Bahadur, of Hatherley, being the lord of one village, ${rajDid()}; and whereas a kindness that is not written is forgotten by the grandsons of both houses:
-
-Be it known to the officers, present and to come, of the district of Doolghur, that the village of Peeplee, with its tank, its eleven wells, and its grove of mango trees, yielding by the year nine hundred rupees, is given free of rent to the said chief, and to his heirs, for as long as the sun and the moon shall last; he sending every year to Doolghur one hawk.”
+${rajGrant()}
 
 Under the Persian there are two lines which want no interpreter. They are in English, in the round hand of a man who had his letters of a serjeant of artillery.
 
@@ -24200,9 +24217,15 @@ function farmsHTML(only){ const live = typeof farmsList === 'function', list = l
   /* The steward's rule for arrears (src/estate.js, ordersNow): what stands, and a button to send for him. */
   const o = live && typeof ordersNow === 'function' ? ordersNow() : null;
   const rule = !o || !o.can ? '' : `<p class="terms rule">${o.line ? esc(o.who) + '’s rule for arrears. ' + esc(o.line) + '.' : esc(o.who) + ' has no rule for arrears. Every man who is behind comes up to you.'} ${o.sent ? '<em>He is sent for, and comes up next quarter.</em>' : `<button class="quiet" onclick="ordersAsk()">${o.line ? 'Change the rule' : 'Give him a rule'}</button>`}</p>`;
+  /* Peeplee (src/east.js, peepleeRoll) has a page of its own once the Rajah's grant has been read. It is no farm, and is left out of the rental, the acres and the count. Crabbe
+     ruled it between Kennet Bottom and Long Barrow when he first entered it; after the hawk it goes last. */
+  const pe = live && typeof peepleeRoll === 'function' ? peepleeRoll() : null, rows = list.map(held);
+  if (pe) { const ids = list.map(f => f.id), a = ids.indexOf('longbarrow'), b = ids.indexOf('kennet');
+    const leaf = `<details name="lot"${LOT === pe.id ? ' open' : ''} ontoggle="if(this.open)LOT='${pe.id}';else if(LOT==='${pe.id}')LOT=''"><summary><b>${esc(pe.name)} <small>${pe.rent ? amt(pe.rent, 1) + ' a year' : esc(pe.small)}</small></b><span><i class="tag">Rent</i>one hawk</span></summary><div><p>${esc(pe.land)}</p><p class="tenure fast"><b>${esc(pe.tenure[0])}</b><span>${esc(pe.tenure[1])}</span></p>${pe.note ? `<p>${esc(pe.note)}</p>` : ''}${pe.fx.length ? `<ul class="fx">${pe.fx.map(([c, t]) => `<li${c ? ` class="${c}"` : ''}>${esc(t)}</li>`).join('')}</ul>` : ''}<p class="terms">The grant, out of the Persian</p><div class="prose said">${paras(pe.grant)}</div><p class="terms"><em>${esc(pe.why)}</em></p></div></details>`;
+    rows.splice(pe.between && a >= 0 && b >= 0 && Math.abs(a - b) === 1 ? Math.max(a, b) : rows.length, 0, leaf); }
   if (only) { const f = list.find(x => x.id === only), s = sale.find(x => x.id === only); return `<div class="lots flat">${f ? held(f) : s ? lot(s) : ''}</div>`.replace(/<details name="lot"( open)?/, '<details name="lot" open') + (f ? rule : ''); }
   return `<dl class="bal slim"><div><dt>The rental</dt><dd>${amt(list.reduce((a, f) => a + f.rent, 0), 1)}</dd></div><div><dt>Acres let</dt><dd>${list.reduce((a, f) => a + f.acres, 0).toLocaleString('en-GB')}</dd></div><div><dt>Farms</dt><dd>${list.length} of 8</dd></div></dl>
-    ${rule}<div class="lots flat">${list.map(held).join('')}</div>${sale.length ? `<h3 class="orn">To be had</h3><div class="lots">${sale.map(lot).join('')}</div>` : ''}`; }
+    ${rule}<div class="lots flat">${rows.join('')}</div>${sale.length ? `<h3 class="orn">To be had</h3><div class="lots">${sale.map(lot).join('')}</div>` : ''}`; }
 /* One list serves Ventures and Society: a name and a price, opened one at a time. */
 function lotsHTML(list, live, begin, end, verb){
   const row = v => v.state === 'ended' ? `<div class="lot done"><b>${esc(v.name)}</b><span>${esc(v.note || 'Ended')}</span></div>`
