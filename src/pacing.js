@@ -11,6 +11,7 @@
    Nothing here is a list of papers. The rank is read from the paper's own words (three namings of the family make it a family paper)
    and from the opening of its id (RANK); the theme from the meter its answers move most (THEME for the pools, which keep their words elsewhere).
    A new paper may say either outright: rank:'family', theme:'goodwill'. theme:'none' keeps it out of the season's business.
+   A paper may also belong to one piece of business and to nothing else: by:'sessions' (pryor.js). It is never drawn loose, and the sitting brings it for certain.
    A paper that puts Edmund in peril, or has him taken, is a hazard (read from its words, or hazard:true). It is never sent for and never carried:
    it has a small chance each quarter (PACE.peril), which is the dial for how often he comes to grief.
 
@@ -63,7 +64,7 @@ const rankOf = e => e.rank || (e.fixed ? 'turn' : 'colour');
 const paceNow = () => S.pace && S.pace.t === S.t ? S.pace : (S.pace = {t:S.t, n:0});
 const datedNow = () => (FIXED[S.year + '-' + S.season] || []).find(e => !e.cond || e.cond());
 /* A loose paper that may be read this quarter. */
-const looseNow = e => !e.fixed && !e.follow && !(F('henriettaAway') && atHall(e)) && S.year >= (e.from || 0) && S.year <= (e.to || 9999)
+const looseNow = e => !e.fixed && !e.follow && (!e.by || (!!e.free && e.free())) && !(F('henriettaAway') && atHall(e)) && S.year >= (e.from || 0) && S.year <= (e.to || 9999)
   && (S.seen[e.id] === undefined || (e.repeatGap && S.t - S.seen[e.id] >= e.repeatGap)) && (!e.cond || e.cond());
 function looseWeight(e){ if (e.hazard) return e.weight || 1; let w = (e.weight || 1) * (PACE.weigh[rankOf(e)] || 1);
   if (e.to && S.seen[e.id] === undefined) { const left = (e.to - S.year) * 4 + 4 - S.season; w *= left <= 1 ? PACE.closing[0] : left <= 4 ? PACE.closing[1] : left <= 8 ? PACE.closing[2] : 1; }
@@ -117,12 +118,18 @@ function titleOf(e){ const did = Object.assign({}, S.did), had = S.did !== undef
   const piece = Object.keys(S.did || {}).find(k => did[k] === undefined || did[k] !== S.did[k]);
   if (had) S.did = did; else delete S.did;
   return {title:t, piece}; }
+/* A paper with by: is never drawn loose. The undertaking it names brings it, once, when its years and its occasion allow; free() may turn it loose at last, if the business never did. */
+const ownNow = (e, uid) => [].concat(e.by).includes(uid) && S.seen[e.id] === undefined && S.year >= (e.from || 0) && S.year <= (e.to || 9999) && !(F('henriettaAway') && atHall(e)) && (!e.cond || e.cond());
 function deal(first){ S.biz = {t:S.t, of:{}, title:{}, piece:{}};
   if (!PACE.on || paceNow().why === 'turn') return;
   const took = [first];
-  for (const u of UNDERTAKINGS){ const theme = BRINGS[u.id]; if (!theme || (u.if && !u.if()) || !chance(PACE.carry)) continue;
-    const all = EVENTS.filter(e => e.theme === theme && rankOf(e) !== 'quest' && !e.hazard && !(typeof RAIL === 'object' && RAIL.includes(e.id)) && !took.includes(e.id) && looseNow(e));
-    const fresh = all.filter(e => S.seen[e.id] === undefined), e = drawLoose(fresh.length ? fresh : all); if (!e) continue;
+  for (const u of UNDERTAKINGS){ const theme = BRINGS[u.id]; if (u.if && !u.if()) continue;
+    // A paper that belongs to one piece of business (by:) is brought by it for certain, and goes before a paper of the theme.
+    let e = EVENTS.find(x => x.by && !took.includes(x.id) && ownNow(x, u.id));
+    if (!e) { if (!theme || !chance(PACE.carry)) continue;
+      const all = EVENTS.filter(e => e.theme === theme && rankOf(e) !== 'quest' && !e.hazard && !(typeof RAIL === 'object' && RAIL.includes(e.id)) && !took.includes(e.id) && looseNow(e));
+      const fresh = all.filter(e => S.seen[e.id] === undefined); e = drawLoose(fresh.length ? fresh : all); }
+    if (!e) continue;
     let t; try { t = titleOf(e); } catch (err) { continue; }
     took.push(e.id); S.biz.of[u.id] = e.id; S.biz.title[u.id] = t.title; if (t.piece) S.biz.piece[u.id] = t.piece; } }
 /* The paper an undertaking would bring now, if any. */
