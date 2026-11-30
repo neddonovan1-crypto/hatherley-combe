@@ -948,6 +948,7 @@ function reckoning(){
     P.push(made > 4000 && estateLeg() >= 50 ? `He is a richer man than his uncle was. The estate stands clear by some ${fmt(made)}.`
     : made > -1500 ? `His affairs balance. Set the mortgage against the purse and there is ${made >= 0 ? fmt(made) + ' to the good' : fmt(-made) + ' wanting'}. Few landed gentlemen can show as much at the end of this war.`
     : `His debts are put at ${fmt(-made)}${S.mortgage > 0 ? ', secured upon every acre' : ''}. The clerks at Tidmarsh’s take off their hats when he passes the Bank.`); }
+  if (typeof live === 'function' && live('funds') && vent('funds').stock >= 1000) P.push(`He has ${fmt(Math.round(vent('funds').stock / 100) * 100)} in the Three per Cents, bought while the war kept them cheap. The brokers in Cornhill talk of eighty.`);
   /* The surveyor sets the farms he walks against what the same farms were: a farm sold is not a farm run down. With no farm left but the Grange he is not sent for. */
   { const kept = foundBook().farms.every(f => f.id) ? foundBook().farms.filter(f => farm(f.id)) : foundBook().farms;
     const now = five(leftRental()), was = kept.reduce((a, f) => a + five(market(S.year) * COND[f.cond] * f.base), 0);
