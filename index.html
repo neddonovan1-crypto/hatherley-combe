@@ -164,6 +164,7 @@ table.acct tr.total .n{font-size:1.3rem}
 .who .dealings{margin:2px 0 4px;padding:0 0 0 1.1em;font-size:.92rem;line-height:1.35;max-height:11.5rem;overflow-y:auto;align-self:stretch}
 .people .medal{width:46px;height:58px} .people .medal span{font-size:1.7rem}
 .people b{font-family:var(--display);font-weight:400;font-size:1.05rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){ .people b{white-space:normal;overflow:visible} .people .pp > *{overflow-wrap:anywhere} }
 .people small{color:var(--muted);font-size:.78rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .people .r{font-family:var(--hand);font-size:1.3rem;line-height:1}
 .lots{display:flex;flex-direction:column;border-top:2px solid var(--ink)}
@@ -535,7 +536,7 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
 @media (max-width:1080px) and (orientation:landscape) and (max-height:520px){
   #cart .vigs{flex-direction:column;gap:5px} #cart .vig .rk{display:flex;flex-wrap:nowrap;align-items:baseline;gap:8px} #cart .vig .rk span{display:inline} #cart .vig .rk b, #cart .vig .rk b.long{display:inline;margin-left:auto;text-align:right;font-size:1.05rem;white-space:nowrap}
   #cart .next{flex-direction:column;align-items:stretch;gap:6px} #cart .act{max-width:none;width:100%}
-  #cart .purse{align-items:flex-start} #cart .creditbox{align-self:stretch}
+  #cart .purse{align-items:flex-start} #cart .creditbox{align-self:stretch;flex-direction:column}
 }
 @media (max-width:1080px) and (orientation:landscape) and (max-height:520px){ #tabs{grid-template-columns:repeat(5, minmax(0,1fr))} }
 .purse .of{white-space:nowrap}
