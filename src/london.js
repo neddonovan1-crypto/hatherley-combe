@@ -85,7 +85,10 @@ const beginSocietyTown = beginSociety;
 beginSociety = function(id){ const ok = beginSocietyTown(id); if (ok && TOWN_PAPERS[id]) townPaper(id, SOCIETY[id].cost); return ok; };
 const takeCreditTown = takeCredit;
 let REPAID = 500; /* what the last draft upon the mortgage came to: five hundred, or whatever less was left owing */
-takeCredit = function(id){ const owed = S.mortgage, ok = takeCreditTown(id); if (ok && id === 'repay') REPAID = owed - S.mortgage; if (ok && TOWN_PAPERS[id]) townPaper(id, id === 'redeem' ? 800 : id === 'repay' ? REPAID : 0); return ok; };
+takeCredit = function(id){ const owed = S.mortgage, told = !!(S.shown || {}).clear, ok = takeCreditTown(id); if (ok && id === 'repay') REPAID = owed - S.mortgage;
+  /* the draft that clears the land has a paper of its own (clearWatch, below), and the common one is kept for another day */
+  if (ok && id === 'repay' && !S.mortgage && !told) { clearWatch(true); return ok; }
+  if (ok && TOWN_PAPERS[id]) townPaper(id, id === 'redeem' ? 800 : id === 'repay' ? REPAID : 0); return ok; };
 
 /* ---------- the county, the house, the bank and the land ---------- */
 /* Whatever else the purse is opened for holds up a paper likewise. Where the game had words for the thing already (the household raised or reduced,
@@ -140,6 +143,7 @@ ${x.edmund ? 'Edmund signs after him, the land being in the settlement, and says
 function holdUp(title, text, src, cost){ if (!text || typeof document === 'undefined' || typeof printHTML !== 'function') return;
   if (!S.plates) S.plates = [];
   S.plates.push({key:'paid:' + S.t + ':' + S.plates.length, title, src, did:(S.journal[0] || {}).did || '', pub:quarterDay(), say:''}); save();
+  if (VENTUP && VENTUP.clear) LOTUP.unshift(VENTUP);   /* a farm sold may clear the land: the sale is read first, and the clear estate after it */
   VENTUP = {text, n:S.plates.length, cost:cost || 0}; showVentPaper(); }
 const onPage = () => typeof document !== 'undefined' && typeof artURL === 'function' && typeof placeCut === 'function';
 const spendCut = (id, place) => !onPage() ? '' : artURL('spend/' + id) ? 'spend/' + id : placeCut(place || 'hall');
@@ -149,6 +153,34 @@ function townPaper(id, cost){ const p = TOWN_PAPERS[id]; if (!p || !onPage()) re
   if (id === 'mortgage' || id === 'repay') { S.shown = S.shown || {}; if (S.shown.loan) return; S.shown.loan = 1; }
   if (artURL('london/' + id)) return townPaperPlain(id, cost);
   holdUp(p.title, bankSay(p.text()), spendCut(id, id === 'timber' ? 'hanger' : 'wyvern'), cost); }
+/* ---------- the land clear ---------- */
+/* Hardly an estate in the county had nothing charged upon it, and the squire who pays off the last of his mortgage is a wonder. The paper is held up the moment it is done,
+   by whatever road the money went: a draft at Wyvern, a farm sold, prize money, a call from the lender. It is no paper of the quarter and takes no place from one (pacing.js never hears of it);
+   it is shown once in a game. S.shown.owed remembers that something was owing, and whether to the Castle (2), since the flag is taken off before the page is drawn again.
+   A debt paid in the answer to a paper, or upon quarter day, waits until that paper or the ledger has been read. */
+const CLEAR = { title:'A Clear Estate',
+  text:castle => `${castle ? `The last of the principal is paid at the Castle, into the hands of his lordship’s agent, who writes a receipt for it readily enough; but as nobody there had looked to be asked for the deeds of Hatherley again, it is an hour and ten minutes before the tin box is found, in the gun-room, under four years of the Racing Calendar.` : `The last of the principal is paid across Mr Spurling’s table, and the receipt for it written upon the back of the deed; and Mr Spurling, who had the charging of Hatherley from his father, and who knows of one reason only for which a gentleman takes up his mortgage, does not sit down again, but stands with his hand flat upon the lid of the tin box.
+
+“And to which gentleman at Newbury, sir, am I to send the deeds?”
+
+“To Hatherley.”
+
+Mr Spurling sits down.`}
+
+It is known at the George by market day; and as no company at an ordinary was ever yet brought to believe that a debt upon land had been paid out of the rents of it, this one has settled before the cloth is drawn that an aunt is dead at Bath, and before the punch is out that the Hall is to be let, and the family to live in lodgings at Cheltenham. Three tradesmen of Wyvern send in their accounts within the week.
+
+Lord Cullerne, whose own estates carry ninety thousand pounds, and whose father’s carried sixty, has it from his agent at breakfast.
+
+“Paid? What, the whole of it? Ain’t he well?”
+
+Mr Tidmarsh drives out from Wyvern upon the Tuesday in a hired chaise; drinks one glass of your Madeira; says that ${typeof moneyTight === 'function' && moneyTight(S.year) ? 'money is very scarce, but that for an old friend of the house a little might always be found' : 'money was never so plentiful, nor land so good a security'}; and leaves upon the hall table, under his card, a bond of the bank’s, filled up in every part but the sum.` };
+function clearWatch(now){ if (!S || S.dead || S.phase === 'end') return; const sh = S.shown = S.shown || {};
+  if (S.mortgage > 0) { sh.owed = F('castleDebt') ? 2 : 1; return; }
+  if (!sh.owed || sh.clear || !onPage() || typeof printHTML !== 'function') return;
+  if (!now && /^(ledger|event|outcome)$/.test(S.phase)) return;
+  sh.clear = 1; if (!S.plates) S.plates = [];
+  S.plates.push({key:'clear:' + S.t, title:CLEAR.title, src:sh.owed === 2 ? placeCut('castle') : spendCut('clear', 'wyvern'), did:'Paid off the last of the mortgage', pub:quarterDay(), say:''}); save();
+  LOTUP.push({text:bankSay(CLEAR.text(sh.owed === 2)), n:S.plates.length, cost:0, clear:true}); if (!VENTUP) nextLotPaper(); }
 /* the household raised or reduced: the words it had already */
 const setEstablishmentPlain = setEstablishment;
 setEstablishment = function(id){ const was = estIdx(), ok = setEstablishmentPlain(id); if (!ok || !onPage()) return ok; const now = estIdx(), e = EST[now];
