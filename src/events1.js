@@ -164,14 +164,12 @@ Edmund reads it three times, and packs the same night. ${hh(`Henrietta sews his 
 He writes every Sunday: the weather at Oxford, the text of the sermon, and his duty to his mother; and every letter covers one side of the sheet exactly.
 
 ${hh(`Henrietta keeps them in her work-box. Dr Gall`, `A second letter goes by the same post to Gay Street, and covers both sides. Dr Gall`)}, who has heard for what purpose the boy was sent, stops you at the vestry door to ask whether you find him looking ill.`; }},
-    {t:'Keep him at home to learn the estate.', go:() => { fl('edmund','home'); add({family:2}); reg('edmund',-1); reg('henrietta',2);
-      return `“You will stay here and learn the estate.”
+    {t:'Send him abroad with a tutor, to go round the French.', note:'£200 a year', go:() => { goTour(); reg('edmund',1,'You sent him abroad'); reg('henrietta',-1,'You sent her son abroad');
+      return tourSetOut(`“You shall see the world first, Edmund, and choose afterwards.”
 
-“Yes, sir.”
+“The world is shut, sir. The French have it.”
 
-He rides the farms; he learns to know a sound ewe from a rotten one, and a tenant who pays from a tenant who explains. ${hh(`Henrietta has his chair moved nearer to her own at dinner.`, `A letter from Bath directs that his chair be moved to the foot of the table.`)}
-
-In the evenings he is in the gun room. You look in at eight, and find him cleaning a fowling piece; you look in again at ten, and it is the same fowling piece, with the Gazette lying open upon the bench beside it.`; }}
+“Then you shall go round them.”`); }}
   ]});
 
 function electionWin(){ return chance(clamp((T('silver') ? 0.5 : 0.3) + (S.standing - 40) / 110 + (S.goodwill - 50) / 250 + (typeof parlPoll === 'function' ? parlPoll() : 0), 0.1, 0.85)); }

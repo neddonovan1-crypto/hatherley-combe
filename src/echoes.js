@@ -186,3 +186,7 @@ const TRAIT_NOTES = {
 };
 function traitNotes(){ const said = ['captain', 'play', 'enemy'].filter(T).length;
   return (S.traits || []).map(id => TRAIT_NOTES[id] ? TRAIT_NOTES[id]() : '').filter(Boolean).slice(0, Math.max(0, 2 - said)); }
+
+/* The son who made the Tour (career.js): what he brought home is met again. */
+after('mirzaComes', () => S.flags.edmTour === 'done' && E() === 'home' && !F('edmundDead') ? `Edmund, who was six weeks at Constantinople, has forty words of Turkish; and he has been walking the gallery since noon to recover them, being certain as yet only of those for bread, for a horse, and for how much.` : '');
+after('suitLyde', () => S.flags.tourMarble === 'hall' ? `He bowed, upon coming in, to the Bacchus.` : '');
