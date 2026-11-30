@@ -34,7 +34,10 @@
 .oopts [role=option]:disabled{opacity:.42;cursor:not-allowed}
 #opening .go{min-height:64px} #opening .go::before{width:62px;height:62px}
 /* the title of the plan, lettered on the sheet beside the arms */
-#land .cartouche{position:absolute;left:12%;top:4.6%;margin:0;display:flex;flex-direction:column;align-items:center;gap:.25cqw;text-align:center;line-height:1.05;color:#3a2a1c;mix-blend-mode:multiply;pointer-events:none}
+#land .cartouche{position:absolute;left:12%;top:4.6%;margin:0;display:flex;flex-direction:column;align-items:center;gap:.25cqw;text-align:center;line-height:1.05;color:#3a2a1c;pointer-events:none}
+/* a slip of thin paper under the lettering, feathered at every edge and stopping short of the arms; the lettering is bitten into it, the slip itself lies on the map plain */
+#land .cartouche::before{content:"";position:absolute;inset:-1.3cqw -2.6cqw -1.5cqw -.75cqw;border-radius:1.2cqw;background:rgba(251,247,236,.66);-webkit-mask-image:linear-gradient(90deg, transparent, #000 .8cqw, #000 calc(100% - 2.6cqw), transparent), linear-gradient(transparent, #000 1.3cqw, #000 calc(100% - 1.5cqw), transparent);mask-image:linear-gradient(90deg, transparent, #000 .8cqw, #000 calc(100% - 2.6cqw), transparent), linear-gradient(transparent, #000 1.3cqw, #000 calc(100% - 1.5cqw), transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+#land .cartouche > *{position:relative;mix-blend-mode:multiply}
 #land .cartouche.baronet{left:17.2%}
 #land .cartouche small{font-family:var(--caps);font-size:.86cqw;letter-spacing:.14em} #land .cartouche b{font-family:var(--display);font-weight:400;font-size:2cqw;letter-spacing:.16em;text-transform:uppercase;margin:.1cqw 0 .15cqw}
 #land .cartouche i{font-family:var(--hand);font-style:normal;font-size:2.15cqw;line-height:1.1;padding-top:.1cqw} #land .cartouche i span{font-family:var(--caps);font-size:.5em;letter-spacing:.14em;white-space:nowrap}
