@@ -602,7 +602,7 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
 #land .cartouche{position:absolute;left:12%;top:4.6%;margin:0;display:flex;flex-direction:column;align-items:center;gap:.25cqw;text-align:center;line-height:1.05;color:#3a2a1c;mix-blend-mode:multiply;pointer-events:none}
 #land .cartouche.baronet{left:17.2%}
 #land .cartouche small{font-family:var(--caps);font-size:.86cqw;letter-spacing:.14em} #land .cartouche b{font-family:var(--display);font-weight:400;font-size:2cqw;letter-spacing:.16em;text-transform:uppercase;margin:.1cqw 0 .15cqw}
-#land .cartouche i{font-family:var(--hand);font-style:normal;font-size:2.15cqw;line-height:1.1;padding-top:.1cqw}
+#land .cartouche i{font-family:var(--hand);font-style:normal;font-size:2.15cqw;line-height:1.1;padding-top:.1cqw} #land .cartouche i span{font-family:var(--caps);font-size:.5em;letter-spacing:.14em;white-space:nowrap}
 @media (max-width:1080px){
   #opening{place-items:start center;padding:8px 10px 14px;gap:4px}
   #opening .series{font-size:.6rem;letter-spacing:.16em} #opening .series b{font-size:1.6rem}
@@ -1052,6 +1052,10 @@ function later(id, delay){ S.queue.push({id, at: S.t + delay}); }
 
 /* How the prints style him: an esquire, until he is knighted or made a baronet. */
 const styled = () => { const h = id => typeof held === 'function' && typeof SOCIETY === 'object' && !!SOCIETY[id] && held(id); return h('baronet') ? 'Sir ' + S.name + ', Bart.' : h('knight') ? 'Sir ' + S.name + ', Knt.' : S.name + ', Esquire'; };
+/* A Fellow of the Royal Society (flag frs) has the letters after his style upon the plan and in the closing Mercury: "Esq. F.R.S.", "Bart. F.R.S.";
+   and with a comma where Esquire is written at length. Nobody says them aloud. */
+const fellow = () => !!(S && S.flags && S.flags.frs);
+const lettered = () => { const n = styled(); return fellow() ? n + (/\.$/.test(n) ? ' F.R.S.' : ', F.R.S.') : n; };
 function kittyRole(){ const k = S.flags.kitty || 'free';
   if (k === 'vane') return F('vaneGone') && F('kittyAllowance') ? 'Mrs Vane, over the stationer’s at Wyvern' : F('vaneGone') && F('kittyNorthampton') ? 'Mrs Vane, at Northampton' : 'Mrs Vane, wherever the regiment is';
   if (k === 'pinch') return F('kittyWidow') ? 'Mr Pinch’s widow, and rich' : 'Mrs Pinch, at Clifton';
@@ -1970,7 +1974,7 @@ function finish(){ S.phase = 'end'; if (typeof strikeEnding === 'function') stri
 const aRank = r => (/^[AEIOU]/.test(r || '') ? 'an ' : 'a ') + r;
 function reckoning(){
   const net = S.money - S.mortgage + ownLandValue(), k = S.flags.kitty || 'free', e = S.flags.edmund, P = []; const end = ending();
-  if (S.dead === 'duel') { P.push(`DIED, on Thursday last, on Hatherley Down, of a pistol ball, ${styled()}, of Hatherley Combe in this county, in the ${nth(S.year - 1795 + 47)} year of his age. The Coroner’s jury sat one quarter of an hour. Verdict, Misadventure while shooting rooks.`);
+  if (S.dead === 'duel') { P.push(`DIED, on Thursday last, on Hatherley Down, of a pistol ball, ${lettered()}, of Hatherley Combe in this county, in the ${nth(S.year - 1795 + 47)} year of his age. The Coroner’s jury sat one quarter of an hour. Verdict, Misadventure while shooting rooks.`);
     P.push(`Captain Vane has gone abroad for his health. The estates pass to ${F('edmundDead') ? 'the heir at law' : 'his son'}. The widow is reported to have said that she told him so.`);
     return {title:end.title, P, score:null, end}; }
   if (S.dead === 'ruin') { P.push(`TO BE SOLD BY AUCTION, by Mr Skinner, at the George Inn, Wyvern${S.mortgage > 0 ? ', by order of the Mortgagees' : ''}: the capital Freehold Estate of HATHERLEY COMBE, comprising a Mansion House of fifty-four windows, ${endFarms() ? (['no','one','two','three','four','five','six','seven','eight','nine'][endFarms()] || 'several') + ' Farm' + (endFarms() === 1 ? '' : 's') + ', ' : ''}a Water Corn Mill${F('enclosed') ? ', and four hundred acres of newly inclosed Land' : ', with Rights over an extensive Common'}. Particulars of Mr Spurling, Attorney, Wyvern.`);
@@ -1978,7 +1982,7 @@ function reckoning(){
     P.push(`The Earl of Cullerne is expected to bid.`);
     return {title:end.title, P, score:null, end}; }
 
-  P.push(`${styled()}, has now held Hatherley Combe one-and-twenty years. This paper has made enquiry in the county.`);
+  P.push(`${lettered()}, has now held Hatherley Combe one-and-twenty years. This paper has made enquiry in the county.`);
   if (T('captain')) P.push(F('crewGone') ? `He was a sea officer. He still goes down a staircase backwards. His old Dryads are afloat again. He follows their ships in the Navy List.` : `Dinner at the Hall is announced by a boatswain’s pipe. A guest who comes late is entered in the log.`);
   if (T('play')) P.push(`He is known at every card table between Reading and Bath. He is welcome at all of them. He loses.`);
   if (T('enemy')) P.push(S.chars.cullerne.r >= 1 ? `He and Lord Cullerne now speak. The matter of the pointer lay between them near fifty years.` : `Lord Cullerne has not forgiven the pointer. The dog has been dead forty years.`);
@@ -14132,7 +14136,7 @@ A shepherd coming over the Down with forty ewes takes off his hat; and the ewes 
 
   /* ---------- sold up: four ways out of the Hall ---------- */
   { id:'tenant', title:'A Tenant on His Own Land', did:'Sold up, and stayed in the parish.', if:() => S.dead === 'ruin' && S.goodwill >= 58,
-    news:() => `${styled()}, late of that place, has taken the bailiff’s house at Church Farm, at a rent of twenty pounds.`,
+    news:() => `${lettered()}, late of that place, has taken the bailiff’s house at Church Farm, at a rent of twenty pounds.`,
     text:() => `Upon the morning of the sale there are three wagons at the door, that nobody sent for; and into these the tenants load what Mr Skinner has left, and carry it to the bailiff’s house at Church Farm.
 
 The rent of the house is twenty pounds a year, and the purchaser’s agent, taking it at Lady Day, writes you a receipt.
@@ -14141,7 +14145,7 @@ On Sunday you walk to church, where the Hall pew is found to have a new lock upo
 
 “There’s room here, sir.”` },
   { id:'bath', title:'The Second Floor in Gay Street', did:'Sold up, and went to Bath on Henrietta’s money.', if:() => S.dead === 'ruin' && S.family >= 52 && !endAway(),
-    news:() => `${styled()}, late of that place, has removed with his lady to Bath.`,
+    news:() => `${lettered()}, late of that place, has removed with his lady to Bath.`,
     text:() => `Mrs Tamworth has the first floor in Gay Street, and you the second, to which there are forty-one stairs; and she has counted them for you.
 
 Henrietta’s settlement brings two hundred a year, and being beyond the reach of the creditors, has been mentioned by her as such to the landlady, and to the butcher.
@@ -14150,7 +14154,7 @@ You drink the waters at eight in the morning, when the Pump Room is empty; and i
 
 “We shall do,” she says.` },
   { id:'bench', title:'A Room in the King’s Bench', did:'Sold up, and taken for debt.', if:() => S.dead === 'ruin' && S.standing < 42 && S.goodwill < 45,
-    news:() => `${styled()}, late of that place, is lodged in the King’s Bench Prison, at the suit of nine tradesmen of Wyvern and a coachmaker of Long Acre.`,
+    news:() => `${lettered()}, late of that place, is lodged in the King’s Bench Prison, at the suit of nine tradesmen of Wyvern and a coachmaker of Long Acre.`,
     text:() => `The turnkey at the King’s Bench wants half a crown for the room, and a shilling for the key of it.
 
 There are two beds, the other being that of a hop factor from the Borough, who has been here since the Peace of Amiens; and who shows you the racket court, the pump, and the window where the beer is passed in.
@@ -14159,7 +14163,7 @@ There are two beds, the other being that of a hop factor from the Borough, who h
 
 Mr Spurling writes on Tuesday that the sale is made up, and that the creditors are to have fourteen shillings in the pound.` },
   { id:'soldup', title:'Sold Up', did:'Sold up, and crossed to the Isle of Man.', if:() => S.dead === 'ruin',
-    news:() => `${styled()}, late of that place, has removed with his family to Douglas in the Isle of Man. The King’s writ for debt does not run there. He walks on the pier most mornings.`,
+    news:() => `${lettered()}, late of that place, has removed with his family to Douglas in the Isle of Man. The King’s writ for debt does not run there. He walks on the pier most mornings.`,
     text:() => `The Liverpool packet lands you at Douglas with nine trunks, one of them holding the rent books.
 
 There are forty English gentlemen in the town, who meet upon the pier at ten; and each of them having asked what you owed, and been told, two of them bow lower the next morning.
@@ -23900,8 +23904,8 @@ function start(){ if (pointsLeft(pickList()) < 0) return; const f = ($('first').
 function resume(){ const s = load(); if (s) { S = s; render(); } }
 
 /* The title of the plan, lettered upon the sheet beside the arms, in the name of whoever now has it. */
-function cartoucheHTML(){ const k = armsOf(), n = k === 'esquire' ? S.name + ', Esq.' : 'Sir ' + S.name + (k === 'baronet' ? ', Bart.' : ', Knt.');
-  return `<p class="cartouche ${k}" data-k="cartouche"><small>A Plan of the Manor of</small><b>Hatherley Combe</b><small>in the County of Berks, the Estate of</small><i>${esc(n)}</i></p>`; }
+function cartoucheHTML(){ const k = armsOf(), n = k === 'esquire' ? S.name + ', Esq.' : 'Sir ' + S.name + (k === 'baronet' ? ', Bart.' : ', Knt.'), f = typeof fellow === 'function' && fellow() ? ' <span>F.R.S.</span>' : '';
+  return `<p class="cartouche ${k}" data-k="cartouche"><small>A Plan of the Manor of</small><b>Hatherley Combe</b><small>in the County of Berks, the Estate of</small><i>${esc(n)}${f}</i></p>`; }
 /* The page: Mr Crabbe's book. The standing account on the left-hand page, the paper in hand on the right. */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

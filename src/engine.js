@@ -11,6 +11,10 @@ function later(id, delay){ S.queue.push({id, at: S.t + delay}); }
 
 /* How the prints style him: an esquire, until he is knighted or made a baronet. */
 const styled = () => { const h = id => typeof held === 'function' && typeof SOCIETY === 'object' && !!SOCIETY[id] && held(id); return h('baronet') ? 'Sir ' + S.name + ', Bart.' : h('knight') ? 'Sir ' + S.name + ', Knt.' : S.name + ', Esquire'; };
+/* A Fellow of the Royal Society (flag frs) has the letters after his style upon the plan and in the closing Mercury: "Esq. F.R.S.", "Bart. F.R.S.";
+   and with a comma where Esquire is written at length. Nobody says them aloud. */
+const fellow = () => !!(S && S.flags && S.flags.frs);
+const lettered = () => { const n = styled(); return fellow() ? n + (/\.$/.test(n) ? ' F.R.S.' : ', F.R.S.') : n; };
 function kittyRole(){ const k = S.flags.kitty || 'free';
   if (k === 'vane') return F('vaneGone') && F('kittyAllowance') ? 'Mrs Vane, over the stationer’s at Wyvern' : F('vaneGone') && F('kittyNorthampton') ? 'Mrs Vane, at Northampton' : 'Mrs Vane, wherever the regiment is';
   if (k === 'pinch') return F('kittyWidow') ? 'Mr Pinch’s widow, and rich' : 'Mrs Pinch, at Clifton';
@@ -929,7 +933,7 @@ function finish(){ S.phase = 'end'; if (typeof strikeEnding === 'function') stri
 const aRank = r => (/^[AEIOU]/.test(r || '') ? 'an ' : 'a ') + r;
 function reckoning(){
   const net = S.money - S.mortgage + ownLandValue(), k = S.flags.kitty || 'free', e = S.flags.edmund, P = []; const end = ending();
-  if (S.dead === 'duel') { P.push(`DIED, on Thursday last, on Hatherley Down, of a pistol ball, ${styled()}, of Hatherley Combe in this county, in the ${nth(S.year - 1795 + 47)} year of his age. The Coroner’s jury sat one quarter of an hour. Verdict, Misadventure while shooting rooks.`);
+  if (S.dead === 'duel') { P.push(`DIED, on Thursday last, on Hatherley Down, of a pistol ball, ${lettered()}, of Hatherley Combe in this county, in the ${nth(S.year - 1795 + 47)} year of his age. The Coroner’s jury sat one quarter of an hour. Verdict, Misadventure while shooting rooks.`);
     P.push(`Captain Vane has gone abroad for his health. The estates pass to ${F('edmundDead') ? 'the heir at law' : 'his son'}. The widow is reported to have said that she told him so.`);
     return {title:end.title, P, score:null, end}; }
   if (S.dead === 'ruin') { P.push(`TO BE SOLD BY AUCTION, by Mr Skinner, at the George Inn, Wyvern${S.mortgage > 0 ? ', by order of the Mortgagees' : ''}: the capital Freehold Estate of HATHERLEY COMBE, comprising a Mansion House of fifty-four windows, ${endFarms() ? (['no','one','two','three','four','five','six','seven','eight','nine'][endFarms()] || 'several') + ' Farm' + (endFarms() === 1 ? '' : 's') + ', ' : ''}a Water Corn Mill${F('enclosed') ? ', and four hundred acres of newly inclosed Land' : ', with Rights over an extensive Common'}. Particulars of Mr Spurling, Attorney, Wyvern.`);
@@ -937,7 +941,7 @@ function reckoning(){
     P.push(`The Earl of Cullerne is expected to bid.`);
     return {title:end.title, P, score:null, end}; }
 
-  P.push(`${styled()}, has now held Hatherley Combe one-and-twenty years. This paper has made enquiry in the county.`);
+  P.push(`${lettered()}, has now held Hatherley Combe one-and-twenty years. This paper has made enquiry in the county.`);
   if (T('captain')) P.push(F('crewGone') ? `He was a sea officer. He still goes down a staircase backwards. His old Dryads are afloat again. He follows their ships in the Navy List.` : `Dinner at the Hall is announced by a boatswain’s pipe. A guest who comes late is entered in the log.`);
   if (T('play')) P.push(`He is known at every card table between Reading and Bath. He is welcome at all of them. He loses.`);
   if (T('enemy')) P.push(S.chars.cullerne.r >= 1 ? `He and Lord Cullerne now speak. The matter of the pointer lay between them near fifty years.` : `Lord Cullerne has not forgiven the pointer. The dog has been dead forty years.`);

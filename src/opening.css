@@ -37,7 +37,7 @@
 #land .cartouche{position:absolute;left:12%;top:4.6%;margin:0;display:flex;flex-direction:column;align-items:center;gap:.25cqw;text-align:center;line-height:1.05;color:#3a2a1c;mix-blend-mode:multiply;pointer-events:none}
 #land .cartouche.baronet{left:17.2%}
 #land .cartouche small{font-family:var(--caps);font-size:.86cqw;letter-spacing:.14em} #land .cartouche b{font-family:var(--display);font-weight:400;font-size:2cqw;letter-spacing:.16em;text-transform:uppercase;margin:.1cqw 0 .15cqw}
-#land .cartouche i{font-family:var(--hand);font-style:normal;font-size:2.15cqw;line-height:1.1;padding-top:.1cqw}
+#land .cartouche i{font-family:var(--hand);font-style:normal;font-size:2.15cqw;line-height:1.1;padding-top:.1cqw} #land .cartouche i span{font-family:var(--caps);font-size:.5em;letter-spacing:.14em;white-space:nowrap}
 @media (max-width:1080px){
   #opening{place-items:start center;padding:8px 10px 14px;gap:4px}
   #opening .series{font-size:.6rem;letter-spacing:.16em} #opening .series b{font-size:1.6rem}
