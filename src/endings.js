@@ -2,7 +2,7 @@
    close of 1815. Each has its own plate at art/endings/<id>, a painting after Hogarth with the title lettered above it, struck as the last of The Progress.
    The table is read from the top and the first ending whose test holds is taken, so the order is the order of precedence.
    The book reads ending(); the page shows endPlateHTML() above the cutting from the Mercury. */
-const endNet = () => S.money - S.mortgage + (typeof ownLandValue === 'function' ? ownLandValue() : 0);
+const endNet = () => S.money - S.mortgage + (typeof ownLandValue === 'function' ? ownLandValue() : 0) - endLeftOwn();   // the farm his uncle bought is no fortune of his making, and picks him no ending (Ned, 30 Nov 2026)
 const endHas = id => typeof held === 'function' && typeof SOCIETY !== 'undefined' && SOCIETY[id] && !SOCIETY[id].heir && held(id);
 const endTitled = () => endHas('baronet') || endHas('knight');
 const endFront = () => !!(F('newFront') || (S.projectsDone && S.projectsDone.front === 'done'));
@@ -11,7 +11,7 @@ const endWorks = () => Object.keys(S.projectsDone || {}).filter(id => S.projects
 const endGrand = () => (estIdx() >= 2 && (endTitled() || S.standing >= 68)) || S.est === 'splendid';
 /* The farms, as the endings and the auctioneer count them. The Grange is the estate's own house, let or not, and is no farm. */
 const endFarms = () => (S.farms || []).filter(f => f.id !== 'grange').length;
-/* The farm his uncle bought before him (the trait) is his own to sell, and endNet() counts it; but he was left it, and a sum printed as what he is worth clear leaves it out. */
+/* The farm his uncle bought before him (the trait) is his own to sell; but he was left it, and neither the ending nor a sum printed as what he is worth clear counts it. */
 const endLeftOwn = () => !(S.traits || []).includes('coldharbour') ? 0 : (S.farms || []).filter(f => f.id === 'coldharbour' && f.own).reduce((a, f) => a + Math.round(20 * (f.void ? 0.9 * lettingValue(f, S.year) : Math.min(rentDue(f), lettingValue(f, S.year))) / 10) * 10, 0);
 /* The Earl does not dine at the Hall after the action in the King's Bench, nor while he is out with the squire. */
 const endEarlOut = () => !!F('crimcon') || S.chars.cullerne.r < 0;

@@ -153,13 +153,13 @@ They both look at you.`, `From under his saucer he draws a letter in his mother�
 
 He waits.`)}`,
   choices:[
-    {t:'Buy him an ensigncy in the 52nd Foot.', note:'£450', go:() => { fl('edmund','army'); add({money:-450, family:-1}); reg('edmund',3,'You bought him his colours'); reg('henrietta',-2,'You sent her son to the wars');
+    {t:'Buy him an ensigncy in the 52nd Foot.', note:'£450', if:() => !T('soldier'), go:() => { fl('edmund','army'); add({money:-450, family:-1}); reg('edmund',3,'You bought him his colours'); reg('henrietta',-2,'You sent her son to the wars');
       return `Four hundred and fifty pounds go to Mr Cox, the army agent in Craig’s Court; and a month afterwards the Gazette has it: “52nd Foot. Edmund ${S.sur}, Gent., to be Ensign, by purchase.”
 
 The coat comes down from London in a box. Edmund puts it on in the hall, and looks at it first in the drawing-room glass, and next in the glass upon the stairs; and is at last discovered by Mrs Bunce in the dairy, standing before the small square one.
 
 ${hh(`Henrietta does not come down to see it.`, `He writes to Bath to say how well it fits; and Gay Street returns no answer.`)}`; }},
-    {t:'Write to Captain Holloway for a berth in his frigate.', go:() => { fl('edmund','navy'); add({family:-1}); reg('edmund',2,'You got him to sea'); reg('henrietta',-2,'You sent her son to sea');
+    {t:'Write to Captain Holloway for a berth in his frigate.', if:() => !T('captain'), go:() => { fl('edmund','navy'); add({family:-1}); reg('edmund',2,'You got him to sea'); reg('henrietta',-2,'You sent her son to sea');
       return `You write to Captain Holloway of the Thetis, thirty-two guns, who served with your uncle; and within the week you have his answer from Portsmouth.
 
 “Sir, Send him. He is six years too old and will be ordered about by children. Good. Holloway.”

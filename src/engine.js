@@ -143,6 +143,8 @@ function newGame(first, sur, traits){
   for (const id in PEOPLE) S.chars[id] = {r:PEOPLE[id].r, met:PEOPLE[id].met, notes:[]};
   S.traits = (traits || []).filter(id => traitById(id));
   for (const id of S.traits) traitById(id).apply();
+  /* One favour comes with the Hall, and those not spent upon the heir are kept besides, four at the most; owedBy remembers which answers have already earned one (favours.js). */
+  S.favours = Math.min(FAV_DOOR, 1 + Math.max(0, pointsLeft(S.traits))); S.owedBy = {};
   /* What he was left, kept for the reckoning of 1816 (estate.js, estateFound). */
   S.found = {net:S.money - S.mortgage, farms:S.farms.map(f => ({id:f.id, base:f.base, cond:f.cond}))};
   for (const id in S.chars) S.chars[id].notes = S.chars[id].notes.map(n => n.replace(/, 1795$/, ''));
@@ -303,10 +305,12 @@ function choose(i){ if (!S || S.phase !== 'event') return;
   const e = byId(S.pending); const ch = e.choices.filter(c => !c.if || c.if())[i]; const b = snapshot(); const did = lab(ch);
   const title = e.title;
   S.seen[e.id] = S.t;
-  const text = ch.go();
+  const f0 = favLeft(); const text = ch.go();
+  if (ch.fav) S.favours = Math.max(0, favLeft() - 1);
   if (e.id === 'abatement' && typeof ordersDue === 'function') ordersDue(true);   // the tenants have had their answer in a body: the steward asks for a rule (src/estate.js)
   S.journal.unshift({when:stamp(), title, did});
-  S.outcome = {title, text, d:deltas(b)}; S.phase = 'outcome'; save(); render();
+  const d = deltas(b); if (ch.fav) d.push(['A favour called in', false]); else if (favLeft() > f0) d.push(['A favour owed you', true]);
+  S.outcome = {title, text, d}; S.phase = 'outcome'; save(); render();
 }
 
 /* What a season's undertaking returns. Each outcome has a stable id (a woodcut may be hung on it at art/undertakings/<id>),
@@ -936,7 +940,7 @@ function reckoning(){
   if (T('enemy')) P.push(S.chars.cullerne.r >= 1 ? `He and Lord Cullerne now speak. The matter of the pointer lay between them near fifty years.` : `Lord Cullerne has not forgiven the pointer. The dog has been dead forty years.`);
   if (typeof traitNotes === 'function') P.push(...traitNotes());
   /* What is printed of his fortune. The farm his uncle bought before him (endLeftOwn) is no gain of his, and is left out of the sum; and he is called
-     richer than his uncle only where the estate he leaves is also no less than the one he was left. The score and the ending still go by net and by estateLeg(). */
+     richer than his uncle only where the estate he leaves is also no less than the one he was left. The ending leaves it out likewise (endNet); the score still goes by net and by estateLeg(). */
   { const made = net - endLeftOwn();
     P.push(made > 4000 && estateLeg() >= 50 ? `He is a richer man than his uncle was. The estate stands clear by some ${fmt(made)}.`
     : made > -1500 ? `His affairs balance. Set the mortgage against the purse and there is ${made >= 0 ? fmt(made) + ' to the good' : fmt(-made) + ' wanting'}. Few landed gentlemen can show as much at the end of this war.`
@@ -1008,8 +1012,11 @@ function reckoning(){
   if (F('cornAgainst')) P.push(`He set his name against the Corn Bill. Few landed gentlemen of the county did. At Cullerne Castle he is called “the Loaf”.`);
 
   /* Four legs: standing, goodwill, the household, and the estate he leaves against the estate he was left. Four fifths of the score is their weighted mean, and one fifth is whichever of them stands lowest. */
-  const leg = estateLeg(), legs = {standing:S.standing, goodwill:S.goodwill, family:S.family, estate:leg};
-  let score = Math.round(0.8 * (S.standing * 0.2 + S.goodwill * 0.3 + S.family * 0.25 + leg * 0.25) + 0.2 * Math.min(S.standing, S.goodwill, S.family, leg));
+  /* A favour still in hand in 1816 is two points of standing (favours.js). */
+  const st = Math.min(100, S.standing + 2 * favLeft());
+  if (favLeft()) P.push(`He is owed a kindness in ${['', 'one house', 'two houses', 'three houses', 'four houses'][favLeft()]} of this county. He has not asked for it.`);
+  const leg = estateLeg(), legs = {standing:st, goodwill:S.goodwill, family:S.family, estate:leg};
+  let score = Math.round(0.8 * (st * 0.2 + S.goodwill * 0.3 + S.family * 0.25 + leg * 0.25) + 0.2 * Math.min(st, S.goodwill, S.family, leg));
   score = clamp(score, 0, 100);
   const title = end.title;
   P.push(`He is ${S.year - 1795 + 47}, and in tolerable health. He has been heard to say that the next twenty years cannot be as troublesome as the last.`);
@@ -1039,6 +1046,8 @@ function mend(s){ const from = s.v || 1;
   for (let v = from; v < SAVE_VERSION; v++) if (MENDS[v]) MENDS[v](s);
   /* A new estate begins with the uncle's pug in S.soc. One begun before that was so, and which never held anything there, is not to find him in the drawing-room mid-life. */
   if (s.soc === undefined) s.soc = {};
+  /* Nor does an estate begun before favours were kept find three of them in its pocket. */
+  if (s.favours === undefined) { s.favours = 0; s.owedBy = {}; }
   const f = freshState(); if (!f) return s;
   for (const k in f) if (s[k] === undefined) s[k] = f[k];
   for (const id in f.chars) { if (!s.chars[id]) s.chars[id] = f.chars[id]; else for (const k in f.chars[id]) if (s.chars[id][k] === undefined) s.chars[id][k] = f.chars[id][k]; }

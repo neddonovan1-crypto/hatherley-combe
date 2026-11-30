@@ -52,6 +52,8 @@ body.planview{overflow:hidden} body.planview .desk{display:none} body.plateup{ov
 /* a plate held up */
 #plate{--leaf:url(art/ui/book-leaf.jpg);position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px max(18px, env(safe-area-inset-right, 0px)) 18px max(18px, env(safe-area-inset-left, 0px));background:rgba(12,18,13,.8);overflow:auto;animation:heldup .25s ease-out}
 @keyframes heldup{from{opacity:0}}
+body.platemore #plate::after{content:'';position:fixed;left:0;right:0;bottom:0;height:64px;background:linear-gradient(transparent, rgba(12,18,13,.92));pointer-events:none;z-index:3}
+body.platemore #plate::before{content:'';position:fixed;left:50%;bottom:16px;width:13px;height:13px;margin-left:-7px;border-right:2px solid #f1e8cf;border-bottom:2px solid #f1e8cf;transform:rotate(45deg);pointer-events:none;z-index:4}
 .pcard, .progress{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(16px,2.4vw,34px);align-items:center;width:min(1260px, 100%)}
 .pcard:has(.progress){display:block}
 .print{margin:0;padding:clamp(12px,1.8vw,26px);background:#f1e8cf var(--leaf) 12% 50%/150% 150%;box-shadow:2px 4px 4px rgba(0,0,0,.35), 8px 20px 40px rgba(0,0,0,.6);transform:rotate(-.4deg)}
@@ -180,3 +182,9 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
 /* the last lot of a section carries no rule under it: the next heading's own rule closes the list, and two rules with a gap between read as an empty row */
 #sheet .sec .lots > details:last-child:not([open]) > summary, #sheet .sec .lots > .lot:last-child, #sheet .sec .lots > details:last-child > div{border-bottom-color:transparent}
 #sheet .sec > div:has(> .lots:last-child){padding-bottom:4px}
+/* Favours in hand, upon the slip: shown only while one is held (favours.js). */
+#cart .favours.kept{justify-content:space-between;margin:10px 2px 0} #cart .favours.kept b{font-weight:400;font-size:1.25rem;letter-spacing:.18em;color:var(--good);font-family:var(--body)}
+.choice em .fav{font-style:normal;font-size:1.05rem} .deltas .fav{letter-spacing:.14em}
+#cart .favours.kept{flex-wrap:nowrap;white-space:nowrap}
+@media (max-width:700px){ #cart .favours.kept{grid-column:1 / -1;justify-content:flex-start;gap:12px;margin:2px 0 0;width:auto} #cart .favours.kept > span{font-size:.7rem} #cart .favours.kept b{font-size:1rem} }
+.inkbtn.byfav{margin-left:8px} .inkbtn .fav{font-style:normal}

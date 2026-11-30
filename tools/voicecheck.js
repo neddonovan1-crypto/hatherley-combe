@@ -4,7 +4,7 @@
    Errors (exit 1): dashes and banned words. Everything else is advice. */
 const fs = require('fs'), path = require('path');
 const SRC = path.join(__dirname, '..', 'src');
-const FILES = ['events1.js', 'events2.js', 'events3.js', 'events4.js', 'events5.js', 'career.js', 'humour.js', 'castle.js', 'parliament.js', 'traits.js', 'data.js', 'engine.js', 'estate.js', 'common.js', 'farmworks.js', 'endings.js', 'ventpapers.js', 'honours.js', 'king.js', 'dogs.js', 'later.js', 'suitors.js', 'hazards.js', 'swindles.js', 'prince.js', 'east.js', 'lotpapers.js', 'ventpapers2.js', 'newlots.js', 'midlots.js', 'midtown.js', 'family.js', 'ventpapers3.js', 'ventpapers4.js', 'london.js', 'seasonwork.js', 'echoes.js', 'persons.js', 'ui.js'].filter(f => fs.existsSync(path.join(SRC, f)));
+const FILES = ['events1.js', 'events2.js', 'events3.js', 'events4.js', 'events5.js', 'career.js', 'humour.js', 'sick.js', 'castle.js', 'parliament.js', 'traits.js', 'data.js', 'engine.js', 'estate.js', 'common.js', 'farmworks.js', 'endings.js', 'ventpapers.js', 'honours.js', 'king.js', 'dogs.js', 'later.js', 'suitors.js', 'hazards.js', 'swindles.js', 'prince.js', 'east.js', 'lotpapers.js', 'ventpapers2.js', 'newlots.js', 'midlots.js', 'midtown.js', 'family.js', 'ventpapers3.js', 'ventpapers4.js', 'london.js', 'seasonwork.js', 'echoes.js', 'favours.js', 'persons.js', 'ui.js'].filter(f => fs.existsSync(path.join(SRC, f)));
 if (fs.existsSync(path.join(SRC, 'opening.js'))) FILES.push('opening.js');   // the two plates before the first quarter
 const showAll = process.argv.includes('--all');
 
