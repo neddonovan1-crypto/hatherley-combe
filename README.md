@@ -85,6 +85,8 @@ A paper's rank and theme are read from its own words, so a new paper needs no ma
 
 `PACE=1 node test/sim.js 300` prints the pacing report; `PACE=old` prints it for the old order, to compare.
 
+The last two years are nearly all dated, so a chain that ends there is given room: in the last `PACE.dusk` quarters a queued paper follows a dated one at once, and in the last `PACE.last` a third paper may be read if it is queued. `STUCK=1 node test/sim.js 1000` lists every queued paper of those years, how long it lay, and how often it was still unread when the book shut.
+
 ## Saves
 
 The game writes itself to the browser's `localStorage` at every choice and every quarter, and the page resumes the estate in hand when it loads. A save carries `S.v`, the `SAVE_VERSION` that wrote it. `load()` in `src/engine.js` never discards an older save: `mend()` runs the numbered steps in `MENDS`, then fills in whatever a new estate has and the old one lacks, and keeps a copy of the save as it was under `hatherley-combe-save-before`.

@@ -20,6 +20,9 @@
      2. Unless the day was a turning point, a second and lesser paper may follow the first: something still queued, or a colour paper.
      3. In the season's business, an undertaking may carry a paper of its own theme, named under it. Taking the undertaking brings the paper.
         One such in a quarter, and never above PACE.cap papers in all.
+     4. The last two years are nearly all dated, and a chain that ends there has nowhere to be read. So in the last PACE.dusk quarters a queued paper
+        follows a dated one at once, and one never read goes before a letting or an arrear; in the last PACE.last a third paper may be read, if it is queued.
+        STUCK=1 node test/sim.js 1000 counts what was still lying unread when the book shut (tools/stuck.js).
 
    What is kept: S.pace (this quarter's count) and S.biz (the papers the business carries). A save without them picks both up at the next quarter day. */
 const PACE = { on:true,
@@ -32,6 +35,8 @@ const PACE = { on:true,
   room:0.6,        // the share of quarters to come that a pressing paper may count upon, the rest being dated
   weigh:{ quest:4, family:4, colour:1 },
   wait:2,          // quarters a queued paper may lie before it goes ahead of a pressing one, or follows a dated one
+  dusk:8,          // the last quarters of the book, which are nearly all dated: what is queued follows a dated paper without waiting, and a paper never yet read goes before one that has been
+  last:4,          // the very last quarters, in which a queued paper is certain to follow, and one more may be read than the cap allows
   closing:[8, 4, 2] };   // the weight of an unread paper in the last quarter of its years, the last year, the last two
 
 const RANK = {
@@ -79,14 +84,17 @@ function pressing(){
 function drawQueued(){
   for (;;) { const due = S.queue.filter(x => x.at <= S.t); if (!due.length) return null;
     // A paper gains a rank for every two quarters it has waited, so that a family paper is not kept for ever behind the squire's own.
-    const press = x => { const e = byId(x.id); return (e ? RANK_ORDER[rankOf(e)] : 0) + Math.floor((S.t - x.at) / 2); };
+    // Towards the end of the book a paper that has never been read goes before one that has (a letting, an arrear), which loses nothing by lying over.
+    const press = x => { const e = byId(x.id); return (e ? RANK_ORDER[rankOf(e)] : 0) + Math.floor((S.t - x.at) / 2) + (e && toEnd() <= PACE.dusk && S.seen[x.id] === undefined ? 1 : 0); };
     due.sort((a, b) => press(b) - press(a) || a.at - b.at);
     const d = due[0], e = byId(d.id); S.queue.splice(S.queue.indexOf(d), 1);
     // A copy of a paper that has been read since it was sent for (drawn loose, or as pressing) is struck out, and not read twice.
     if (e && !e.repeatGap && S.seen[d.id] !== undefined && S.seen[d.id] >= d.at) continue;
     if (e && (!e.cond || e.cond())) return e; } }
 /* A queued paper that has waited this long goes before a pressing one, and may follow a dated paper as the quarter's second. */
-const overdue = () => S.queue.some(x => S.t - x.at >= PACE.wait && byId(x.id));
+const toEnd = () => (LAST_YEAR - FIRST_YEAR + 1) * 4 - S.t;   // quarters left to the book, this one among them
+/* Towards the end (PACE.dusk) the dated papers come nearly every quarter, and what is queued follows one without waiting; in a quarter that has none, a pressing paper keeps its place as before. */
+const overdue = soon => S.queue.some(x => x.at <= S.t && (S.t - x.at >= PACE.wait || (soon && toEnd() <= PACE.dusk)) && byId(x.id));
 
 /* 1. The paper of the day. Called from pickEvent, beneath whatever else has been laid over it (the Gazette of Waterloo, Edmund's rail). */
 function paced(){ const P = S.pace = {t:S.t, n:0}, dated = datedNow();
@@ -155,11 +163,13 @@ let HUSH = false, SNAP = null;
       // A paper brought by the season's business is answered: back to the season.
       else if (S.phase === 'outcome' && P.from === 'biz') { delete P.from; S.phase = 'undone'; return go(); }
       // 2. The second paper of the quarter.
-      else if (S.phase === 'outcome' && (P.why !== 'turn' || (overdue() && !WINDFALLS.includes(P.first) && P.first !== 'hammer' && P.first !== 'lastWrit')) && !P.second && P.n < PACE.cap && !(S.flags.gazetteAt === S.t)) { const id = second(); if (id) { P.second = id; P.n++; S.pending = id; if (pendingStands()) { S.phase = 'event'; save(); render(); window.scrollTo({top:0, behavior:'smooth'}); return; } S.pending = null; P.n--; } } }
+      else if (S.phase === 'outcome' && (P.why !== 'turn' || (overdue(true) && !WINDFALLS.includes(P.first) && P.first !== 'hammer' && P.first !== 'lastWrit')) && (!P.second || oneMore(P)) && P.n < PACE.cap + (toEnd() <= PACE.last ? 1 : 0) && !(S.flags.gazetteAt === S.t)) { const id = second(); if (id) { P.second = id; P.n++; S.pending = id; if (pendingStands()) { S.phase = 'event'; save(); render(); window.scrollTo({top:0, behavior:'smooth'}); return; } S.pending = null; P.n--; } } }
     return go(); }; }
 /* Something still queued, by rank; or a colour paper that the business is not already carrying. */
-function second(){ const P = S.pace; P.second = true;
-  if (S.queue.some(x => x.at <= S.t)) { if (!chance(PACE.owed)) return null; const e = drawQueued(); return e ? e.id : null; }
+const oneMore = P => toEnd() <= PACE.last && !P.third && S.queue.some(x => x.at <= S.t);
+function second(){ const P = S.pace, owed = toEnd() <= PACE.last ? 1 : PACE.owed; if (P.second) { P.third = true; const e = drawQueued(); return e ? e.id : null; }
+  P.second = true;
+  if (S.queue.some(x => x.at <= S.t)) { if (!chance(owed)) return null; const e = drawQueued(); return e ? e.id : null; }
   if (!chance(PACE.second)) return null;
   const biz = S.biz && S.biz.t === S.t ? Object.values(S.biz.of) : [], e = drawLoose(EVENTS.filter(e => rankOf(e) === 'colour' && e.id !== P.first && !biz.includes(e.id) && looseNow(e)));
   return e ? e.id : null; }
