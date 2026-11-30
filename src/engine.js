@@ -894,7 +894,7 @@ function undertakingOptions(){ const rode = S.rode || [];
   o.push({id:'rest', t:(S.rides || 0) ? 'Let the rest of the season go' : 'Let the season go', hint:'−Standing, −Goodwill, −Household', run:() => ''});
   return o;
 }
-function undertake(i){ if (!S || S.phase !== 'undertake' || ridesLeft() <= 0) return; const u = undertakingOptions()[i]; if (!u) return;
+function undertake(i){ if (!S || S.phase !== 'undertake') return; if (ridesLeft() <= 0) return next(); const u = undertakingOptions()[i]; if (!u) return;
   if (u.id === 'rest') { add({standing:-1, goodwill:-1, family:-1}); S.rides = RIDES; S.phase = 'undone'; return next(); }
   const b = snapshot(); LAST_CUT = null; const text = bankSay(u.run());
   S.rides = (S.rides || 0) + 1; S.rode = (S.rode || []).concat(u.id);
@@ -907,6 +907,7 @@ function pendingStands(){ const e = S.pending && byId(S.pending); if (!e) return
 function next(){
   if (S.phase === 'ledger') { if (S.dead) return finish(); if (S.pending && !pendingStands()) S.pending = null; S.phase = S.pending ? 'event' : 'undertake'; }
   else if (S.phase === 'outcome') { if (S.dead) return finish(); S.phase = 'undertake'; }
+  else if (S.phase === 'undertake' && ridesLeft() <= 0) { S.phase = 'undone'; return next(); }   // a paper withdrawn after the last ride leaves nothing to take: the season is over
   else if (S.phase === 'undone' && ridesLeft() > 0 && !S.dead) S.phase = 'undertake';
   else if (S.phase === 'undone') { S.rides = 0; S.rode = []; S.t++; if (S.t >= (LAST_YEAR - FIRST_YEAR + 1) * 4) return finish(); S.year = FIRST_YEAR + Math.floor(S.t / 4); S.season = S.t % 4; beginSeason(); }
   save(); render(); window.scrollTo({top:0, behavior:'smooth'});
@@ -1019,8 +1020,9 @@ const MENDS = {
   // 29 Nov 2026: a new estate now carries its duty clocks from the start, so a book without them is an old one. It is let off once, here, and not again at every opening.
   3: s => { if (s.duty === undefined && s.t > 8) s.duty = {ride:s.t, county:s.t, home:s.t}; if (s.laid === undefined && s.t > 8) s.laid = s.t; }
 };
-function save(){ if (NOSAVE || !S) return; S.v = SAVE_VERSION;
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); SAVE_FAILED = false; } catch (err) { SAVE_FAILED = true; }
+let LAST_RAW = null;   // the book as this page last wrote or read it
+function save(){ if (NOSAVE || !S) return; S.v = Math.max(S.v || 1, SAVE_VERSION);
+  try { const raw = JSON.stringify(S); localStorage.setItem(SAVE_KEY, raw); LAST_RAW = raw; SAVE_FAILED = false; } catch (err) { SAVE_FAILED = true; }
   /* Safari clears a site's storage after a week unvisited unless asked to keep it. */
   if (!ASKED_KEEP) { ASKED_KEEP = true; try { if (typeof navigator !== 'undefined' && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (err) {} } }
 function freshState(){ const keep = S, was = NOSAVE; let f = null; NOSAVE = true; try { newGame('Thomas', 'Merridew', []); f = S; } catch (err) {} S = keep; NOSAVE = was; return f; }
@@ -1040,11 +1042,13 @@ function mend(s){ const from = s.v || 1;
   s.works = (s.works || []).filter(w => w && PROJECTS[w.id]);
   if (s.pending && !known(s.pending)) { s.pending = null; if (s.phase === 'event') s.phase = 'undertake'; }
   if ((s.phase === 'outcome' || s.phase === 'undone') && !s.outcome) s.phase = 'undertake';
-  s.v = SAVE_VERSION; return s; }
+  s.v = Math.max(s.v || 1, SAVE_VERSION); return s; }
 function load(){ let raw = null;
-  try { raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; const s = JSON.parse(raw);
+  try { raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; LAST_RAW = raw; const s = JSON.parse(raw);
     if (s && s.chars && s.phase) { if ((s.v || 1) !== SAVE_VERSION) { try { localStorage.setItem(SAVE_BACKUP, raw); } catch (err) {} } return mend(s); } }
-  catch (err) { try { if (raw) localStorage.setItem(SAVE_BACKUP, raw); } catch (e2) {} }
+  catch (err) { try { if (raw) localStorage.setItem(SAVE_KEY + '-unreadable', raw); } catch (e2) {} }   // a book that cannot be read is put by under its own name, and the good copy of an older one is left alone
   return null; }
 function wipe(){ try { localStorage.removeItem(SAVE_KEY); } catch (err) {} S = null; render(); }
-if (typeof addEventListener === 'function') { addEventListener('pagehide', () => save()); addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); }); }
+if (typeof addEventListener === 'function') { /* A page left open in one window is not to write its old book over a newer one kept by another: on leaving, it saves only if the book in store is still the one it knew. */
+  const saveOwn = () => { try { const now = localStorage.getItem(SAVE_KEY); if (now && LAST_RAW && now !== LAST_RAW) return; } catch (err) {} save(); };
+  addEventListener('pagehide', saveOwn); addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveOwn(); }); }

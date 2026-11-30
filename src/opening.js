@@ -54,7 +54,7 @@ function nameFit(){ const m = $('namefit'); if (!m) return; for (const id of ['f
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(nameFit);
 
 function drawOpening(){ const el = $('opening'); if (!el) return;
-  if (S) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; } OPENAT = 'will'; OPENROW = ''; return; }
+  if (S) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; } OPENAT = 'will'; OPENROW = ''; LASTROW = ''; PICKS = {}; return; }
   const key = OPENAT; if (!el.hidden && el.dataset.key === key) return;
   el.hidden = false; el.dataset.key = key; el.className = OPENAT; el.innerHTML = OPENAT === 'heir' ? heirHTML() : willHTML(); el.scrollTop = 0; nameFit(); fitBalloons();
   if (typeof warm === 'function') warm([artURL('opening/heir'), artURL('opening/will')]); }

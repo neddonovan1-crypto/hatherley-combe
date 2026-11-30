@@ -31,6 +31,7 @@ const PACE = { on:true,
   peril:0.04,      // a paper that puts Edmund in danger is read, in a quarter that has one to read
   room:0.6,        // the share of quarters to come that a pressing paper may count upon, the rest being dated
   weigh:{ quest:4, family:4, colour:1 },
+  wait:2,          // quarters a queued paper may lie before it goes ahead of a pressing one, or follows a dated one
   closing:[8, 4, 2] };   // the weight of an unread paper in the last quarter of its years, the last year, the last two
 
 const RANK = {
@@ -77,9 +78,15 @@ function pressing(){
 /* The queued paper that presses hardest: by rank, then by how long it has waited. One that has lost its occasion is struck out, as before. */
 function drawQueued(){
   for (;;) { const due = S.queue.filter(x => x.at <= S.t); if (!due.length) return null;
-    due.sort((a, b) => { const ea = byId(a.id), eb = byId(b.id); return (eb ? RANK_ORDER[rankOf(eb)] : 0) - (ea ? RANK_ORDER[rankOf(ea)] : 0) || a.at - b.at; });
+    // A paper gains a rank for every two quarters it has waited, so that a family paper is not kept for ever behind the squire's own.
+    const press = x => { const e = byId(x.id); return (e ? RANK_ORDER[rankOf(e)] : 0) + Math.floor((S.t - x.at) / 2); };
+    due.sort((a, b) => press(b) - press(a) || a.at - b.at);
     const d = due[0], e = byId(d.id); S.queue.splice(S.queue.indexOf(d), 1);
+    // A copy of a paper that has been read since it was sent for (drawn loose, or as pressing) is struck out, and not read twice.
+    if (e && !e.repeatGap && S.seen[d.id] !== undefined && S.seen[d.id] >= d.at) continue;
     if (e && (!e.cond || e.cond())) return e; } }
+/* A queued paper that has waited this long goes before a pressing one, and may follow a dated paper as the quarter's second. */
+const overdue = () => S.queue.some(x => S.t - x.at >= PACE.wait && byId(x.id));
 
 /* 1. The paper of the day. Called from pickEvent, beneath whatever else has been laid over it (the Gazette of Waterloo, Edmund's rail). */
 function paced(){ const P = S.pace = {t:S.t, n:0}, dated = datedNow();
@@ -89,6 +96,7 @@ function paced(){ const P = S.pace = {t:S.t, n:0}, dated = datedNow();
       S.queue.splice(S.queue.indexOf(take), 1); if (dated) S.queue.push({id:dated.id, at:S.t + 1}); P.why = 'turn'; return take.id; } }
   if (dated) { P.why = 'turn'; return dated.id; }
   if (chance(PACE.peril)) { const h = drawLoose(EVENTS.filter(e => e.hazard && looseNow(e))); if (h) { P.why = 'peril'; return h.id; } }
+  if (overdue()) { const q = drawQueued(); if (q) { P.why = 'queued'; return q.id; } }
   const p = pressing(); if (p) { P.why = 'pressing'; return p.id; }
   const q = drawQueued(); if (q) { P.why = 'queued'; return q.id; }
   if (!chance(PACE.loose)) return null;
@@ -123,7 +131,9 @@ let HUSH = false, SNAP = null;
   const take = undertake; undertake = function(i){ const u = undertakingOptions()[i], e = u && carried(u.id); if (!e) return take(i);
     { const was = S.pending; S.pending = e.id; const ok = pendingStands(); S.pending = was; if (!ok) { delete S.biz.of[u.id]; return take(i); } }
     // The undertaking is done and paid for as ever. Its paper is read in place of the piece it would have returned.
-    const b = snapshot(); let said = ''; HUSH = true; try { said = bankSay(u.run()) || ''; } finally { HUSH = false; }
+    const whole = JSON.stringify(S), b = snapshot(); let said = ''; HUSH = true; try { said = bankSay(u.run()) || ''; } finally { HUSH = false; }
+    // The undertaking may itself take away the paper's occasion (an evening at home mends the quarrel the paper was about). Then it is done again plainly, with its own piece.
+    { const was = S.pending; S.pending = e.id; const ok = pendingStands(); S.pending = was; if (!ok) { S = JSON.parse(whole); delete S.biz.of[u.id]; return take(i); } }
     S.rides = (S.rides || 0) + 1; S.rode = (S.rode || []).concat(u.id);
     S.journal.unshift({when:stamp(), title:'The season’s undertaking', did:u.t});
     S.biz.done = true; if (S.biz.piece[u.id]) { S.did = S.did || {}; S.did[S.biz.piece[u.id]] = S.t; }
@@ -145,7 +155,7 @@ let HUSH = false, SNAP = null;
       // A paper brought by the season's business is answered: back to the season.
       else if (S.phase === 'outcome' && P.from === 'biz') { delete P.from; S.phase = 'undone'; return go(); }
       // 2. The second paper of the quarter.
-      else if (S.phase === 'outcome' && P.why !== 'turn' && !P.second && P.n < PACE.cap && !(S.flags.gazetteAt === S.t)) { const id = second(); if (id) { P.second = id; P.n++; S.pending = id; if (pendingStands()) { S.phase = 'event'; save(); render(); window.scrollTo({top:0, behavior:'smooth'}); return; } S.pending = null; P.n--; } } }
+      else if (S.phase === 'outcome' && (P.why !== 'turn' || (overdue() && !WINDFALLS.includes(P.first) && P.first !== 'hammer' && P.first !== 'lastWrit')) && !P.second && P.n < PACE.cap && !(S.flags.gazetteAt === S.t)) { const id = second(); if (id) { P.second = id; P.n++; S.pending = id; if (pendingStands()) { S.phase = 'event'; save(); render(); window.scrollTo({top:0, behavior:'smooth'}); return; } S.pending = null; P.n--; } } }
     return go(); }; }
 /* Something still queued, by rank; or a colour paper that the business is not already carrying. */
 function second(){ const P = S.pace; P.second = true;

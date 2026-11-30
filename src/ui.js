@@ -73,6 +73,7 @@ let STEP = '', LEAFUP = true;
 function render(){
   const stage = $('stage');
   if (S && S.phase === 'event' && typeof pendingStands === 'function' && !pendingStands()) { S.pending = null; S.phase = 'undertake'; save(); }
+  if (S && S.phase === 'undertake' && !S.dead && typeof ridesLeft === 'function' && ridesLeft() <= 0) return next();
   if (typeof planSync === 'function') planSync();
   if (!S) { LEAF = -1; stage.classList.remove('turn'); stage.innerHTML = ''; $('verso').innerHTML = ''; $('tabs').innerHTML = ''; if (typeof drawPlan === 'function') drawPlan(); drawOpening(); window.scrollTo({top:0}); return; }
   drawOpening();
