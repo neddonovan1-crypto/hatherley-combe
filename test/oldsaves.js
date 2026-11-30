@@ -38,4 +38,10 @@ for(const c of COMMITS){ const dir=oldDir(c); for(let run=0;run<60;run++){
   try{ do{ const S=nw.A.S; if(S.phase==='event'&&/^nav/.test(S.pending)) seen=true; }while(step(nw.A)&&g++<3000); }catch(e){ bad++; console.log('navy save of 1813 broke:',(e.stack||'').split('\n').slice(0,2).join(' | ')); continue; }
   if(seen||nw.A.S.flags.edmund!=='navy') picked++; else { bad++; console.log('navy save of 1813: no paper of the service to the end'); } }
  console.log('navy saves of 1813 that took up the line', picked, 'of', lives); if(!lives){ bad++; console.log('no navy save could be made'); } }
+/* A chariot ordered upon Henrietta's paper under the builds of the 27th and 28th of November, which entered it nowhere: opened here, it stands in the coach house, and Long Acre has no second to sell. */
+for(const c of ['708bf14','9cfd7a3~1']){ const old=world(oldDir(c)); old.A.newGame('Thomas','Merridew',[]); const o=old.A.S; o.standing=60; o.money=2000; o.did=o.did||{}; o.did['henrietta-chariot']=o.t; o.hen={t:o.t,id:'henrietta-chariot'}; o.pending='henrietta'; o.phase='event';
+ try{ old.A.choose(0); }catch(e){ bad++; console.log('chariot save of',c,'could not be made:',e.message); continue; }
+ const was=JSON.parse(old.store()['hatherley-combe-save-v1']); if(was.soc&&was.soc.chariot){ bad++; console.log('chariot save of',c,'had it entered already'); continue; }
+ const nw=world(ROOT); nw.put('hatherley-combe-save-v1',JSON.stringify(was)); const s=nw.A.load(); nw.A.setS(s);
+ if(s&&s.soc.chariot&&/"id":"chariot"[^{}]*"state":"inHand"/.test(nw.A.all())) ok++; else { bad++; console.log('chariot save of',c,': the lot is still open'); } }
 console.log('old saves mended and played out', ok, '| failed', bad); process.exit(bad ? 1 : 0);

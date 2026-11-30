@@ -1056,6 +1056,11 @@ function mend(s){ const from = s.v || 1;
   for (let v = from; v < SAVE_VERSION; v++) if (MENDS[v]) MENDS[v](s);
   /* A new estate begins with the uncle's pug in S.soc. One begun before that was so, and which never held anything there, is not to find him in the drawing-room mid-life. */
   if (s.soc === undefined) s.soc = {};
+  /* A chariot ordered upon Henrietta's paper under a build before the 28th of November 2026 was paid for and entered nowhere, so that Long Acre still offered it. The day-book has the order; the coach house is given the chariot.
+     The earliest builds printed that answer as plain 'Let her have it.', and theirs is known by the quarter in which her paper was drawn. */
+  if (!s.soc.chariot) { const t = s.did && s.did['henrietta-chariot'], at = t === undefined ? '' : SEASONS[t % 4] + ' ' + (FIRST_YEAR + Math.floor(t / 4));
+    const j = (s.journal || []).find(x => x && (/^Order the chariot from Hatchett/.test(x.did || '') || (x.did === 'Let her have it.' && x.title === 'Henrietta Has Been Thinking' && x.when === at)));
+    if (j) s.soc.chariot = {year:+(String(j.when).match(/\d{4}/) || [s.year || FIRST_YEAR])[0]}; }
   /* Nor does an estate begun before favours were kept find three of them in its pocket. */
   if (s.favours === undefined) { s.favours = 0; s.owedBy = {}; }
   const f = freshState(); if (!f) return s;
