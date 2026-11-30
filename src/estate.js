@@ -153,6 +153,18 @@ function rideMends(){
 /* A farm in hand is farmed by a man the steward puts in, and makes about a fifth of its rent, or loses a little in a bad year. */
 const ableOf = (f, hy) => means(hy) * farmF(f) * f.base * (0.86 + S.goodwill / 350);
 const handMakes = (f, able) => Math.max(-0.075 * f.base, 0.175 * (able - 0.4 * f.base));
+/* A farm stocked and farmed for the squire's own account (f.hand, upon a farm that is void) is another thing. He has the whole of what the corn makes, and bears the whole of what it costs to grow;
+   and as the cost moves slowly and the price does not, what he clears is some three times as lively as the price. handRatio(y) is the year's profit as a share of what a tenant would give for the farm:
+   about half in a middling year, not far short of twice the rent in 1800 and 1801, once and a half in 1812 and 1813, and a loss of two fifths of a year's rent in 1815. It never lets itself.
+   A squire with wheat in his own barn at famine price (100s. and over) is talked of: two of goodwill for each such farm, at Michaelmas.
+   The stock is bought at the price of the day (stockCost) and sold at fifteen in the hundred under it (stockSells) when the farm is let or sold. Ned, 30 Nov 2026. */
+const HAND_FLOOR = -0.5, HAND_CAP = 1.8, FAMINE = 100;
+const handRatio = y => { const x = wheatOf(y) / (64 + 1.5 * (y - FIRST_YEAR)) * (1 - (1 - (WEATHER[y] || 1)) * 0.25); return Math.max(HAND_FLOOR, Math.min(HAND_CAP, 3.2 * x - 2.65)); };
+const farmedMakes = (f, hy) => { const v = handRatio(hy) * market(hy) * farmF(f) * f.base; return v > 0 ? v * (0.86 + S.goodwill / 350) : v; };
+const stockCost = f => five(0.6 * f.base * (1 + wheatOf(S.year) / 75));
+const stockSells = f => f.hand ? five(0.85 * stockCost(f)) : 0;
+const handYear = () => S.season === 0 ? S.year - 1 : S.year;   // the harvest the next money comes out of
+const handNow = f => five(f.hand ? farmedMakes(f, handYear()) : 2 * handMakes(f, ableOf(f, handYear())));
 /* The two rent days. Called from beginSeason with the ledger's own line(). */
 function rentDay(line){
   estateSync();
@@ -168,6 +180,9 @@ function rentDay(line){
     const able = means(hy) * farmF(f) * f.base * (0.86 + S.goodwill / 350) * (f.level === 'rack' && f.lease.type === 'will' ? 1.07 : 1);   // a racked man sells the straw off the farm and skimps the dung, and so finds the rent: it is the land that pays
     if (f.flush) f.K = Math.max(f.K, 2 * f.rent);   // a post-captain with a prize in the agent's hands pays reliably until the peace (src/events4.js)
     if (f.void && kingsHouse(f)) { f.void--; if (!f.void) relet(f); continue; }
+    if (f.void && f.hand) { const v = farmedMakes(f, hy) / 2 * (0.88 + 0.24 * Math.random()); line(f.name + ', farmed in hand', v); S.yearIncome += Math.round(v);
+      if (v <= -1) S.notes.push(`${f.name} has cost you ${fmt(-v)} this half-year in your own hands; the wheat off it having made ${wheatOf(hy)}s. the quarter, and the men who grew it their wages.`);
+      if (q === 2 && wheatOf(hy) >= FAMINE) { add({goodwill:-2}); S.notes.push(`The wheat off ${f.name} is sold at Newbury in your name, at ${wheatOf(hy)}s. the quarter; and the price is known in the village before the wagon is home.`); } continue; }
     if (f.void) { const v = handMakes(f, able); line(f.name + ', in hand', v); S.yearIncome += Math.round(v); f.void--; if (!f.void) relet(f); continue; }
     if (f.lease.type === 'corn') f.rent = five(LEVEL[f.lease.level] * 0.86 * f.base * farmF(f) * (0.5 * means(hy) + 0.5 * market(y)));
     const due = rentDue(f) / 2, surplus = able / 2 - due, val = lettingValue(f, y); let got = due;
@@ -196,14 +211,14 @@ function rentRoll(){ estateSync(); const y = S.year, open = S.phase !== 'end' &&
     return {id:f.id, name:f.name, acres:f.acres, tenant:f.void ? '' : f.tenant, rent:f.void ? 0 : Math.round(rentDue(f)), value:lettingValue(f, y),
       tenure:tenureOf(f), order:ORDER_W[f.cond], cond:f.cond, condWas:foundOrder(f.id), means:f.void ? '' : MEANS_W[Math.min(4, Math.floor(f.K / Math.max(1, f.rent) / 0.3))],
       arrears:Math.round(f.arrears), level:f.level, own:!!f.own, abated:!!f.rebate, waiting, canLevel:open && will && !waiting, canOffer:open && will && !waiting && !(goneNow() && goneNow().id === f.id),
-      makes:f.void ? five(2 * handMakes(f, ableOf(f, S.season === 0 ? y - 1 : y))) : 0, canLet:open && handOpen(f),
+      makes:f.void ? handNow(f) : 0, farmed:!!(f.void && f.hand), stock:stockSells(f), wheat:wheatOf(handYear()), canLet:open && handOpen(f),
       state:f.void ? 'hand' : will ? 'will' : f.lease.type, ends:will || f.void ? 0 : f.lease.ends, toRun:will || f.void ? 0 : Math.max(0, f.lease.ends - y)}; }); }
 const LAND = {longbarrow:'Down and sheepwalk', kennet:'Wet clay, with the mill', church:'Strips in the open field', coldharbour:'Sound loam beyond the turnpike', starveall:'Thin chalk on the hill', commonpiece:'New ground off the common', rooksnest:'Mixed land under the hanger', withymead:'Meadow and osiers on the Lambourn', maddle:'Open down, nine miles from a market'};
 /* For the Farms leaf of the book. held is ready to print; the rest is there for the page to draw as it likes. */
-function farmsList(){ return rentRoll().map(f => { const bits = [f.tenure === 'In hand' ? 'In hand, no tenant' : f.tenure, f.order];
+function farmsList(){ return rentRoll().map(f => { const bits = [f.farmed ? 'Farmed in hand' : f.tenure === 'In hand' ? 'In hand, no tenant' : f.tenure, f.order];
     if (f.abated) bits.push('A fifth abated'); if (f.arrears) bits.push('In arrear ' + fmt(f.arrears)); if (f.waiting) bits.push('Terms to be settled this quarter');
     const s = sellState(f.id);
-    return Object.assign(f, s, {evict:evictCost(f.id), land:(f.id === 'church' && F('enclosed') ? 'Inclosed arable' : LAND[f.id]), tenant:f.tenant || 'No tenant', held:bits.join('. ')}); }); }
+    return Object.assign(f, s, {evict:evictCost(f.id), land:(f.id === 'church' && F('enclosed') ? 'Inclosed arable' : LAND[f.id]), tenant:f.farmed ? 'Under a bailiff of your own' : f.tenant || 'No tenant', held:bits.join('. ')}); }); }
 /* Turning a tenant out. It may be done to any let farm at any time, and it is dear: the parish takes it hard and remembers it, the county thinks the less of a landlord who does it,
    a lease must be bought out at half a year's rent, arrears are lost, and the farm lies in hand a year before it lets again in worse order.
    evictCost(id) is what the page prints on the button. evictTenant(id, quiet) does it and returns what happened, or false. With quiet set it keeps no journal and draws nothing, for use from an event. */
@@ -221,6 +236,7 @@ function evictCost(id){ const f = farm(id), open = S.phase !== 'end' && !S.dead;
   const fx = had ? [g ? MINUS + g + ' Goodwill' : '', st ? MINUS + st + ' Standing' : '', had >= 2 ? 'Given time ' + (had === 2 ? 'twice' : numWords(had) + ' times') + ', and behind again. Nobody will blame you' : (h.last === 'stood' ? 'Given time' : 'Forgiven') + ' in ' + h.year + ', and behind again', MINUS + ' In hand a year, then let in worse order'].filter(Boolean)
     : [MINUS + (f.she ? '15' : '12') + ' Goodwill', MINUS + '4 Standing', MINUS + ' The parish remembers it', MINUS + ' In hand a year, then let in worse order'];
   if (buy) fx.push(MINUS + fmt(buy) + ' to buy out the lease'); if (f.arrears >= 1) fx.push(MINUS + fmt(f.arrears) + ' of arrears lost');
+  if (can) { const m = five(farmedMakes(f, handYear())); fx.push((m < 0 ? MINUS : '+') + fmt(Math.abs(m)) + ' this year if you then stock it and farm it yourself, wheat being at ' + wheatOf(handYear()) + 's.'); }
   if (who === 'thorne') fx.push(MINUS + ' Abigail Thorne'); if (who === 'edmund') fx.push(MINUS + ' Edmund', MINUS + ' Henrietta', MINUS + '8 Household'); if (who === 'crabbe' && !F('crabbeGone')) fx.push(MINUS + ' Mr Crabbe');
   return {can, fx, buy, why:can ? '' : !open ? 'The books are closed.' : f.void || !f.tenant ? 'There is no tenant to turn out.' : S.money < buy ? 'The purse will not stand ' + fmt(buy) + ' to buy out the lease.' : 'Terms are being settled this quarter.'}; }
 function evictTenant(id, quiet){ const c = evictCost(id); if (!c.can) return false; const f = farm(id), p = pro(f), who = TENANT_IS(f), was = f.tenant, st = steward();
@@ -268,18 +284,43 @@ Six men come to view it, and one of them brings his wife; upon whose report of t
   {t:f => `Fourteen years at an easy rent, the incomer ${mendOf(f).t}.`, r:f => five(0.85 * lettingValue(f, S.year)), note:(f, r) => '+' + fmt(asPaid(r)) + ' a year, fixed for fourteen years. +Goodwill; the farm a step better by Lady Day', go:(f, r, n) => { f.lease = {type:'term', ends:S.year + 14, years:14, level:'easy', drain:true}; f.level = 'easy'; f.K = 0.5 * r; add({goodwill:1});
     return `${steward()} writes to a ${n[0]} of ${n[1]}, a young man with his father’s stock and no farm to put it upon; who walks ${f.name} in a morning, and agrees for fourteen years at ${fmt(asPaid(r))}, covenanting ${mendOf(f).cov}.
 
-He asks only that the lease may bear date from the day his wagons come. They come upon the Monday.`; }}
+He asks only that the lease may bear date from the day his wagons come. They come upon the Monday.`; }},
+  {own:true, t:() => 'Stock it, and farm it yourself under a bailiff.', can:f => S.money >= stockCost(f), r:f => 0,
+    note:f => { const m = five(farmedMakes(f, handYear())); return MINUS + fmt(stockCost(f)) + ' for stock. ' + (m < 0 ? MINUS : '+') + fmt(Math.abs(m)) + ' this year, wheat being at ' + wheatOf(handYear()) + 's.; more when it is dearer, and a loss when it is cheap. −Goodwill in a famine year'; },
+    go:f => { const cost = stockCost(f), st = steward(); add({money:-cost}); S.laid = S.t; f.hand = {t:S.t, paid:cost}; f.void = 2;
+      return `${st} is a fortnight in the buying. He has two hundred ewes at Ilsley, where he is known, and gives the price that is asked; and eight horses, three ploughs and a wagon at a sale beyond Hungerford, where he is not, and gets them cheaper. The whole, with the seed, comes to ${pounds(cost)}.
+
+A bailiff is found out of Wiltshire, at forty pounds a year and his house; who walks the ${f.acres} acres with ${st} upon the first morning, and says at every gate that it wants dung.
+
+${f.name} is entered in the book under your own name; and in the column for rent ${st} has drawn a line.`; }}
 ];
+/* The stock of a farm given up, sold upon the premises: the bill, and what it made against what it cost. */
+function stockSold(f){ const got = stockSells(f), paid = f.hand.paid; delete f.hand; add({money:got});
+  return `“To be SOLD by AUCTION, by Mr Skinner, upon the Premises at ${f.name.toUpperCase()}, on Thursday next, at Eleven o’Clock, all the LIVE and DEAD STOCK of a Gentleman quitting the Farm; comprising Ewes, Cart Horses, Ploughs, Harrows, and a Wagon. Six Months’ Credit upon approved Security.”
+
+Mr Skinner knocks down the last lot a little after four; and his clerk’s paper, cast up upon the tailboard, comes to ${pounds(got)}. The same stock was bought for ${pounds(paid)}.
+
+`; }
 function handTerms(id){ const f = farm(id); if (!handOpen(f)) return [];
-  return HAND.map((c, i) => ({i, label:c.t(f), note:c.note(f, c.r(f)), off:!!c.can && !c.can(f)})); }
-function handText(id){ const f = farm(id), st = steward(), makes = five(2 * handMakes(f, ableOf(f, S.season === 0 ? S.year - 1 : S.year)));
+  return HAND.map((c, i) => ({i, own:!!c.own, label:c.t(f), note:c.note(f, c.r(f)) + (f.hand ? '. +' + fmt(stockSells(f)) + ' for the stock, sold' : ''), off:!!c.can && !c.can(f)})).filter(c => !(c.own && f.hand)); }
+function handText(id){ const f = farm(id), st = steward(), makes = handNow(f);
+  if (f.hand) { const w = numWords(wheatOf(handYear())) + ' shillings the quarter', r = pounds(asPaid(lettingValue(f, S.year)));
+    return `${st} has been down to ${f.name} with a slate; for the bailiff there, who was bred a carter and reads nothing but print, keeps the whole of his accounts in chalk upon the inside of the granary door, and they must be copied before the rain gets at them.
+
+“Wheat being at ${w} in Newbury market, sir, the farm, by the door, ${makes > 0 ? `should make you ${pounds(makes)} in the year; where a tenant would give ${r}` : makes < 0 ? `is like to cost you ${pounds(-makes)} in the year; and a tenant would give ${r}` : `will pay its wages this year, and no more; and a tenant would give ${r}`}.”
+
+He turns the slate over.
+
+“Mr Skinner would sell the stock for you, live and dead, at about ${pounds(stockSells(f))}; and there are men enough who would take the farm after him.”`; }
   return `${f.name} is in hand, with a man of ${st}’s put in to feed the stock; and ${st}, who rides down every Monday to see what the man has done there, finds upon each Monday that it is rather less.
 
 “The land is ${ORDER_W[f.cond].toLowerCase()} yet, sir, but the house wants a fire in it,” he says. “I could let it to-morrow as it stands, to a man who would not look at the roof. A better sort of tenant looks at the roof first.”
 
 He has cast up what the ${f.acres} acres are like to make this year in your own hands; and the paper, which he gives you folded, says ${makes > 0 ? fmt(makes) : makes < 0 ? 'a loss of ' + fmt(-makes) : 'nothing'}.`; }
-function letHand(id, i){ const t = handTerms(id)[i]; if (!t || t.off) return false; const f = farm(id), c = HAND[i], r = c.r(f), n = incomer();
-  delete f.void; delete f.rebate; Object.assign(f, {tenant:n[0], she:false, rent:r, arrears:0, since:S.year}); const said = c.go(f, r, n);
+function letHand(id, i){ const t = handTerms(id).find(x => x.i === i); if (!t || t.off) return false; const f = farm(id), c = HAND[i], r = c.r(f), n = incomer();
+  if (c.own) { const said = c.go(f); S.journal.unshift({when:stamp(), title:'The Farming of ' + f.name, did:t.label}); S.leaseSaid = {id, t:S.t, text:said}; save(); render(); return said; }
+  const sale = f.hand ? stockSold(f) : '';
+  delete f.void; delete f.rebate; Object.assign(f, {tenant:n[0], she:false, rent:r, arrears:0, since:S.year}); const said = sale + c.go(f, r, n);
   S.journal.unshift({when:stamp(), title:'The Letting of ' + f.name, did:t.label}); S.leaseSaid = {id, t:S.t, text:said}; save(); render(); return said; }
 
 /* Now and then a tenancy ends without anybody's leave: the tenant dies, or is gone in the night with the half-year unpaid.
@@ -638,7 +679,7 @@ const boughtFarm = () => S.farms.length > 1 ? S.farms.filter(f => f.own && !king
 const settledFarm = () => S.farms.length > 1 ? S.farms.filter(f => !f.own && f.tenant !== 'Edmund' && !kingsHouse(f)).sort((a, b) => b.base - a.base)[0] : null;
 const edmundSigns = () => settledFarm() && (F('edmundDead') || S.chars.edmund.r > -3);
 function conveyFarm(f){ for (const w of S.works.slice()) { const P = PROJECTS[w.id], of = P && (P.of || {barns:'church', meadows:'kennet', commonpiece:'commonpiece'}[w.id]); if (of === f.id) { S.works.splice(S.works.indexOf(w), 1); delete S.projectsDone[w.id]; } }
-  if (live('plough') && VENTURES.plough.of === f.id) delete f.mult; const p = salePrice(f); S.farms.splice(S.farms.indexOf(f), 1);
+  if (live('plough') && VENTURES.plough.of === f.id) delete f.mult; const p = salePrice(f); if (f.hand) { S.money += stockSells(f); delete f.hand; } S.farms.splice(S.farms.indexOf(f), 1);
   for (const id in VENTURES) if ((VENTURES[id].of === f.id || VENTURES[id].farm === f.id) && live(id)) { stopVenture(id, 'Sold with the farm'); if (id === 'plough') delete f.mult; } S.money += p; S.soldFarms = S.soldFarms || {}; S.soldFarms[f.id] = f; return p; }
 /* Called each quarter before the season's paper is chosen. Bills first, then the tradesmen, then the land, then the packet to Douglas. */
 /* The lines at which the tradesmen meet and the writs come out stand where they did for the estate as it was left (some £1,650 a year), and are farther off in proportion for a greater rental; the debt that sinks three farms being a quarter's inconvenience to eight. Ned, 30 Nov 2026. */
@@ -1129,7 +1170,7 @@ function ventureSells(id){ const d = VENTURES[id], v = vent(id); if (!d || !v ||
 /* Stock in the Funds is reckoned in 1816 at what the peace will make it, and not at the price of the day: Consols passed 80 in 1817. What that adds to the price of the day. */
 const fundsPeace = () => live('funds') ? Math.max(0, Math.round(vent('funds').stock * CONSOL_PEACE / 100) - ventureSells('funds')) : 0;
 const estateFound = () => 20 * foundRental() + foundBook().net + HEIRLOOMS();
-const estateLeft = () => Math.round(20 * leftRental() + S.money - S.mortgage - 800 * (S.annuities || 0) + (S.trust || 0)
+const estateLeft = () => Math.round(20 * leftRental() + S.farms.reduce((a, f) => a + stockSells(f), 0) + S.money - S.mortgage - 800 * (S.annuities || 0) + (S.trust || 0)
   + Object.keys(S.vent || {}).reduce((a, id) => a + ventureSells(id), 0) + fundsPeace() + Object.keys(SOCIETY).reduce((a, id) => a + (held(id) ? SOCIETY[id].sell || 0 : 0), 0));
 const estateRatio = () => estateLeft() / Math.max(1, estateFound());
 /* The fourth leg of the reckoning. Fifty when he leaves what he was left; nothing when he has halved it; a hundred at two and a half times. A grandson adds five, and the button-maker takes ten away. */

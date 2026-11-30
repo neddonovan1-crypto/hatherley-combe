@@ -580,22 +580,21 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
 #opening.heir .print{width:min(44vw, calc((100dvh - 215px) * .75 + 62px));transform:rotate(.4deg)}
 #opening.heir .print img{aspect-ratio:3/4}
 .signed{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .32em;margin:0;max-width:100%}
-.signed input, .signed b, #namefit{font-family:var(--hand);font-weight:400;font-size:clamp(1.7rem,3.2vw,2.7rem);line-height:1.05;color:var(--ink)}
-.signed input{box-sizing:content-box;min-width:1.2em;max-width:100%;padding:2px 2px 0;margin:0;background:none;border:0;border-bottom:1px dotted rgba(42,35,32,.55);border-radius:0;text-align:center}
-.signed input:hover, .signed input:focus{background:rgba(255,255,255,.4);border-bottom-style:solid;outline:0}
-.signed b{margin-left:-.3em} #namefit{position:absolute;left:0;top:0;visibility:hidden;white-space:pre;pointer-events:none}
-/* the five headings, in print */
-#opening #picks{display:flex;flex-direction:column;gap:6px} #opening .favours{margin:0 0 2px}
-.orow{border:1px solid rgba(42,35,32,.45);background:rgba(255,255,255,.3);box-shadow:1px 2px 3px rgba(40,30,20,.14)} .orow.open{border-color:var(--ink);background:rgba(255,255,255,.55)}
-.ohead{display:grid;grid-template-columns:9.2rem minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;width:100%;min-height:42px;padding:7px 14px 6px;background:none;border:0;text-align:left}
-.ohead > span:first-child, .ohd span{font-family:var(--caps);font-size:.8rem;letter-spacing:.1em;color:var(--muted)} .ohead b{font-family:var(--display);font-weight:400;font-size:1.12rem;line-height:1.25;min-width:0}
-.ohead:hover b, .ohead:focus-visible b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-#opening .pickblurb{margin:0;padding:0 14px 9px;font-style:italic;font-size:.9rem;line-height:1.45;color:var(--muted)}
-.oopts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid rgba(42,35,32,.3);margin:0 14px;padding:4px 0 8px} .ohd{display:none}
+.signed span, .signed b{font-family:var(--hand);font-weight:400;font-size:clamp(1.7rem,3.2vw,2.7rem);line-height:1.05;color:var(--ink)}
+.signed b{margin-left:-.3em}
+/* the heir's paragraph, and the blanks in it */
+#opening #picks{display:block} #opening .favours{margin:0 0 2px}
+.squire{position:relative;margin:2px 0 0;font-family:var(--display);font-size:1.2rem;line-height:1.9;color:var(--ink)}
+.blank{border-bottom:1px dotted rgba(42,35,32,.6);padding:0 1px 1px;color:var(--madder);cursor:pointer} .blank:hover, .blank:focus-visible, .blank.open{border-bottom-style:solid;background:rgba(255,255,255,.45)}
+.blank i{font-style:normal;font-size:.62em;margin-left:.35em;color:var(--muted);vertical-align:.12em}
+#opening .pickblurb{margin:8px 0 0;font-style:italic;font-size:.9rem;line-height:1.45;color:var(--muted)}
+.reck{margin:10px 0 0;padding-top:8px;border-top:1px solid rgba(42,35,32,.3)} .reck h5{margin:0 0 3px;font-family:var(--caps);font-weight:400;font-size:.76rem;letter-spacing:.1em;color:var(--muted)}
+.reck p{margin:0 0 3px;font-family:var(--display);font-size:.86rem;line-height:1.35;color:#746e60} .reck p b{font-weight:400;color:var(--muted)} .reck .fav{font-size:.8rem;margin:0 .3em}
+.oopts{position:absolute;left:0;right:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:6px 14px 10px;border:1px solid var(--ink);background:#f6efd9;box-shadow:2px 4px 9px rgba(40,30,20,.3);line-height:1.3} .ohd{display:none}
 .oopts > button{grid-column:1/-1} .oopts > div{display:flex;flex-direction:column;min-width:0} .oopts > div + div{border-left:1px solid var(--rule);padding-left:12px} .oopts > div:first-of-type{padding-right:12px}
-.oopts [role=option]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;text-align:left;background:none;border:0;padding:5px 0 4px 26px;position:relative}
+.oopts [role=option]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;text-align:left;background:none;border:0;padding:4px 0 4px 26px;position:relative}
 .oopts [role=option] b{font-family:var(--display);font-weight:400;font-size:1.04rem;line-height:1.2}
-.oopts [role=option] small{grid-column:1/-1;font-size:.82rem;line-height:1.25} .oopts [role=option] small i{display:block;font-style:normal;font-family:var(--display);font-size:.9rem} .oopts small i.pos{color:var(--good)} .oopts small i.neg{color:var(--bad)}
+.oopts [role=option] small{grid-column:1/-1;font-family:var(--display);font-size:.8rem;line-height:1.3;color:#746e60;margin-top:2px}
 .oopts [role=option]::before{content:"\261E\FE0E";position:absolute;left:0;top:2px;font-family:var(--body);font-size:1.15rem;color:var(--madder);opacity:0}
 .oopts [role=option][aria-selected="true"]::before{opacity:1} .oopts [role=option]:hover:not(:disabled)::before, .oopts [role=option]:focus-visible::before{opacity:.55} .oopts [role=option]:hover:not(:disabled) b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .oopts [role=option]:disabled{opacity:.42;cursor:not-allowed}
@@ -613,11 +612,10 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
   #opening .pside, #opening.heir .pside{max-height:none;gap:10px} #opening .pside .sheet{padding:12px 14px 14px;gap:6px} #opening .pside .sheet::before, #opening .sheet .kicker{display:none} #opening .prose p{font-size:.86rem;line-height:1.44;margin-bottom:.55em}
   #opening .answer{position:sticky;bottom:0;z-index:2;padding:8px 12px}
   #opening.heir .print{width:auto;transform:none} #opening.heir .print img{aspect-ratio:5/2;object-position:50% 34%}
-  .signed input, .signed b, #namefit{font-size:1.9rem}
-  .ohead{grid-template-columns:minmax(0,1fr) auto;padding:3px 12px 3px;min-height:42px;gap:0 12px} .ohead > span:first-child{grid-column:1/-1} .ohead b{font-size:1.05rem}
-  #opening .pickblurb{display:none} #opening #picks{gap:4px} #opening .favours{margin:0}
+  .signed span, .signed b{font-size:1.9rem}
+  .squire{font-size:1.08rem;line-height:1.85} #opening .pickblurb{display:none} #opening .favours{margin:0} .reck p{font-size:.8rem}
   /* a list is read by itself, over the page */
-  .oopts{position:fixed;inset:0;z-index:40;margin:0;padding:10px 16px 20px;display:block;overflow-y:auto;overscroll-behavior:contain;background:#f3ead0 var(--leaf) 12% 50%/150% 150%;border:0}
+  .oopts{position:fixed;inset:0;z-index:40;margin:0;padding:10px 16px 20px;display:block;overflow-y:auto;overscroll-behavior:contain;background:#f3ead0 var(--leaf) 12% 50%/150% 150%;border:0;box-shadow:none}
   .ohd{display:flex;justify-content:space-between;align-items:center;margin:0 0 4px;padding-bottom:4px;border-bottom:3px double var(--ink)} .ohd span{font-size:.95rem} .ohd button{background:none;border:0;font-family:var(--display);font-size:2rem;line-height:1;padding:0 6px;min-width:44px;min-height:44px}
   .oopts > div + div{border-left:0;padding-left:0;border-top:1px solid var(--rule);margin-top:4px;padding-top:4px} .oopts > div:first-of-type{padding-right:0;border-top:1px solid var(--rule);margin-top:4px;padding-top:4px}
   .oopts [role=option]{width:100%;padding-top:8px;padding-bottom:7px;min-height:44px} .oopts [role=option]::before{top:5px}
@@ -8688,6 +8686,18 @@ function rideMends(){
 /* A farm in hand is farmed by a man the steward puts in, and makes about a fifth of its rent, or loses a little in a bad year. */
 const ableOf = (f, hy) => means(hy) * farmF(f) * f.base * (0.86 + S.goodwill / 350);
 const handMakes = (f, able) => Math.max(-0.075 * f.base, 0.175 * (able - 0.4 * f.base));
+/* A farm stocked and farmed for the squire's own account (f.hand, upon a farm that is void) is another thing. He has the whole of what the corn makes, and bears the whole of what it costs to grow;
+   and as the cost moves slowly and the price does not, what he clears is some three times as lively as the price. handRatio(y) is the year's profit as a share of what a tenant would give for the farm:
+   about half in a middling year, not far short of twice the rent in 1800 and 1801, once and a half in 1812 and 1813, and a loss of two fifths of a year's rent in 1815. It never lets itself.
+   A squire with wheat in his own barn at famine price (100s. and over) is talked of: two of goodwill for each such farm, at Michaelmas.
+   The stock is bought at the price of the day (stockCost) and sold at fifteen in the hundred under it (stockSells) when the farm is let or sold. Ned, 30 Nov 2026. */
+const HAND_FLOOR = -0.5, HAND_CAP = 1.8, FAMINE = 100;
+const handRatio = y => { const x = wheatOf(y) / (64 + 1.5 * (y - FIRST_YEAR)) * (1 - (1 - (WEATHER[y] || 1)) * 0.25); return Math.max(HAND_FLOOR, Math.min(HAND_CAP, 3.2 * x - 2.65)); };
+const farmedMakes = (f, hy) => { const v = handRatio(hy) * market(hy) * farmF(f) * f.base; return v > 0 ? v * (0.86 + S.goodwill / 350) : v; };
+const stockCost = f => five(0.6 * f.base * (1 + wheatOf(S.year) / 75));
+const stockSells = f => f.hand ? five(0.85 * stockCost(f)) : 0;
+const handYear = () => S.season === 0 ? S.year - 1 : S.year;   // the harvest the next money comes out of
+const handNow = f => five(f.hand ? farmedMakes(f, handYear()) : 2 * handMakes(f, ableOf(f, handYear())));
 /* The two rent days. Called from beginSeason with the ledger's own line(). */
 function rentDay(line){
   estateSync();
@@ -8703,6 +8713,9 @@ function rentDay(line){
     const able = means(hy) * farmF(f) * f.base * (0.86 + S.goodwill / 350) * (f.level === 'rack' && f.lease.type === 'will' ? 1.07 : 1);   // a racked man sells the straw off the farm and skimps the dung, and so finds the rent: it is the land that pays
     if (f.flush) f.K = Math.max(f.K, 2 * f.rent);   // a post-captain with a prize in the agent's hands pays reliably until the peace (src/events4.js)
     if (f.void && kingsHouse(f)) { f.void--; if (!f.void) relet(f); continue; }
+    if (f.void && f.hand) { const v = farmedMakes(f, hy) / 2 * (0.88 + 0.24 * Math.random()); line(f.name + ', farmed in hand', v); S.yearIncome += Math.round(v);
+      if (v <= -1) S.notes.push(`${f.name} has cost you ${fmt(-v)} this half-year in your own hands; the wheat off it having made ${wheatOf(hy)}s. the quarter, and the men who grew it their wages.`);
+      if (q === 2 && wheatOf(hy) >= FAMINE) { add({goodwill:-2}); S.notes.push(`The wheat off ${f.name} is sold at Newbury in your name, at ${wheatOf(hy)}s. the quarter; and the price is known in the village before the wagon is home.`); } continue; }
     if (f.void) { const v = handMakes(f, able); line(f.name + ', in hand', v); S.yearIncome += Math.round(v); f.void--; if (!f.void) relet(f); continue; }
     if (f.lease.type === 'corn') f.rent = five(LEVEL[f.lease.level] * 0.86 * f.base * farmF(f) * (0.5 * means(hy) + 0.5 * market(y)));
     const due = rentDue(f) / 2, surplus = able / 2 - due, val = lettingValue(f, y); let got = due;
@@ -8731,14 +8744,14 @@ function rentRoll(){ estateSync(); const y = S.year, open = S.phase !== 'end' &&
     return {id:f.id, name:f.name, acres:f.acres, tenant:f.void ? '' : f.tenant, rent:f.void ? 0 : Math.round(rentDue(f)), value:lettingValue(f, y),
       tenure:tenureOf(f), order:ORDER_W[f.cond], cond:f.cond, condWas:foundOrder(f.id), means:f.void ? '' : MEANS_W[Math.min(4, Math.floor(f.K / Math.max(1, f.rent) / 0.3))],
       arrears:Math.round(f.arrears), level:f.level, own:!!f.own, abated:!!f.rebate, waiting, canLevel:open && will && !waiting, canOffer:open && will && !waiting && !(goneNow() && goneNow().id === f.id),
-      makes:f.void ? five(2 * handMakes(f, ableOf(f, S.season === 0 ? y - 1 : y))) : 0, canLet:open && handOpen(f),
+      makes:f.void ? handNow(f) : 0, farmed:!!(f.void && f.hand), stock:stockSells(f), wheat:wheatOf(handYear()), canLet:open && handOpen(f),
       state:f.void ? 'hand' : will ? 'will' : f.lease.type, ends:will || f.void ? 0 : f.lease.ends, toRun:will || f.void ? 0 : Math.max(0, f.lease.ends - y)}; }); }
 const LAND = {longbarrow:'Down and sheepwalk', kennet:'Wet clay, with the mill', church:'Strips in the open field', coldharbour:'Sound loam beyond the turnpike', starveall:'Thin chalk on the hill', commonpiece:'New ground off the common', rooksnest:'Mixed land under the hanger', withymead:'Meadow and osiers on the Lambourn', maddle:'Open down, nine miles from a market'};
 /* For the Farms leaf of the book. held is ready to print; the rest is there for the page to draw as it likes. */
-function farmsList(){ return rentRoll().map(f => { const bits = [f.tenure === 'In hand' ? 'In hand, no tenant' : f.tenure, f.order];
+function farmsList(){ return rentRoll().map(f => { const bits = [f.farmed ? 'Farmed in hand' : f.tenure === 'In hand' ? 'In hand, no tenant' : f.tenure, f.order];
     if (f.abated) bits.push('A fifth abated'); if (f.arrears) bits.push('In arrear ' + fmt(f.arrears)); if (f.waiting) bits.push('Terms to be settled this quarter');
     const s = sellState(f.id);
-    return Object.assign(f, s, {evict:evictCost(f.id), land:(f.id === 'church' && F('enclosed') ? 'Inclosed arable' : LAND[f.id]), tenant:f.tenant || 'No tenant', held:bits.join('. ')}); }); }
+    return Object.assign(f, s, {evict:evictCost(f.id), land:(f.id === 'church' && F('enclosed') ? 'Inclosed arable' : LAND[f.id]), tenant:f.farmed ? 'Under a bailiff of your own' : f.tenant || 'No tenant', held:bits.join('. ')}); }); }
 /* Turning a tenant out. It may be done to any let farm at any time, and it is dear: the parish takes it hard and remembers it, the county thinks the less of a landlord who does it,
    a lease must be bought out at half a year's rent, arrears are lost, and the farm lies in hand a year before it lets again in worse order.
    evictCost(id) is what the page prints on the button. evictTenant(id, quiet) does it and returns what happened, or false. With quiet set it keeps no journal and draws nothing, for use from an event. */
@@ -8756,6 +8769,7 @@ function evictCost(id){ const f = farm(id), open = S.phase !== 'end' && !S.dead;
   const fx = had ? [g ? MINUS + g + ' Goodwill' : '', st ? MINUS + st + ' Standing' : '', had >= 2 ? 'Given time ' + (had === 2 ? 'twice' : numWords(had) + ' times') + ', and behind again. Nobody will blame you' : (h.last === 'stood' ? 'Given time' : 'Forgiven') + ' in ' + h.year + ', and behind again', MINUS + ' In hand a year, then let in worse order'].filter(Boolean)
     : [MINUS + (f.she ? '15' : '12') + ' Goodwill', MINUS + '4 Standing', MINUS + ' The parish remembers it', MINUS + ' In hand a year, then let in worse order'];
   if (buy) fx.push(MINUS + fmt(buy) + ' to buy out the lease'); if (f.arrears >= 1) fx.push(MINUS + fmt(f.arrears) + ' of arrears lost');
+  if (can) { const m = five(farmedMakes(f, handYear())); fx.push((m < 0 ? MINUS : '+') + fmt(Math.abs(m)) + ' this year if you then stock it and farm it yourself, wheat being at ' + wheatOf(handYear()) + 's.'); }
   if (who === 'thorne') fx.push(MINUS + ' Abigail Thorne'); if (who === 'edmund') fx.push(MINUS + ' Edmund', MINUS + ' Henrietta', MINUS + '8 Household'); if (who === 'crabbe' && !F('crabbeGone')) fx.push(MINUS + ' Mr Crabbe');
   return {can, fx, buy, why:can ? '' : !open ? 'The books are closed.' : f.void || !f.tenant ? 'There is no tenant to turn out.' : S.money < buy ? 'The purse will not stand ' + fmt(buy) + ' to buy out the lease.' : 'Terms are being settled this quarter.'}; }
 function evictTenant(id, quiet){ const c = evictCost(id); if (!c.can) return false; const f = farm(id), p = pro(f), who = TENANT_IS(f), was = f.tenant, st = steward();
@@ -8803,18 +8817,43 @@ Six men come to view it, and one of them brings his wife; upon whose report of t
   {t:f => `Fourteen years at an easy rent, the incomer ${mendOf(f).t}.`, r:f => five(0.85 * lettingValue(f, S.year)), note:(f, r) => '+' + fmt(asPaid(r)) + ' a year, fixed for fourteen years. +Goodwill; the farm a step better by Lady Day', go:(f, r, n) => { f.lease = {type:'term', ends:S.year + 14, years:14, level:'easy', drain:true}; f.level = 'easy'; f.K = 0.5 * r; add({goodwill:1});
     return `${steward()} writes to a ${n[0]} of ${n[1]}, a young man with his father’s stock and no farm to put it upon; who walks ${f.name} in a morning, and agrees for fourteen years at ${fmt(asPaid(r))}, covenanting ${mendOf(f).cov}.
 
-He asks only that the lease may bear date from the day his wagons come. They come upon the Monday.`; }}
+He asks only that the lease may bear date from the day his wagons come. They come upon the Monday.`; }},
+  {own:true, t:() => 'Stock it, and farm it yourself under a bailiff.', can:f => S.money >= stockCost(f), r:f => 0,
+    note:f => { const m = five(farmedMakes(f, handYear())); return MINUS + fmt(stockCost(f)) + ' for stock. ' + (m < 0 ? MINUS : '+') + fmt(Math.abs(m)) + ' this year, wheat being at ' + wheatOf(handYear()) + 's.; more when it is dearer, and a loss when it is cheap. −Goodwill in a famine year'; },
+    go:f => { const cost = stockCost(f), st = steward(); add({money:-cost}); S.laid = S.t; f.hand = {t:S.t, paid:cost}; f.void = 2;
+      return `${st} is a fortnight in the buying. He has two hundred ewes at Ilsley, where he is known, and gives the price that is asked; and eight horses, three ploughs and a wagon at a sale beyond Hungerford, where he is not, and gets them cheaper. The whole, with the seed, comes to ${pounds(cost)}.
+
+A bailiff is found out of Wiltshire, at forty pounds a year and his house; who walks the ${f.acres} acres with ${st} upon the first morning, and says at every gate that it wants dung.
+
+${f.name} is entered in the book under your own name; and in the column for rent ${st} has drawn a line.`; }}
 ];
+/* The stock of a farm given up, sold upon the premises: the bill, and what it made against what it cost. */
+function stockSold(f){ const got = stockSells(f), paid = f.hand.paid; delete f.hand; add({money:got});
+  return `“To be SOLD by AUCTION, by Mr Skinner, upon the Premises at ${f.name.toUpperCase()}, on Thursday next, at Eleven o’Clock, all the LIVE and DEAD STOCK of a Gentleman quitting the Farm; comprising Ewes, Cart Horses, Ploughs, Harrows, and a Wagon. Six Months’ Credit upon approved Security.”
+
+Mr Skinner knocks down the last lot a little after four; and his clerk’s paper, cast up upon the tailboard, comes to ${pounds(got)}. The same stock was bought for ${pounds(paid)}.
+
+`; }
 function handTerms(id){ const f = farm(id); if (!handOpen(f)) return [];
-  return HAND.map((c, i) => ({i, label:c.t(f), note:c.note(f, c.r(f)), off:!!c.can && !c.can(f)})); }
-function handText(id){ const f = farm(id), st = steward(), makes = five(2 * handMakes(f, ableOf(f, S.season === 0 ? S.year - 1 : S.year)));
+  return HAND.map((c, i) => ({i, own:!!c.own, label:c.t(f), note:c.note(f, c.r(f)) + (f.hand ? '. +' + fmt(stockSells(f)) + ' for the stock, sold' : ''), off:!!c.can && !c.can(f)})).filter(c => !(c.own && f.hand)); }
+function handText(id){ const f = farm(id), st = steward(), makes = handNow(f);
+  if (f.hand) { const w = numWords(wheatOf(handYear())) + ' shillings the quarter', r = pounds(asPaid(lettingValue(f, S.year)));
+    return `${st} has been down to ${f.name} with a slate; for the bailiff there, who was bred a carter and reads nothing but print, keeps the whole of his accounts in chalk upon the inside of the granary door, and they must be copied before the rain gets at them.
+
+“Wheat being at ${w} in Newbury market, sir, the farm, by the door, ${makes > 0 ? `should make you ${pounds(makes)} in the year; where a tenant would give ${r}` : makes < 0 ? `is like to cost you ${pounds(-makes)} in the year; and a tenant would give ${r}` : `will pay its wages this year, and no more; and a tenant would give ${r}`}.”
+
+He turns the slate over.
+
+“Mr Skinner would sell the stock for you, live and dead, at about ${pounds(stockSells(f))}; and there are men enough who would take the farm after him.”`; }
   return `${f.name} is in hand, with a man of ${st}’s put in to feed the stock; and ${st}, who rides down every Monday to see what the man has done there, finds upon each Monday that it is rather less.
 
 “The land is ${ORDER_W[f.cond].toLowerCase()} yet, sir, but the house wants a fire in it,” he says. “I could let it to-morrow as it stands, to a man who would not look at the roof. A better sort of tenant looks at the roof first.”
 
 He has cast up what the ${f.acres} acres are like to make this year in your own hands; and the paper, which he gives you folded, says ${makes > 0 ? fmt(makes) : makes < 0 ? 'a loss of ' + fmt(-makes) : 'nothing'}.`; }
-function letHand(id, i){ const t = handTerms(id)[i]; if (!t || t.off) return false; const f = farm(id), c = HAND[i], r = c.r(f), n = incomer();
-  delete f.void; delete f.rebate; Object.assign(f, {tenant:n[0], she:false, rent:r, arrears:0, since:S.year}); const said = c.go(f, r, n);
+function letHand(id, i){ const t = handTerms(id).find(x => x.i === i); if (!t || t.off) return false; const f = farm(id), c = HAND[i], r = c.r(f), n = incomer();
+  if (c.own) { const said = c.go(f); S.journal.unshift({when:stamp(), title:'The Farming of ' + f.name, did:t.label}); S.leaseSaid = {id, t:S.t, text:said}; save(); render(); return said; }
+  const sale = f.hand ? stockSold(f) : '';
+  delete f.void; delete f.rebate; Object.assign(f, {tenant:n[0], she:false, rent:r, arrears:0, since:S.year}); const said = sale + c.go(f, r, n);
   S.journal.unshift({when:stamp(), title:'The Letting of ' + f.name, did:t.label}); S.leaseSaid = {id, t:S.t, text:said}; save(); render(); return said; }
 
 /* Now and then a tenancy ends without anybody's leave: the tenant dies, or is gone in the night with the half-year unpaid.
@@ -9173,7 +9212,7 @@ const boughtFarm = () => S.farms.length > 1 ? S.farms.filter(f => f.own && !king
 const settledFarm = () => S.farms.length > 1 ? S.farms.filter(f => !f.own && f.tenant !== 'Edmund' && !kingsHouse(f)).sort((a, b) => b.base - a.base)[0] : null;
 const edmundSigns = () => settledFarm() && (F('edmundDead') || S.chars.edmund.r > -3);
 function conveyFarm(f){ for (const w of S.works.slice()) { const P = PROJECTS[w.id], of = P && (P.of || {barns:'church', meadows:'kennet', commonpiece:'commonpiece'}[w.id]); if (of === f.id) { S.works.splice(S.works.indexOf(w), 1); delete S.projectsDone[w.id]; } }
-  if (live('plough') && VENTURES.plough.of === f.id) delete f.mult; const p = salePrice(f); S.farms.splice(S.farms.indexOf(f), 1);
+  if (live('plough') && VENTURES.plough.of === f.id) delete f.mult; const p = salePrice(f); if (f.hand) { S.money += stockSells(f); delete f.hand; } S.farms.splice(S.farms.indexOf(f), 1);
   for (const id in VENTURES) if ((VENTURES[id].of === f.id || VENTURES[id].farm === f.id) && live(id)) { stopVenture(id, 'Sold with the farm'); if (id === 'plough') delete f.mult; } S.money += p; S.soldFarms = S.soldFarms || {}; S.soldFarms[f.id] = f; return p; }
 /* Called each quarter before the season's paper is chosen. Bills first, then the tradesmen, then the land, then the packet to Douglas. */
 /* The lines at which the tradesmen meet and the writs come out stand where they did for the estate as it was left (some £1,650 a year), and are farther off in proportion for a greater rental; the debt that sinks three farms being a quarter's inconvenience to eight. Ned, 30 Nov 2026. */
@@ -9664,7 +9703,7 @@ function ventureSells(id){ const d = VENTURES[id], v = vent(id); if (!d || !v ||
 /* Stock in the Funds is reckoned in 1816 at what the peace will make it, and not at the price of the day: Consols passed 80 in 1817. What that adds to the price of the day. */
 const fundsPeace = () => live('funds') ? Math.max(0, Math.round(vent('funds').stock * CONSOL_PEACE / 100) - ventureSells('funds')) : 0;
 const estateFound = () => 20 * foundRental() + foundBook().net + HEIRLOOMS();
-const estateLeft = () => Math.round(20 * leftRental() + S.money - S.mortgage - 800 * (S.annuities || 0) + (S.trust || 0)
+const estateLeft = () => Math.round(20 * leftRental() + S.farms.reduce((a, f) => a + stockSells(f), 0) + S.money - S.mortgage - 800 * (S.annuities || 0) + (S.trust || 0)
   + Object.keys(S.vent || {}).reduce((a, id) => a + ventureSells(id), 0) + fundsPeace() + Object.keys(SOCIETY).reduce((a, id) => a + (held(id) ? SOCIETY[id].sell || 0 : 0), 0));
 const estateRatio = () => estateLeft() / Math.max(1, estateFound());
 /* The fourth leg of the reckoning. Fifty when he leaves what he was left; nothing when he has halved it; a hundred at two and a half times. A grandson adds five, and the button-maker takes ten away. */
@@ -23588,7 +23627,7 @@ const workAt = id => WORK_AT[id] || 'hall', ventAt = id => VENT_AT[id] || 'wyver
 /* A board stands at every farm held without a lease, as one stands at a farm for sale; and a farm under lease carries the year it runs to. */
 const heldFarm = id => id && typeof farmsList === 'function' ? farmsList().find(f => f.id === id) : null;
 const toLet = id => { const f = heldFarm(id); return !!f && f.canOffer; };
-const heldAs = id => { const f = heldFarm(id); return !f || f.state === 'will' ? '' : `<small>${f.board ? esc(f.board) : f.state === 'hand' ? 'In hand' : (f.state === 'corn' ? 'Corn rent to ' : 'Lease to ') + f.ends}</small>`; };
+const heldAs = id => { const f = heldFarm(id); return !f || f.state === 'will' ? '' : `<small>${f.board ? esc(f.board) : f.farmed ? 'Farmed in hand' : f.state === 'hand' ? 'In hand' : (f.state === 'corn' ? 'Corn rent to ' : 'Lease to ') + f.ends}</small>`; };
 /* Where a work is not yet built, or a venture not yet tried, a small roundel of each stands beside the name. */
 function toDoAt(){ const w = new Set(), v = new Set(), b = new Set(), c = new Set(), shut = S.phase === 'end' || S.dead; if (shut) return {w, v, b, c};
   if (typeof worksList === 'function') for (const x of worksList()) if (x.state === 'open' && !x.off) w.add(workAt(x.id));
@@ -23611,7 +23650,7 @@ function letHTML(){ const f = farm(LETUP.id), title = 'The Letting of ' + f.name
   return `${printHTML(S.plates.length + 1, src, title, quarterDay(), sayOf(text))}
     <div class="pside"><article class="sheet"><p class="kicker">${esc(stamp())}</p><div class="prose">${paras(text)}</div></article>
     <div class="answer"><p class="inhand"><span>Your purse <b class="${S.money < 0 ? 'neg' : ''}">${fmt(S.money)}</b></span><span>Outstanding mortgage <b class="neg">${fmt(S.mortgage)}</b></span></p>
-    <div class="choices">${terms.map(c => `<button class="choice" onclick="letSign(${c.i})" ${c.off ? 'disabled' : ''}><span>${esc(c.label)}</span>${noteOf(c)}</button>`).join('')}<button class="choice" onclick="letDown()"><span>${LETUP.hand ? 'Keep it in hand.' : 'Leave things as they are.'}</span></button></div></div></div>`; }
+    <div class="choices">${terms.map(c => `<button class="choice" onclick="letSign(${c.i})" ${c.off ? 'disabled' : ''}><span>${esc(c.label)}</span>${noteOf(c)}</button>`).join('')}<button class="choice" onclick="letDown()"><span>${LETUP.hand ? (f.hand ? 'Go on farming it.' : 'Keep it in hand.') : 'Leave things as they are.'}</span></button></div></div></div>`; }
 const forSale = id => typeof farmsForSale === 'function' && farmsForSale().some(f => f.id === id);
 /* Whether a place has any paper to show. A place with none is only lettering on the sheet. */
 function placeHas(id){ const p = PLACES[id]; if (id === 'hall' || id === 'wyvern' || id === 'london') return true; if (p.farm && farmAt(p.farm)) return true;
@@ -24003,7 +24042,7 @@ function willHTML(){ const has = !!load();
 function heirHTML(){
   return `<div class="pcard">
       <figure class="print"><div class="mark"><span class="pn">Plate the Second</span><div class="cutwrap">${pic('opening/heir', 'The heir')}</div>
-        <figcaption><form id="begin" class="signed" onsubmit="event.preventDefault(); start();"><input id="first" value="Thomas" maxlength="18" autocomplete="off" spellcheck="false" aria-label="Christian name" oninput="nameFit()"><input id="sur" value="Merridew" maxlength="18" autocomplete="off" spellcheck="false" aria-label="Surname" oninput="nameFit()"><b>, Esq.</b><i id="namefit" aria-hidden="true"></i></form>
+        <figcaption><form id="begin" class="signed" onsubmit="event.preventDefault(); start();"><span>Thomas Merridew</span><b>, Esq.</b></form>
           <small>${imprint('Lady Day 1795')}</small></figcaption></div></figure>
       <div class="pside"><article class="sheet"><p class="kicker">Lady Day 1795</p><div class="prose">
         <p>It is Lady Day before you come down to take possession. Henrietta is gone through the house with a pencil, counting bedrooms; Kitty, who is seventeen, disputes the library window with Edmund, who is nineteen; and Mr Crabbe the steward waits in the hall with the rent book. Upstairs your man has laid out everything you own upon one chair, and stands before the glass with a coat in each hand, waiting to be told what manner of man he is to dress.</p>
@@ -24012,30 +24051,52 @@ function heirHTML(){
       <div class="answer"><div class="row"><button class="go" id="takeit" type="submit" form="begin"><span>Take possession</span></button></div></div></div>
     </div>`; }
 
-/* Each heading is a printed row. One opens at a time, upon the page, with the advantages to the left and the burdens to the right;
-   and the row last settled keeps its paragraph under it. */
-function picksHTML(){ const left = pointsLeft(pickList());
+/* The heir is made in one paragraph, and each heading is a blank in it. BLANKS has what stands in each: under the heading's own name the plain answer, and under a trait's id what is printed when it is chosen.
+   Every phrase must follow the words before its blank: "You ...", "the estate comes to you ...", "Your wife Henrietta ...", "In the county you ...", "and you ...". */
+const BLANKS = {
+  past:'have done nothing as yet that anybody speaks of', soldier:'carried the colours of the 23rd in the American war', captain:'were twenty-two years at sea, and came ashore a post-captain',
+  court:'once held the King’s horse at Windsor, and have been in favour at Court since', stranger:'were brought up in Marylebone, a stranger to the country', trade:'had a father in sugar at Bristol', oxford:'left Oxford in your second year, without a degree',
+  fortune:'as your uncle left it', legacy:'with twelve hundred pounds from an aunt in Bath beside it', coldharbour:'with Coldharbour added to it, which your uncle bought upon borrowed money', clear:'with the mortgage half paid',
+  debts:'with your uncle’s debts of honour upon it', second:'with a second mortgage upon it, which the attorneys found behind a stuffed pike', jointure:'charged with a jointure to your uncle’s widow',
+  marriage:'was a sensible match', lovematch:'married you for love, against her mother’s advice', dean:'has an uncle who is Dean of Wells', portion:'brought you eight thousand pounds, and was married for them',
+  mother:'has her mother living at the Hall', taste:'has her gowns from Bond Street, and a taste for town', brother:'has a brother in the Militia, who borrows',
+  name:'are neither loved nor hated', beloved:'have been known to the parish from a boy', connexions:'have good connexions, your mother having been second cousin to a marquess', hunt:'are known to ride straight to hounds',
+  enemy:'have an enemy at the Castle, having once shot his lordship’s pointer', whig:'are a Whig among Tories', lawsuit:'have a lawsuit with the Tamworths, about a pew',
+  character:'are not otherwise remarked on', bred:'were bred to the land', silver:'have a persuasive tongue', figures:'have a head for figures', play:'are a gambling man', gout:'have the gout in your left foot', bottle:'drink three bottles of port a day'
+};
+/* A blank opens its list under its own line (over the whole page on a phone), one at a time; what is chosen is reckoned up in small type beneath, and the heading last settled keeps its paragraph there. */
+function picksHTML(){ const left = pointsLeft(pickList()), G = g => TRAIT_GROUPS.find(r => r[0] === g), picked = TRAIT_GROUPS.map(r => PICKS[r[0]] && traitById(PICKS[r[0]])).filter(Boolean);
+  const blank = g => `<span role="button" tabindex="0" class="blank${OPENROW === g ? ' open' : ''}" data-g="${g}" aria-haspopup="listbox" aria-expanded="${OPENROW === g}" title="${G(g)[1]}" onclick="openRow('${g}')" onkeydown="blankKey(event, '${g}')">${esc(BLANKS[PICKS[g] || g])}<i aria-hidden="true">▾</i></span>`;
+  const list = g => { const [, label, plain] = G(g), cur = PICKS[g] && traitById(PICKS[g]), room = left + (cur ? cur.cost : 0);
+    const opt = (id, name, cost, fx) => `<button type="button" role="option" aria-selected="${(PICKS[g] || '') === id}" ${cost > room || traitBarred(id, pickList()) ? 'disabled' : ''} onclick="setPick('${g}', '${id}')"><b>${esc(name)}</b>${favour(cost)}${fx && fx.length ? `<small>${fx.map(esc).join(' · ')}</small>` : ''}</button>`;
+    return `<div class="oopts" role="listbox" aria-label="${label}"><p class="ohd"><span>${label}</span><button type="button" onclick="openRow('${g}')" aria-label="Shut the list">×</button></p>${opt('', plain, 0, '')}${[1, -1].map(sg => `<div>${TRAITS.filter(t => t.group === g && Math.sign(t.cost) === sg).map(t => opt(t.id, t.name, t.cost, t.fx)).join('')}</div>`).join('')}</div>`; };
+  const last = LASTROW && PICKS[LASTROW] && traitById(PICKS[LASTROW]);
   return `<p class="favours"><span>Favours in hand</span><b id="pts" aria-label="${left}">${'●'.repeat(Math.max(0, left))}<i>${'○'.repeat(Math.max(0, TRAIT_POINTS - Math.max(0, left)))}</i></b></p>
-    ${TRAIT_GROUPS.map(([g, label, plain]) => { const cur = PICKS[g] && traitById(PICKS[g]), room = left + (cur ? cur.cost : 0), open = OPENROW === g;
-      const opt = (id, name, cost, fx) => `<button type="button" role="option" aria-selected="${(PICKS[g] || '') === id}" ${cost > room || traitBarred(id, pickList()) ? 'disabled' : ''} onclick="setPick('${g}', '${id}')"><b>${esc(name)}</b>${favour(cost)}${fx && fx.length ? `<small>${fx.map(t => `<i class="${signOf(t) || 'neg'}">${esc(t)}</i>`).join('')}</small>` : ''}</button>`;
-      return `<div class="orow${open ? ' open' : ''}"><button type="button" class="ohead" aria-expanded="${open}" onclick="openRow('${g}')"><span>${label}</span><b>${esc(cur ? cur.name : plain)}</b>${cur ? favour(cur.cost) : ''}</button>
-        ${open ? `<div class="oopts" role="listbox" aria-label="${label}"><p class="ohd"><span>${label}</span><button type="button" onclick="openRow('${g}')" aria-label="Shut the list">×</button></p>${opt('', plain, 0, '')}${[1, -1].map(sg => `<div>${TRAITS.filter(t => t.group === g && Math.sign(t.cost) === sg).map(t => opt(t.id, t.name, t.cost, t.fx)).join('')}</div>`).join('')}</div>`
-          : LASTROW === g && cur ? `<p class="pickblurb">${esc(cur.blurb)}</p>` : ''}</div>`; }).join('')}`; }
-function drawPicks(){ const el = $('picks'); if (el) el.innerHTML = picksHTML(); }
-function openRow(g){ OPENROW = OPENROW === g ? '' : g; drawPicks(); }
-function setPick(g, id){ PICKS[g] = id || null; OPENROW = ''; LASTROW = g; drawPicks(); }
+    <div class="squire">You ${blank('past')}; and the estate comes to you ${blank('fortune')}. Your wife Henrietta ${blank('marriage')}. In the county you ${blank('name')}; and you ${blank('character')}.${OPENROW ? list(OPENROW) : ''}</div>
+    ${last ? `<p class="pickblurb">${esc(last.blurb)}</p>` : ''}
+    ${picked.length ? `<div class="reck"><h5>What it comes to</h5>${picked.map(t => `<p><b>${esc(t.name)}</b>${favour(t.cost)} ${t.fx.map(esc).join(' · ')}</p>`).join('')}</div>` : ''}`; }
+/* The list is seated under the last line of its blank, and the sheet moved until the whole of it can be seen. */
+function seatList(){ const b = document.querySelector('#picks .blank.open'), o = document.querySelector('#picks .oopts'), p = document.querySelector('#picks .squire'); if (!b || !o || !p) return;
+  if (innerWidth <= 1080) { o.style.top = ''; return; }
+  const rs = b.getClientRects(); o.style.top = Math.round(rs[rs.length - 1].bottom - p.getBoundingClientRect().top + 4) + 'px'; o.scrollIntoView({block:'nearest'}); }
+function drawPicks(){ const el = $('picks'); if (!el) return; el.innerHTML = picksHTML(); seatList(); }
+function openRow(g){ OPENROW = OPENROW === g ? '' : g; drawPicks(); const f = document.querySelector(OPENROW ? '#picks .oopts [aria-selected="true"]' : `#picks .blank[data-g="${g}"]`); if (f) f.focus({preventScroll:true}); }
+function setPick(g, id){ PICKS[g] = id || null; OPENROW = ''; LASTROW = g; drawPicks(); const f = document.querySelector(`#picks .blank[data-g="${g}"]`); if (f) f.focus({preventScroll:true}); }
+function blankKey(e, g){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRow(g); } }
+/* A touch anywhere else upon the plate, or Escape, shuts an open list. */
+document.addEventListener('click', e => { if (OPENROW && !S && !e.target.closest('.blank, .oopts')) openRow(OPENROW); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && OPENROW && !S) openRow(OPENROW); });
+addEventListener('resize', () => { if (OPENROW && !S) seatList(); });
 
-/* The name is the title of the plate, and each word of it is as broad as what is written there. */
-function nameFit(){ const m = $('namefit'); if (!m) return; for (const id of ['first', 'sur']) { const el = $(id); m.textContent = el.value || 'M'; el.style.width = Math.ceil(m.getBoundingClientRect().width) + 4 + 'px'; } }
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(nameFit);
+/* The name is the title of the plate. He is Thomas Merridew in every new life; an old save keeps the name it was begun under. */
 
 function drawOpening(){ const el = $('opening'); if (!el) return;
   if (S) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; } OPENAT = 'will'; OPENROW = ''; LASTROW = ''; PICKS = {}; return; }
   const key = OPENAT; if (!el.hidden && el.dataset.key === key) return;
-  el.hidden = false; el.dataset.key = key; el.className = OPENAT; el.innerHTML = OPENAT === 'heir' ? heirHTML() : willHTML(); el.scrollTop = 0; nameFit(); fitBalloons();
+  el.hidden = false; el.dataset.key = key; el.className = OPENAT; el.innerHTML = OPENAT === 'heir' ? heirHTML() : willHTML(); el.scrollTop = 0; fitBalloons();
   if (typeof warm === 'function') warm([artURL('opening/heir'), artURL('opening/will')]); }
-function openHeir(){ OPENAT = 'heir'; drawOpening(); const b = $('first'); if (b && innerWidth > 700) b.select(); }
-function start(){ if (pointsLeft(pickList()) < 0) return; const f = ($('first').value || '').trim() || 'Thomas', s = ($('sur').value || '').trim() || 'Merridew'; newGame(f, s, pickList()); render(); window.scrollTo({top:0}); if (typeof owedPaper === 'function') owedPaper(); }
+function openHeir(){ OPENAT = 'heir'; drawOpening(); }
+function start(){ if (pointsLeft(pickList()) < 0) return; newGame('Thomas', 'Merridew', pickList()); render(); window.scrollTo({top:0}); if (typeof owedPaper === 'function') owedPaper(); }
 function resume(){ const s = load(); if (s) { S = s; render(); } }
 
 /* The title of the plan, lettered upon the sheet beside the arms, in the name of whoever now has it. */
@@ -24292,18 +24353,18 @@ function farmsHTML(only){ const live = typeof farmsList === 'function', list = l
   const raised = f => f.sellToYou === undefined ? f.sellPrice : f.sellToYou + (f.sellToMortgage || 0), sum = f => raised(f) ? amt(raised(f), 1) : fmt(0), tf = typeof trustFund === 'function' ? trustFund() : null;
   /* How the farm is held is set out first and plainly: the tenure, the rent, and whether the rent can move. A lease is granted here, on this paper, and the paper stays open until it is signed or put by. */
   const yrs = n => n === 1 ? '1 year to run' : n + ' years to run';
-  const tenure = f => { const t = f.says ? f.says : f.state === 'hand' ? ['In hand', f.makes > 0 ? 'No tenant. Your own man farms it, for about ' + fmt(f.makes) + ' a year' : f.makes < 0 ? 'No tenant. Your own man farms it, at a loss of about ' + fmt(-f.makes) + ' a year' : 'No tenant, and no rent'] : f.waiting ? ['Out of lease', 'Terms to be settled this quarter'] : f.state === 'will' ? ['From year to year', 'No lease. The rent moves each Lady Day'] : f.state === 'corn' ? ['On a corn rent to Lady Day ' + f.ends, yrs(f.toRun) + '. The rent follows wheat'] : ['On lease to Lady Day ' + f.ends, yrs(f.toRun) + '. The rent is fixed'];
+  const tenure = f => { const t = f.says ? f.says : f.farmed ? ['Farmed in hand', (f.makes > 0 ? 'Your bailiff farms it. About ' + fmt(f.makes) + ' this year' : f.makes < 0 ? 'Your bailiff farms it. A loss of about ' + fmt(-f.makes) + ' this year' : 'Your bailiff farms it, and it pays its wages') + ', wheat being at ' + f.wheat + 's. The stock would sell for ' + fmt(f.stock)] : f.state === 'hand' ? ['In hand', f.makes > 0 ? 'No tenant. Your own man farms it, for about ' + fmt(f.makes) + ' a year' : f.makes < 0 ? 'No tenant. Your own man farms it, at a loss of about ' + fmt(-f.makes) + ' a year' : 'No tenant, and no rent'] : f.waiting ? ['Out of lease', 'Terms to be settled this quarter'] : f.state === 'will' ? ['From year to year', 'No lease. The rent moves each Lady Day'] : f.state === 'corn' ? ['On a corn rent to Lady Day ' + f.ends, yrs(f.toRun) + '. The rent follows wheat'] : ['On lease to Lady Day ' + f.ends, yrs(f.toRun) + '. The rent is fixed'];
     return `<p class="tenure ${f.state === 'will' || f.state === 'hand' ? 'loose' : 'fast'}"><b>${esc(t[0])}</b><span>${esc(t[1])}</span></p>`; };
-  const leasing = f => { if (LEASING === f.id && f.canLet) return `<div class="leasing"><h4>The Letting of ${esc(f.name)}</h4><div class="prose">${paras(handText(f.id))}</div><div class="choices">${handTerms(f.id).map(c => `<button class="choice" onclick="signHand('${f.id}', ${c.i})" ${c.off ? 'disabled' : ''}><span>${esc(c.label)}</span>${noteOf(c)}</button>`).join('')}</div><button class="quiet" onclick="leaseOff()">Keep it in hand</button></div>`;
+  const leasing = f => { if (LEASING === f.id && f.canLet) return `<div class="leasing"><h4>The Letting of ${esc(f.name)}</h4><div class="prose">${paras(handText(f.id))}</div><div class="choices">${handTerms(f.id).map(c => `<button class="choice" onclick="signHand('${f.id}', ${c.i})" ${c.off ? 'disabled' : ''}><span>${esc(c.label)}</span>${noteOf(c)}</button>`).join('')}</div><button class="quiet" onclick="leaseOff()">${f.farmed ? 'Go on farming it' : 'Keep it in hand'}</button></div>`;
     const terms = LEASING === f.id && typeof leaseTerms === 'function' ? leaseTerms(f.id) : []; if (!terms.length) return '';
     return `<div class="leasing"><h4>A Lease of ${esc(f.name)}</h4><div class="choices">${terms.map(c => `<button class="choice" onclick="signLease('${f.id}', ${c.i})"><span>${esc(c.label)}</span>${noteOf(c)}</button>`).join('')}</div><button class="quiet" onclick="leaseOff()">Leave it from year to year</button></div>`; };
-  const said = f => S.leaseSaid && S.leaseSaid.id === f.id && S.leaseSaid.t === S.t && f.state !== 'hand' && (f.state !== 'will' || /from year to year/.test(S.leaseSaid.text)) ? `<div class="prose said">${paras(S.leaseSaid.text)}</div>` : '';
+  const said = f => S.leaseSaid && S.leaseSaid.id === f.id && S.leaseSaid.t === S.t && (f.state !== 'hand' || f.farmed) && (f.state !== 'will' || /from year to year/.test(S.leaseSaid.text)) ? `<div class="prose said">${paras(S.leaseSaid.text)}</div>` : '';
   /* The farm's order upon a rule of five steps, from ruinous to high; the red mark is where it stood when he came to it. */
   const orderBar = f => f.cond == null ? '' : `<div class="meter ord${f.condWas != null && f.cond < f.condWas ? ' low' : ''}"><span>Order</span><i><u style="width:${20 * (f.cond + 1)}%"></u>${f.condWas == null ? '' : `<s style="left:${20 * (f.condWas + 1)}%" title="As your uncle left it"></s>`}</i><b>${esc(f.order.replace(/^In /, '').replace(/^./, c => c.toUpperCase()))}</b></div>`;
   const more = f => [f.cond == null ? f.order : '', f.abated ? 'A fifth abated' : '', f.arrears ? fmt(f.arrears) + ' in arrear' : ''].filter(Boolean).join('. ');
   const held = f => { const up = leasing(f);
-    return `<details name="lot"${LOT === f.id ? ' open' : ''} ontoggle="if(this.open)LOT='${f.id}';else if(LOT==='${f.id}')LOT=''"><summary><b>${esc(f.name)} <small>${amt(f.rent, 1)} a year</small></b><span>${f.sellPrice ? `<i class="tag">Sell</i>${sum(f)}` : fmt(f.rent)}</span></summary><div><p>${esc(f.land)}, ${f.acres} acres. ${esc(f.tenant)}.</p>${tenure(f)}${said(f)}${orderBar(f)}${more(f) || f.sellWhy ? `<p class="terms">${more(f) ? esc(more(f)) + '.' : ''}${f.sellWhy ? ` <em>${esc(f.sellWhy)}</em>` : ''}</p>` : ''}${up || `${f.canLevel ? `<p class="lvrow"><span>Rent asked</span>${lv(f)}</p>` : ''}${f.sellPrice ? `<ul class="fx">${f.sellToYou === undefined ? `<li class="pos">+${fmt(f.sellPrice)} if sold</li>` : `${f.sellToYou > 0 ? `<li class="pos">+${fmt(f.sellToYou)} in hand if sold</li>` : f.sellToYou < 0 ? `<li class="neg">−${fmt(-f.sellToYou)} from the purse if sold</li>` : ''}${f.sellToMortgage ? `<li class="pos">+${fmt(f.sellToMortgage)} off the mortgage if sold</li>` : ''}${raised(f) ? '' : '<li>Settled land. The price goes to the trustees</li>'}`}<li class="neg">−${fmt(f.rent)} a year in rent</li></ul>` : ''}
-    <span class="acts">${f.canOffer ? `<button class="inkbtn lease" onclick="leaseOn('${f.id}')">Negotiate a lease</button>` : ''}${f.canLet ? `<button class="inkbtn lease" onclick="leaseOn('${f.id}')">Let to a new tenant</button>` : ''}${f.sellPrice ? `<button class="inkbtn" onclick="sellFarm('${f.id}')" ${f.canSell ? '' : 'disabled'}>Sell for ${sum(f)}</button>` : ''}</span>
+    return `<details name="lot"${LOT === f.id ? ' open' : ''} ontoggle="if(this.open)LOT='${f.id}';else if(LOT==='${f.id}')LOT=''"><summary><b>${esc(f.name)} <small>${f.farmed ? amt(f.makes, f.makes < 0 ? -1 : 1) + ' this year' : amt(f.rent, 1) + ' a year'}</small></b><span>${f.sellPrice ? `<i class="tag">Sell</i>${sum(f)}` : fmt(f.farmed ? f.makes : f.rent)}</span></summary><div><p>${esc(f.land)}, ${f.acres} acres. ${esc(f.tenant)}.</p>${tenure(f)}${said(f)}${orderBar(f)}${more(f) || f.sellWhy ? `<p class="terms">${more(f) ? esc(more(f)) + '.' : ''}${f.sellWhy ? ` <em>${esc(f.sellWhy)}</em>` : ''}</p>` : ''}${up || `${f.canLevel ? `<p class="lvrow"><span>Rent asked</span>${lv(f)}</p>` : ''}${f.sellPrice ? `<ul class="fx">${f.sellToYou === undefined ? `<li class="pos">+${fmt(f.sellPrice)} if sold</li>` : `${f.sellToYou > 0 ? `<li class="pos">+${fmt(f.sellToYou)} in hand if sold</li>` : f.sellToYou < 0 ? `<li class="neg">−${fmt(-f.sellToYou)} from the purse if sold</li>` : ''}${f.sellToMortgage ? `<li class="pos">+${fmt(f.sellToMortgage)} off the mortgage if sold</li>` : ''}${raised(f) ? '' : '<li>Settled land. The price goes to the trustees</li>'}`}<li class="neg">−${fmt(f.rent)} a year in rent</li></ul>` : ''}
+    <span class="acts">${f.canOffer ? `<button class="inkbtn lease" onclick="leaseOn('${f.id}')">Negotiate a lease</button>` : ''}${f.canLet ? `<button class="inkbtn lease" onclick="leaseOn('${f.id}')">${f.farmed ? 'Sell the stock, and let it' : 'Let to a new tenant'}</button>` : ''}${f.sellPrice ? `<button class="inkbtn" onclick="sellFarm('${f.id}')" ${f.canSell ? '' : 'disabled'}>Sell for ${sum(f)}</button>` : ''}</span>
     ${f.evict && f.evict.can ? `<details class="evict"><summary>Notice to quit</summary>${fxList(f.evict.fx)}<button class="inkbtn" onclick="evictTenant('${f.id}')">Serve it</button></details>` : ''}`}</div></details>`; };
   const lot = f => `<details name="lot"><summary><b>${esc(f.name)}</b><span><i class="tag">Buy</i>${amt(f.price, -1)}</span></summary><div><p>${esc(f.land)}, ${f.acres} acres.${f.order ? ' ' + esc(f.order) + '.' : ''}</p>${f.value ? `<ul class="fx"><li class="neg">−${fmt(f.price)} to buy</li><li class="pos">+${fmt(f.value)} a year in rent</li>${f.borrowed ? `<li class="neg">−${fmt(f.interest)} a year in interest</li>` : ''}</ul>` : ''}<p class="terms">${f.down !== undefined ? (f.purse || !f.borrowed ? amt(f.purse, -1) + ' from the purse' : 'Nothing from the purse') + (f.borrowed ? ', ' + amt(f.borrowed, -1) + ' on mortgage' : '') + (f.trust ? ', ' + fmt(f.trust) + ' of the trustees’ money' : '') + '.' + (f.settles ? ' It will be settled land.' : '') : ''}${f.why ? ` <em>${esc(f.why)}</em>` : ''}</p><button class="inkbtn" onclick="buyFarm('${f.id}')" ${f.can ? '' : 'disabled'}>${f.more ? 'Buy on mortgage' : 'Buy it'}</button></div></details>`;
   /* The steward's rule for arrears (src/estate.js, ordersNow): what stands, and a button to send for him. */
