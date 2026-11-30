@@ -546,7 +546,7 @@ PROJECTS.commonpiece = { fx:["+ A new farm of 300 acres", "+£250 a year or so i
     return `The quick is planted round Common Piece, the farmhouse has its roof on, and ${f.tenant} has taken the three hundred acres from year to year at ${fmt(asPaid(f.rent))}; and before there is a stick of furniture in the house, the furze is burning.`; }};
 /* The church. Three works for the vestry, and the tithe lease among the ventures. */
 const parson = () => !F('gallDead') ? 'Dr Gall' : F('oakesVicar') ? 'Mr Oakes' : F('edmundVicar') ? 'Edmund' : F('spragg') ? 'Mr Spragg' : 'The Vicar';
-const parsonId = () => !F('gallDead') ? 'gall' : F('oakesVicar') ? 'oakes' : F('edmundVicar') ? 'edmund' : '';
+const parsonId = () => !F('gallDead') ? 'gall' : F('oakesVicar') ? 'oakes' : F('edmundVicar') && !F('edmundDead') ? 'edmund' : '';
 /* A good work about the church or among the poor obliges whoever has the living: Dr Gall while he lives, and after him Mr Oakes or Edmund. A stranger in the pulpit is no person of the book. */
 const parsonFx = n => parsonId() ? ['+' + n + ' ' + parson()] : [];
 const oblige = (n, note) => { if (parsonId()) reg(parsonId(), n, note); };
