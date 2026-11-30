@@ -13,10 +13,8 @@
 #opening.heir .print{width:min(44vw, calc((100dvh - 215px) * .75 + 62px));transform:rotate(.4deg)}
 #opening.heir .print img{aspect-ratio:3/4}
 .signed{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .32em;margin:0;max-width:100%}
-.signed input, .signed b, #namefit{font-family:var(--hand);font-weight:400;font-size:clamp(1.7rem,3.2vw,2.7rem);line-height:1.05;color:var(--ink)}
-.signed input{box-sizing:content-box;min-width:1.2em;max-width:100%;padding:2px 2px 0;margin:0;background:none;border:0;border-bottom:1px dotted rgba(42,35,32,.55);border-radius:0;text-align:center}
-.signed input:hover, .signed input:focus{background:rgba(255,255,255,.4);border-bottom-style:solid;outline:0}
-.signed b{margin-left:-.3em} #namefit{position:absolute;left:0;top:0;visibility:hidden;white-space:pre;pointer-events:none}
+.signed span, .signed b{font-family:var(--hand);font-weight:400;font-size:clamp(1.7rem,3.2vw,2.7rem);line-height:1.05;color:var(--ink)}
+.signed b{margin-left:-.3em}
 /* the five headings, in print */
 #opening #picks{display:flex;flex-direction:column;gap:6px} #opening .favours{margin:0 0 2px}
 .orow{border:1px solid rgba(42,35,32,.45);background:rgba(255,255,255,.3);box-shadow:1px 2px 3px rgba(40,30,20,.14)} .orow.open{border-color:var(--ink);background:rgba(255,255,255,.55)}
@@ -46,7 +44,7 @@
   #opening .pside, #opening.heir .pside{max-height:none;gap:10px} #opening .pside .sheet{padding:12px 14px 14px;gap:6px} #opening .pside .sheet::before, #opening .sheet .kicker{display:none} #opening .prose p{font-size:.86rem;line-height:1.44;margin-bottom:.55em}
   #opening .answer{position:sticky;bottom:0;z-index:2;padding:8px 12px}
   #opening.heir .print{width:auto;transform:none} #opening.heir .print img{aspect-ratio:5/2;object-position:50% 34%}
-  .signed input, .signed b, #namefit{font-size:1.9rem}
+  .signed span, .signed b{font-size:1.9rem}
   .ohead{grid-template-columns:minmax(0,1fr) auto;padding:3px 12px 3px;min-height:42px;gap:0 12px} .ohead > span:first-child{grid-column:1/-1} .ohead b{font-size:1.05rem}
   #opening .pickblurb{display:none} #opening #picks{gap:4px} #opening .favours{margin:0}
   /* a list is read by itself, over the page */
