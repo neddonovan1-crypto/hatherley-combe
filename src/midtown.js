@@ -9,12 +9,19 @@
    unknown in Count Lieven’s carriage and four to the Pulteney Hotel, and Marshal Blücher was taken by the Horse Guards to Carlton House, where the people burst the gates; premiums to labourers who had reared most children without parish relief;
    the Local Militia Act of 1808, and its twenty-eight days; the Jubilee of 25 October 1809, its oxen and its debtors.
    Checked against the sources 28 Nov 2026: Bence Jones on the Institution, J. T. Smith on Nollekens, the Covent Garden Journal, Williams on Lawrence, Gronow, the Annual Register for 1814, Mavor’s Berkshire, Fortescue’s County Lieutenancies, and the Birmingham Account of the Jubilee.
+   The Royal Society (30 Nov 2026, Ned: a lot that follows from the Institution and gives F.R.S.): royalsoc 1804, wants the subscription in Albemarle Street and a standing of 56.
+   Of record, from Weld's History of the Royal Society (1848), vol. ii: the candidate presented to Sir Joseph Banks at one of his Thursday morning breakfasts in Soho Square; the certificate fixed up ten weeks
+   in the Meeting-room; the ballot, and Sir Joseph's way of asking for a black ball; the admission fee of five guineas and the composition of twenty-six, as they stood from 1766 until 1823; the Transactions given to the Fellows.
+   The words of the certificate and of the admission are the Society's forms. Mr Davy was elected in November 1803. Mr Hatchett was a Fellow, and Mr Home (a baronet from 1813) read there for thirty years, much of it upon stomachs.
+   Not checked: the cocked hat in the chair, and the vellum book as the one Newton signed. Invented: the breakfast party, the other two signers, the count of the balls, which stomach, and the surveyor.
    Invented: the Wyvern Agricultural Society, the Wyvern battalion and its adjutant, the Assembly Rooms in the Butts, the hatter, and the subscription to the Institution at a hundred guineas, the price of a window, and every sum but those above. */
 
 const townGone = { sovereigns:() => S.year > 1814 || (S.year === 1814 && S.season > 1), jubilee:() => S.year > 1809 };
 Object.assign(LATE, {
   institution:{ soc:true, when:() => S.year >= 1803,
     news:() => `Mr Davy, who is four-and-twenty, lectures upon chemistry at the Royal Institution to five hundred persons at a time, of whom the half are ladies; and the Tamworths have come home from town able to say what water is made of.` },
+  royalsoc:{ soc:true, when:() => S.year >= 1804,
+    news:() => `Mr Davy is made a Fellow of the Royal Society; and Mr Tamworth, who sat within four of him at Albemarle Street through the whole of one lecture, has twice asked Dr Gall what a gentleman must discover in order to be made another.` },
   premiums:{ soc:true, when:() => S.year >= 1805,
     news:() => `The Wyvern Agricultural Society, which has dined every October these eleven years, and has done nothing else, is resolved to hold a ploughing match; and it wants premiums.` },
   bust:{ soc:true, when:() => sinceQ(1806, 1),
@@ -41,6 +48,11 @@ Object.assign(SOCIETY, {
   institution:{ get effects(){ return `Standing settles two higher. ${henPleased()} Nothing to keep.`; }, name:'A subscription to the Royal Institution', line:'The Royal Institution in Albemarle Street has a theatre for nine hundred, and a laboratory under it. A subscriber for life has tickets to every lecture of the season.', where:'Albemarle Street', cost:105, mark:2, held:'A subscriber for life', verb:'Subscribe',
     well:'A ticket for yourself, and one that may be lent.', ill:'A hundred guineas, to be told what air is made of.',
     begin:() => { add({family:2}); if (henHome()) reg('henrietta', 1, 'You took her to the lectures in Albemarle Street'); }},
+  royalsoc:{ effects:`Standing settles two higher. The household pleased. Nothing to keep. The letters F.R.S. go after your name, upon the plan and in the prints.`, name:'A Fellowship of the Royal Society', line:'The Royal Society meets at Somerset House upon Thursdays, with Sir Joseph Banks in the chair. A candidate is recommended in writing by Fellows who know him; the paper hangs ten weeks in the meeting-room; and he is then balloted for.', where:'Somerset House', cost:33, mark:2, held:'F.R.S.', verb:'Be put up',
+    if:() => held('institution'), ifWhy:'A candidate must be recommended by Fellows who know him, and you know none. They are to be met with upon the stairs in Albemarle Street: subscribe to the Institution first.',
+    needs:() => [standNeed(56, 'Sir Joseph reads every certificate himself, and has had eleven gentlemen black-balled')],
+    well:'Three letters after your name, and the Transactions sent to you every year in quarto.', ill:'A paper is read at every meeting, and no Fellow is known to have gone out before the end of one.',
+    begin:() => { fl('frs'); add({family:1}); }},
   bust:{ effects:`Standing settles two higher. The household pleased. Nothing to keep.`, name:'Your bust in marble, by Mr Nollekens', line:'Mr Nollekens of Mortimer Street is the first maker of busts in England. He models the head in clay at four sittings, and his men cut it in marble.', where:'The library', cost:126, mark:2, held:'Upon a pedestal', verb:'Sit to him',
     well:'A hundred and twenty guineas; which is what was given for Mr Pitt.', ill:'His men have cut nothing but Mr Pitt since January.',
     begin:() => { add({family:2}); }},
@@ -77,7 +89,7 @@ Object.assign(SOCIETY, {
     begin:() => { add({family:2}); }}
 });
 Object.assign(SOCIETY_FX, {
-  institution:['+2 Household', '+1 Henrietta'], bust:['+2 Household'], cgbox:['+2 Household', '+1 Henrietta'], lawrence:['+3 Household'], almacks:['+3 Household', '+2 Henrietta'], sovereigns:['+3 Household'],
+  institution:['+2 Household', '+1 Henrietta'], royalsoc:['+1 Household'], bust:['+2 Household'], cgbox:['+2 Household', '+1 Henrietta'], lawrence:['+3 Household'], almacks:['+3 Household', '+2 Henrietta'], sovereigns:['+3 Household'],
   premiums:['+2 Goodwill'], colonel:['+1 Lord Cullerne'], jubilee:['+3 Goodwill'], rooms:['+2 Household'] });
 /* Her regard is given for these three only while she is at home to be taken (begin, above); the list says so. */
 { const was = societyFx; societyFx = function(id){ const x = was(id); return henHome() || !['institution', 'cgbox', 'almacks'].includes(id) || held(id) ? x : x.filter(s => !/Henrietta/.test(s)); }; }
@@ -201,4 +213,36 @@ The landlord of the George, who was the one voice against, has taken a ticket. H
 “They’ll come back to me, sir. There’s no smell of horse; they’ll miss it.”
 
 Supper is at twelve, for a hundred and forty. It is sent in by the George, at four shillings a head.` }
+});
+
+Object.assign(TOWN_PAPERS, {
+  royalsoc:{ title:'Somerset House, upon a Thursday',
+    text:() => { const kit = F('kittyBotanist'), ram = !kit && F('merino'), home = S.year >= 1813 ? 'Sir Everard Home' : 'Mr Home';
+      return `No gentleman is balloted for at Somerset House whom Sir Joseph Banks has not first seen eat; and you are accordingly carried by Mr Hatchett, upon a Thursday at ten, to breakfast in Soho Square. Sir Joseph has the head of his own table, in the red ribbon of the Bath, with one foot laid along a stool; eleven persons are at the tea and rolls, of whom two are foreigners; and behind every chair there stands a cabinet of dried plants, as high as the cornice.
+
+${kit ? `“Mr ${S.sur}. Berkshire. I had an orchis out of Berkshire, drawn at four times the size of life, and drawn right. It was a lady’s hand.”
+
+“My daughter’s, Sir Joseph.”
+
+“Then you shall come in for her. We cannot have her.”` : ram ? `“Mr ${S.sur}. You have the Spanish sheep. What does your ram clip?”
+
+“Seven pounds and a half, Sir Joseph, in the grease.”
+
+“The King’s clip eight. You shall be put up.”` : `“Mr ${S.sur}. What have you printed?”
+
+“Nothing, Sir Joseph.”
+
+“Good. We have forty who print, and want a few who will read.”`}
+
+The certificate is drawn before the cloth is taken away, and has three names to it: Mr Hatchett’s, a physician’s, and that of a Post Captain who has asked you twice for the muffins and once for your name.
+
+“${styled()}, of Hatherley Combe in the County of Berks, a Gentleman ${kit ? 'much attached to the Study of Botany' : ram ? 'conversant with the Breeding of Sheep' : 'well versed in various Branches of Natural Knowledge'}, being desirous of becoming a Fellow of the Royal Society, we whose Names are hereunto subscribed do, from our personal Knowledge, recommend him as deserving that Honour, and likely to become a useful and valuable Member.”
+
+It hangs for ten Thursdays in the meeting-room at Somerset House, upon a nail between a surgeon of Guy’s and an astronomer of Dublin; and upon the eleventh the box is carried round. There are turned out of it by the Secretary, upon the green cloth, forty-three balls for you and two against.
+
+You pay to the Treasurer five guineas for your admission, and twenty-six more that you may never be asked for another; you write your name in a vellum book that has Sir Isaac Newton’s in it; and Sir Joseph, getting up with some labour under his cocked hat, gives you his hand across the mace.
+
+“I do, by the authority and in the name of the Royal Society of London for improving natural knowledge, admit you a Fellow thereof.”
+
+You are then shown to a bench, from which, for an hour and ten minutes by the clock over the door, you hear ${home} upon the stomach of the whale. Upon the Saturday you bespeak a new plate of cards from an engraver in the Strand; and you write by the same post to Crabbe, that the surveyor is to be had back to the plan of the estate, and is to bring his smallest pen.`; } }
 });
