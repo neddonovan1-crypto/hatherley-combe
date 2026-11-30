@@ -29,9 +29,43 @@ Licences were read off each sound's own page on 27 November 2026. All are real r
 | `knocker.mp3` | Somebody at the door | [doorknocker.wav](https://freesound.org/people/mlestn1/sounds/83240/) | mlestn1 | whole |
 | `knock.mp3` | Spare: knuckles on a door | [Knocking_Wooden_Door.wav](https://freesound.org/people/Islabonita/sounds/541492/) | Islabonita | whole |
 
+## Made for the game with Magnific, 30 November 2026
+
+All made with Magnific's sound-effect and music makers (ElevenLabs underneath), mono, trimmed, levelled and cut as noted. They have no other author. The prompts, so that any can be made again:
+
+| Files | Used for | Asked for as |
+|---|---|---|
+| `letter1-3` | A letter, a summons, a legacy | "A wax seal cracked and a sheet of heavy handmade paper unfolded and smoothed flat on a wooden desk, quiet panelled room, close, one quick gesture" |
+| `study1-3` | The steward's papers; leases, arrears, accounts | "Two firm knuckle knocks on a heavy oak door in a quiet country house, the door creaks open and a leather ledger book is set down on a table" |
+| `bark1-3` | The dogs | "A spaniel's two woofs in a stable yard followed by a short whine" |
+| `ape1-3` | The ape | "A small monkey chattering and shrieking briefly in a farm barn with a rattle of a chain" |
+| `parrot1-3` | The parrot | "A parrot squawks, whistles a few rising notes like a bugle call, then screeches once, indoors, close" |
+| `navy1-2` | Edmund at sea | "A ship's bell struck twice on a wooden sailing ship at sea, creaking timbers and rigging, wind, a few gulls" |
+| `hunt1` | The hunt; the King's hounds | "A hunting horn blown in three short calls across frosty open countryside, a pack of hounds baying in the distance" (the first of two takes was a flat roar and is not used) |
+| `race1-2` | Newmarket, the heats, the gallops | "Horses galloping on turf racing past close then fading, a distant roar of a crowd at a race meeting" |
+| `cricket1-2` | Eleven of Hatherley | "A leather cricket ball struck cleanly by a wooden bat, then a ripple of polite applause, village green" |
+| `alarm1-2` | The stackyard fire; the beacon | "A church bell rung wildly in alarm, a roaring fire crackling, a shouting crowd far off" |
+| `market1-2` | Fairs, hirings, the King's sheep | "A country fair or cattle market: cattle lowing, sheep bleating, murmuring crowd, a distant hawker's cry" |
+| `hammer1-2` | Sales by order, the sheriff | "An auctioneer's wooden gavel struck three times on a table in a room with a murmuring crowd" |
+| `peal1-2` | A wedding; an induction | "A village church peal of bells rung for a wedding, joyous, heard across open fields" |
+| `strike1-3` | The quarter turning; the church on the plan | "A single stroke of a village church clock bell, resonant and low, a long fading ring" (dealt with the old `bell`) |
+| `castle1-2`, `wyvern1-2`, `london1-2` | Opening the Castle, Wyvern or London on the plan | a gatehouse and courtyard; a market high street of 1800; a London street of 1800 |
+| `owl1-2` | Winter nights, over the fire | "A tawny owl hooting twice from a distant wood on a frosty winter night, very quiet" |
+| `sitar1-2` | Rajah Doolghur's papers | "A sitar plays a slow rising alap into a gentle jhala over a drone, with tabla keeping a soft slow teental" and "the tabla opens with a quick rolling tihai pattern then the sitar answers with a bright melodic run in raga Yaman" |
+| `persian` | The Persian prince and Aga Firooz | "Santur and ney flute with a light tombak drum, a slow modal melody in dastgah Shur" |
+| `fiddle` | Harvest home, Twelfth Night, the shearing | "Solo country fiddle with a tambourine playing a lively English country dance tune in the style of 1800, a jig in six-eight" |
+| `minuet` | The Spa, Richmond, the Steyne | "A string trio of violin, cello and harpsichord playing a polite slow minuet in the Pump Room at Bath" |
+| `fife` | The Army, the militia | "Fife and side drum playing a brisk British militia march of about 1800" |
+| `gallery` | The clergy | "A west gallery church band of serpent, bassoon, clarinet and fiddle playing a plain rustic psalm tune" |
+| `fanfare` | The Prince, the Regent, honours | "A short stately ceremonial fanfare for natural trumpets and harpsichord" |
+| `king` | Mr Robinson | "A lone harpsichord playing a halting, wistful minuet that stops and starts again, slightly detuned, a long-case clock ticking" |
+| `rooksq`, `larksq`, `robinq`, `fireq`, `rainq` | The airs on an iPhone | the old airs, 12 dB down, the birds with their fades made in them |
+
+The tunes are 8 to 10 seconds, faded in and out. A tune plays when a chain opens, and afterwards only if three quarters have passed since the last (`OPENS` and `tuneAt` in `src/sound.js`). The cue for each paper is the `ARRIVES` table; `Sound.arrives('rajahComes')` in the console plays what that paper would.
+
 ## How they were made
 
-Taken from Freesound's high-quality mp3 previews, cut as above, mixed to mono and encoded as mp3 (the short ones levelled to a peak of -3 dB, the airs to -24 LUFS). The whole folder is about 1.6 MB. Nothing is loaded until it is first wanted.
+Taken from Freesound's high-quality mp3 previews, cut as above, mixed to mono and encoded as mp3 (the short ones levelled to a peak of -3 dB, the airs to -24 LUFS). The folder is now about 3.5 MB. Nothing is loaded until it is first wanted.
 
 ## How they are played
 
