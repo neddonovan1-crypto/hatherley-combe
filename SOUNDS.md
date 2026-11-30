@@ -83,3 +83,7 @@ Taken from Freesound's high-quality mp3 previews, cut as above, mixed to mono an
 ## Adding one
 
 Search Freesound with the licence filter set to Creative Commons 0, cut it short, save it mono in `sound/`, add a row above.
+
+## How the newer cues are loaded
+
+The first sounds (the pen, pages, coins, bells, the airs and a few others) each have an `<audio>` element of their own, woken by the first touch after sound is on. The newer cues and tunes (everything made on 30 November except the airs) are not woken or loaded then: six spare elements are woken with a silent sound, and a cue borrows a free one, sets its recording and plays it. A cue asked for before the first touch is dropped, and so is one that finds all six busy. This keeps the first touch from loading and decoding eighty files at once.
