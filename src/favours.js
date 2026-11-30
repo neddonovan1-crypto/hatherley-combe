@@ -1,10 +1,13 @@
-/* Favours in hand. What the heir does not lay out upon himself at the opening goes into the Hall with him, three at the most (traits.js, engine.js newGame).
+/* Favours in hand. Every heir comes in with one; what he does not lay out upon himself at the opening goes into the Hall with him besides, to four in all
+   (traits.js, engine.js newGame). After that day he never holds more than three: an answer that would earn another earns nothing.
    A favour is spent in one of two ways: upon a paper that prints an answer for it, marked with a green dot where a price would stand; or upon the paper of a
    thing just paid for, where it brings a third of the money back. A few answers, spread over the years, earn one. When none is in hand the slip says nothing of them.
    Written in the Hatherley hand (docs/voice/VOICE.md). Whoever is obliged is "under an obligation to Hatherley", so that the words serve a favour left by the uncle and one earned since. */
 
 /* An answer that costs a favour. It is printed last upon its paper, and only while a favour is in hand. */
-function owedOn(id, t, go, more){ const e = byId(id); if (!e) return; e.choices.push(Object.assign({t, fav:true, go}, more, {if:() => favLeft() > 0 && (!more || !more.if || more.if())})); }
+/* Where a trait already prints an answer of its own upon the paper (the old sea officer's letter to the First Lord, the old soldier's man from Thatcham), the favour is not offered beside it. */
+const traitAnswers = e => e.choices.some(c => !c.fav && c.if && /(^|[^!\w])(T|swans|crewAboard|gouty|atCourt|courtFree)\(/.test(String(c.if)) && c.if());
+function owedOn(id, t, go, more){ const e = byId(id); if (!e) return; e.choices.push(Object.assign({t, fav:true, go}, more, {if:() => favLeft() > 0 && !traitAnswers(e) && (!more || !more.if || more.if())})); }
 /* An answer that earns one: once in a life for each, and never beyond three in hand. The paper's own words are left as they stand. */
 function gainFavour(key){ if (!S.owedBy) S.owedBy = {}; if (S.owedBy[key] || favLeft() >= FAV_MAX) return false; S.owedBy[key] = S.t + 1; S.favours = favLeft() + 1; return true; }
 function earnOn(id, t){ const e = byId(id), c = e && e.choices.find(x => x.t === t); if (!c) throw new Error('favours.js: no such answer upon ' + id + ': ' + t);
@@ -78,23 +81,45 @@ earnOn('jubilee', 'Release the parish debtors from Wyvern lock-up, as the King a
 /* The paper of an undertaking, a work or a lot (ventpapers.js) offers it once, when the thing cost ninety pounds or more: a third comes back, and never above three hundred. */
 const EASE_MIN = 90, EASE_MAX = 300;
 const easeOf = cost => Math.min(EASE_MAX, Math.round(cost / 3 / 5) * 5);
-const canEase = () => !!VENTUP && !VENTUP.eased && !VENTUP.owed && favLeft() > 0 && VENTUP.cost >= EASE_MIN;
+const canEase = () => !!VENTUP && !VENTUP.eased && !VENTUP.owed && !VENTUP.noEase && favLeft() > 0 && VENTUP.cost >= EASE_MIN;
+/* Not upon money paid to the mortgagee, to a tenant bought out, or to set the household up: nobody concerned in those owes the Hall anything. */
+const noEase = plain => function(){ const said = plain.apply(this, arguments); if (VENTUP && !VENTUP.noEase) { VENTUP.noEase = true; if (typeof document !== 'undefined') showVentPaper(); } return said; };
+takeCredit = noEase(takeCredit); evictTenant = noEase(evictTenant); setEstablishment = noEase(setEstablishment);
 const EASED = [
   back => `The account goes first to Mr Spurling, who knows of a gentleman concerned in the business that is under an obligation to Hatherley; and it comes back from Wyvern receipted, and the less by ${fmt(back)}.`,
   back => `It is recollected, before the money is sent, that one of the parties owes the Hall a kindness. He is written to; and he strikes ${fmt(back)} from the bill with his own pen, adding that he hopes he may now be thought to have paid.`,
   back => `A note of two lines goes with the order, which names an old obligation and no figure. The figure is supplied in the answer: ${fmt(back)} abated, and compliments.`];
 function easeVent(){ if (!canEase()) return; const back = easeOf(VENTUP.cost); S.money += back; S.favours = favLeft() - 1; S.easedN = (S.easedN || 0) + 1;
   VENTUP.text += '\n\n' + EASED[(S.easedN - 1) % EASED.length](back); VENTUP.eased = back; save(); showVentPaper();
-  for (const el of document.querySelectorAll('#ventplate, #ventplate .sheet, #ventplate .pside')) el.scrollTop = el.scrollHeight; }
+  toFoot(); }
+function toFoot(){ for (const el of document.querySelectorAll('#ventplate, #ventplate .sheet, #ventplate .pside')) el.scrollTop = el.scrollHeight; }
 const easeHTML = () => canEase() ? `<div class="choices"><button class="choice" onclick="easeVent()"><span>Call in a favour.</span><em><span class="fav pos" aria-label="A favour">●</span> ${tinted('+' + fmt(easeOf(VENTUP.cost)))}</em></button></div>` : '';
 
 /* ---------- told at the door ---------- */
 /* The heir who comes in with a favour in hand is shown the half-sheet before anything else is asked of him. */
-function owedPaper(){ const n = favLeft(); if (!n || typeof document === 'undefined') return; if (!S.plates) S.plates = [];
-  const text = `Mr Spurling, having given up the keys, has one paper left in the tin box; and he is some time in deciding whether it goes with the estate.
+function owedPaper(){ const n = Math.min(FAV_DOOR, favLeft()); if (!n || typeof document === 'undefined') return; if (!S.plates) S.plates = [];
+  const kept = n - 1, text = `Mr Spurling, having given up the keys, has one paper left in the tin box; and he is some time in deciding whether it goes with the estate.
 
-It is a half-sheet in your uncle’s hand, headed “Owing to me”, and there is not a sum of money upon it. Your uncle, it appears, did in forty years a good many people a service; he wrote every one of them down; and he had most of them back, in venison, or in votes, or in a word to the Bishop. There stand uncancelled at his death ${['', 'one name', 'two names', 'three names'][n]}.
+It is a half-sheet in your uncle’s hand, headed “Owing to me”, and there is not a sum of money upon it. Your uncle, it appears, did in forty years a good many people a service; he wrote every one of them down; and he had most of them back, in venison, or in votes, or in a word to the Bishop. ${kept ? `There stand uncancelled at his death ${['', 'one name', 'two names', 'three names'][kept]}.` : `At his death there is not a name upon it but has a line drawn through.`}
 
-“They are gentlemen who pay, sir,” says Mr Spurling. “But I should not present ${n > 1 ? 'any one of them' : 'it'} twice.”`;
+${kept ? `“They are gentlemen who pay, sir,” says Mr Spurling. “But I should not present ${kept > 1 ? 'any one of them' : 'it'} twice.”` : `“He was paid, sir, by everybody,” says Mr Spurling.`}
+
+He shuts the box, and stands a moment with his hand upon the lid.
+
+“I have had nineteen years of this house myself. You may put me at the foot.”`;
   S.plates.push({key:'owed', title:'Owing to Me', src:artURL('opening/owed') ? 'opening/owed' : 'opening/will', did:'', pub:quarterDay(), say:''}); save();
   VENTUP = {text, n:S.plates.length, cost:0, owed:n}; showVentPaper(); }
+
+/* ---------- spent upon admission ---------- */
+/* A society lot that only standing bars (Almack's, the Local Militia, the address) may be opened by a favour: the price is paid as usual, and no third comes back. */
+const societyListNoFav = societyList;
+societyList = function(){ const list = societyListNoFav(); if (FAV_WAIVE || favLeft() <= 0) return list;
+  for (const r of list) { if (r.state !== 'open' || r.can || !r.needs) continue; const lack = r.needs.filter(n => !n.ok);
+    if (lack.length && lack.every(n => /: a standing of \d+ or better/.test(n.t))) r.favour = true; }
+  return list; };
+const ADMITTED = `It was not to be had by a gentleman of your present consequence in the county; and it is had notwithstanding, a person under an obligation to Hatherley having first been written to, who has since let it be known in two houses that the account is now even.`;
+function favourSociety(id){ const r = societyList().find(x => x.id === id); if (!r || !r.favour) return false; let ok = false;
+  FAV_WAIVE = true; try { ok = beginSociety(id); } finally { FAV_WAIVE = false; }
+  if (!ok) return false; S.favours = favLeft() - 1; save();
+  if (VENTUP) { VENTUP.text += '\n\n' + ADMITTED; VENTUP.eased = 0; VENTUP.noEase = true; VENTUP.admitted = true; if (typeof document !== 'undefined') { showVentPaper(); toFoot(); } } else render();
+  return true; }

@@ -185,3 +185,4 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
 .choice em .fav{font-style:normal;font-size:1.05rem} .deltas .fav{letter-spacing:.14em}
 #cart .favours.kept{flex-wrap:nowrap;white-space:nowrap}
 @media (max-width:700px){ #cart .favours.kept{grid-column:1 / -1;justify-content:flex-start;gap:12px;margin:2px 0 0;width:auto} #cart .favours.kept > span{font-size:.7rem} #cart .favours.kept b{font-size:1rem} }
+.inkbtn.byfav{margin-left:8px} .inkbtn .fav{font-style:normal}

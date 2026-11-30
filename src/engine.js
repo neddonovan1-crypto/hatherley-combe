@@ -143,8 +143,8 @@ function newGame(first, sur, traits){
   for (const id in PEOPLE) S.chars[id] = {r:PEOPLE[id].r, met:PEOPLE[id].met, notes:[]};
   S.traits = (traits || []).filter(id => traitById(id));
   for (const id of S.traits) traitById(id).apply();
-  /* Favours not spent upon the heir are kept in hand, three at the most; owedBy remembers which answers have already earned one (favours.js). */
-  S.favours = Math.min(FAV_MAX, Math.max(0, pointsLeft(S.traits))); S.owedBy = {};
+  /* One favour comes with the Hall, and those not spent upon the heir are kept besides, four at the most; owedBy remembers which answers have already earned one (favours.js). */
+  S.favours = Math.min(FAV_DOOR, 1 + Math.max(0, pointsLeft(S.traits))); S.owedBy = {};
   /* What he was left, kept for the reckoning of 1816 (estate.js, estateFound). */
   S.found = {net:S.money - S.mortgage, farms:S.farms.map(f => ({id:f.id, base:f.base, cond:f.cond}))};
   for (const id in S.chars) S.chars[id].notes = S.chars[id].notes.map(n => n.replace(/, 1795$/, ''));
@@ -1004,7 +1004,7 @@ function reckoning(){
   /* Four legs: standing, goodwill, the household, and the estate he leaves against the estate he was left. Four fifths of the score is their weighted mean, and one fifth is whichever of them stands lowest. */
   /* A favour still in hand in 1816 is two points of standing (favours.js). */
   const st = Math.min(100, S.standing + 2 * favLeft());
-  if (favLeft()) P.push(`He is owed a kindness in ${['', 'one house', 'two houses', 'three houses'][favLeft()]} of this county. He has not asked for it.`);
+  if (favLeft()) P.push(`He is owed a kindness in ${['', 'one house', 'two houses', 'three houses', 'four houses'][favLeft()]} of this county. He has not asked for it.`);
   const leg = estateLeg(), legs = {standing:st, goodwill:S.goodwill, family:S.family, estate:leg};
   let score = Math.round(0.8 * (st * 0.2 + S.goodwill * 0.3 + S.family * 0.25 + leg * 0.25) + 0.2 * Math.min(st, S.goodwill, S.family, leg));
   score = clamp(score, 0, 100);

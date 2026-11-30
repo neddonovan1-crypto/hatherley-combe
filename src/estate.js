@@ -982,7 +982,7 @@ const SOCIETY = {
     begin:() => { fl('baronet'); add({family:8}); reg('henrietta', 3, 'You made her a baronet’s lady'); reg('edmund', 1); }}
 };
 /* What an honour asks for beside its fees. Each row is a sentence and whether the squire answers it; the page prints them all, and the lot is refused while any is wanting. */
-const standNeed = (at, because) => { const n = Math.round(S.standing); return {ok:S.standing >= at, t:because + ': a standing of ' + at + ' or better. Yours is ' + n + '.'}; };
+const standNeed = (at, because) => { const n = Math.round(S.standing); return {ok:S.standing >= at || FAV_WAIVE, t:because + ': a standing of ' + at + ' or better. Yours is ' + n + '.'}; };
 function socNeeds(id){ const d = SOCIETY[id]; if (!d.needs) return null;
   return d.needs().concat(d.cost ? [{ok:S.money >= d.cost, t:fmt(d.cost) + ' in your purse, for the fees. You have ' + fmt(Math.max(0, Math.floor(S.money))) + '.'}] : []); }
 const socLacks = id => { const n = socNeeds(id); if (!n) return ''; const x = n.find(r => !r.ok); return x ? x.t : ''; };
