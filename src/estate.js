@@ -594,14 +594,16 @@ function conveyFarm(f){ for (const w of S.works.slice()) { const P = PROJECTS[w.
   if (live('plough') && VENTURES.plough.of === f.id) delete f.mult; const p = salePrice(f); S.farms.splice(S.farms.indexOf(f), 1);
   for (const id in VENTURES) if ((VENTURES[id].of === f.id || VENTURES[id].farm === f.id) && live(id)) { stopVenture(id, 'Sold with the farm'); if (id === 'plough') delete f.mult; } S.money += p; S.soldFarms = S.soldFarms || {}; S.soldFarms[f.id] = f; return p; }
 /* Called each quarter before the season's paper is chosen. Bills first, then the tradesmen, then the land, then the packet to Douglas. */
+/* The lines at which the tradesmen meet and the writs come out stand where they did for the estate as it was left (some £1,650 a year), and are farther off in proportion for a greater rental; the debt that sinks three farms being a quarter's inconvenience to eight. Ned, 30 Nov 2026. */
+const ruinBy = () => Math.max(1, rentalNow() / 1650), owes = n => S.money < -n * ruinBy();
 function creditCheck(){
   const first = id => { S.queue = S.queue.filter(x => x.id !== id); S.queue.unshift({id, at:S.t}); };
-  if (S.money < -3000) { if (boughtFarm() || edmundSigns()) first('hammer'); else first('lastWrit'); }
-  else if (S.money < -1500 && (S.stoppedAt === undefined || S.t - S.stoppedAt >= 8)) { S.stoppedAt = S.t; first('georgeMeeting'); }
+  if (owes(3000)) { if (boughtFarm() || edmundSigns()) first('hammer'); else first('lastWrit'); }
+  else if (owes(1500) && (S.stoppedAt === undefined || S.t - S.stoppedAt >= 8)) { S.stoppedAt = S.t; first('georgeMeeting'); }
   if (S.season === 0 && moneyTight(S.year) && !moneyTight(S.year - 1)) S.notes.push('Consols are below sixty. Mr Tidmarsh writes that he can find nothing on mortgage while the Funds pay better than five per cent. An attorney at Newbury knows a private lender, at a price.');
 }
 
-ev({ id:'georgeMeeting', follow:true, cond:() => S.money < -800, title:'The Meeting at the George',
+ev({ id:'georgeMeeting', follow:true, cond:() => owes(800), title:'The Meeting at the George',
   text:() => `${steward()} brings a paper up from Wyvern, signed by the butcher, the chandler, the coal merchant, the saddler, and nine others; who, having met at the George on Tuesday, and being owed ${fmt(-S.money)} between them, have resolved to send nothing more to the Hall until it is paid.
 
 Mrs Bunce has asked what she is to do about Sunday’s joint.`,
@@ -618,7 +620,7 @@ The chandler is paid in part.`; }},
       return `${steward()} carries the answer down, and the paper is read aloud at the George. On Saturday the butcher sends the joint, with a bill pinned to the cloth, and the bill marked “ready money”.`; }}
   ]});
 
-ev({ id:'hammer', follow:true, cond:() => S.money < -2000 && (boughtFarm() || edmundSigns()), title:'A Sale by Order',
+ev({ id:'hammer', follow:true, cond:() => owes(2000) && (boughtFarm() || edmundSigns()), title:'A Sale by Order',
   text:() => `You owe ${fmt(-S.money)} in Wyvern and Reading upon bills and notes of hand, and two of the holders have taken out writs.
 
 Mr Tidmarsh, coming out from the bank, asks for the estate map; and having unrolled it upon the library table, stands the inkwell upon one corner.
@@ -629,6 +631,11 @@ Mr Tidmarsh, coming out from the bank, asks for the estate map; and having unrol
       /* As from the farm's own page (sellFarm): the mortgagees are paid down to what the land that is left will carry. */
       const off = Math.min(S.mortgage, Math.round(Math.max(0, S.mortgage - mortCap()))); S.mortgage -= off; S.money -= off; add({standing:-5});
       return `${f.name} is put up at the George by Mr Skinner in one lot, and knocked down at ${fmt(p)} to a brewer from Reading; ${off && S.money < 0 ? `but as the land that is left will not carry the whole of the mortgage, Mr Tidmarsh keeps back ${fmt(off)} of it for the mortgagees, and there is not enough over to pay off the writs.` : `and Mr Tidmarsh, having ${off ? `kept back ${fmt(off)} for the mortgagees and ` : ''}paid off the writs the same afternoon, brings you a draft for the balance.`}`; }},
+    /* The land may carry the debt, as it may at the meeting at the George; and then nothing need go. Ned, 30 Nov 2026. */
+    {t:'Ask him what the land will carry.', note:() => '+' + fmt(Math.ceil(-S.money / 500) * 500) + ' on mortgage', if:() => !moneyTight(S.year) && S.mortgage + Math.ceil(-S.money / 500) * 500 <= mortCap(), go:() => { const a = Math.ceil(-S.money / 500) * 500; S.mortgage += a; S.money += a; add({standing:-2});
+      return `Mr Tidmarsh takes the inkwell off the map, and casts the rental upon the back of a letter. The land will carry ${fmt(a)} more; and he had rather lend it, he says, than see a Reading brewer in the parish.
+
+The deed is drawn within the week. The writs are paid off at Wyvern upon the Saturday, and nothing is sold.`; }},
     {t:() => 'Sell ' + settledFarm().name + ' out of the settlement.', note:() => 'About ' + fmt(sellState(settledFarm().id).sellPrice) + (F('edmundDead') ? '. The trustees must sign' : '. Edmund must sign'), if:() => !!edmundSigns(), go:() => { const f = settledFarm(), p = conveyFarm(f), r = settleProceeds(p, 200), off = r.off; if (f.id === 'longbarrow') fl('soldLongBarrow'); add({standing:-8, family:-12}); if (!F('edmundDead')) reg('edmund', -2, 'You sold ' + f.name + ' out of his inheritance'); reg('cullerne', 1);
       return `${F('edmundDead') ? 'The trustees meet in Lincoln’s Inn and sign the deed, and their clerk sends it down by the mail.' : 'The deed of consent goes to Edmund by the post, and comes back signed in three weeks, with no letter in it.'}
 
@@ -643,8 +650,8 @@ const oakFall = () => Math.round(75 * (1 + 0.035 * (S.year - 1795))) * 10;
 const oaksLeft = () => S.timber === undefined ? 3 : S.timber;
 const ownGoods = () => ({ v:venturesList().filter(x => x.canEnd && ventureSells(x.id) > 0).map(x => x.id), s:societyList().filter(x => x.canEnd && SOCIETY[x.id].sell > 0).map(x => x.id) });
 const anyGoods = () => { const g = ownGoods(); return g.v.length + g.s.length > 0; };
-const writsAfter = () => S.money < -3000 ? `It does not clear you; and the under-sheriff’s man, who has found the road, is given a chair in the hall, and his dinner upon a tray.` : `The writs are paid at Wyvern upon the Saturday, with the costs; and the under-sheriff’s man, who had got as far as the lodge, is given a shilling to drink, and goes home.`;
-ev({ id:'lastWrit', follow:true, at:'hall', who:() => null, cond:() => S.money < -2000 && !(boughtFarm() || edmundSigns()), title:'The Under-Sheriff’s Man',
+const writsAfter = () => owes(3000) ? `It does not clear you; and the under-sheriff’s man, who has found the road, is given a chair in the hall, and his dinner upon a tray.` : `The writs are paid at Wyvern upon the Saturday, with the costs; and the under-sheriff’s man, who had got as far as the lodge, is given a shilling to drink, and goes home.`;
+ev({ id:'lastWrit', follow:true, at:'hall', who:() => null, cond:() => owes(2000) && !(boughtFarm() || edmundSigns()), title:'The Under-Sheriff’s Man',
   text:() => { const n = oaksLeft(), goods = anyGoods();
     return `${S.seen.lastWrit !== undefined ? `The under-sheriff’s man has not gone back to Reading. He keeps his chair in the hall, where he has read every Mercury since he came; and ${steward()}, who must go by him to reach the library, does it with the estate book under his arm.` : `${steward()} is up from Wyvern before breakfast, having met the under-sheriff’s man at the turnpike; who asked him the nearest way to the Hall, and was directed round by Inkpen.`}
 
@@ -812,16 +819,16 @@ function farmsForSale(){ estateSync(); const open = S.phase !== 'end' && !S.dead
   return ids.map(id => { const f = landFor(id), price = askPrice(f), trust = Math.min(S.trust || 0, price), loan = loanOn(price - trust), down = price - trust - loan;
     const more = raiseFor(down - Math.max(0, S.money)), room = capWith(f) - S.mortgage - loan, purse = Math.max(0, Math.round(down - more * borrowGets() / 500));
     const why = !open ? 'The books are closed.' : S.farms.length >= MAX_FARMS ? 'Eight farms is as much as one steward can ride.' : more > room ? 'The purse will not stand ' + fmt(down) + ' down, and the land will not carry ' + fmt(more) + ' more on mortgage.' : '';
-    return {id, name:f.name, land:LAND[id], acres:f.acres, price, down, loan, trust, more, purse, borrowed:loan + more, interest:Math.round((loan + more) * (F('cheapCredit') ? 0.04 : 0.05)), order:ORDER_W[f.cond], value:asPaid(five(0.95 * lettingValue(f, S.year))), can:!why, why}; }); }
+    return {id, name:f.name, land:LAND[id], acres:f.acres, price, down, loan, trust, settles:trust > 0 && trust * 2 >= price, more, purse, borrowed:loan + more, interest:Math.round((loan + more) * (F('cheapCredit') ? 0.04 : 0.05)), order:ORDER_W[f.cond], value:asPaid(five(0.95 * lettingValue(f, S.year))), can:!why, why}; }); }
 function takeFarm(id, loan, paid){ const f = landFor(id); f.paid = paid; f.boughtT = S.t; if (S.soldFarms) delete S.soldFarms[id];
   Object.assign(f, {own:true, arrears:0, level:'fair', lease:{type:'will'}, since:S.year}); const empty = !!f.void; delete f.void; delete f.rebate; delete f.past; delete f.asked; if (!f.tenant || f.tenant === 'Edmund' || empty) { f.tenant = incomer()[0]; f.she = false; }   // a farm sold in hand comes back with a new man, and not the one who left it
   f.rent = five(0.95 * lettingValue(f, S.year)); f.K = 0.5 * f.rent; if (loan) S.mortgage += loan;
   S.farms.push(f); return f; }
 function buyFarm(id){ const x = farmsForSale().find(r => r.id === id); if (!x || !x.can) return false; S.laid = S.t;
-  S.money -= x.purse; const f = takeFarm(id, x.borrowed, x.price); if (x.trust) { S.trust -= x.trust; { f.own = false; S.settledSold = Math.max(0, (S.settledSold || 0) - 1); } }
+  S.money -= x.purse; const f = takeFarm(id, x.borrowed, x.price); if (x.trust) { S.trust -= x.trust; if (x.settles) { f.own = false; S.settledSold = Math.max(0, (S.settledSold || 0) - 1); } }   // the land is settled only when the trustees found half the price or more
   S.journal.unshift({when:stamp(), title:'Land', did:'Bought ' + f.name + ', ' + f.acres + ' acres, for ' + fmt(x.price) + (x.borrowed ? ', ' + fmt(x.borrowed) + ' of it on mortgage' : '') + (x.trust ? ', ' + fmt(x.trust) + ' of it the trustees’ money' : '')}); save(); render(); return true; }
 function sellState(id){ const f = farm(id), open = S.phase !== 'end' && !S.dead, settled = !f.own;
-  const why = !open ? 'The books are closed.' : S.farms.length <= 1 ? 'The last farm cannot be sold.' : f.tenant === 'Edmund' && !f.void ? 'Edmund farms it himself.' : settled && !F('edmundDead') && S.chars.edmund.r <= -3 ? 'Settled land. Edmund will not sign.' : '';
+  const why = !open ? 'The books are closed.' : S.farms.length <= 1 ? 'The last farm cannot be sold.' : f.id === 'grange' ? 'The Grange is the estate’s own house, and goes with the Hall.' : f.tenant === 'Edmund' && !f.void ? 'Edmund farms it himself.' : settled && !F('edmundDead') && S.chars.edmund.r <= -3 ? 'Settled land. Edmund will not sign.' : '';
   /* The quote is cast as the sale will go (conveyFarm, sellFarm): the down priced without its corn when it is sold in corn, and the mortgagees paid down to what the land that is left will carry. */
   const corn = live('plough') && VENTURES.plough.of === f.id && f.mult !== undefined, m = f.mult; if (corn) delete f.mult;
   const p = salePrice(f), gross = grossPrice(f); if (corn) f.mult = m;
@@ -1272,7 +1279,8 @@ function marks(){ const i = estIdx(), why = {standing:[], goodwill:[], family:[]
   st += put('standing', live('turnpike') ? 2 : 0, 'A trustee of the turnpike'); st += put('standing', live('racecourse') ? 3 : 0, 'Hatherley races'); st += put('standing', live('telegraph') ? 1 : 0, 'The Admiralty on the Down'); st += put('standing', F('hallPew') ? 1 : 0, 'The Hall pew'); st += put('standing', F('mp') ? 4 : 0, 'Member for Wyvern, and a point more each quarter you sit'); st += put('standing', F('churchRoof') ? 1 : 0, 'The church roof');
   st += put('standing', F('wages') ? -2 : 0, 'The farmers dislike your wages'); st += put('standing', idle('county', 2) ? -4 : 0, 'Not seen in the county this half-year'); st += put('standing', S.money < 0 && S.red ? -4 : 0, 'Living on credit'); st += put('standing', F('henriettaAway') ? -5 : 0, 'Henrietta at Bath');
   let g = 44; why.goodwill.push('44 The parish as you found it');
-  const rack = S.farms.filter(f => f.level === 'rack').length, easy = S.farms.filter(f => f.level === 'easy').length;
+  /* The word upon the farm's page is not the rent: a rent racked in winter and called Easy in spring is a racked rent until Lady Day brings it down. So a farm is easy only when the rent paid is truly under the land's worth, and racked when it is truly over, whatever it is called. Ned, 30 Nov 2026. */
+  const over = f => f.void || !f.rent ? 1 : f.rent / lettingValue(f, S.year), rack = S.farms.filter(f => f.level === 'rack' || (f.lease.type === 'will' && over(f) > 1.1)).length, easy = S.farms.filter(f => f.level === 'easy' && over(f) <= 0.95).length;
   g += put('goodwill', -4 * Math.min(4, rack), 'Rack rents'); g += put('goodwill', 2 * Math.min(4, easy), 'Easy rents'); g += put('goodwill', idle('ride', 2) ? -5 : 0, 'The tenants have not seen you this half-year');
   g += put('goodwill', F('cottages') ? 4 : 0, 'The cottages'); g += put('goodwill', F('school') ? 3 : 0, 'The school'); g += put('goodwill', F('wages') ? 5 : 0, 'Wages by the loaf'); g += put('goodwill', F('soup') ? 2 : 0, 'The soup kitchen');
   g += put('goodwill', F('enclosed') ? (F('allotments') ? -3 : -9) : 0, 'The common inclosed'); g += put('goodwill', vent('thresher') && !vent('thresher').ended ? -5 : 0, 'The threshing machine');

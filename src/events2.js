@@ -1431,8 +1431,8 @@ const PREFACE = [
   `The carrier leaves a letter at the lodge, from Edmund; and the lodge-keeper’s wife, having brought it up herself, waits in the hall.`];
 const mates = () => at('army') ? 'the mess' : at('navy') ? 'the gunroom' : at('militia') ? 'the mess' : F('edmRector') ? 'his clerk' : 'his landlady';
 
-ev({ id:'edmundLetter', from:1797, to:1815, weight:7, repeatGap:5, cond:() => !F('edmundDead') && !!E() && E() !== 'prisoner' && (!at('army', 'navy') || S.year >= 1798),
-  get title(){ return !edmAway() ? 'Edmund at the Book-room Door' : 'A Letter from Edmund'; },
+ev({ id:'edmundLetter', from:1797, to:1815, weight:7, repeatGap:5, cond:() => !F('edmundDead') && !!E() && E() !== 'prisoner' && E() !== 'tour' && (!at('army', 'navy') || S.year >= 1798),
+  get title(){ return S.pending === 'edmundLetter' && !edmAway() ? 'Edmund at the Book-room Door' : 'A Letter from Edmund'; },
   cut:() => edmNow().id,
   text:() => { const p = edmNow(); return edmAway() ? `${PREFACE[F('henriettaAway') ? [0, 3][S.t % 2] : S.t % PREFACE.length]}\n\n${p.x()}` : p.x(); },
   choices:[

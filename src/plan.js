@@ -19,8 +19,8 @@ const PLACES = {
   common:{n:'The Common', at:[22, 32], farm:'commonpiece', pic:() => farmAt('commonpiece') ? 'places/common-piece' : F('enclosed') ? 'places/common-enclosed' : 'places/common'},
   mill:{n:'The Mill', at:[57.5, 72.6], by:'a', pic:() => isBuilt('mill') ? 'places/mill-new' : 'places/mill-old'},
   lane:{n:'Kintbury Lane', at:[8.8, 40.6], by:'a', pic:() => isBuilt('road') ? 'places/kintbury-lane-mended' : 'places/kintbury-lane'},
-  copse:{n:'Cuckoo Copse', at:[76.5, 37.2], by:'a', pic:() => 'places/cuckoo-copse'},
-  hanger:{n:'Hanger Wood', at:[58, 22.4], by:'b', pic:() => 'places/gallows-piece'},
+  copse:{n:'Cuckoo Copse', at:[76.5, 37.2], by:'b', pic:() => 'places/cuckoo-copse'},
+  hanger:{n:'Hanger Wood', at:[58, 22.4], by:'a', pic:() => 'places/gallows-piece'},
   down:{n:'The Down', at:[48.6, 11.4], pic:() => 'places/down-beacon'},
   castle:{n:'Cullerne Castle', at:[89, 11.9], by:'b', pic:() => 'places/cullerne-castle'},
   london:{n:'London', at:[74.4, 9], by:'l', pic:() => 'places/london-season'},
@@ -230,7 +230,12 @@ function progressHTML(){ const P = S.plates, i = Math.max(0, Math.min(P.length -
       <div class="thumbs">${P.slice(from, from + per).map((q, k) => `<button aria-pressed="${from + k === i}" onclick="showProgress(${from + k})">${pic(q.src, q.title)}<span>${from + k + 1}</span></button>`).join('')}</div>
       <p class="leafs">${leaves > 1 ? `<button class="quiet" onclick="showProgress(${Math.max(0, from - per)})" ${leaf ? '' : 'disabled'}>Earlier</button><span>${from + 1} to ${Math.min(P.length, from + per)} of ${P.length}</span><button class="quiet" onclick="showProgress(${Math.min(P.length - 1, from + per)})" ${leaf < leaves - 1 ? '' : 'disabled'}>Later</button>` : `<span>${P.length} of 84</span>`}</p>
       <button class="inkbtn" onclick="shutProgress()">Put them away</button></div></div>`; }
-function drawPlate(){ if (LETUP && (!S || VIEW !== 'plan' || PROGRESS >= 0 || !farm(LETUP.id) || !(LETUP.said || letTerms(LETUP).length))) LETUP = null;
+/* A plate longer than the glass says so: the foot of the screen darkens and carries a mark while there is more below, answers included. A phone shows the cut first and the choices after it. */
+function plateMore(){ const el = $('plate'); if (el) document.body.classList.toggle('platemore', !el.hidden && el.scrollHeight - el.clientHeight - el.scrollTop > 24); }
+document.addEventListener('scroll', e => { if (e.target && e.target.id === 'plate') plateMore(); }, true);
+addEventListener('resize', () => requestAnimationFrame(plateMore));
+document.addEventListener('load', e => { if (e.target && e.target.closest && e.target.closest('#plate')) plateMore(); }, true);
+function drawPlate(){ requestAnimationFrame(plateMore); if (LETUP && (!S || VIEW !== 'plan' || PROGRESS >= 0 || !farm(LETUP.id) || !(LETUP.said || letTerms(LETUP).length))) LETUP = null;
   const el = $('plate'), up = S && (PROGRESS >= 0 || LETUP || (VIEW === 'plan' && PLATEUP && S.phase !== 'undertake'));
   el.hidden = !up; document.body.classList.toggle('plateup', !!up); if (!up) { el.innerHTML = ''; return; }
   const key = PROGRESS >= 0 ? 'p' : LETUP ? 'let' + LETUP.id + (LETUP.said ? 1 : 0) : PSTEP;

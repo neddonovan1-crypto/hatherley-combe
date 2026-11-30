@@ -52,6 +52,8 @@ body.planview{overflow:hidden} body.planview .desk{display:none} body.plateup{ov
 /* a plate held up */
 #plate{--leaf:url(art/ui/book-leaf.jpg);position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px max(18px, env(safe-area-inset-right, 0px)) 18px max(18px, env(safe-area-inset-left, 0px));background:rgba(12,18,13,.8);overflow:auto;animation:heldup .25s ease-out}
 @keyframes heldup{from{opacity:0}}
+body.platemore #plate::after{content:'';position:fixed;left:0;right:0;bottom:0;height:64px;background:linear-gradient(transparent, rgba(12,18,13,.92));pointer-events:none;z-index:3}
+body.platemore #plate::before{content:'';position:fixed;left:50%;bottom:16px;width:13px;height:13px;margin-left:-7px;border-right:2px solid #f1e8cf;border-bottom:2px solid #f1e8cf;transform:rotate(45deg);pointer-events:none;z-index:4}
 .pcard, .progress{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(16px,2.4vw,34px);align-items:center;width:min(1260px, 100%)}
 .pcard:has(.progress){display:block}
 .print{margin:0;padding:clamp(12px,1.8vw,26px);background:#f1e8cf var(--leaf) 12% 50%/150% 150%;box-shadow:2px 4px 4px rgba(0,0,0,.35), 8px 20px 40px rgba(0,0,0,.6);transform:rotate(-.4deg)}
