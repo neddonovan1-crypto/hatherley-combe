@@ -83,6 +83,7 @@ function render(){
   drawBook();
   if (typeof drawPlan === 'function') drawPlan();
   const n = (LAST_YEAR - FIRST_YEAR + 1) * 4; $('ribbon').style.height = Math.round(60 + 420 * Math.min(S.t + 1, n) / n) + 'px';
+  if (typeof clearWatch === 'function') clearWatch();   /* the mortgage paid off, by whatever road: london.js */
 }
 function drawBook(){ requestAnimationFrame(() => moreCue()); $('verso').innerHTML = versoHTML(); $('bookx').hidden = !!S.dead || S.phase === 'end';
   document.body.classList.toggle('reading', TAB === 'paper'); document.body.classList.toggle('leafup', LEAFUP);

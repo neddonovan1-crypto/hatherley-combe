@@ -51,7 +51,7 @@ const lotNo = () => (1000 + Math.floor(Math.random() * 18999)).toLocaleString('e
       stopVenture('remounts', 'Sold'); } }; }
 
 /* ---------- Monday, 21 February 1814 ---------- */
-ev({ id:'hoax1814', follow:true, at:'wyvern', who:() => 'hartopp', cond:() => S.year === 1814, title:'Laurel in the Guard’s Hat',
+ev({ id:'hoax1814', say:'', follow:true, at:'wyvern', who:() => 'hartopp', cond:() => S.year === 1814, title:'Laurel in the Guard’s Hat',
   text:() => `On Monday the Bath mail comes down with laurel in the guard’s hat; and the guard, who does not get down, calls into the George yard that an officer in scarlet landed at Dover in the night from France, that Bonaparte is killed by Cossacks, and that the Allies are in Paris.
 
 Hartopp is at the Hall within the hour, upon a horse that he has not stayed to have properly girthed; and he has in his hand a slip from his broker, sent down by the same coach, and written at eleven that morning.

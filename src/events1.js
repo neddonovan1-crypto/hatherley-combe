@@ -3,6 +3,10 @@ const hh = (home, away) => F('henriettaAway') ? away : home;
 /* The fixed calendar: what history brings to the door, and when. */
 const EVENTS = [];
 const ev = e => EVENTS.push(e);
+/* The balloon on a paper's cut. Left alone, it is the first speech in the paper (sayOf). A paper whose first speech is a letter says otherwise:
+   say:'' for no balloon, where nobody in the drawing could be saying it; say:noHead to drop "My dear Father," and let the writer speak the sentence
+   in the scene he is drawn in; or say:'…' for words of the paper's own that the drawing shows spoken. */
+const noHead = s => String(s || '').replace(/^(My dear(est)? [A-Z]\w+|Dear(est)? [A-Z]\w+|Sir|Madam|Monsieur), /, '');
 /* Dewey has Starveall on his own land until the squire buys it; he is a tenant only when the farm is the squire's and he in it. */
 const deweyYours = () => { const f = tenantOf('starveall'); return !!f && /Dewey$/.test(f.tenant); };
 /* The tenant who does the sums for the rest: Dewey when he is one of them, and otherwise a farmer who does hold of the squire. */
@@ -171,7 +175,7 @@ Edmund reads it three times, and packs the same night. ${hh(`Henrietta sews his 
 He writes every Sunday: the weather at Oxford, the text of the sermon, and his duty to his mother; and every letter covers one side of the sheet exactly.
 
 ${hh(`Henrietta keeps them in her work-box. Dr Gall`, `A second letter goes by the same post to Gay Street, and covers both sides. Dr Gall`)}, who has heard for what purpose the boy was sent, stops you at the vestry door to ask whether you find him looking ill.`; }},
-    {t:'Send him abroad with a tutor, to go round the French.', note:'£200 a year', go:() => { goTour(); reg('edmund',1,'You sent him abroad'); reg('henrietta',-1,'You sent her son abroad');
+    {t:'Send him upon the Grand Tour of Europe, with a tutor.', note:'£200 a year', go:() => { goTour(); reg('edmund',1,'You sent him abroad'); reg('henrietta',-1,'You sent her son abroad');
       return tourSetOut(`“You shall see the world first, Edmund, and choose afterwards.”
 
 “The world is shut, sir. The French have it.”
@@ -288,7 +292,7 @@ Your share stood in those books at a thousand pounds.
       return `The draft goes to Wyvern by Mr Spurling’s clerk. The Bristol house pays two shillings in the pound, and is eleven months about it; the assignees, having first met their own charges, declare a final dividend of ninepence; and yours, upon sixteen hundred pounds, is brought over by the same clerk in a canvas bag, and counted out upon the library table at sixty pounds.`; }},
     {t:'Let the share go.', go:() => `Mr Spurling writes “Declined” across the head of the letter, and has you put your name beneath it. The letter goes back into a pocket in which there are four others of the same printing.`}
   ]});
-ev({ id:'nore', fixed:'1797-1', at:'hall', cond:() => E() === 'navy', title:'A Letter from the Nore',
+ev({ id:'nore', say:'', fixed:'1797-1', at:'hall', cond:() => E() === 'navy', title:'A Letter from the Nore',
   text:() => `The Mercury has it upon the front page: the fleet at the Nore has run up the red flag. The ships are printed in a column, and the Thetis is the ninth name down.
 
 ${hh(`Henrietta reads the column twice, and goes to the window; and at that window, with very little intermission, she remains for ten days.`, `You cut out the column and send it to Gay Street; and for ten days Henrietta writes by every post, each letter containing one question, and the same.`)} On the eleventh the post-boy brings a letter in Edmund’s hand, for which you pay eightpence at the door.
