@@ -45,7 +45,10 @@ body.planview{overflow:hidden} body.planview .desk{display:none} body.plateup{ov
 #sheet .sec > summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;padding:7px 0 6px;font-family:var(--caps);font-size:.9rem;letter-spacing:.12em} #sheet .sec > summary::-webkit-details-marker{display:none}
 #sheet .sec > summary::after{content:"\25BE";color:var(--muted)} #sheet .sec[open] > summary::after{content:"\25B4"} #sheet .sec[open] > summary{color:var(--madder)}
 #sheet .sec > div{padding:2px 0 12px;display:flex;flex-direction:column;gap:9px}
-#sheet .people{grid-template-columns:minmax(0,1fr)} #sheet .who{grid-template-columns:minmax(0,38%) minmax(0,1fr)} #sheet .bal dd{font-size:1.7rem} #sheet .bal .creditbox{margin-left:0}
+#sheet .people{grid-template-columns:minmax(0,1fr)}
+/* A shut section is repainted only within its own box, so nothing in one may be drawn outside it: the gilt ring of a medal stood 5px into the paper's margin and was left behind when Persons shut. The list is set in by the ring's width and the fall of its shadow. */
+#sheet .sec .people{padding:5px 0 0 7px}
+#sheet .who{grid-template-columns:minmax(0,38%) minmax(0,1fr)} #sheet .bal dd{font-size:1.7rem} #sheet .bal .creditbox{margin-left:0}
 #sheet .choice{padding-left:40px} #sheet .choice span{font-size:1.1rem} #sheet .memo{display:flex;flex-direction:column;gap:10px} #sheet .wheat{margin:0}
 #sheet ::-webkit-scrollbar, #plate ::-webkit-scrollbar{width:9px} #sheet::-webkit-scrollbar{width:9px} #sheet::-webkit-scrollbar-thumb, #plate ::-webkit-scrollbar-thumb{background:#5a3a22;border-radius:5px;border:2px solid transparent;background-clip:padding-box}
 
