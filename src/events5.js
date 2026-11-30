@@ -636,7 +636,7 @@ At Hatherley the sermon is preached as it was written, to the usual congregation
 
 /* Her mother lives at the Hall: on Sundays she carves. */
 ev({ id:'tMother', from:1796, to:1806, weight:5, cond:() => T('mother'), who:() => 'henrietta', title:'Who Carves on Sunday',
-  text:() => `Mrs Venn has had the yellow room since Edmund’s christening; and upon every Sunday of the years between she has carved, standing, at the head of your table, with your uncle’s knife.
+  text:() => `Mrs Venn came to the Dower House for Edmund’s christening, and had the yellow room at the Hall before your own boxes were unpacked; and upon every Sunday since she has carved, standing, at the head of your table, with your uncle’s knife.
 
 This Sunday there is a sirloin. She has helped the curate to the outside cut, and her daughter to the undercut; and having come to you the last, she lays upon your plate a piece of the size of a visiting card, and looks at it.
 

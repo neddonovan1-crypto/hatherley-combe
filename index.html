@@ -669,7 +669,7 @@ const dubreuilHome = () => (!!S.seen && S.seen.dubreuilAsks !== undefined) || S.
 const BIOS = {
   henrietta:() => `You married her at Reading in ’75; and she has kept ever since the keys, the linen book, and a list of who has called. Of her two wishes, that the Hall should be thought as good a house as the Tamworths’, and that Kitty should marry better than she did herself, she has only ever spoken the first.${F('henriettaAway') ? ' She is at Bath, in Gay Street.' : ''}`,
   kitty:() => ({
-    free:`Born at the Hall in ’78, and from an early age disposed to read what she is told not to read, and to walk where she is told not to walk. Her mother wants her married; Kitty wants to be given a reason.`,
+    free:`Born at the Dower House in ’78, and from an early age disposed to read what she is told not to read, and to walk where she is told not to walk. Her mother wants her married; Kitty wants to be given a reason.`,
     vane:F('vaneGone') ? `She went to Gretna with Captain Vane, who, having sold his commission, left her with his bills and a boy; and she asks nothing of anybody, and is watched to see that she does not.` : `She went to Gretna with Captain Vane, and follows the regiment from one garrison town to the next; whence she writes letters in which there is no complaint, but only the prices of things.`,
     pinch:F('kittyWidow') ? `She married Mr Pinch of Bristol, and has buried him; by which she is possessed of his sugar, his house at Clifton, and three hundred people in Jamaica whom she has never seen, and the attorneys show her where to sign.` : `She married Mr Pinch of Bristol and eleven servants; and having a carriage, may drive upon the Downs between two and four. Her mother is satisfied.`,
     oakes:`She married Mr Oakes upon his stipend, and has no carriage; she borrows the Hall mangle, and returns it clean, and has not once in all this time said that she is sorry.`,
@@ -986,7 +986,7 @@ const TRAITS = [
     blurb:`You said at the Tamworths’ table that Mr Fox had a point; upon which three gentlemen put down their glasses.`,
     apply:() => { add({standing:-10}); reg('cullerne', -1); reg('hartopp', 1); }},
   { id:'portion', fx:['+£1,500 off the mortgage', '−12 Peace of the household', '−2 in Henrietta’s regard'], group:'marriage', name:'Married for her portion', cost:1, effect:'Mortgage £1,500 less; household colder; Henrietta cool',
-    blurb:`Her father put eight thousand pounds upon the table, and his lawyers tied up all but fifteen hundred; and that went to the mortgagee the week after the wedding. Henrietta has the receipt.`,
+    blurb:`Her father put eight thousand pounds upon the table, and his lawyers tied up all but two thousand; of which fifteen hundred went to the mortgagee the week after the wedding, and the rest to a slater at Newbury. Henrietta has the receipts.`,
     apply:() => { S.mortgage = Math.max(0, S.mortgage - 1500); add({family:-12}); reg('henrietta', -2, 'Knows you married her eight thousand pounds'); }},
   { id:'gout', fx:['−3 Peace of the household every winter', '−Riding the tenancies earns 2 Goodwill, not 4'], group:'character', name:'Gout', cost:-1, effect:'Riding the estate does less; winters are worse',
     blurb:`It is in the left foot, where your father had it; and the surgeon calls it “a very fine gout”.`,
@@ -1008,7 +1008,7 @@ const TRAITS = [
     blurb:`She has a hundred and twenty pounds a year for her life, charged upon the estate; and she is fifty-one, and lives at Cheltenham, and walks four miles before breakfast.`,
     apply:() => {}},
   { id:'mother', fx:['−10 Peace of the household'], group:'marriage', name:'Her mother lives at the Hall', cost:-1, effect:'Household colder',
-    blurb:`She came for Edmund’s christening, when her trunks went up to the yellow room; and on Sundays she carves.`,
+    blurb:`She came to the Dower House for Edmund’s christening, and did not go; her trunks were in the yellow room at the Hall before your own were unpacked; and on Sundays she carves.`,
     apply:() => { add({family:-10}); }},
   { id:'taste', fx:['−£120 a year in milliners’ bills'], group:'marriage', name:'A wife with a taste for town', cost:-2, effect:'£120 a year in bills',
     blurb:`Henrietta has her gowns from Bond Street, and her hats from a Frenchwoman at Bath; and the bills, which come in at Christmas, have not been shown to Crabbe.`,
@@ -10909,7 +10909,7 @@ At Hatherley the sermon is preached as it was written, to the usual congregation
 
 /* Her mother lives at the Hall: on Sundays she carves. */
 ev({ id:'tMother', from:1796, to:1806, weight:5, cond:() => T('mother'), who:() => 'henrietta', title:'Who Carves on Sunday',
-  text:() => `Mrs Venn has had the yellow room since Edmund’s christening; and upon every Sunday of the years between she has carved, standing, at the head of your table, with your uncle’s knife.
+  text:() => `Mrs Venn came to the Dower House for Edmund’s christening, and had the yellow room at the Hall before your own boxes were unpacked; and upon every Sunday since she has carved, standing, at the head of your table, with your uncle’s knife.
 
 This Sunday there is a sirloin. She has helped the curate to the outside cut, and her daughter to the undercut; and having come to you the last, she lays upon your plate a piece of the size of a visiting card, and looks at it.
 
@@ -11974,7 +11974,26 @@ const outRoll = () => { if (S.flags.edmOut) return S.flags.edmOut; const k = S.f
   if (!ok) { add({family:-6}); if (S.year < 1813 && !F('edmHeldPapers')) { fl('edmHeldPapers'); later('edmHeldHen', 3); later('edmHeldLove', 5); later('edmHeldBill', 7); } } else { fl('edmFreeAt', S.year); add({family:8}); }
   return S.flags.edmOut; };
 const backToIt = () => fl('edmund', wasIn());
-const edmWaited = () => { if (S.flags.edmClem === 'wait' && !S.flags.edmWife && S.year >= 1814) wed('Mademoiselle Clémence Houzelle', true); };
+/* The son who was told to wait for the peace: come out with it, he marries her at once; bought out or exchanged before it, he has her letter by the first French mail of 1814 (edmClemWrites). Ned, 30 Nov 2026. */
+const edmWaited = () => { if (S.flags.edmClem !== 'wait' || S.flags.edmWife) return; if (S.year >= 1814) wed('Mademoiselle Clémence Houzelle', true); else later('edmClemWrites', Math.max(1, (1814 - S.year) * 4 + 1 - S.season)); };
+ev({ id:'edmClemWrites', follow:true, hen:false, at:'hall', who:() => 'edmund', cond:() => S.flags.edmClem === 'wait' && !S.flags.edmWife && !F('edmundMarried') && !F('edmundDead') && E() !== 'prisoner' && S.year >= 1814, title:'A Letter with the Verdun Mark',
+  text:() => `The French mails being open again, there comes to the Hall, among eleven newspapers and a bill for claret, one letter with the Verdun mark upon it, directed to Edmund; and the sevens in the direction have each a bar through them.
+
+${E() === 'home' ? 'He reads it standing, at the hall window, and brings it to you open.' : 'You send it on to him under cover; and it is with you again inside the fortnight, open, with four lines of his own written across the back.'}
+
+“She says that the clock is paid for, sir. And she asks whether I am now free to walk three leagues.”`,
+  choices:[
+    {t:'Tell him that he is.', go:() => { wed('Mademoiselle Clémence Houzelle', true); add({family:3, standing:-2}); reg('edmund',3,'You kept your word about Mademoiselle Houzelle');
+      return `He crosses by the Dover packet upon the Tuesday, with forty pounds, and a French grammar of which he has no longer any need; and they are married at Verdun, at the Mairie first, and afterwards by a Protestant pastor fetched from Metz.
+
+She brings into Berkshire two trunks, a clock, and her father’s receipt for it.`; }},
+    {t:'Forbid it.', go:() => { fl('edmJilt', 'Mademoiselle Clémence Houzelle'); add({family:-3}); reg('edmund',-3,'You forbade the clock-maker’s daughter, having told him to wait'); reg('henrietta',-1);
+      return `You say that a peace alters a good deal, and that he will see it so in a twelvemonth.
+
+“You wrote that you forbade nothing, sir.”
+
+He has your letter in his pocket-book; and he lays it upon the table, folded as it came back from Verdun.`; }}
+  ]});
 const hisCorps = () => wasIn() === 'navy' ? 'his ship' : 'the regiment';
 
 ev({ id:'edmTaken', weight:3, hen:false, at:'hall', who:() => 'edmund', from:1804, to:1812, title:'A Letter from Verdun',
