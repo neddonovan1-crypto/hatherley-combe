@@ -42,7 +42,8 @@ addEventListener('error', e => { if (e.target && e.target.tagName === 'IMG') los
 const RUNG = y => y <= 1797 ? 1 : y <= 1802 ? 2 : y <= 1807 ? 3 : y <= 1812 ? 4 : 5;
 const aged = src => { if (!src || typeof S !== 'object' || !S || !S.year) return src; const r = RUNG(S.year); for (const k of [r, r - 1, r + 1, r - 2, r + 2, r - 3, r + 3, r - 4, r + 4]) if (k >= 1 && k <= 5 && artURL(src + '@' + k)) return src + '@' + k; return src; };
 /* The family's portraits follow the ladder too. */
-const agedFace = id => aged('portraits/' + id);
+/* Edmund, having the living, is drawn in his bands, where that drawing is on the press. */
+const agedFace = id => { if (id === 'edmund' && edmVicar()) { const v = aged('portraits/edmund-vicar'); if (artURL(v)) return v; } return aged('portraits/' + id); };
 const bareCut = src => src ? src.replace(/@\d$/, '') : src;
 /* The icons come on one sheet where there is one, and each is shown through a window upon it. */
 const ICONS = PRESSED && PRESSED.i, BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';

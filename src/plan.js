@@ -128,7 +128,7 @@ const placeCut = at => { const p = PLACES[at]; return (p && p.pic && artURL(p.pi
 function strike(){ const key = S.t + ':' + S.phase + (S.phase === 'undone' ? ':' + (S.rides || 0) : ':' + (S.pending || '')); /* a quarter can hold a second paper, so the paper's own id is part of the key */ if (S.plates.length && S.plates[S.plates.length - 1].key === key) return;
   const o = S.outcome, j = S.journal[0] || {}, under = S.phase === 'undone';
   const src = under ? (o.cut && artURL('undertakings/' + o.cut) ? aged('undertakings/' + o.cut) : placeCut('hall')) : (S.plateCut || placeCut('hall'));
-  S.plates.push({key, title:o.title, src, did:j.did || '', pub:quarterDay(), say:sayOf(o.text)}); delete S.plateCut; save(); }
+  S.plates.push({key, title:o.title, src, did:j.did || '', pub:quarterDay(), say:!under && (byId(S.pending) || {}).say !== undefined ? '' : sayOf(o.text)}); delete S.plateCut; save(); }   /* a paper that names its own balloon has a cut whose speaker is not the one who answers */
 const imprint = pub => `Publish’d as the Act directs, ${esc(pub)}`;
 /* The words in the balloon are the first thing in the text that is said aloud, or the opening of a letter. Nothing is written for it: every quotation is tried in its order, and the first that passes is taken.
    Not spoken, and passed over: a quotation that begins with a small letter; print in capitals; a line of account, a note of hand or a Gazette return; a signature, or a letter's place and day (the balloon begins at the salutation);

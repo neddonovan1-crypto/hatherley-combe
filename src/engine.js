@@ -76,7 +76,7 @@ Pocock the miller walks twice round it with his hands behind him, and stops wher
 “Her’ll never last,” he says.`; }},
   cottages:{ fx:["+ Goodwill, a good deal"], effects:`Goodwill rises a good deal.`, name:'Build six brick cottages on the Kintbury lane', line:'Six dwellings of brick and tile for labouring families, each with a garden. The old ones are pulled down.', seasons:2, cost:() => 360,
     blurb:`Six on the lane are past mending. The ivy holds up two of them.`, gain:'Goodwill',
-    done:() => { fl('cottages'); add({goodwill:9}); return `Six cottages stand finished upon the Kintbury lane, of brick, under tile, with two bedrooms, a bread oven and a pigsty to each; and upon the Saturday the six families who are to have them are let in, to walk through.
+    done:() => { fl('cottages'); add({goodwill:9}); oblige(1, 'You built six cottages upon the Kintbury lane'); return `Six cottages stand finished upon the Kintbury lane, of brick, under tile, with two bedrooms, a bread oven and a pigsty to each; and upon the Saturday the six families who are to have them are let in, to walk through.
 
 Nobody speaks. The men put the flat of their hands against the walls, as they would to a horse; and one woman, who has got as far as the foot of the stairs, stops there with her youngest upon her arm.
 
