@@ -546,10 +546,13 @@ PROJECTS.commonpiece = { fx:["+ A new farm of 300 acres", "+£250 a year or so i
     return `The quick is planted round Common Piece, the farmhouse has its roof on, and ${f.tenant} has taken the three hundred acres from year to year at ${fmt(asPaid(f.rent))}; and before there is a stick of furniture in the house, the furze is burning.`; }};
 /* The church. Three works for the vestry, and the tithe lease among the ventures. */
 const parson = () => !F('gallDead') ? 'Dr Gall' : F('oakesVicar') ? 'Mr Oakes' : F('edmundVicar') ? 'Edmund' : F('spragg') ? 'Mr Spragg' : 'The Vicar';
-const parsonId = () => !F('gallDead') ? 'gall' : F('oakesVicar') ? 'oakes' : F('edmundVicar') ? 'edmund' : '';
-PROJECTS.bells = { fx:['+5 Goodwill', '+1 Standing'], effects:`Goodwill rises. Standing rises a little.`, name:'Recast the tenor bell and rehang the ring', line:'The tenor bell is cracked and the frame under it is rotten. A founder at Aldbourne recasts the one. A carpenter rehangs all five.', seasons:1, cost:() => 180,
+const parsonId = () => !F('gallDead') ? 'gall' : F('oakesVicar') ? 'oakes' : F('edmundVicar') && !F('edmundDead') ? 'edmund' : '';
+/* A good work about the church or among the poor obliges whoever has the living: Dr Gall while he lives, and after him Mr Oakes or Edmund. A stranger in the pulpit is no person of the book. */
+const parsonFx = n => parsonId() ? ['+' + n + ' ' + parson()] : [];
+const oblige = (n, note) => { if (parsonId()) reg(parsonId(), n, note); };
+PROJECTS.bells = { fx:() => ['+5 Goodwill', '+1 Standing'].concat(parsonFx(1)), effects:`Goodwill rises. Standing rises a little. The parson is obliged.`, name:'Recast the tenor bell and rehang the ring', line:'The tenor bell is cracked and the frame under it is rotten. A founder at Aldbourne recasts the one. A carpenter rehangs all five.', seasons:1, cost:() => 180,
   blurb:`The tenor is cracked from lip to crown. The ringers make do with four.`, gain:'Goodwill',
-  done:() => { fl('bells'); add({goodwill:5, standing:1}); return `The tenor comes home from the founder’s at Aldbourne upon a timber wagon, weighing eleven hundredweight, with the year and your name cast round her shoulder; and the carpenter having hung all five in a new frame, the ringers, for whom a barrel has been set in the tower, ring them upon the Sunday until it is empty, in two hours and forty minutes.
+  done:() => { fl('bells'); add({goodwill:5, standing:1}); oblige(1, 'You recast his tenor, and rehung the ring'); return `The tenor comes home from the founder’s at Aldbourne upon a timber wagon, weighing eleven hundredweight, with the year and your name cast round her shoulder; and the carpenter having hung all five in a new frame, the ringers, for whom a barrel has been set in the tower, ring them upon the Sunday until it is empty, in two hours and forty minutes.
 
 “Her do speak,” says the sexton.`; }};
 PROJECTS.churchroof = { fx:() => ['+4 Goodwill', '+2 Standing'].concat(parsonId() ? ['+1 ' + parson()] : []), effects:`Goodwill and standing both rise. The parson is obliged.`, name:'New lead on the church roof, and the tower pointed', line:'The nave is the parish’s to keep up, by a rate on every occupier. You pay the plumber and the mason yourself.', seasons:2, cost:() => 260,
@@ -1272,7 +1275,7 @@ Object.assign(PROJECTS.drain, {fx:() => rentLine('kennet', rentGain('kennet', f 
   done:(was => () => farm('kennet') ? was() : `The draining is finished. The farm is no longer yours.`)(PROJECTS.drain.done)});   // the farm may be sold while the trenches are open, as at Church Farm and Long Barrow
 Object.assign(PROJECTS.fourcourse, {fx:() => ['+' + fmt(Math.round(140 * 0.06 * PRICES[S.year] / 20 / 5) * 5) + ' a year in home farm wheat', '+' + fmt(allRents(0.025)) + ' a year in rent, across the farms']});
 Object.assign(PROJECTS.mill, {fx:() => rentLine('kennet', share('kennet', 0.06)).concat(['+3 Goodwill'])});
-Object.assign(PROJECTS.cottages, {fx:['+9 Goodwill']});
+Object.assign(PROJECTS.cottages, {fx:() => ['+9 Goodwill'].concat(parsonFx(1)), effects:`Goodwill rises a good deal. The parson is obliged.`});
 Object.assign(PROJECTS.school, {fx:() => ['+6 Goodwill'].concat(F('gallDead') ? [] : [MINUS + '1 Dr Gall'])});
 Object.assign(PROJECTS.road, {fx:['+3 Goodwill', '+3 Standing']});
 Object.assign(PROJECTS.front, {fx:['+9 Standing', '+4 Household', '+2 Henrietta']});

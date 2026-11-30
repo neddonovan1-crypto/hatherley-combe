@@ -89,11 +89,11 @@ Each monitor teaches his bench what he was himself taught the hour before. The m
 “That’s A. Two sticks and one acrost. Now rub un out.”
 
 For a lesson said perfect there is a ticket, and six tickets may be changed for a halfpenny. For talking there is a log of four pounds, to be worn upon the shoulders. The basket, in which Mr Lancaster hoists an idle boy to the roof by a rope, has not been sent for; ${vicarNow()} having observed that the roof of the tithe barn is his.`; }};
-PROJECTS.almshouses = { fx:['+5 Goodwill', '+2 Standing'], effects:`Goodwill rises, and settles two higher. Standing rises, and settles one higher.`, name:'Six almshouses beside the churchyard',
+PROJECTS.almshouses = { fx:() => ['+5 Goodwill', '+2 Standing'].concat(parsonFx(2)), effects:`Goodwill rises, and settles two higher. Standing rises, and settles one higher. The parson is much obliged.`, name:'Six almshouses beside the churchyard',
   line:'Six rooms in a row, of brick, each with its own door, a hearth and a strip of garden. Six old persons of the parish live in them rent free, with coals, and a shilling a week.',
   seasons:2, cost:() => 520, if:() => lotOpen('almshouses'),
   blurb:`The old of Hatherley are sent to the poor-house at Wyvern, which is nine miles from where they were christened.`, gain:'Goodwill and standing',
-  done:() => { fl('almshouses'); add({goodwill:5, standing:2});
+  done:() => { fl('almshouses'); add({goodwill:5, standing:2}); oblige(2, 'You built six almshouses under his churchyard wall');
     return `The six almshouses stand finished along the churchyard wall, under one roof of tiles, with six doors, six chimneys, and a stone over the middle door upon which the mason has cut the year, and your name, and that they are for ever. Each has a room of twelve feet, a bed-place, a hearth with an iron crane, and a rod of garden behind. The vestry is to choose the six, who must be of sixty years and upward, born in the parish, and of sober life; and it sits upon the question from seven o’clock until after ten.
 
 Three widows are chosen, a blind thatcher, and a ploughman who was fifty-one years with one master. The sixth is old Dewey, as to whose sober life the vestry divides, and is carried by the casting vote of the chair.
@@ -128,11 +128,11 @@ ${comet ? `The comet is found at a little after eight. It has a head like a lamp
 By day it is found to carry as far as Cullerne Castle, which is four miles. Mudge, who was let to try it upon the Wednesday forenoon, and who had it turned for some time upon the south front, comes down the ladder with his hat off.
 
 “I can tell you what his lordship have had for his breakfast, sir.”`; }};
-PROJECTS.shop = { fx:['+5 Goodwill'], effects:`Goodwill rises a good deal, and settles one higher.`, name:'A parish shop, to sell at prime cost',
+PROJECTS.shop = { fx:() => ['+5 Goodwill'].concat(parsonFx(1)), effects:`Goodwill rises a good deal, and settles one higher. The parson is obliged.`, name:'A parish shop, to sell at prime cost',
   line:'Flour, rice, potatoes, red herrings and coals are bought by the wagon-load at Reading, and sold in the vestry upon Saturdays for what they cost.',
   seasons:1, cost:() => 150, if:() => lotOpen('shop'),
   blurb:`A labourer buys his flour by the gallon, upon trust, of the man to whom he owes for the last.`, gain:'Goodwill',
-  done:() => { fl('shop'); add({goodwill:5});
+  done:() => { fl('shop'); add({goodwill:5}); oblige(1, 'You sold flour in his vestry for what it cost');
     return `The shop is opened in the vestry upon the first Saturday, from four o’clock until eight. A wagon has brought out from Reading twenty sacks of seconds flour, six barrels of Carolina rice, two ton of potatoes, a cask of red herrings, and coals; and every article is to be sold for what it cost at the wharf, with the carriage, and not a farthing put upon it. ${steward()} has the scales. The parish clerk has the book, and enters each sale twice over, once for the buyer and once for you.
 
 Huckle, whose own shop is across the green, stands in his doorway the whole four hours with his apron on, and bows to every customer who goes in at the vestry; they being, to the number of sixty-three, the same persons who stand in his ledger.
@@ -142,11 +142,11 @@ The flour is gone by six. The rice, which is a penny the pound cheaper, and has 
 “It do swell, sir. But it don’t stay by a man.”
 
 At Christmas the book is cast, and is found to be elevenpence short upon the quarter; which ${steward()}, having looked a long time at the scales, pays in himself.`; }};
-PROJECTS.savings = { fx:['+3 Goodwill'], effects:`Goodwill rises, and settles one higher.`, name:'A savings bank for the parish, upon the Bath plan',
+PROJECTS.savings = { fx:() => ['+3 Goodwill'].concat(parsonFx(1)), effects:`Goodwill rises, and settles one higher. The parson is obliged.`, name:'A savings bank for the parish, upon the Bath plan',
   line:'A table in the vestry upon the first Monday of the month, where any servant or labourer may put by a shilling or more. It is laid out in the Funds, and four per cent. is paid upon it.',
   seasons:1, cost:() => 60, if:() => lotOpen('savings'),
   blurb:`What a Hatherley servant saves is kept in a stocking, or lent to a brother.`, gain:'Goodwill',
-  done:() => { fl('savings'); add({goodwill:3});
+  done:() => { fl('savings'); add({goodwill:3}); oblige(1, 'You opened the savings bank whose rules he left at the Hall');
     return `The Hatherley Savings Bank is opened in the vestry upon the first Monday of the month, at six in the evening, under rules taken from the printed ones of Bath and of Edinburgh; by which any person may put in a shilling, or as many shillings as he has, and receive upon every complete pound four per cent. by the year. You are the treasurer. You have found the sixty pounds that make it safe; and whatever is paid across the table is to be sent up to London every quarter, and laid out in the Three per Cents.
 
 Eleven persons come. The dairymaid from the Home Farm puts in seven shillings, and the Bell’s ostler four; and last of all, when the candle has been snuffed twice, old Hannah Buckeridge, who has gone out washing in this parish since the year ’72, lays upon the table the foot of a worsted stocking, tied with a bootlace.

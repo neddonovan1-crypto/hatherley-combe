@@ -64,6 +64,13 @@ PEOPLE.firooz.bio = () => { const a = agha(), pay = F('aghaSixty') ? 'sixty' : '
   const land = !aghaIn() ? '' : S.flags.aghaLand === 'denizen' ? ' He is a free denizen, and has bought the cottage beyond the south wall.' : S.flags.aghaLand === 'rose' ? ' He holds the cottage beyond the south wall for his life, at the rent of one rose.' : S.flags.aghaLand === 'room' ? ' His room and his fire are in your will.' : '';
   return `${who} ${now}${land}${S.flags.rajDeed ? ' It was he who read you the Rajah’s grant.' : ''}`; };
 
+/* Edmund with the living, and Mr Oakes under him. */
+const edmundBioPersons = PEOPLE.edmund.bio, oakesBioPersons = PEOPLE.oakes.bio;
+PEOPLE.edmund.bio = () => !edmVicar() ? edmundBioPersons()
+  : `Your only son and the heir, whom you presented to Hatherley upon the death of Dr Gall, and who read himself in from Isaiah; since which Sunday he has had the Vicarage, with his mother’s carpets laid in it, four hundred pounds a year, and Mr Oakes for his curate at forty.${F('edmRector') ? ` He is Rector of Upton Monachorum besides, and keeps Mr Venables there${S.flags.chCurate ? ' at ' + (S.flags.chCurate === 75 ? 'seventy-five' : 'fifty') : ''}.` : ''} No sermon of his has yet gone beyond twelve minutes.`;
+PEOPLE.oakes.bio = () => !edmVicar() || F('oakesVicar') ? oakesBioPersons()
+  : `Curate of Hatherley under Dr Gall, and under Edmund now, upon the same forty pounds; who, the living having gone to the Hall, shook the new vicar by the hand at the church door, and was seen that afternoon going round the cottages on foot, as upon any other. He lodges over the schoolhouse still.${K() === 'oakes' ? ' He has Kitty, and no living.' : ''}`;
+
 /* A person who came before this file did, or who comes by a paper that enters nothing, is entered here. */
 function personsSync(){ if (typeof S !== 'object' || !S || !S.chars) return;
   const put = (id, on, r) => { const c = S.chars[id]; if (!c || c.met || !on) return; c.met = true; c.at = S.t; if (!c.notes.length) c.r = clamp(r, -5, 5); };
@@ -92,7 +99,10 @@ function personRank(id){
   if (id === 'thorne') return thorneGone() ? 4 : 3;
   return 3; }
 /* Where a person is to be found upon the plan. Those of the family who are from home are upon the road; the dead, and those whose business is done, are nowhere. */
-const personPlace = id => (id === 'edmund' && F('edmundDead')) || (id === 'rajah' && rajDead()) || personRank(id) === 4 || (id === 'vane' && F('vaneGone')) ? '' : ['henrietta', 'kitty', 'edmund'].includes(id) && personRank(id) === 1 ? 'turnpike' : livesAt(id);
+/* Edmund, having the living, is found at the church, and farming Kennet Bottom, at the farm; a paper that he brings is still brought to the Hall. */
+const edmVicar = () => at('vicar') && !F('edmundDead');
+const personPlace = id => (id === 'edmund' && F('edmundDead')) || (id === 'rajah' && rajDead()) || personRank(id) === 4 || (id === 'vane' && F('vaneGone')) ? '' : ['henrietta', 'kitty', 'edmund'].includes(id) && personRank(id) === 1 ? 'turnpike'
+  : id === 'edmund' && edmVicar() ? 'vestry' : id === 'edmund' && edmundAtKennet() ? 'kennet' : livesAt(id);
 const personShown = id => !!PEOPLE[id] && !!S.chars[id] && S.chars[id].met && (personRank(id) < 4 || personAge(id) < (SUITORS.has(id) && !kittyHome() && K() !== id ? SUITOR_STALE : PERSON_STALE));
 const HOUSE_ORDER = ['henrietta', 'kitty', 'edmund', 'mrsEdmund', 'rajah', 'firooz', 'crabbe'];
 function personsList(){ personsSync(); const order = HOUSE_ORDER.concat(Object.keys(PEOPLE).filter(id => !HOUSE_ORDER.includes(id)));
