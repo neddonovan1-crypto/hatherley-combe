@@ -15,22 +15,27 @@ const quarterDay = () => QUARTER[S.season] + ' ' + S.year;
    for a telephone or a small laptop, which are sent nothing larger than they can show. Opened from the folder, the page takes them from art/ as they are. */
 const PRESSED = typeof PRESS === 'object' && PRESS ? PRESS : null;
 const SMALLART = Math.max(screen.width, screen.height) * Math.min(window.devicePixelRatio || 1, 2) < 1900;
-/* A plate is shown some 560 wide upon a desk, so the desk size of one is kept for a sharp screen; the plan, the endings and the portraits fill what they are given.
+/* A plate is shown some 560 wide upon a desk, so the desk size of one is kept for a sharp screen; the plan and the endings fill what they are given.
+   The plan has a middle size besides, for a desk whose screen is under 2,200 dots the long way, where the sheet is shown under 1,800; and a portrait a thumb, for a medal.
+   The pieces laid on the plan are drawn twice as fine as the sheet, and the small size of one serves every screen under 3,400 dots.
    The pictures are AVIF. A browser too old to read it (found out at once by a picture of one dot) is given the small size in WebP. */
-const DULL = (window.devicePixelRatio || 1) < 1.5, WIDE = /^(plan|endings|opening|portraits|arms)\//;
+const DULL = (window.devicePixelRatio || 1) < 1.5, WIDE = /^(plan|endings)\//;
+const DOTS = Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1), ALSO = PRESSED && PRESSED.x || [], MID = !SMALLART && ALSO.includes('m') && DOTS < 2200, THUMB = ALSO.includes('t');
 let OLDEYE = false; { const t = new Image(); t.onerror = () => { OLDEYE = true; }; t.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKW1kYXQSAAoIGAAGiAhoNCAyExxHh4Xd0000wsAAAJA1jjx9F1A='; }
 const artAt = (rel, small, old = OLDEYE) => { const v = PRESSED && PRESSED.f[rel]; if (!v) return 'art/' + rel; const stem = 'p/' + rel.replace(/\.\w+$/, '.');
   if (v.includes('.')) return stem + v; if (rel.startsWith('ui/')) return stem + v + '.webp';
-  if (small === undefined) small = SMALLART || (DULL && !WIDE.test(rel));
+  if (small === 't') return stem + v + (old ? '.s.webp' : THUMB && rel.startsWith('portraits/') ? '.t.avif' : '.s.avif');
+  if (small === undefined) { small = SMALLART || (DULL && !WIDE.test(rel));
+    if (rel.startsWith('plan/f/')) small = DOTS < 3400; else if (MID && !old && rel.startsWith('plan/') && !rel.startsWith('plan/s/')) return stem + v + '.m.avif'; }
   return stem + v + (old ? '.s.webp' : small ? '.s.avif' : '.avif'); };
-const artURL = p => { for (const x of ['.jpg', '.webp', '.png']) if (ART.has(p + x)) return artAt(p + x); return ''; };
+const artURL = (p, size) => { for (const x of ['.jpg', '.webp', '.png']) if (ART.has(p + x)) return artAt(p + x, size); return ''; };
 /* A page left open while a new edition is laid out still holds the old table, and asks the host for a redrawn picture under a name the host has thrown away.
    So a picture that fails sends once for the table now in force (press.json, which press.py lays beside the page) and is asked for again by its new name.
    One that is still not to be had is taken out of its frame, and takes its balloon with it: nothing speaks over an empty cut. */
 let FRESH = null, WHERE = null;
 function lostPic(img){ const was = img.getAttribute('src') || '', gone = () => { if (!img.isConnected) return; const w = img.closest('.cutwrap'); if (w) w.classList.add('nocut'); if (img.parentNode.classList.contains('plate')) img.parentNode.classList.remove('has'); if (!img.classList.contains('base')) img.remove(); };
   if (!PRESSED || img.dataset.again || !was.startsWith('p/')) return gone();
-  if (!WHERE) { WHERE = {}; for (const r in PRESSED.f) for (const small of [false, true]) for (const old of [false, true]) WHERE[artAt(r, small, old)] = r; }
+  if (!WHERE) { WHERE = {}; for (const r in PRESSED.f) for (const small of [undefined, false, true, 't']) for (const old of [false, true]) WHERE[artAt(r, small, old)] = r; }
   const rel = WHERE[was]; if (!rel) return gone();
   FRESH = FRESH || fetch('press.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(t => { if (t && t.f) Object.assign(PRESSED.f, t.f); if (t && t.i && ICONS && String(t.i.n) === String(ICONS.n)) ICONS.u = t.i.u; }).catch(() => {});
   FRESH.then(() => { let now = artAt(rel); if (now === was) now = artAt(rel, true, true);   // the same name still: then perhaps it is the AVIF that this browser cannot read
@@ -47,10 +52,10 @@ const agedFace = id => { if (id === 'edmund' && edmVicar()) { const v = aged('po
 const bareCut = src => src ? src.replace(/@\d$/, '') : src;
 /* The icons come on one sheet where there is one, and each is shown through a window upon it. */
 const ICONS = PRESSED && PRESSED.i, BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-const pic = (p, alt) => { const k = ICONS && p.startsWith('icons/') ? ICONS.n.indexOf(p.slice(6)) : -1, n = k < 0 ? 0 : ICONS.n.length;
+const pic = (p, alt, size) => { const k = ICONS && p.startsWith('icons/') ? ICONS.n.indexOf(p.slice(6)) : -1, n = k < 0 ? 0 : ICONS.n.length;
   if (n) return `<img src="${BLANK}" alt="${esc(alt || '')}" style="background:url(p/${ICONS.u}) ${n > 1 ? (k / (n - 1) * 100).toFixed(3) : 0}% 0/${n * 100}% 100% no-repeat">`;
-  const u = artURL(p); return u ? `<img src="${u}" alt="${esc(alt || '')}">` : ''; };
-function medal(id, big){ const n = PEOPLE[id].name; return `<span class="medal${big ? ' big' : ''}"><span aria-hidden="true">${esc(n.split(' ').pop()[0])}</span>${pic(agedFace(id), n)}</span>`; }
+  const u = artURL(p, size); return u ? `<img src="${u}" alt="${esc(alt || '')}">` : ''; };
+function medal(id, big){ const n = PEOPLE[id].name; return `<span class="medal${big ? ' big' : ''}"><span aria-hidden="true">${esc(n.split(' ').pop()[0])}</span>${pic(agedFace(id), n, 't')}</span>`; }
 function whoOf(text){ let best = null, at = Infinity;
   for (const id in PEOPLE){ if (!S.chars[id]) continue; const i = text.indexOf(PEOPLE[id].name.split(' ').pop()); if (i >= 0 && i < at) { at = i; best = id; } }
   return best; }
