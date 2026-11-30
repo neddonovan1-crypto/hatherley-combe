@@ -21,10 +21,14 @@ const atCourt = () => swans() || !!F('privyChamber');
 const courtFree = () => !!F('privyChamber') || (swans() && !!F('royalKnown'));
 const courtFee = n => courtFree() ? 0 : n;
 const courtNote = n => () => courtFree() ? 'No fee' : '£' + n;
-const interest = () => (T('captain') ? 2 : 0) + (F('mp') ? 2 : 0) + (typeof parlInterest === 'function' ? parlInterest() : 0) + (S.chars.cullerne.r >= 2 ? 1 : 0) + (S.standing >= 60 ? 1 : 0) + (atCourt() ? 1 : 0) + (F('capSafe') ? 1 : 0) + edmFriend() + (F('clarenceMan') && E() === 'navy' ? 1 : 0) + (F('yorkMan') && E() === 'army' ? 1 : 0);
+const interest = () => (T('captain') ? 2 : 0) + (F('mp') ? 2 : 0) + (typeof parlInterest === 'function' ? parlInterest() : 0) + (S.chars.cullerne.r >= 2 ? 1 : 0) + (S.standing >= 60 ? 1 : 0) + (atCourt() ? 1 : 0) + (F('capSafe') ? 1 : 0) + edmFriend() + (F('clarenceMan') && E() === 'navy' ? 1 : 0) + (F('yorkMan') && E() === 'army' ? 1 : 0) + (F('sussexMan') ? 1 : 0);
 const UNITS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const inWords = n => n < 20 ? UNITS[n] : ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'][Math.floor(n / 10) - 2] + (n % 10 ? '-' + UNITS[n % 10] : '');
 const edmServes = k => E() === k && !F('edmundDead');
+/* Whether this life's son is to meet his Prince at all. Drawn once, the first time the paper could come, and kept (Ned, 30 Nov 2026: about three sons in four).
+   The Queen and Prince Augustus have no lot: random play already loses a son in four to them by other roads. */
+const ROYAL_ODDS = {navClarence:0.78, armYork:0.82};
+const royalLot = id => { const k = 'lot_' + id; if (S.flags[k] === undefined) S.flags[k] = chance(ROYAL_ODDS[id]); return S.flags[k]; };
 /* He leaves the service and comes back to the land. What he was is kept for the reckoning: edmWas, edmWasRank, edmWasHow (early, wound, peace). */
 const comeHome = (was, how) => { fl('edmWas', was); fl('edmWasRank', was === 'navy' ? NAVY_RANK[navRank()] : F('major') ? 'Major' : ARMY_RANK[armRank()]); fl('edmWasHow', how); fl('edmHomeAt', S.year); fl('edmund', 'home'); };
 const edmYears = () => { const n = 19 + S.year - 1795, t = ['twenty', 'thirty', 'forty'][Math.floor(n / 10) - 2]; return n % 10 ? UNITS[n % 10] + '-and-' + t : t; };
@@ -1336,13 +1340,13 @@ ${son ? `The boy goes with her. He is the heir of Hatherley, and he is brought u
    Flags: clarenceMan, clarenceReview, yorkMan, yorkPug, chRoyal. A prince's man has one more of interest in his own service. */
 const dukeKnows = () => T('captain') ? 'captain' : F('signedPetition') ? 'saint' : F('princeLoan') ? 'bond' : F('royalPlain') ? 'bread' : '';
 
-ev({ id:'navClarence', weight:30, hen:false, at:'hall', who:() => 'edmund', from:1806, to:1809, cond:() => edmServes('navy') && navRank() === 1 && !S.peril && !F('clarenceSeen'), title:'Nineteen to Dinner at Bushy',
+ev({ id:'navClarence', weight:30, hen:false, at:'hall', who:() => 'edmund', from:1799, to:1801, cond:() => edmServes('navy') && navRank() <= 1 && !S.peril && !F('clarenceSeen') && royalLot('navClarence'), title:'Nineteen to Dinner at Bushy',
   text:() => { const k = dukeKnows();
     return `Edmund writes from Deptford, where the Thetis is in the hands of the Dock-yard; and the letter has been written at two sittings, with two pens.
 
 “My dear Father, I have dined with a King’s son, and I set it down before I forget which of the things he said twice.
 
-Captain Holloway was a Midshipman in the Pegasus when His Royal Highness the Duke of Clarence had her; and being bidden to Bushy for the Thursday, he took me with him to carry his cloak. We sat down nineteen. Mrs Jordan was at the foot of the table. Between her and the Duke there were nine children of all sizes, who are called FitzClarence, and who called for whatever they wanted.
+Captain Holloway was a Midshipman in the Pegasus when His Royal Highness the Duke of Clarence had her; and being bidden to Bushy for the Thursday, he took me with him to carry his cloak. We sat down nineteen. Mrs Jordan was at the foot of the table. Between her and the Duke there were ${inWords([1794, 1795, 1796, 1798, 1799, 1801, 1802, 1803, 1805, 1807].filter(y => y < S.year).length)} children of all sizes, who are called FitzClarence, and who called for whatever they wanted.
 
 The Duke talked from the soup until the candles. He has been ${inWords(S.year - 1790)} years ashore, and has asked the Board for a ship in every one of them. He told us how he gave away the bride when Lord Nelson was married at Nevis; and with the port he told us again. He damned the Admiralty, Mr Wilberforce, and a footman, in that order.
 
@@ -1410,7 +1414,8 @@ Marshal Blücher desired to buy the coat.”`; }}
 
 /* The Emperor's cross follows the review. edmOrder: worn, box. */
 const regentsMan = () => F('privyChamber') || F('princeLoan') || S.flags.prSide === 'court';
-ev({ id:'navOrder', follow:true, hen:false, at:'hall', who:() => null, cond:() => F('clarenceReview') && !F('edmundDead') && !S.flags.edmOrder, title:'A Red Box from the Pulteney Hotel',
+/* Dated, for the winter of 1814: queued behind the review it was put off from quarter to quarter by the dated papers of the last two years, and was never once read. */
+ev({ id:'navOrder', fixed:'1814-3', hen:false, at:'hall', who:() => null, cond:() => F('clarenceReview') && !F('edmundDead') && !S.flags.edmOrder, title:'A Red Box from the Pulteney Hotel',
   text:() => `A hired chaise and four comes up the avenue at three, with a bearded man upon the box whom the lodge-keeper’s children follow as far as the sweep. There gets down from it a very tall officer in green, with a star, and a plume of cock’s feathers a foot long; and he sends in a card, which says in French that he is Colonel the Baron Rehbinder, Aide-de-camp to His Majesty the Emperor of All the Russias.
 
 He has English, which he had of a Scotch governess at Reval; and he has a box of red morocco, which he will put into no hand but yours.
@@ -1451,7 +1456,7 @@ They are none of them to you. They are to Lord Melville, at the rate of two in t
 
 On the day after the eleventh, ${r === 3 ? `Captain ${S.sur} is appointed to the Hyperion, of thirty-two guns` : r === 2 ? `Commander ${S.sur} is appointed to the Cygnet brig` : `Mr\u00a0${S.sur} is appointed ${r ? 'First' : 'mate'} of the Hyperion, thirty-two`}, fitting at Chatham for the Cape. The Secretary, who signs the letter, has added a line in his own hand: that their Lordships would esteem it a favour if Mr\u00a0${S.sur}’s father would say so at Bushy.`; }});
 
-ev({ id:'armYork', weight:30, hen:false, at:'hall', who:() => 'edmund', from:1805, to:1808, cond:() => edmServes('army') && armRank() >= 1 && !S.peril && !F('yorkSeen'), title:'A Tuesday at the Horse Guards',
+ev({ id:'armYork', weight:30, hen:false, at:'hall', who:() => 'edmund', from:1804, to:1807, cond:() => edmServes('army') && armRank() >= 1 && !S.peril && !F('yorkSeen') && royalLot('armYork'), title:'A Tuesday at the Horse Guards',
   text:() => `Edmund is in town upon a fortnight’s leave, at the Old Slaughter’s; and he writes upon the Wednesday.
 
 “My dear Father, I have been to the Horse Guards. His Royal Highness the Commander-in-Chief receives upon a Tuesday any officer who will put his name into the book; and there were above a hundred of us upon the stairs, from a General of the year ’62 to an Ensign who had come about his boots.
@@ -1870,13 +1875,15 @@ Old Mr Tamworth, who committed him, tells it at the Sessions dinner. He cannot r
    Nothing is kept on S, so a save made before the rail was laid picks it up at the next quarter day. */
 const RAIL = ['navCommission', 'navPress', 'navHamper', 'navPrize', 'navStove', 'navWound', 'navClarence', 'navBasque', 'navCommander', 'navLeave', 'navYoungster', 'navAmerica', 'navPost', 'navPeace', 'navBoney',
   'armLieutenancy', 'armCompany', 'armYork', 'armWound', 'armBrevet', 'chStipend', 'chPresentation', 'chQueen'];
+/* The royal paper of each calling goes before the rest: it is sent for as though its years ran out six quarters sooner (Ned, 30 Nov 2026: about three sons in four are to meet their Prince). */
+const ROYAL_RAIL = ['navClarence', 'armYork', 'chQueen', 'edmTourNaples'];
 function railDue(){
   if ((FIXED[S.year + '-' + S.season] || []).some(e => !e.cond || e.cond())) return null;
   if (S.queue.some(x => x.id === 'hammer' && x.at <= S.t)) return null;
   let last = -9, best = null;
   for (const id of RAIL){ const e = byId(id), was = S.seen[id]; if (!e) continue; if (was !== undefined) { last = Math.max(last, was); continue; }
     if (S.year < e.from || S.year > e.to || (e.cond && !e.cond())) continue;
-    const left = (e.to - S.year) * 4 + 4 - S.season; if (!best || left < best.left) best = {id, left}; }
+    const left = Math.max(1, (e.to - S.year) * 4 + 4 - S.season - (ROYAL_RAIL.includes(id) ? 6 : 0)); if (!best || left < best.left) best = {id, left}; }
   if (!best) return null;
   if (best.left > 3 && (S.t - last < 2 || !chance(1 / (best.left - 2)))) return null;
   return best.id; }
@@ -1886,5 +1893,283 @@ function letterDue(){ const e = byId('edmundLetter'); if (!e || S.year < e.from 
   let last = S.seen.edmundLetter === undefined ? -9 : S.seen.edmundLetter; for (const id of RAIL) if (S.seen[id] !== undefined) last = Math.max(last, S.seen[id]);
   if (S.t - last < 8 || S.queue.some(x => x.at <= S.t)) return false;
   return chance(0.4); }
+/* What was queued is no longer put off a quarter by a paper of the rail: it is left due, and follows as the second paper of the quarter (pacing.js).
+   Put off, the Emperor’s cross was pushed from quarter to quarter through 1814 and 1815, and was never once read. */
 { const pick = pickEvent; pickEvent = function(){ const id = railDue() || (letterDue() ? 'edmundLetter' : null); if (!id) return pick();
-    S.queue.forEach(x => { if (x.at <= S.t) x.at = S.t + 1; }); return id; }; }
+    return id; }; }
+
+/* ================= The Tour, in wartime =================
+   The son who was once kept at home is sent abroad instead, with a tutor: round the French by Hamburg, Vienna, Naples and Constantinople,
+   France, Holland and the north of Italy being shut. While he is gone S.flags.edmund is 'tour', and every paper and letter of the house
+   or the service stands off of itself. He comes home in 1800 or 1801 and is 'home' again, so that all the home papers follow as they did;
+   what he was is kept in edmTour (early, done, verdun) and not in edmWas, which belongs to the services.
+     edmTourVienna (1797)      two letters under one cover; tourMind (tutor, horse); or fetched home, edmTour 'early'
+     edmTourNaples (1798-9)    Nelson, the Hamiltons, Prince Augustus; tourBuy (the Bacchus), sussexMan (the fifty pounds), augustusSeen
+     edmTourCrate (1799-1800)  the nine cases; tourMarble (hall, garden, sold)
+     edmTourHome (1800-1)      he is back; home, or an ensigncy at five-and-twenty
+     paris (1802, events1)     a travelled son asks to winter there with Mr Peploe; tourParis 'winter'
+     edmTourDecree (1803)      follows a winter at Paris: the decree of 2 Prairial; tourHeld, tourOut (bought, fox, wait)
+     edmTourBack               out of Verdun; edmTour 'verdun'
+   The answer "Let him choose for himself" upon edmundFuture draws evenly from the army, the Navy, the Church and the Tour.
+   Persons: the Reverend Mr Jasper Peploe, Fellow of Magdalen, Dr Gall's sister's son; Tom Wadley out of the stables. */
+const onTour = () => E() === 'tour' && !F('edmundDead') && !F('tourHeld');
+const tourSetOut = lead => `${lead}
+
+Dr Gall has a sister’s son, the Reverend Mr Jasper Peploe, Fellow of Magdalen, who has published an Essay upon the Tombs of the Etruscans without having been nearer to Etruria than Henley; and who engages, for a hundred a year and his expenses, to carry a young gentleman round the French by Hamburg, Berlin, Dresden and Vienna, and to bring him back with some German and no debts.
+
+They sail from Yarmouth in the Cuxhaven packet before the month is out, with Tom Wadley out of your stables to see to the trunks. ${hh(`Henrietta has been over the map with a pin, and has found no battle marked within two hundred miles of the road.`, `Gay Street writes for the route; and, having had it, writes again to ask which of those places is in the war.`)}`;
+const goTour = () => { fl('edmund', 'tour'); fl('tourAt', S.year); if (!F('gallDead')) reg('gall', 1, 'You employed his nephew'); };
+
+also('edmundFuture', {t:'Let him choose for himself.', note:'up to £450', go:() => { const way = ['army', 'navy', 'church', 'tour'][Math.floor(Math.random() * 4)];
+  if (way === 'army') { const old = T('soldier'); fl('edmund', 'army'); add({money: old ? -60 : -450}); reg('edmund', 3, 'You let him choose, and he chose the colours'); reg('henrietta', -1, 'He chose the wars himself');
+    return `“You are twenty, Edmund. Choose; and I will pay for it once.”
+
+He is gone from the table before the coffee is cold. At dinner there lies beside your plate a half-sheet, upon which he has written ${old ? `the name of Lieutenant-General Stanwix at the Horse Guards, whom he has heard you speak of since he was in petticoats, and under it “sixty pounds, for the outfit”` : `the direction of Mr Cox, the army agent in Craig’s Court, and under it, twice underlined, the regulation price of an ensigncy in the 52nd Foot: four hundred and fifty pounds`}.
+
+The Gazette has him within six weeks. ${hh(`Henrietta reads the half-sheet twice. “It is his own hand,” she says; and when the coat comes down from London, it is she who finds that a button wants moving.`, `You send the half-sheet on to Gay Street; and it comes back with “his own hand” written beneath the sum, and a pattern for a flannel waistcoat.`)}`; }
+  if (way === 'navy') { fl('edmund', 'navy'); reg('edmund', 3, 'You let him choose, and he chose the sea'); reg('henrietta', -1, 'He chose the sea himself');
+    return `“You are twenty, Edmund. Choose; and I will stand to it.”
+
+He is out of the house by six the next morning; and it is known at breakfast that he has ridden to Wyvern, to put a letter of his own into the Portsmouth bag. The answer comes to you. It is from Captain Holloway of the Thetis, thirty-two guns, ${T('captain') ? 'who was your second lieutenant in the Dryad' : 'who served with your uncle'}.
+
+“Sir, Your boy writes that he is twenty and will learn. He is six years too old. Send him. Holloway.”
+
+${hh(`Henrietta packs the chest herself; and having found the Captain’s letter in the pocket of the blue coat, she reads it, and puts it back where it was.`, `A chest of linen comes from Bath, directed to him; and with it four lines to you, which begin, “Since he would have it so”.`)}`; }
+  if (way === 'church') { fl('edmund', 'church'); add({family:2}); reg('edmund', 1, 'The Church was his own choice'); reg('henrietta', 3); if (!F('gallDead')) reg('gall', -1, 'Dislikes being reminded he is mortal');
+    return `“You are twenty, Edmund. Choose; and I will stand to it.”
+
+He is two evenings in the gun room with the Army List, and a pencil.
+
+“There were nine Ensigns in the 52nd in the year ’93, sir. Four of them are living; and one of the four has both his legs.” He shuts the book. “Dr Gall has held Hatherley these thirty years, and has buried every curate that he ever had.”
+
+He goes up to Oriel in October to read for orders, with a fowling piece at the bottom of his trunk. ${hh(`Henrietta, who has asked for this in her prayers since he was breeched, will not have it spoken of at dinner, for fear that he should hear himself congratulated.`, `Gay Street, upon being told, sends him a Greek Testament, and you a letter of one line.`)}`; }
+  goTour(); reg('edmund', 2, 'You let him choose, and he chose to see the world');
+  return tourSetOut(`“You are twenty, Edmund. Choose; and I will pay for it.”
+
+He is two days in the library with the globe, which nobody has turned since your uncle died; and upon the third he comes to you with a finger upon Hamburg.
+
+“France is shut, sir, and Holland; and they say the Pope will be next. But a man may go round by the north. I should see every army in Europe upon the road, and not be obliged to belong to any of them.”`); }});
+
+ev({ id:'edmTourVienna', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1797, to:1797, cond:() => onTour(), title:'Two Letters under One Cover',
+  text:() => `A cover is come from Vienna by way of Hamburg, with four and tenpence to pay upon it; and there are within it two letters, of which the longer is not from your son.
+
+“Vienna, 9th April. Sir, I think it my duty to acquaint you that we are not at Dresden. It was settled between us at Prague that we should go north to the Elector’s gallery, where there is a Madonna of Raphael, and a cabinet of antique marbles little inferior to any out of Italy; but Mr Edmund having learnt at the post-house that the French were within eleven marches of this city, we came south. The Court has sent its plate into Hungary. The students of the University are enrolled as volunteers, and are drilled every morning upon the glacis; and Mr Edmund, who is not a student of the University, is drilled with them, in a borrowed coat, having been taught the words of command by a baker. I have seen in five weeks one object of antiquity. It was a Roman milestone; and the horse would not stand. I beg to know by what authority I am to act. I am, Sir, your obedient humble servant, J. PEPLOE.”
+
+The other is upon a half-sheet.
+
+“My dear Father, General Bonaparte is at Leoben, four days from here, and the Archduke between. I never was so well in my life. Mr Peploe is a very learned man, and ought to be at Dresden. I have a horse upon hire at a ducat the week, and it is ruining me; a hundred pounds would buy him, and a saddle. Your dutiful son, Edmund.”
+
+${hh(`Henrietta asks for the map, and for her pin.`, `You send both on to Gay Street; and they come back pinned together, with the word “Leoben” underlined in each.`)}`,
+  choices:[
+    {t:'Write that Mr Peploe is to be obeyed, and Dresden seen.', go:() => { fl('tourMind', 'tutor'); add({family:1}); reg('edmund', -1, 'You put him under Mr Peploe at Vienna');
+      return `Your letter is three weeks upon the road; and before it is at Vienna the preliminaries of a peace have been signed at Leoben, the volunteers have had the Emperor’s thanks upon the glacis, and the borrowed coat has gone home to its owner.
+
+They go to Dresden. Mr Peploe writes eleven sides upon the Madonna of Raphael, and incloses a drawing of an antique foot. Edmund writes that the Madonna is very fine, and has a green curtain; after which he gives two sides to the Elector’s Foot Guards, whose buttons he has counted.`; }},
+    {t:'Send the hundred pounds, for the horse.', note:'£100', go:() => { fl('tourMind', 'horse'); add({money:-100}); reg('edmund', 2, 'You bought him a horse at Vienna'); reg('henrietta', -1);
+      return `Tidmarsh gives you a bill upon a house at Hamburg, good at Vienna for nine hundred florins.
+
+It buys a grey Hungarian horse of fifteen hands, with a Turkish saddle; and upon the very morning that Edmund first rides him out to the glacis, the preliminaries of a peace are signed at Leoben, and the volunteers are sent home with the Emperor’s thanks.
+
+“I have therefore ridden out to look at the Archduke’s army, which is going into quarters,” he writes. “Mr Peploe came after me in a calash, with his back to the horses. He has found a Roman altar at Petronell, and is in charity with us all.”`; }},
+    {t:'Tell Mr Peploe that he has no authority, and never had.', go:() => { fl('tourMind', 'none'); reg('edmund', 1, 'You gave Mr Peploe no authority over him');
+      return `You write to Mr Peploe that he was engaged to carry a young man round the French, and not to command him; that you have yourself had the command of him for twenty years, and can show nothing for it; and that he is to keep the accounts, and his temper.
+
+The answer is from Edmund, and is dated at Trieste. The preliminaries were signed at Leoben upon the 18th; the volunteers were thanked, and sent home; and Mr Peploe, having read your letter twice, asked to be shown upon the map where there was any thing Roman.
+
+“I have found him Pola, sir, which has an amphitheatre; and he has paid for the boat himself.”`; }},
+    {t:'Fetch them both home by the next packet.', go:() => { fl('edmund', 'home'); fl('edmTour', 'early'); add({family:2}); reg('edmund', -2, 'You fetched him home from Vienna'); reg('henrietta', 2);
+      return `They are landed at Yarmouth in the last week of June, having come by Dresden, which they passed through in the night.
+
+Edmund is an inch taller, and has thirty words of German, which he tries upon the dogs. He lays out on the library table a plan of Vienna, with the French put in by himself in red ink, at four days’ distance; and when you have both looked at it for some minutes, he rolls it up, and goes round to the stables to ask what has been done with his mare.
+
+Mr Peploe returns to Magdalen. His account for the eleven months comes by the same post as his thanks.`; }}
+  ]});
+
+/* What the Prince says of the squire. */
+const augustusKnows = () => F('foxite') ? `Afterwards he asked my name, and my county; and said that he had heard of a Berkshire gentleman of that name who dined with Mr Fox’s friends, and that he should dine with them himself, if his father did not read the newspapers.`
+  : T('captain') ? `Afterwards he asked my name; and whether I was any thing to the Captain ${S.sur} who had the Dryad. I said, his son. He said that his brother William had always a great regard for any officer whom the Admiralty had not promoted.`
+  : `Afterwards he asked my name, and my county; and being told Berkshire, he said that he knew it very well, having been flogged in it by three several tutors.`;
+
+ev({ id:'edmTourNaples', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1798, to:1799, cond:() => onTour() && (S.year > 1798 || S.season >= 3), title:'His Royal Highness Sings',
+  text:() => `The letter is dated at Naples upon the first of October. It has come home in a King’s ship with the Admiral’s despatches, and there is nothing to pay.
+
+“My dear Father, We came down the Gulf from Trieste in a brig of Ragusa, nineteen days, upon seventeen of which Mr Peploe was not seen; and being put ashore at Manfredonia among the goats, we crossed the mountains upon mules. He is recovered. Sir William Hamilton, our Minister, has shown him seven hundred vases, and has carried us both up Vesuvius; where Sir William has been above sixty times, and of which he speaks as another man would of his own kitchen chimney.
+
+Upon the 22nd of last month Sir Horatio Nelson came into the bay in the Vanguard, from the mouth of the Nile, where he has burnt or taken eleven French sail of the line. He has one arm, and a cut over the eye, and is the smallest man that I ever saw in a blue coat. Lady Hamilton gave a supper upon his birthday to eighteen hundred persons, and I was one.
+
+Prince Augustus was another. He is the King’s sixth son, and five-and-twenty; he stands six feet three; he has an asthma which will not let him lie down, so that he sleeps in a chair, and lives abroad for the air; and he sings. He sang for an hour after supper, in Italian. ${augustusKnows()}
+
+Now for business. A dealer in the Strada di Chiaia has a marble Bacchus, dug at Pozzuoli, wanting the head, and with him a parcel of painted vases; and Sir William says that a hundred and twenty guineas is nothing for them, and that the French will have them for less. And one of the Prince’s gentlemen has let me know that His Royal Highness’s remittances are two quarters behind, and that fifty pounds, from a private gentleman, would be remembered.
+
+I have my quarter’s credit, and no more. What am I to do? Your affectionate son, Edmund.”`,
+  choices:[
+    {t:'Buy the Bacchus, and the vases.', note:'£126', go:() => { fl('augustusSeen'); fl('tourBuy'); add({money:-126}); reg('edmund', 1, 'You bought him his Bacchus');
+      return `Tidmarsh’s bill goes out by the Hamburg mail, and is at Naples in December; in which month the King of Naples marches upon Rome, and runs back from it, and the whole Court goes on board the Vanguard by night, with the French at Capua.
+
+Edmund’s next is from Palermo. The dealer, he writes, was paid upon the Tuesday, and would have taken the half upon the Thursday. The nine cases went down to the mole on a cart, behind the Queen’s; and Sir William has found them room in a hired transport, his own vases being gone home already in the Colossus.
+
+“Mr Peploe saw every case nailed down. He was then two days ill in the bay, before the anchor was up.”`; }},
+    {t:'Let him oblige the Prince.', note:'£50', go:() => { fl('augustusSeen'); fl('sussexMan'); add({money:-50, standing:2}); reg('edmund', 1);
+      return `Tidmarsh, who has lent to a Duke before now, asks only whether there is a second name upon the note; and being told that there is not, he sends the fifty pounds by Hamburg, and enters it against you.
+
+The Prince gives his note of hand at twelve months. He has Edmund three times to breakfast, to be sung to, and once to hear a clock that he has bought; and upon the night in December when the Court goes on board the Vanguard, with the French at Capua, it is one of His Royal Highness’s gentlemen who knocks at the door in the Chiaia at two in the morning, so that Edmund and Mr Peploe are in a boat by three.
+
+They are at Palermo within the week. The twelve months run out there; and the note is not spoken of, upon either side.`; }},
+    {t:'Tell him to keep his money, and his eyes open.', go:() => { fl('augustusSeen'); add({family:1});
+      return `You write that a Bacchus without a head is no rarity in Berkshire, and that a Prince who wants fifty pounds will be found to want a hundred.
+
+The letter overtakes him at Palermo; the Court having gone on board the Vanguard by night in December, with the French at Capua, and every English traveller after it in whatever would float. Sir William’s vases, he writes, went home before in the Colossus. The dealer in the Strada di Chiaia put up his shutters upon the Thursday; and by the Saturday, as Mr Peploe was assured upon the mole, a Bacchus was to be had in Naples by any man who would carry him.`; }}
+  ]});
+
+ev({ id:'edmTourCrate', weight:40, hen:false, at:'hall', who:() => null, from:1799, to:1800, cond:() => F('tourBuy') && !F('tourMarble') && S.seen.edmTourNaples !== undefined && S.t - S.seen.edmTourNaples >= 2, title:'Nine Cases from the Mole',
+  text:() => `The Colossus, seventy-four, coming home from the Mediterranean with Sir William Hamilton’s vases in her hold, went ashore upon Scilly in December, and is in pieces; so that the Mercury gives the finest collection in Europe as lying in eight fathoms. Edmund’s nine cases, which nobody thought worth a King’s ship, came in a hired transport, and are at Portsmouth.
+
+The Custom House, having no duty in its book for a heathen god, has rated him as wrought marble, by the hundredweight, and the vases as earthenware; and eleven pounds four shillings being paid, the whole comes up the Kennet to Wyvern wharf in the Good Intent.
+
+They are opened in the hall. There are one-and-thirty vases, black, with figures in red, of which the greater part are gentlemen running after one another without their clothes. There is the Bacchus, five feet two as he stands, wanting the head and the right arm. And in the ninth case, by itself, in a great deal of straw, there is a head; which is tried upon him by ${steward()} and two footmen, and is found to be that of a Roman lady in middle life.
+
+A letter was in the straw with her, directed to Mrs Bunce.
+
+“Mrs Bunce Maam, I rite by the Box to say we are saf at Pallermo wich is a Hiland. The Napples peeple eats long wurms of paist with there fingers and I have eat them. Mr Edmund is brown as a gipsy. Mr Peplo was sick in the bote. The Stone Man is a hethen but Mr Peplo says he is very old so no harm. Pleas to tell Sarah I have a corral for her. Yr humbel servt Thos Wadley.”
+
+${hh(`Henrietta has had a sheet put over the Bacchus, until it is settled where he is to stand.`, `A sheet has been put over the Bacchus; and it is understood below stairs to have been done by Mrs Bunce, upon her own authority.`)}`,
+  choices:[
+    {t:'Stand him in the hall, facing the door.', note:'£11', go:() => { fl('tourMarble', 'hall'); add({money:-11, standing:3}); reg('edmund', 1, 'You stood his Bacchus in the hall'); if (!F('gallDead')) reg('gall', -1, 'There is a heathen in your hall');
+      return `He is set upon a block of Portland stone between the barometer and the stairs, where the light from the door takes him full upon the chest.
+
+The county comes to see him.
+
+“He ain’t all there,” says Lord Cullerne, having walked twice round him with his hands behind his back. “What did you give?”
+
+Mr Hartopp enquires into the capabilities of antique marble for burning into lime. ${F('gallDead') ? 'The vicar, who dines upon Sunday, is given the chair with its back to him.' : 'Dr Gall, who dines upon Sunday as he always does, takes the chair with its back to him, and is some time upon the Second Commandment.'}
+
+The Roman lady has the library chimney-piece. The vases are in the still-room, upon the top shelf, with their figures to the wall.`; }},
+    {t:'Put him at the end of the lime walk.', note:'£11', go:() => { fl('tourMarble', 'garden'); add({money:-11, family:2, goodwill:1});
+      return `He goes out upon a hurdle, with four men to it, and is set up at the end of the lime walk, with his back to the yew hedge.
+
+By Midsummer there is a wren’s nest in the hollow of his neck. The village walks up of a Sunday evening to look at him over the ha-ha; and it is settled at the Bell, upon Jem Pryor’s authority, that he was a Frenchman, and that Mr Edmund had the head off him at Naples.
+
+The Roman lady has the library chimney-piece.`; }},
+    {t:'Take Lord Cullerne’s two hundred guineas for him.', note:'+£199', go:() => { fl('tourMarble', 'sold'); add({money:199}); reg('edmund', -2, 'You sold his Bacchus to the Castle'); reg('cullerne', 1, 'You let him have the Bacchus');
+      return `Lord Cullerne, who has heard of the cases from the wharfinger, sends a note by a groom.
+
+“Hear you have a marble. Have had a niche empty at the Castle these thirty years. Two hundred guineas, and I send the wagon. C.”
+
+The wagon comes upon the Thursday. The Bacchus is carried up the great stair at Cullerne, and proves to be four inches too tall for the niche; whereupon the Earl, who will not have the niche touched, has the four inches taken off the pedestal.
+
+You write to Palermo that the marble has fetched seventy-four guineas above what was given for it. Edmund’s answer makes no mention of any marble; and he is again, at the foot of it, your dutiful son.`; }}
+  ]});
+
+ev({ id:'edmTourHome', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1800, to:1801, cond:() => onTour() && (S.year > 1800 || S.season >= 1), title:'Mr Peploe Delivers His Charge',
+  text:() => `A post-chaise from Falmouth sets down at the door two gentlemen and a servant, at whom the dogs bark.
+
+The first out is Mr Peploe, yellow from an Athenian fever, with a roll of drawings under each arm; who stays only to say that he has measured the temple of Minerva in every one of its members, and that he is your obliged servant, before he walks on to ${F('gallDead') ? 'the coach' : 'the vicarage'}. Tom Wadley has a string of coral in his hat, and speaks to the leaders in Italian. The third is Edmund. He is burnt brown; he wears upon his upper lip what this parish has hitherto seen only upon foreigners in prints; and he carries a Turkish pipe of five feet, which would not go into the chaise except by both windows.
+
+${hh(`Henrietta holds him off at arm’s length, to look at the lip; and then she does not.`, `He is gone to Bath by the next coach, lip and all; and is back in four days, without it.`)}
+
+After dinner he turns his glass about by the stem.
+
+“I have seen the Archduke’s army, sir, and Lord Nelson’s fleet, and the Grand Signior’s Janissaries at their dinner; and I held Mr Peploe’s umbrella before all three. I am ${edmYears()}. What is to be done with me?”`,
+  choices:[
+    {t:'Give him the home farm, and the rent book.', go:() => { fl('edmund', 'home'); fl('edmTour', 'done'); add({family:3}); reg('henrietta', 2);
+      return `He has the home farm at Lady Day, and the room over the book-room for his drawings.
+
+He farms by the book. The book is Mr Arthur Young’s; and he has pencilled in the margin of it what he saw done in Saxony with clover, in Hungary with oxen, and in Sicily with nothing at all. He dines at six. He has taught the kitchen to boil macaroni, which comes up on Thursdays, and of which he is the only person at table to be helped twice.
+
+The Turkish pipe hangs in the gun room, upon four pegs, over the fowling pieces.`; }},
+    {t:() => `Buy him the ensigncy that he asked for ${inWords(S.year - 1796)} years ago.`, note:'£450', go:() => { fl('edmund', 'army'); fl('edmTour', 'done'); fl('armLtAt', S.year + 2); add({money:-450, family:-1}); reg('edmund', 3, 'You bought him his colours when he came home'); reg('henrietta', -2, 'You sent her son to the wars after all');
+      return `Four hundred and fifty pounds go to Mr Cox in Craig’s Court; and within the month the Gazette has him, “to be Ensign, by purchase.”
+
+He is the oldest Ensign in the 52nd by four years, and the only one who can ask his road in German, Italian and Romaic. The lip is suffered to remain, the Colonel having seen such things in Flanders.
+
+Mr Peploe, upon being told, writes from Magdalen to enquire whether there are any antiquities at Chatham.`; }},
+    {t:'Let him have a year to look about him.', go:() => { fl('edmund', 'home'); fl('edmTour', 'done'); add({family:1}); reg('edmund', 1);
+      return `He looks about him. He rides to the Castle, and tells Lord Cullerne what the Neapolitans do with a boar; he dines with the Lovedays, the Tamworths and the Hartopps, and is asked at each table what he ate abroad; and upon wet days he is in the library with the globe, marking in pencil where he has been.
+
+By harvest the pencil has gone round by the north to Constantinople, and home by the south. You look into the gun room at eight, and find him cleaning a fowling piece; you look in again at ten, and it is the same fowling piece, with the Gazette open upon the bench beside it.`; }}
+  ]});
+
+/* The peace of 1802. The house's own Paris paper stands; a son who has made the Tour asks to go with Mr Peploe, and to winter there. */
+const travelled = () => !!S.flags.edmTour && E() === 'home' && !F('edmundDead');
+after('paris', () => travelled() ? `Edmund has a letter by the same post, from Mr Peploe at Magdalen.
+
+“The Apollo of the Belvedere is at Paris, sir, and the Laocoon, and the four bronze horses from Venice${S.flags.edmTour === 'early' ? '; none of which I was let stay abroad long enough to see' : '; all of which we went round the French to see, and could not come at, the French being there before us with packing-cases'}. They are put up in the Louvre, and shown to any foreigner upon his passport. Mr Peploe goes at his own charge. I should like to go with him, and to stay the winter.”` : '');
+also('paris', {t:'Let Edmund go with Mr Peploe, and winter there.', note:'£200', if:() => travelled(), go:() => { fl('tourParis', 'winter'); add({money:-200, family:-2}); reg('edmund', 2, 'You let him winter at Paris'); reg('henrietta', -1, 'You sent Edmund to Paris, and not her'); later('edmTourDecree', Math.max(2, (1803 - 1795) * 4 + 1 - S.t));
+  return `They cross in June, with sixty others, and a foot-rule.
+
+Mr Peploe stands behind the Apollo for one whole morning, measuring; and he is home in October, the Fellows of Magdalen being then in residence. Edmund has two rooms in the Rue Saint-Honoré, over a print-seller, at four louis the month; and he has been presented at the Tuileries to the First Consul, among forty English.
+
+“He asked me whether I had served. I said, No. He said, ‘C’est dommage,’ and went on to a Member for Yorkshire.”
+
+He will follow Mr Peploe in the spring, he writes, when the roads are dry.`; }});
+
+const tourHold = out => { fl('edmund', 'tour'); fl('tourHeld', S.year); fl('tourOut', out); add({family:-4}); };
+ev({ id:'edmTourDecree', follow:true, hen:false, at:'hall', who:() => 'edmund', cond:() => S.flags.tourParis === 'winter' && E() === 'home' && !F('edmundDead') && !S.flags.tourOut, title:'Of an Age to Serve in the Militia',
+  text:() => `The war is renewed. Lord Whitworth had his passports upon the twelfth of May; and the Courier of this morning prints, out of the Moniteur, a decree of the second of Prairial, by which every Englishman found in France between the ages of eighteen and sixty, being of an age to serve in the militia of his own country, is declared a prisoner of war.
+
+Edmund’s letter is eleven days behind the newspaper, and has come round by Rotterdam.
+
+“Verdun, upon the Meuse. My dear Father, I had my horses ordered for Calais upon the Tuesday; and upon the Monday night a gendarme came up to my rooms with a paper, and stayed supper. I am to live in this town, to go no farther than two leagues from the gates, and to be counted every morning at the Citadel, until there is a peace. ${F('kittyVerdun') ? 'Kitty and Mr Lyde are in two rooms over a pastry-cook’s, and I dine with them upon Sundays; he has found eleven mosses upon the ramparts, and she has drawn nine of them.' : F('lydeVerdun') ? 'There is a Mr Lyde here, of Shropshire, with a tin case; who asks me at every roll-call whether I have heard from Hatherley, and goes red.' : 'There are four hundred of us here already; among whom I count a Marquis, two Members of Parliament, and a clergyman who has opened a school.'}
+
+I was five years asking you for a red coat, sir, and had none. The First Consul, who asked me in October whether I had served, has now made a militiaman of me upon his own authority, in order to take me prisoner.
+
+It is said in the town that the Commandant has passports for the waters of Plombières, at three hundred pounds, lodged with Messrs Perregaux at Paris; and that Plombières is four days from the Rhine. I give it as I had it. Your affectionate son, Edmund.”`,
+  choices:[
+    {t:'Lodge three hundred pounds with Messrs Perregaux.', note:'£330', go:() => { tourHold('bought'); add({money:-330}); later('edmTourBack', 3);
+      return `Tidmarsh, who had Edmund’s bills from Vienna and from Naples, and paid them, looks for some time at a bill upon Paris; and he finds that it may go round by a house at Hamburg, for thirty pounds more.
+
+The three hundred are lodged in the name of a lady. Nothing is acknowledged. ${hh(`Henrietta, who bore the news, does not bear so well the four months of silence that come after it.`, `Gay Street, which bore the news, writes every week of the four months’ silence that come after it.`)}`; }},
+    {t:'Ask the Duke of Sussex for a line to Mr Fox.', if:() => F('sussexMan'), go:() => { tourHold('fox'); add({standing:1}); later('edmTourBack', 4);
+      return `His Royal Highness, who is Duke of Sussex since the year before last, has not paid the fifty pounds, and has not forgotten them. He writes the same evening to Mr Fox; and Mr Fox, who dined with the First Consul in September, and contradicted him across the table, writes to Monsieur de Talleyrand.
+
+You are shown none of it. You have four lines from the Duke, in a hand that goes uphill, to say that the thing is in train; that such things are slow; and that he has a new clock, which he would be glad to have Mr Edmund hear.`; }},
+    {t:'Send him sixty pounds a year, and bid him keep his word.', note:'£60 a year', go:() => { tourHold('wait'); reg('edmund', -1, 'You left him at Verdun'); later('edmTourBack', Math.max(4, (1814 - 1795) * 4 + 1 - S.t));
+      return `You write that he has given his parole, and that a ${S.sur} keeps it; that sixty pounds a year will be paid to him through Perregaux; and that no war lasts for ever.
+
+His answer is five months in coming.
+
+“I have your letter, sir, and shall keep my word. I have two rooms over a saddler’s, a subscription to the club, and a French master at twenty sous the lesson, who was a Marquis. Mr Peploe has sent me his Essay upon the Tombs of the Etruscans, with a request that I will read it; and as I am to be here until there is a peace, I have begun.”`; }}
+  ]});
+
+const tourFree = () => { fl('edmund', 'home'); fl('edmTour', 'verdun'); fl('tourFreeAt', S.year); delete S.flags.tourHeld; };
+/* Queued for a passport bought or begged; dated as well, for the spring of 1814, since a paper only queued for that year waits behind the dated ones and may never be read. */
+ev({ id:'edmTourBack', follow:true, fixed:'1814-0', hen:false, at:'hall', who:() => 'edmund', cond:() => E() === 'tour' && !!F('tourHeld') && !F('edmundDead'), title:'Out of France',
+  text:() => S.flags.tourOut === 'bought' ? `He is at the door before the frost, in a carter’s blue frock, and a pair of wooden shoes in which he has walked from Plombières to the Rhine.
+
+The passport cost what was named. It was good for the waters, and for one month; and upon the fifth morning of drinking them he went out with a towel over his arm, among the other patients, and kept on. A carrier took him across the Rhine at Basle among his cheeses, for two louis. He has come home by Stuttgart, Cassel and the Husum packet, upon what was left of a quarter’s credit, and nine words of German that he had by him from Vienna.
+
+“I broke no parole, sir. Nobody at Plombières asked me for one. They asked me for six francs, for the bath.”`
+    : S.flags.tourOut === 'fox' ? `The order comes down from Paris within the year; and as Bonaparte will let no Englishman go but a man of science, at the desire of the Institute, it is as a man of science that Edmund is let go. His passport describes him as “M. ${S.sur}, antiquaire, auteur d’un Essai sur les Tombeaux des Étrusques.”
+
+He is landed from the Morlaix cartel, and is at Hatherley within the week.
+
+“Mr Fox would have it that I had written something, sir; and the only book in my trunk was Mr Peploe’s. I have promised that I will tell him.”
+
+The Duke’s fifty pounds have not been named since.`
+    : `The Allies crossed the Meuse in January. The depot was marched off before them into the south, and was let go upon the road near Blois; and Edmund, who went to Paris for one winter, comes up the avenue in the twelfth spring after it.
+
+He is ${edmYears()}. He speaks French to the dogs, and to ${steward()} by mistake; he has read Gibbon through twice, and Mr Peploe’s Essay once; and upon the first morning he is found standing at the lodge at nine o’clock, with his hat off, waiting to be counted.`,
+  choices:[
+    {t:'Give him the home farm, and let him be.', go:() => { tourFree(); add({family:5}); reg('edmund', 1, 'You gave him the home farm when he came out of France'); reg('henrietta', 2);
+      return `He has the home farm at Lady Day.
+
+He walks to the far gate of it every morning before breakfast, and stands for some time upon the outer side; and having done so, he comes in, and eats as a man does who has been a journey.`; }},
+    {t:'Hear the whole of it, from the gendarme to the lodge.', go:() => { tourFree(); add({family:4}); reg('edmund', 2, 'You heard the whole of Verdun from him');
+      return `It takes three evenings, in the library, with the globe brought down to the table.
+
+Upon the first he gets no farther than the Monday night, and the gendarme, who ate the whole of a cold fowl and asked whether there were mustard. Upon the second he draws the Citadel upon the back of a rent receipt, with the yard where the names were called, and the window of the club. Upon the third he has done; and he gives the globe a turn with one finger, and stops it with France under his hand.
+
+“I shall not want this again, sir.”
+
+It is carried back to its corner.`; }}
+  ]});
+
+RAIL.push('edmTourVienna', 'edmTourNaples', 'edmTourCrate', 'edmTourHome');
+
+/* The reckoning's line for a son who made the Tour. */
+function tourReckon(){ const k = S.flags.edmTour, o = S.flags.tourOut, m = S.flags.tourMarble;
+  if (k === 'early') return `His son was sent abroad with a tutor, and was fetched home from Vienna within the year. He has the home farm. He speaks German to the dogs.`;
+  if (k === 'verdun') return o === 'wait' ? `His son went to Paris for one winter in the peace, and was eleven years a prisoner at Verdun for it. He has the home farm. He has read Gibbon twice.`
+    : o === 'fox' ? `His son went to Paris in the peace, and was let out of Verdun as a man of science, upon the strength of another man’s book. He has the home farm.`
+    : `His son went to Paris in the peace, and was bought out of Verdun for three hundred pounds. He has the home farm, and a pair of wooden shoes.`;
+  return `His son made the Tour in war time, round the French by Hamburg, Vienna, Naples and Constantinople. He has the home farm. ${m === 'hall' ? 'There is a Bacchus in the hall, wanting the head.' : m === 'garden' ? 'There is a Bacchus at the end of the lime walk, wanting the head.' : 'A Turkish pipe hangs in the gun room.'}`; }
