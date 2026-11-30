@@ -1113,7 +1113,7 @@ Pocock the miller walks twice round it with his hands behind him, and stops wher
 “Her’ll never last,” he says.`; }},
   cottages:{ fx:["+ Goodwill, a good deal"], effects:`Goodwill rises a good deal.`, name:'Build six brick cottages on the Kintbury lane', line:'Six dwellings of brick and tile for labouring families, each with a garden. The old ones are pulled down.', seasons:2, cost:() => 360,
     blurb:`Six on the lane are past mending. The ivy holds up two of them.`, gain:'Goodwill',
-    done:() => { fl('cottages'); add({goodwill:9}); return `Six cottages stand finished upon the Kintbury lane, of brick, under tile, with two bedrooms, a bread oven and a pigsty to each; and upon the Saturday the six families who are to have them are let in, to walk through.
+    done:() => { fl('cottages'); add({goodwill:9}); oblige(1, 'You built six cottages upon the Kintbury lane'); return `Six cottages stand finished upon the Kintbury lane, of brick, under tile, with two bedrooms, a bread oven and a pigsty to each; and upon the Saturday the six families who are to have them are let in, to walk through.
 
 Nobody speaks. The men put the flat of their hands against the walls, as they would to a horse; and one woman, who has got as far as the foot of the stairs, stops there with her youngest upon her arm.
 
@@ -9076,9 +9076,12 @@ PROJECTS.commonpiece = { fx:["+ A new farm of 300 acres", "+£250 a year or so i
 /* The church. Three works for the vestry, and the tithe lease among the ventures. */
 const parson = () => !F('gallDead') ? 'Dr Gall' : F('oakesVicar') ? 'Mr Oakes' : F('edmundVicar') ? 'Edmund' : F('spragg') ? 'Mr Spragg' : 'The Vicar';
 const parsonId = () => !F('gallDead') ? 'gall' : F('oakesVicar') ? 'oakes' : F('edmundVicar') ? 'edmund' : '';
-PROJECTS.bells = { fx:['+5 Goodwill', '+1 Standing'], effects:`Goodwill rises. Standing rises a little.`, name:'Recast the tenor bell and rehang the ring', line:'The tenor bell is cracked and the frame under it is rotten. A founder at Aldbourne recasts the one. A carpenter rehangs all five.', seasons:1, cost:() => 180,
+/* A good work about the church or among the poor obliges whoever has the living: Dr Gall while he lives, and after him Mr Oakes or Edmund. A stranger in the pulpit is no person of the book. */
+const parsonFx = n => parsonId() ? ['+' + n + ' ' + parson()] : [];
+const oblige = (n, note) => { if (parsonId()) reg(parsonId(), n, note); };
+PROJECTS.bells = { fx:() => ['+5 Goodwill', '+1 Standing'].concat(parsonFx(1)), effects:`Goodwill rises. Standing rises a little. The parson is obliged.`, name:'Recast the tenor bell and rehang the ring', line:'The tenor bell is cracked and the frame under it is rotten. A founder at Aldbourne recasts the one. A carpenter rehangs all five.', seasons:1, cost:() => 180,
   blurb:`The tenor is cracked from lip to crown. The ringers make do with four.`, gain:'Goodwill',
-  done:() => { fl('bells'); add({goodwill:5, standing:1}); return `The tenor comes home from the founder’s at Aldbourne upon a timber wagon, weighing eleven hundredweight, with the year and your name cast round her shoulder; and the carpenter having hung all five in a new frame, the ringers, for whom a barrel has been set in the tower, ring them upon the Sunday until it is empty, in two hours and forty minutes.
+  done:() => { fl('bells'); add({goodwill:5, standing:1}); oblige(1, 'You recast his tenor, and rehung the ring'); return `The tenor comes home from the founder’s at Aldbourne upon a timber wagon, weighing eleven hundredweight, with the year and your name cast round her shoulder; and the carpenter having hung all five in a new frame, the ringers, for whom a barrel has been set in the tower, ring them upon the Sunday until it is empty, in two hours and forty minutes.
 
 “Her do speak,” says the sexton.`; }};
 PROJECTS.churchroof = { fx:() => ['+4 Goodwill', '+2 Standing'].concat(parsonId() ? ['+1 ' + parson()] : []), effects:`Goodwill and standing both rise. The parson is obliged.`, name:'New lead on the church roof, and the tower pointed', line:'The nave is the parish’s to keep up, by a rate on every occupier. You pay the plumber and the mason yourself.', seasons:2, cost:() => 260,
@@ -9801,7 +9804,7 @@ Object.assign(PROJECTS.drain, {fx:() => rentLine('kennet', rentGain('kennet', f 
   done:(was => () => farm('kennet') ? was() : `The draining is finished. The farm is no longer yours.`)(PROJECTS.drain.done)});   // the farm may be sold while the trenches are open, as at Church Farm and Long Barrow
 Object.assign(PROJECTS.fourcourse, {fx:() => ['+' + fmt(Math.round(140 * 0.06 * PRICES[S.year] / 20 / 5) * 5) + ' a year in home farm wheat', '+' + fmt(allRents(0.025)) + ' a year in rent, across the farms']});
 Object.assign(PROJECTS.mill, {fx:() => rentLine('kennet', share('kennet', 0.06)).concat(['+3 Goodwill'])});
-Object.assign(PROJECTS.cottages, {fx:['+9 Goodwill']});
+Object.assign(PROJECTS.cottages, {fx:() => ['+9 Goodwill'].concat(parsonFx(1)), effects:`Goodwill rises a good deal. The parson is obliged.`});
 Object.assign(PROJECTS.school, {fx:() => ['+6 Goodwill'].concat(F('gallDead') ? [] : [MINUS + '1 Dr Gall'])});
 Object.assign(PROJECTS.road, {fx:['+3 Goodwill', '+3 Standing']});
 Object.assign(PROJECTS.front, {fx:['+9 Standing', '+4 Household', '+2 Henrietta']});
@@ -16520,11 +16523,11 @@ function lateTick(){ if (S.dead || S.phase === 'end') return; S.newLots = S.newL
   for (const id in LATE) if (S.newLots[id] === undefined && LATE[id].when()) { S.newLots[id] = S.t; if (S.t > 0) S.notes.push(LATE[id].news()); } }
 
 /* ---------- three works ---------- */
-PROJECTS.vaccine = { fx:['+4 Goodwill'], effects:`Goodwill rises, and settles two higher.`, name:'Have the parish vaccinated for the cow-pox',
+PROJECTS.vaccine = { fx:() => ['+4 Goodwill'].concat(parsonFx(1)), effects:`Goodwill rises, and settles two higher. The parson is obliged.`, name:'Have the parish vaccinated for the cow-pox',
   line:'A surgeon scratches the arm with a lancet dipped in matter from the cow-pox. Dr Jenner has shown that a person so treated does not take the small-pox.',
   seasons:1, cost:() => 40, if:() => lotOpen('vaccine') && !F('vaccinated'),
   blurb:`A shilling an arm, for every child in the parish and as many grown persons as will come.`, gain:'Goodwill',
-  done:() => { fl('vaccine'); fl('vaccinated'); add({goodwill:4});
+  done:() => { fl('vaccine'); fl('vaccinated'); add({goodwill:4}); oblige(1, 'You had the parish vaccinated in his vestry');
     return `The surgeon from Newbury sets up in the vestry, with the cow-pox matter dried upon ivory points in a tin box; and between ten and four he does a hundred and thirty-one children, and nine grown persons, at a shilling an arm.
 
 Old Dewey, who had the small-pox in ’61 and carries the marks of it, stands in the porch the whole day, to tell every mother going in that a child done at Kintbury has since been heard to low.
@@ -16538,11 +16541,11 @@ PROJECTS.lodge = { fx:['+4 Standing'], effects:`Standing rises, and settles two 
     return `The lodge stands finished where the drive meets the London road, eight-sided, of flint with brick at the corners, and one chimney rising out of the middle of the roof; and the gates, which came from the Reading foundry upon two wagons, are hung between stone piers, with your crest in iron at the top of each.
 
 A pensioner of the Berkshire Militia is put in with his wife, to open. In the first week he opens to the Tamworths’ carriage, to Lord Cullerne’s agent, and to the fishmonger’s cart; and to the fishmonger, as being the first of the three to arrive, he presents arms.`; }};
-PROJECTS.clock = { fx:['+3 Goodwill', '+2 Standing'], effects:`Goodwill and standing both rise, and each settles one higher.`, name:'A clock for the church tower',
+PROJECTS.clock = { fx:() => ['+3 Goodwill', '+2 Standing'].concat(parsonFx(1)), effects:`Goodwill and standing both rise, and each settles one higher. The parson is obliged.`, name:'A clock for the church tower',
   line:'An eight-day clock by Thwaites of Clerkenwell, with one painted face to the street. It strikes the hours upon the tenor bell.',
   seasons:1, cost:() => 150, if:() => lotOpen('clock'),
   blurb:`The old clock stopped in your uncle’s time. The parish tells the hour by the sun, and by Mr Hartopp.`, gain:'Goodwill and standing',
-  done:() => { fl('clock'); add({goodwill:3, standing:2});
+  done:() => { fl('clock'); add({goodwill:3, standing:2}); oblige(1, 'You gave his tower a clock');
     return `The clock is up in the church tower, by Thwaites of Clerkenwell, with one face to the street, a gilt hand, and a stroke upon the ${F('bells') ? 'tenor' : 'treble'} bell that is heard at Long Barrow when the wind is south.
 
 Until this week the men in the fields have left off when the farmer told them it was six; and Hartopp has been over to you about it twice.
@@ -19548,11 +19551,11 @@ Each monitor teaches his bench what he was himself taught the hour before. The m
 “That’s A. Two sticks and one acrost. Now rub un out.”
 
 For a lesson said perfect there is a ticket, and six tickets may be changed for a halfpenny. For talking there is a log of four pounds, to be worn upon the shoulders. The basket, in which Mr Lancaster hoists an idle boy to the roof by a rope, has not been sent for; ${vicarNow()} having observed that the roof of the tithe barn is his.`; }};
-PROJECTS.almshouses = { fx:['+5 Goodwill', '+2 Standing'], effects:`Goodwill rises, and settles two higher. Standing rises, and settles one higher.`, name:'Six almshouses beside the churchyard',
+PROJECTS.almshouses = { fx:() => ['+5 Goodwill', '+2 Standing'].concat(parsonFx(2)), effects:`Goodwill rises, and settles two higher. Standing rises, and settles one higher. The parson is much obliged.`, name:'Six almshouses beside the churchyard',
   line:'Six rooms in a row, of brick, each with its own door, a hearth and a strip of garden. Six old persons of the parish live in them rent free, with coals, and a shilling a week.',
   seasons:2, cost:() => 520, if:() => lotOpen('almshouses'),
   blurb:`The old of Hatherley are sent to the poor-house at Wyvern, which is nine miles from where they were christened.`, gain:'Goodwill and standing',
-  done:() => { fl('almshouses'); add({goodwill:5, standing:2});
+  done:() => { fl('almshouses'); add({goodwill:5, standing:2}); oblige(2, 'You built six almshouses under his churchyard wall');
     return `The six almshouses stand finished along the churchyard wall, under one roof of tiles, with six doors, six chimneys, and a stone over the middle door upon which the mason has cut the year, and your name, and that they are for ever. Each has a room of twelve feet, a bed-place, a hearth with an iron crane, and a rod of garden behind. The vestry is to choose the six, who must be of sixty years and upward, born in the parish, and of sober life; and it sits upon the question from seven o’clock until after ten.
 
 Three widows are chosen, a blind thatcher, and a ploughman who was fifty-one years with one master. The sixth is old Dewey, as to whose sober life the vestry divides, and is carried by the casting vote of the chair.
@@ -19587,11 +19590,11 @@ ${comet ? `The comet is found at a little after eight. It has a head like a lamp
 By day it is found to carry as far as Cullerne Castle, which is four miles. Mudge, who was let to try it upon the Wednesday forenoon, and who had it turned for some time upon the south front, comes down the ladder with his hat off.
 
 “I can tell you what his lordship have had for his breakfast, sir.”`; }};
-PROJECTS.shop = { fx:['+5 Goodwill'], effects:`Goodwill rises a good deal, and settles one higher.`, name:'A parish shop, to sell at prime cost',
+PROJECTS.shop = { fx:() => ['+5 Goodwill'].concat(parsonFx(1)), effects:`Goodwill rises a good deal, and settles one higher. The parson is obliged.`, name:'A parish shop, to sell at prime cost',
   line:'Flour, rice, potatoes, red herrings and coals are bought by the wagon-load at Reading, and sold in the vestry upon Saturdays for what they cost.',
   seasons:1, cost:() => 150, if:() => lotOpen('shop'),
   blurb:`A labourer buys his flour by the gallon, upon trust, of the man to whom he owes for the last.`, gain:'Goodwill',
-  done:() => { fl('shop'); add({goodwill:5});
+  done:() => { fl('shop'); add({goodwill:5}); oblige(1, 'You sold flour in his vestry for what it cost');
     return `The shop is opened in the vestry upon the first Saturday, from four o’clock until eight. A wagon has brought out from Reading twenty sacks of seconds flour, six barrels of Carolina rice, two ton of potatoes, a cask of red herrings, and coals; and every article is to be sold for what it cost at the wharf, with the carriage, and not a farthing put upon it. ${steward()} has the scales. The parish clerk has the book, and enters each sale twice over, once for the buyer and once for you.
 
 Huckle, whose own shop is across the green, stands in his doorway the whole four hours with his apron on, and bows to every customer who goes in at the vestry; they being, to the number of sixty-three, the same persons who stand in his ledger.
@@ -19601,11 +19604,11 @@ The flour is gone by six. The rice, which is a penny the pound cheaper, and has 
 “It do swell, sir. But it don’t stay by a man.”
 
 At Christmas the book is cast, and is found to be elevenpence short upon the quarter; which ${steward()}, having looked a long time at the scales, pays in himself.`; }};
-PROJECTS.savings = { fx:['+3 Goodwill'], effects:`Goodwill rises, and settles one higher.`, name:'A savings bank for the parish, upon the Bath plan',
+PROJECTS.savings = { fx:() => ['+3 Goodwill'].concat(parsonFx(1)), effects:`Goodwill rises, and settles one higher. The parson is obliged.`, name:'A savings bank for the parish, upon the Bath plan',
   line:'A table in the vestry upon the first Monday of the month, where any servant or labourer may put by a shilling or more. It is laid out in the Funds, and four per cent. is paid upon it.',
   seasons:1, cost:() => 60, if:() => lotOpen('savings'),
   blurb:`What a Hatherley servant saves is kept in a stocking, or lent to a brother.`, gain:'Goodwill',
-  done:() => { fl('savings'); add({goodwill:3});
+  done:() => { fl('savings'); add({goodwill:3}); oblige(1, 'You opened the savings bank whose rules he left at the Hall');
     return `The Hatherley Savings Bank is opened in the vestry upon the first Monday of the month, at six in the evening, under rules taken from the printed ones of Bath and of Edinburgh; by which any person may put in a shilling, or as many shillings as he has, and receive upon every complete pound four per cent. by the year. You are the treasurer. You have found the sixty pounds that make it safe; and whatever is paid across the table is to be sent up to London every quarter, and laid out in the Three per Cents.
 
 Eleven persons come. The dairymaid from the Home Farm puts in seven shillings, and the Bell’s ostler four; and last of all, when the candle has been snuffed twice, old Hannah Buckeridge, who has gone out washing in this parish since the year ’72, lays upon the table the foot of a worsted stocking, tied with a bootlace.
