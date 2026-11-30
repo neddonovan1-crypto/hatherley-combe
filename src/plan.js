@@ -211,7 +211,7 @@ function plateViewHTML(){
     return `${printHTML(S.plates.length + 1, src, e.title, quarterDay(), sayOf(text))}
       <div class="pside"><article class="sheet${bill ? ' bill' : ''}">${who ? `<div class="from">${medal(who)}<p class="kicker">${esc(stamp())}. ${esc(PEOPLE[who].name)}</p></div>` : `<p class="kicker">${esc(stamp())}</p>`}<div class="prose">${paras(text)}</div></article>
       <div class="answer"><p class="inhand"><span>Your purse <b class="${S.money < 0 ? 'neg' : ''}">${fmt(S.money)}</b></span><span>Outstanding mortgage <b class="neg">${fmt(S.mortgage)}</b></span><button class="quiet" onclick="plateDown()">Look over the plan</button></p>
-      <div class="choices">${dealt(e, cs.length).map(i => `<button class="choice" onclick="choose(${i})"><span>${esc(lab(cs[i]))}</span>${noteOf(cs[i])}</button>`).join('')}</div></div></div>`; }
+      <div class="choices">${dealt(e, cs.length).sort((a, b) => !!cs[a].fav - !!cs[b].fav).map(i => `<button class="choice" onclick="choose(${i})"><span>${esc(lab(cs[i]))}</span>${noteOf(cs[i])}</button>`).join('')}</div></div></div>`; }
 /* The answers to a paper are printed in an order dealt afresh for each paper and each quarter, the same every time that quarter is drawn again; so that no place upon the sheet is the safe one.
    A paper whose answers must keep the order they were written in carries keep:true. */
 function dealt(e, n){ const o = Array.from({length:n}, (_, i) => i); if (e.keep) return o; let h = S.t * 7919 + 17; for (const ch of e.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -312,6 +312,7 @@ function cartHTML(){ const vig = (icon, label, v, words) => `<div class="vig${v 
   return `<div class="day">${pic('icons/' + SEASON_ICON[S.season], '')}<b>${esc(QUARTER[S.season])}</b><span>${S.year} · fo. ${Math.min(S.t + 1, 84)} of 84</span></div>
     <div class="purse"><span>Your purse</span><b class="${S.money < 0 ? 'neg' : ''}">${fmt(S.money)}</b><span>Outstanding mortgage <span class="of"><i>${fmt(S.mortgage)}</i>${typeof mortCap === 'function' ? ` of ${fmt(mortCap())}` : ''}</span></span>${typeof creditList === 'function' && S.phase !== 'end' && !S.dead ? creditHTML() : ''}</div>
     <div class="vigs">${vig('standing', 'Standing', S.standing, STANDING_W)}${vig('goodwill', 'Goodwill', S.goodwill, GOODWILL_W)}${vig('household', 'Household', S.family, FAMILY_W)}</div>
+    ${favLeft() ? `<p class="favours kept"><span>Favours in hand</span><b aria-label="${favLeft()}">${'●'.repeat(favLeft())}</b></p>` : ''}
     ${typeof RESUMED !== 'undefined' && RESUMED ? `<p class="resumed"><b>Your estate, as you left it</b><span>${esc(QUARTER[S.season])} ${S.year}. Nothing is lost.</span></p>` : ''}
     ${cueHTML()}
     ${SAVE_FAILED ? '<p class="nosave">This browser will keep no copy of the book. Shut the page, and the estate is gone.</p>' : ''}

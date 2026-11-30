@@ -115,7 +115,8 @@ function hintHTML(h){ if (!h) return ''; const m = /^Costs (.+)$/.exec(h);
   const bits = m ? m[1].split(' and ').map(x => '−' + x) : h.split(', ').map(x => /^[+−]/.test(x) ? x : '+' + x);
   return `<small class="fxs">${bits.map(b => `<b class="${signOf(b)}">${esc(b)}</b>`).join(' ')}</small>`; }
 /* A choice's note. A sum with a plus, or after "Saves", or from a sale, is money in; a bare sum is money out. Rents on a letting are money in. A sum laid upon the mortgage is debt, and goes red though it carries a plus. */
-function noteOf(c){ if (!c.note) return ''; const n = typeof c.note === 'function' ? c.note() : c.note;
+function noteOf(c){ if (c.fav) { const m = c.note ? (typeof c.note === 'function' ? c.note() : c.note) : ''; return `<em><span class="fav pos" aria-label="A favour">●</span>${m ? ' ' + tinted(m, -1) : ''}</em>`; }
+  if (!c.note) return ''; const n = typeof c.note === 'function' ? c.note() : c.note;
   if (/^Mortgage /.test(n)) return `<em>${tinted(n, 0, true)}</em>`;
   const rent = S.phase === 'event' && RENT_PAPERS.has(S.pending) && / a year/.test(n) && !/^Strike/.test(n);
   return `<em>${tinted(n, /^(\+|Saves|About)/.test(n) || rent ? 1 : -1)}</em>`; }
@@ -269,7 +270,7 @@ function farmsHTML(only){ const live = typeof farmsList === 'function', list = l
 function lotsHTML(list, live, begin, end, verb){
   const row = v => v.state === 'ended' ? `<div class="lot done"><b>${esc(v.name)}</b><span>${esc(v.note || 'Ended')}</span></div>`
     : `<details name="lot"${v.off ? ' class="off"' : ''}><summary><b>${esc(v.name)}</b><span>${v.state === 'inHand' ? esc(v.held || 'In hand') : v.cost ? amt(v.cost, -1) : fmt(0)}</span></summary><div>${v.line ? `<p class="line">${tinted(v.line)}</p>` : ''}${fxHTML(v) || `<p>${esc(v.well || '')}${v.ill ? ' ' + esc(v.ill) : ''}</p>`}${hazardHTML(v)}${needsHTML(v)}${v.worth ? worthHTML(v) : ''}<p class="terms">${v.worth ? '' : tint(String(v.note || '').replace(/\.$/, ''), -1) + (v.note ? '.' : '')}${v.why && !(v.needs && v.needs.some(n => !n.ok)) ? ` <em>${esc(v.why)}</em>` : ''}${v.endWhy ? ` <em>${esc(v.endWhy)}</em>` : ''}</p>
-      ${!live ? '' : v.state === 'inHand' ? (v.endLabel ? `<button class="inkbtn" onclick="${end}('${v.id}')" ${v.canEnd ? '' : 'disabled'}>${tint(v.endLabel, end === 'endSociety' ? 1 : -1)}</button>` : '') : `<button class="inkbtn" onclick="${begin}('${v.id}')" ${v.can ? '' : 'disabled'}>${esc(v.verb || verb)}</button>`}</div></details>`;
+      ${!live ? '' : v.state === 'inHand' ? (v.endLabel ? `<button class="inkbtn" onclick="${end}('${v.id}')" ${v.canEnd ? '' : 'disabled'}>${tint(v.endLabel, end === 'endSociety' ? 1 : -1)}</button>` : '') : `<button class="inkbtn" onclick="${begin}('${v.id}')" ${v.can ? '' : 'disabled'}>${esc(v.verb || verb)}</button>${v.favour ? `<button class="inkbtn byfav" onclick="favourSociety('${v.id}')">Call in a favour <span class="fav pos" aria-label="A favour">●</span></button>` : ''}`}</div></details>`;
   return `<div class="lots">${list.map(row).join('')}</div>`; }
 function venturesHTML(){ const live = typeof venturesList === 'function'; return lotsHTML(live ? venturesList() : DRAFT_VENTURES, live, 'beginVenture', 'endVenture', 'Venture it'); }
 const DRAFT_SOCIETY = [
