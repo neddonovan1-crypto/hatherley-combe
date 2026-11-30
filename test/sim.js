@@ -3,13 +3,13 @@ const fs = require('fs'), vm = require('vm'), path = require('path');
 const src = ['data','traits','engine','events1','events2','events3','estate','common','farmworks','events4','events5','career','humour','sick','castle','endings','ventpapers','honours','king','dogs','later','suitors','hazards','swindles','prince','east','lotpapers','ventpapers2','newlots','midlots','ventpapers3','ventpapers4','london','parliament','midtown','seasonwork','family','echoes','pryor','favours','pacing','persons'].map(f => fs.readFileSync(path.join(__dirname,'../src',f+'.js'),'utf8')).join('\n');
 const ctx = {console, Math, JSON, localStorage:{setItem(){},getItem(){return null},removeItem(){}}, window:{scrollTo(){}}};
 ctx.render = () => {}; vm.createContext(ctx);
-vm.runInContext(src + '\nindexEvents(); this.api={setS(x){S=x},ordersAsk,ordersNow,pendingStands,leaseTerms,grantLease,handTerms,handText,letHand,mend,castleList,setCastle,takeCastle,parlList,setParl,takeParl,householdList,setHousehold,setEstablishment,trustFund,creditList,takeCredit,societyList,beginSociety,endSociety,ownLandValue,farmsForSale,buyFarm,sellFarm,establishment,venturesList,beginVenture,buyFunds,sellFunds,vent,endVenture,farmsList,evictTenant,evictCost,ridesLeft,rentRoll,setLevel,offerLease,worksList,beginWork,worksInHand,worksDone,TRAITS,TRAIT_GROUPS,pointsLeft,newGame,next,choose,undertake,undertakingOptions,byId,reckoning,get S(){return S},EVENTS,personsList,PEOPLE,peepleeRoll};', ctx);
+vm.runInContext(src + '\nindexEvents(); this.api={setS(x){S=x},ordersAsk,ordersNow,pendingStands,leaseTerms,grantLease,handTerms,handText,letHand,mend,castleList,setCastle,takeCastle,parlList,setParl,takeParl,householdList,setHousehold,setEstablishment,trustFund,creditList,takeCredit,societyList,beginSociety,endSociety,ownLandValue,farmsForSale,buyFarm,sellFarm,establishment,venturesList,beginVenture,buyFunds,sellFunds,vent,endVenture,farmsList,evictTenant,evictCost,ridesLeft,rentRoll,setLevel,offerLease,worksList,beginWork,worksInHand,worksDone,TRAITS,TRAIT_GROUPS,pointsLeft,newGame,next,choose,undertake,undertakingOptions,byId,reckoning,get S(){return S},EVENTS,personsList,PEOPLE,peepleeRoll,ride:{rides:0,mends:0}};{const seen=rideMends; rideMends=function(){this.api.ride.rides++; if(' + (process.env.NORIDEMEND ? 1 : 0) + ') return \'\'; const t=seen(); if(t){this.api.ride.mends++; if(/undefined|NaN|\\[object/.test(t)||!/ (neglected|in (fair|good|high) order)\\.$/.test(t)) throw new Error(\'bad ride note \'+t);} return t;}.bind(this);}', ctx);
 const STRAT = process.argv[3] || 'random'; const sat = new Set(); let sittings = 0; const hand = {let:0, out:0}, rounds = {};
 const A = ctx.api, runs = +process.argv[2] || 300, seen = {}, ends = {}, stats = {money:0, sc:0, n:0}, farms = {n:0, count:0}, rent13 = [], vent = {}, est = {}, land = {bought:0, sold:0, max:0}, socs = {}, bubs = {}, cash = [], nets = [], stand = [], trouble = {}, trk = {}, low = {standing:0, goodwill:0, family:0, n:0};
 // The careful squire tries every answer on a copy of his life and takes the one that leaves standing, goodwill and peace highest, with an eye to the purse.
 const worth = S => S.dead ? -1e6 : S.standing + S.goodwill + S.family + Math.max(-40, Math.min(150, S.money / 60));
 function best(n, act){ const base = JSON.stringify(A.S); let bi = 0, bv = -Infinity; for (let i = 0; i < n; i++){ let v = 0; for (let k = 0; k < 2; k++){ A.setS(JSON.parse(base)); try { act(i); v += worth(A.S); } catch (e) { v = -1e9; } } if (v > bv){ bv = v; bi = i; } } A.setS(JSON.parse(base)); return bi; }
-const folk = {n:0, sum:0, max:0, seen:{}}; const peep = {}; const pieces = {};
+let ordSum = 0, ordN = 0; const folk = {n:0, sum:0, max:0, seen:{}}; const peep = {}; const pieces = {};
 const pace = require('../tools/pacing.js')(ctx, runs);
 const stuck = process.env.STUCK ? require('../tools/stuck.js')(ctx, runs) : null;
 for (let i = 0; i < runs; i++){
@@ -40,6 +40,7 @@ for (let i = 0; i < runs; i++){
   for (const k in A.S.did || {}) pieces[k] = (pieces[k] || 0) + 1;
   if (stuck) stuck.end(A.S);
   est[A.establishment().id]=(est[A.establishment().id]||0)+1; { const f=A.S.flags; bubs[f.bubbleMade?'made':f.bubbleBurnt?'burnt':f.bubbleOut?'sold out':'other']=(bubs[f.bubbleMade?'made':f.bubbleBurnt?'burnt':f.bubbleOut?'sold out':'other']||0)+1; } const r = A.reckoning(); if (/undefined|NaN/.test(JSON.stringify(A.S.notes)+JSON.stringify(A.S.journal.slice(0,40)))) throw new Error('bad note '+JSON.stringify(A.S.notes)); if (/undefined|NaN|\[object/.test(r.P.join(' '))) throw new Error('bad reckoning: '+r.P.join(' '));
+  for (const f of A.S.farms) if (!f.void && f.id !== 'grange') { ordSum += f.cond; ordN++; }
   ends[r.end.id] = (ends[r.end.id]||0)+1; if (/undefined|NaN|\[object/.test(r.end.text + r.end.news)) throw new Error('bad ending '+r.end.id); cash.push(Math.round(A.S.money)); nets.push(Math.round(A.S.money - A.S.mortgage + A.ownLandValue())); stand.push(A.S.standing); if (r.score !== null){ stats.money += A.S.money - A.S.mortgage + A.ownLandValue(); stats.sc += r.score; stats.n++; }
 }
 console.log('endings', ends); const fin=A.S;  console.log('avg net', Math.round(stats.money/stats.n), 'avg score', Math.round(stats.sc/stats.n));
@@ -49,6 +50,7 @@ if (process.env.SEEN) console.log('seen in ' + runs + ' lives: ' + process.env.S
 if (process.env.PIECES) console.log('lives in ' + runs + ' that drew the piece: ' + process.env.PIECES.split(',').map(k => k + ' ' + (pieces[k] || 0)).join(' | '));   // PIECES=sick-tooth,kitty-decline node test/sim.js 500
 console.log('events per life', (Object.values(seen).reduce((a,b)=>a+b,0)/runs).toFixed(1));
 
+console.log('rides a life', (A.ride.rides / runs).toFixed(1), '| farms mended by the ride, a life', (A.ride.mends / runs).toFixed(2), process.env.NORIDEMEND ? '(switched off)' : '', '| order of the farms at the end, average grade', (ordSum / Math.max(1, ordN)).toFixed(2));
 console.log('farms held, average', (farms.count/farms.n).toFixed(2), '| rental at Michaelmas 1813, average', Math.round(rent13.reduce((a,b)=>a+b,0)/Math.max(1,rent13.length)));
 console.log('ventures begun', JSON.stringify(vent));
 console.log('establishment at the end', JSON.stringify(est));
