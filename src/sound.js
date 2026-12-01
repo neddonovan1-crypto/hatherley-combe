@@ -127,14 +127,14 @@ const Sound = (() => {
     hunt:['hunt', 'royalStag', 'tEnemy'], race:['newmarket', 'ventRaces', 'ventGallops'], cricket:['cricket'], alarm:['rickFire', 'beacon'],
     market:['ventFair', 'ventHops', 'tStrangerMop', 'tStranger', 'merino', 'ventMerino', 'imageBoy', 'apeShow'], hammer:['hammer', 'lastWrit', 'tClear', 'farmOffered'], peal:['edmBride', 'chInduction'],
     fife:['armLieutenancy', 'armCompany', 'armWound', 'armBrevet', 'armPeace', 'armYork', 'badajoz', 'walcheren', 'tSoldier', 'tSoldierStory', 'boulogne', 'defence', 'vaneBall', 'apeMilitia', 'ballot'],
-    fiddle:['harvestHome', 'twelfthNight', 'hartoppShearing'], minuet:['ventSpa', 'henRichmond', 'henSongs', 'prBrighton'], gallery:['clergy', 'chPresentation', 'chStipend'],
+    fiddle:['harvestHome', 'twelfthNight', 'hartoppShearing'], minuet:['henRichmond', 'henSongs', 'prBrighton'], gallery:['clergy', 'chPresentation', 'chStipend'],
     fanfare:['royalTerrace', 'royalBond', 'royalRegency', 'royalPrincess', 'prCastle', 'prIn', 'prAdonis', 'prPurse', 'prLots', 'prCottage', 'prSwans', 'prGuelph', 'honFirstCouple', 'honSirEdmund', 'honOfferKnight', 'honOfferBaronet', 'chQueen'],
     king:['kingComes', 'kingAsked', 'kingWants', 'kingGone', 'kingBack', 'kingThanks'],
     east:['rajahComes', 'rajahFlag', 'rajahAsks', 'rajahGoes', 'rajahKitty', 'raneeSon', 'peepleeRent'],
     persian:['mirzaComes', 'mirzaStar', 'mirzaLicence', 'aghaKeys', 'aghaBooks', 'aghaReads', 'aghaEnglish', 'aghaCottage']};
   const LEVEL = {letter:.95, study:.95, bark:.6, ape:.5, parrot:.45, navy:.55, hunt:.6, race:.55, cricket:.6, alarm:.6, market:.5, hammer:.7, peal:.6};
   // A tune plays when a chain opens, and after that only now and then: never within three quarters of the last. These are the openings.
-  const OPENS = new Set(['rajahComes', 'mirzaComes', 'kingComes', 'prCastle', 'royalRegency', 'edmBride', 'honOfferKnight', 'ventSpa', 'harvestHome', 'twelfthNight', 'badajoz', 'boulogne']);
+  const OPENS = new Set(['rajahComes', 'mirzaComes', 'kingComes', 'prCastle', 'royalRegency', 'edmBride', 'honOfferKnight', 'harvestHome', 'twelfthNight', 'badajoz', 'boulogne']);
   const cueFor = id => { for (const k in ARRIVES) if (ARRIVES[k].includes(id)) return k; return BILLS.has(id) ? 'page' : 'knocker'; };
   let tuneAt = -9;
   const arrive = (c, id) => { if (c === 'page') return page();

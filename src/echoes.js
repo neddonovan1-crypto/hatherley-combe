@@ -149,9 +149,6 @@ shadeVent('brewery', () => joined(
   T('figures') ? `You turn from the glasses to the ledger, and add the week downwards, and then upwards, and make it out by two shillings, and out in Pizzey’s favour; and Mr Vokins, who has been through the book four times, will not believe it until you show him the line.` : ''));
 shadeVent('gaslight', () => T('silver') ? `Hartopp whispers that you ought to speak; and you do, upon the annuity, for four minutes, with a hand upon the rail of the directors’ table, until the Governor passes down a slip that the call is before the Court.` : '');
 shadeVent('gallops', () => T('play') ? `You have your hand in your pocket before Mr Scaife is well through the offer. It is a known thing in this county that you cannot pass a furze bush with a hat in it; and the twenty guineas are laid, the luck being, by your reckoning, upon the very point of turning.` : '');
-shadeVent('spa', () => joined(
-  gouty() ? `The gentleman from Madras, who is wheeled, finds you with a foot upon a stool and asks, as one invalid to another, how long; and is told twenty years, and does not take it as an encouragement.` : '',
-  T('jointure') && !F('jointureOut') && !F('jointureSold') && !F('auntMarried') ? `Among the names in the book there is one that you had not looked for. Your uncle’s widow, who has a hundred and twenty pounds a year from the estate, and lives at Cheltenham, which has a spa of its own, has driven over to see whether you drink as good water; and she has a glass, and says that it is no worse.` : ''));
 
 /* ================= What the Mercury recollects of him in 1815 =================
    The last page already speaks of the sea officer, the card player and the pointer. It has room for two such paragraphs, and no more. */

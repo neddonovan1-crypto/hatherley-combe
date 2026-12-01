@@ -241,8 +241,7 @@ const DRAFT_VENTURES = [
   {name: 'Cut the peat', where: 'Kennet Bottom', cost: 300, well: 'About £170 a year in peat and ashes.'},
   {name: 'Forage for the barracks', where: 'The estate', cost: 200, well: '£130 a year, as long as there is cavalry at Reading.'},
   {name: 'A threshing machine', where: 'The home farm', cost: 120, well: 'Saves about £50 a year in wages.'},
-  {name: 'A partner’s share in Tidmarsh’s Bank', where: 'The estate', cost: 1000, well: 'Fifteen per cent, and a seat in the bank parlour.'},
-  {name: 'The Hatherley Spa', where: 'The estate', cost: 1800, well: 'If the waters take, £300 a year rising to £750.'}];
+  {name: 'A partner’s share in Tidmarsh’s Bank', where: 'The estate', cost: 1000, well: 'Fifteen per cent, and a seat in the bank parlour.'}];
 let LOT = '', LEASING = '';
 function redraw(){ if (typeof VIEW !== 'undefined' && VIEW === 'plan') drawPlan(); else drawBook(); }
 function leaseOn(id){ if (typeof letUp === 'function' && typeof VIEW !== 'undefined' && VIEW === 'plan') { LOT = id; letUp(id); return; } LEASING = id; LOT = id; redraw(); }

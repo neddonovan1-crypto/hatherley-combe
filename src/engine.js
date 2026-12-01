@@ -1070,6 +1070,12 @@ function mend(s){ const from = s.v || 1;
   /* a farm sold under an early build left no record of itself; the works that belonged to it need its name */
   if (s.farms) for (const x of f.farms) if (!s.farms.some(y => y.id === x.id) && !(s.soldFarms && s.soldFarms[x.id])) (s.soldFarms = s.soldFarms || {})[x.id] = x;
   /* what a later build has dropped is taken quietly out of the book */
+  /* The Hatherley Spa is out of the book (30 Nov 2026). An estate that had a pump room standing is paid for it, by what the waters were doing, and told so in the memoranda. */
+  if (s.vent && s.vent.spa && !s.vent.spa.ended) { const v = s.vent.spa, x = v.fate === 'hit' ? 2400 : v.fate === 'dull' ? 1200 : 700; v.ended = s.year; v.how = 'Sold'; s.money = (s.money || 0) + x;
+    (s.notes = s.notes || []).push(v.fate === 'hit' ? `A physician from Bath, who has had eleven of his patients at Hatherley, has bought the pump room and the lodgings for ${fmt(x)}, with the right to the spring; and he has put up a board at the lane end with his own name upon it.`
+      : v.fate === 'dull' ? `The pump room is sold for ${fmt(x)} to a Wyvern maltster, who wants the lodgings for his men, and has no use for the water. The spring runs into the ditch as before.`
+      : `The pump room is pulled down, and the lead, the pump and the bricks are sold at Wyvern for ${fmt(x)}. The spring runs into the ditch as before.`);
+    if (s.journal) s.journal.unshift({when:SEASONS[s.season || 0] + ' ' + s.year, title:'Ventures', did:'The pump room sold for ' + fmt(x)}); }
   const known = id => { try { return !!byId(id); } catch (err) { return false; } };
   s.queue = (s.queue || []).filter(q => q && known(q.id));
   s.works = (s.works || []).filter(w => w && PROJECTS[w.id]);

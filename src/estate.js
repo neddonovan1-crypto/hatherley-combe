@@ -811,11 +811,7 @@ const VENTURES = {
   bank:{ fx:["+£150 a year", "+ Standing", "−£500 in a run", "−£2,500 to £5,000 if the bank breaks"], risk:4, odds:{"well": 0.45, "dull": 0.1, "ill": 0.45}, effects:`£150 a year and standing. A run on the bank may cost £500. If the bank breaks you lose the £1,000 and are called on for £1,500 to £4,000 more. You may withdraw only when money is easy.`, name:'A partner’s share in Tidmarsh’s Bank', line:'Mr Tidmarsh’s bank at Wyvern issues its own notes. You put in a thousand pounds and sign as a partner.', where:'The estate', cost:1000, begin:v => { v.paid = VENTURES.bank.cost; },
     well:'Fifteen per cent, and a seat in the bank parlour.', ill:'Every partner answers for the notes with all he has.', state:v => 'A partner since ' + v.year,
     endLabel:'Withdraw from the bank', canEnd:() => !moneyTight(S.year), endWhy:'No partner can be let go while money is tight.',
-    end:() => { const paid = vent('bank').paid || 1000; S.money += paid; return `You have withdrawn from Tidmarsh’s Bank. Mr Tidmarsh repays the ${fmt(paid)} and takes your name off the notes.`; }},
-  spa:{ fx:["+£300 a year rising to £750, if the waters take", "+£90 a year if they half take", "−£60 a year if they fail"], risk:3, odds:{"well": 0.3, "dull": 0.5, "ill": 0.2}, effects:`If the waters take: £300 a year rising to £750, and standing. If they half take: £90 a year. If they fail: £60 a year lost until the pump room is shut.`, name:'The Hatherley Spa', line:'The spring below the Hall tastes of iron. You build a pump room over it and lodgings for invalids who come to drink.', where:'The estate', cost:1800,
-    well:'If the waters take, £300 a year rising to £750.', ill:'Bath is thirty miles off, and Cheltenham had the King.',
-    begin:v => { const r = Math.random(); v.fate = r < 0.3 ? 'hit' : r < 0.8 ? 'dull' : 'flop'; }, state:v => 'A pump room since ' + v.year,
-    endLabel:'Shut the pump room', end:() => `The pump room is shut and the attendant paid off. The spring runs into the ditch as before.` }
+    end:() => { const paid = vent('bank').paid || 1000; S.money += paid; return `You have withdrawn from Tidmarsh’s Bank. Mr Tidmarsh repays the ${fmt(paid)} and takes your name off the notes.`; }}
 };
 /* Why a venture cannot be begun: the farm it belongs to is not held, or the year or the state of the parish forbids it. Each venture says so itself in no(). */
 const ventFarm = (id, d) => d.farm || d.of || '';
@@ -867,10 +863,6 @@ function ventureTick(line){ if (!S.vent) return; const y = S.year, q = S.season,
     if (q === 1 && ((y === 1797 && chance(0.2)) || (y === 1810 && chance(0.15))) && v.year < y) { line('Paid in to meet a run on Tidmarsh’s Bank', -500); S.notes.push('There was a run on Tidmarsh’s Bank on Saturday. Each partner has paid in £500 to meet it.'); }
     if (q === 2 && y === 1815 && chance(0.45)) { const c = 1500 + Math.round(Math.random() * 25) * 100; stopVenture('bank', 'The bank broke'); line('Call on the partners of Tidmarsh’s Bank', -c); add({standing:-8});
       S.notes.push(`Tidmarsh’s Bank stopped payment on Tuesday. The shutters are up and there is a crowd in the market place holding its notes. Your share of ${fmt(v.paid || 1000)} is gone and the partners are called on for ${fmt(c)} each.`); } }
-  if (live('spa') && q === 2 && n('spa') >= 1) { const v = vent('spa'), k = n('spa');
-    if (v.fate === 'hit') { earn('Hatherley Spa, the season', Math.min(750, 300 + 75 * (k - 1))); if (k === 1) { add({standing:4}); S.notes.push('A physician at Bath has published a pamphlet on the Hatherley waters. Eleven families have taken lodgings in the village for the season.'); } }
-    else if (v.fate === 'dull') { earn('Hatherley Spa, the season', 90); if (k === 1) S.notes.push('The pump room at Hatherley Spa took £90 this season. Most of it came from Wyvern people on Sundays.'); }
-    else { line('Hatherley Spa, the attendant and the fires', -60); if (k === 1) S.notes.push('Nine persons drank the waters at Hatherley Spa this season. One of them has written to the Mercury about the taste.'); } }
 }
 
 /* ---------- the establishment: what the Hall costs to keep, and what the county thinks of it ---------- */
@@ -1394,7 +1386,6 @@ Object.assign(VENTURES.plough, {fx:() => (share('longbarrow', 0.25) ? ['+' + fmt
 Object.assign(VENTURES.peat, {fx:() => ['+£170 a year, for nine years'].concat(F('meadows') || !rentGain('kennet', f => { f.cond = Math.max(0, f.cond - 1); }) ? [] : [MINUS + fmt(-rentGain('kennet', f => { f.cond = Math.max(0, f.cond - 1); })) + ' a year in rent when it is dug out'])});
 Object.assign(VENTURES.thresher, {fx:() => ['+' + fmt(Math.round(45 * wageIdx(S.year))) + ' a year in wages saved', MINUS + '4 Goodwill', MINUS + '£300 if the barn is fired']});
 Object.assign(VENTURES.bank, {fx:['+£150 a year', '+1 Standing a year', MINUS + '£500 in a run', MINUS + '£2,500 to £5,000 if the bank breaks']});
-Object.assign(VENTURES.spa, {fx:['+£300 a year rising to £750, if the waters take', '+4 Standing, if they take', '+£90 a year if they half take', MINUS + '£60 a year if they fail']});
 Object.assign(VENTURES.funds, {fx:() => { const at = consolNow(), off = loanOff(S.year, S.season);
   return ['+' + fmt(Math.round(500 / (at - off) * 3)) + ' a year in dividends, upon every £500 laid out', off ? 'Bought at ' + (at - off) + ', as scrip of the new loan. The market is at ' + at : 'Bought at ' + at + ', as the market stands', '+ or ' + MINUS + ' the price of the day when sold'].concat(off ? ['Scrip sells ' + numWords(off) + ' under the market until it is a twelvemonth old'] : []); }});
 const SOCIETY_FX = {
