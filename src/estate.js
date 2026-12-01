@@ -106,6 +106,50 @@ function quit(f){ f.void = 2; f.arrears = 0; f.lease = {type:'will'}; f.level = 
 const unspent = () => S.t - (S.laid || 0) >= 16 && typeof worksList === 'function' && worksList().some(w => w.state === 'open' && !w.off);
 const unridden = () => Math.max(0, S.t - ((S.duty && S.duty.ride) || 0) - 6);
 const riddenLast = () => { const t = (S.duty && S.duty.ride) || 0; return t ? SEASONS[t % 4] + ' ' + (FIRST_YEAR + Math.floor(t / 4)) : 'your uncle’s time'; };
+/* The landlord's eye. A squire who has kept up his riding may, upon any ride, see one thing at one farm that a word or his own carpenter can put right, and the farm goes up a grade.
+   One farm is looked at, the worse kept the likelier, upon the first ride of each year and no other; it mends by RIDE_MEND for the order it is in; and a racked farm never.
+   It is small beside a work (about two grades in a whole life, however often he rides); and after six idle seasons the first ride only stops the rot. Ned, 30 Nov 2026. */
+const RIDE_MEND = [0.25, 0.2, 0.12, 0.05];
+const RIDE_SEEN = {
+  longbarrow:(f, p, st, o) => `The heavy ground under the hill at Long Barrow is sour, and wants chalk; of which there is a whole down lying above it, though no tenant may break the turf for a pit without his landlord’s leave in writing. You write it upon a leaf of ${st}’s book, against the gatepost, with his pencil.
+
+The pit is open by the month’s end, with forty loads gone down upon the clay; and the farm is entered as ${o}.`,
+  kennet:(f, p, st, o) => `The floor of the cheese-loft at Kennet Bottom has gone through at one end; and as the cheeses must lie somewhere, ${called(f)} has them in the parlour, forty of them, upon the table and both the window-seats.
+
+Your carpenter puts in two joists of oak and a new floor. The parlour is opened again upon the Sunday; and ${st} enters Kennet Bottom as ${o}.`,
+  church:(f, p, st, o) => `The granary at Church Farm was built upon nine staddle stones, that no rat might climb to the corn. You count eight, and a heap of bricks; and upon the bricks, washing its face, a rat.
+
+The ninth stone is found in the garden, where it carries a beehive; and being put back under its corner by four men and a lever, it brings Church Farm into ${st}’s book as ${o}.`,
+  coldharbour:(f, p, st, o) => `The well at Coldharbour goes two hundred feet into the chalk; and the rope having parted some months since, with the bucket upon it, ${called(f)} has fetched every drop for the house and the stock from the Kennet, in a barrel, behind two horses.
+
+You order forty fathom of rope from Newbury. It comes upon the Friday, when the two horses go back to the plough; and Coldharbour is entered as ${o}.`,
+  starveall:(f, p, st, o) => `One corner of the stable at Starveall is held up by the shaft of a wagon, and the shaft is still fast to the wagon; so that ${called(f)}, who has had no other since the corner post went, carries ${p.his} dung to the field in a wheelbarrow.
+
+You send the carpenter with a post of oak. The wagon is drawn out upon the Tuesday, before the whole family; and ${st} puts Starveall down as ${o}.`,
+  commonpiece:(f, p, st, o) => `The quickset along the lane at Common Piece was planted without a guard rail, and has been eaten down every spring by whatever was driven past it; so that it stands, at this day, nine inches high.
+
+Posts and rails are cut in your own coppice that week, and set by Saturday, and the first sheep to come down the lane look through them; upon which ${st} strikes out his last entry for the farm, and writes it ${o}.`,
+  rooksnest:(f, p, st, o) => `The hedgerow oaks at Rooksnest, being timber, are yours, and no tenant may put a bill to them; and they have so grown out over the Long Ground that the wheat beneath them stands a foot shorter than the wheat in the sun. ${swCap(called(f))} walks you the whole line of it without a word.
+
+Your woodman has the lower boughs off in three days, the lop going to the farm for firing; and Rooksnest is written down as ${o}.`,
+  withymead:(f, p, st, o) => `The plank bridge over the brook at Withy Mead wants its two middle planks; and the cows, which will not jump, go round to the far pasture by the lane, a mile and a quarter, twice in the day.
+
+You have it planked afresh from the Hall yard. The dairymaid, ${st} reports, is now at her pail before six; and he enters Withy Mead as ${o}.`,
+  maddle:(f, p, st, o) => `The rabbits of the wood above Maddle Farm have eaten the barley for thirty yards out from the hedge; and ${called(f)}, who may not by ${p.his} agreement set so much as a wire there, has reckoned the loss in bushels, and carries the paper in ${p.his} hat.
+
+Mudge goes up with the ferrets and four men, and takes two hundred and sixty couple in the week; and ${st} enters Maddle as ${o}.`
+};
+const rideSeen = (f, p, st, o) => `The pump in the yard at ${f.name} has drawn nothing but air since the frost; and ${called(f)}, that you may know how the house is served in the mean time, fills a kettle before you at the horse-pond, among the ducks.
+
+A plumber comes out from Newbury with a new leather for the sucker; and ${st} enters ${f.name} as ${o}.`;
+/* Called by the ride (engine.js) before the ride is entered, so that unridden() still speaks of the ride before this one. Returns a paragraph to follow the ride's own, or nothing. */
+function rideMends(){
+  if (unridden() > 0 || S.rodeMend === S.year) return ''; S.rodeMend = S.year;   // the year's one look is spent, whether or not anything is found
+  const can = S.farms.filter(f => !f.void && f.id !== 'grange' && f.level !== 'rack' && f.cond < 4); if (!can.length) return '';
+  let n = Math.random() * can.reduce((a, f) => a + 4 - f.cond, 0); const f = can.find(x => (n -= 4 - x.cond) < 0) || can[0];
+  if (chance(RIDE_MEND[f.cond])) { f.cond++;
+    return '\n\n' + capYoung((RIDE_SEEN[f.id] || rideSeen)(f, pro(f), steward(), ORDER_W[f.cond].toLowerCase())); }
+  return ''; }
 /* A farm in hand is farmed by a man the steward puts in, and makes about a fifth of its rent, or loses a little in a bad year. */
 const ableOf = (f, hy) => means(hy) * farmF(f) * f.base * (0.86 + S.goodwill / 350);
 const handMakes = (f, able) => Math.max(-0.075 * f.base, 0.175 * (able - 0.4 * f.base));
@@ -218,7 +262,7 @@ function offerLease(id){ const f = farm(id); if (S.phase === 'end' || S.dead || 
    leaseTerms(id) lists them with what each does to the rent, and grantLease(id, i) signs one and returns what was said. S.leaseSaid keeps the last for the page to print under the farm. */
 function asLetting(id, fn){ const x = {id, why:'offer'}; S.letQueue.unshift(x); try { return fn(byId('leaseFalls')); } finally { const i = S.letQueue.indexOf(x); if (i >= 0) S.letQueue.splice(i, 1); } }
 function leaseTerms(id){ const f = farm(id); if (!f || f.void || f.lease.type !== 'will' || S.phase === 'end' || S.dead || S.letQueue.some(x => x.id === id) || (goneNow() && goneNow().id === id)) return [];
-  return asLetting(id, e => e.choices.slice(1).map((c, i) => ({i, label:lab(c), note:typeof c.note === 'function' ? c.note() : c.note || ''}))); }
+  return asLetting(id, e => e.choices.slice(1).map((c, i) => ({i, on:!c.if || c.if(), label:lab(c), note:typeof c.note === 'function' ? c.note() : c.note || ''})).filter(c => c.on)); }
 function grantLease(id, i){ if (!leaseTerms(id)[i]) return false; const f = farm(id);
   const said = asLetting(id, e => { const c = e.choices[i + 1], did = lab(c), text = c.go(); S.journal.unshift({when:stamp(), title:'The Letting of ' + f.name, did}); return text; });
   S.leaseSaid = {id, t:S.t, text:said}; save(); render(); return said; }
@@ -418,7 +462,26 @@ ${old} leaves with two wagons and a crate of fowls, and ${n[0]} signs for seven 
       f.rent = cornNow(f); add({goodwill:2});
       return `The rent of ${f.name} is fixed in wheat, and not in money; so that each rent day ${steward()} is to take the Wyvern price, and work the sum. He works it now, twice, and this year it comes to ${fmt(asPaid(f.rent))}.
 
-${f.tenant} asks to see the working, and signs.`; }}
+${f.tenant} asks to see the working, and signs.`; }},
+    /* A lease that has run its term gives the tenant no claim, and the farm may be taken in hand without a notice to quit: his stock at a valuation if the purse will stand it, and a caretaker if it will not. Ned, 30 Nov 2026. */
+    {t:'Give no new lease. Take the stock at a valuation, and farm it yourself.', if:() => letting().why !== 'offer',
+      note:() => { const {f} = letting(), cost = stockCost(f), m = five(farmedMakes(f, handYear())); return S.money >= cost ? MINUS + fmt(cost) + ' for the stock. ' + (m < 0 ? MINUS : '+') + fmt(Math.abs(m)) + ' this year, wheat being at ' + wheatOf(handYear()) + 's.; more when it is dearer, and a loss when it is cheap. −Goodwill' : 'The purse will not stand ' + fmt(cost) + ' for the stock. In hand a year, then let in worse order. −Goodwill'; },
+      go:() => { const {f} = letting(), p = pro(f), st = steward(), old = f.tenant, cost = stockCost(f), can = S.money >= cost;
+        if (old === 'Mrs Thorne') reg('thorne', -4, 'You took Long Barrow in hand when her lease was out'); if (old === 'Edmund') { reg('edmund', -3, 'You took Kennet Bottom in hand over his head'); add({family:-6}); f.edmundOut = true; }
+        S.letQueue.shift(); S.payQueue = S.payQueue.filter(x => x !== f.id); Object.assign(f, {void:2, arrears:0, lease:{type:'will'}, level:'fair'}); delete f.rebate; add({goodwill:-4});
+        if (!can) return `“There will be no new lease, ${old}.”
+
+As the purse will not stand ${pounds(cost)} for ${p.his} stock, ${p.he} drives it before ${p.him} to Wyvern market, and is out by the month’s end.
+
+${st} puts a man in. ${f.name} is in hand.`;
+        add({money:-cost}); S.laid = S.t; f.hand = {t:S.t, paid:cost};
+        return `“There will be no new lease, ${old}; I mean to farm it.”
+
+${p.He} takes up the old one from the table, and asks only who is to value.
+
+Two valuers walk ${f.name} upon the Wednesday, one for each side, with a third man from Hungerford to stand between them; and what they cannot agree in the rickyard they agree at the Bear, the ewes, the horses and the wheat in the ground being put at ${pounds(cost)}. ${old} is paid upon the Friday in notes, counts them twice in the porch, and leaves by the Hungerford road.
+
+${st} has a bailiff out of Wiltshire by the month’s end, at forty pounds a year and his house.`; }}
   ]});
 
 /* The steward's rule for arrears. A player's report, 29 Nov 2026: the same asking, one farm at a time, through the last two years, crowded out the family's papers.

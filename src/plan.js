@@ -94,14 +94,16 @@ function warm(list){ for (const u of list) { if (!u || WARM.has(u)) continue; co
   while (WARM.size > 300) WARM.delete(WARM.keys().next().value); }
 const whenIdle = f => (window.requestIdleCallback || (g => setTimeout(g, 200)))(f);
 /* While the will is being read: the sheet for the season the game opens in (or was left in), with everything that may stand on it. */
-function warmIntro(){ let q = 0, first = 'events/speen'; try { const s = load(); if (s) { q = s.season; first = ''; } } catch (err) {}
+/* Of the pieces, only those that will lie on the sheet are sent for: the kept estate's, or an heir's upon his first day. Every piece ever drawn was a megabyte at the door, most of it never built. */
+function warmIntro(){ let q = 0, first = 'events/speen', kept = null; try { kept = load(); if (kept) { q = kept.season; first = ''; } } catch (err) { kept = null; }
+  let on = null; const was = S; try { if (kept) S = kept; else newGame('Thomas', 'Merridew', []); on = piecesOn().map(id => pieceAt(id, q)); } catch (err) { on = null; } S = was;
   warm([artURL('plan/' + q), artURL('arms/esquire'), artURL('plan/hand'), artURL('plan/wheel'), artURL('ui/book-leaf'), artURL('ui/seal'), artURL(first)]
-    .concat(ICONS ? ['p/' + ICONS.u] : [], [...ART].filter(a => a.startsWith('plan/s/') || (a.startsWith('plan/f/') && a.includes('-' + q + '.')) || (!ICONS && a.startsWith('icons/'))).map(a => artAt(a)))); }
+    .concat(ICONS ? ['p/' + ICONS.u] : [], on || [], [...ART].filter(a => a.startsWith('plan/s/') || (!on && a.startsWith('plan/f/') && a.includes('-' + q + '.')) || (!ICONS && a.startsWith('icons/'))).map(a => artAt(a)))); }
 /* In the quarter: the view of every place on the sheet, the cut of whatever is waiting, and next quarter's sheet. */
 function warmQuarter(){ if (!S || S.phase === 'end') return; const q = (S.season + 1) % 4, e = S.phase === 'event' && S.pending && byId(S.pending);
   const cut = e ? eventCut(e) : '';
   warm([artURL(cut), artURL('ui/balloon'), artURL('seasons/' + S.season)].concat(Object.keys(PLACES).filter(placeOn).map(id => artURL(PLACES[id].pic())), [artURL('plan/' + q)],
-    piecesOn().map(id => { for (const p of ['plan/f/' + id + '-' + q, 'plan/f/' + id, 'plan/' + id + '-' + q, 'plan/' + id.replace('hall-', '') + '-' + q]) { const u = artURL(p); if (u) return u; } return ''; }))); }
+    piecesOn().map(id => pieceAt(id, q)))); }
 function planSync(){ if (!S) { VIEW = 'book'; SHEET = ''; PLATEUP = false; PROGRESS = -1; PSTEP = ''; SEC = ''; SECAT = {}; if (typeof FOLD === 'object') FOLD.clear(); if (typeof RESUMED !== 'undefined') RESUMED = false;   /* a new life is not told that it was left, and does not open at the last one's folds */ const lp = document.getElementById('lastplate'); if (lp) { lp.hidden = true; lp.innerHTML = ''; } document.body.classList.remove('plateup'); whenIdle(warmIntro); return; }
   if (!S.plates) S.plates = [];
   const k = S.t + ':' + S.phase + ':' + S.pending; if (k === PSTEP) return; if (PSTEP && typeof RESUMED !== 'undefined') RESUMED = false; PSTEP = k;
@@ -272,7 +274,8 @@ function piecesOn(){ const on = [], y = S.year, est = footing();
   if (F('volunteers') && !F('enclosed')) on.push('butts');
   /* The Hall is one drawing for each state of the house: brick or stone, and each of those plain, with the new wing, or with the wing and its conservatory. */
   on.push((isBuilt('front') ? 'hall-front' : 'hall-old') + (!isBuilt('wing') ? '' : isBuilt('conservatory') ? '-cons' : '-wing')); const lay = Object.keys(PLAN_BOX); return on.sort((a, b) => lay.indexOf(a) - lay.indexOf(b)); }
-const pieceURL = id => { const q = S.season; for (const p of ['plan/f/' + id + '-' + q, 'plan/f/' + id, 'plan/' + id + '-' + q, 'plan/' + id.replace('hall-', '') + '-' + q]) { const u = artURL(p); if (u) return u; } return ''; };
+function pieceAt(id, q){ for (const p of ['plan/f/' + id + '-' + q, 'plan/f/' + id, 'plan/' + id + '-' + q, 'plan/' + id.replace('hall-', '') + '-' + q]) { const u = artURL(p); if (u) return u; } return ''; }
+const pieceURL = id => pieceAt(id, S.season);
 const armsOf = () => isKept('baronet') ? 'baronet' : isKept('knight') ? 'knight' : 'esquire';
 /* The sheet is laid in three layers, each redrawn only when its own contents change, so that the moving things do not start again at every touch. */
 const CALM = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);

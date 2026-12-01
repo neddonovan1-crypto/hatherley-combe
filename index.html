@@ -580,28 +580,30 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
 #opening.heir .print{width:min(44vw, calc((100dvh - 215px) * .75 + 62px));transform:rotate(.4deg)}
 #opening.heir .print img{aspect-ratio:3/4}
 .signed{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .32em;margin:0;max-width:100%}
-.signed input, .signed b, #namefit{font-family:var(--hand);font-weight:400;font-size:clamp(1.7rem,3.2vw,2.7rem);line-height:1.05;color:var(--ink)}
-.signed input{box-sizing:content-box;min-width:1.2em;max-width:100%;padding:2px 2px 0;margin:0;background:none;border:0;border-bottom:1px dotted rgba(42,35,32,.55);border-radius:0;text-align:center}
-.signed input:hover, .signed input:focus{background:rgba(255,255,255,.4);border-bottom-style:solid;outline:0}
-.signed b{margin-left:-.3em} #namefit{position:absolute;left:0;top:0;visibility:hidden;white-space:pre;pointer-events:none}
-/* the five headings, in print */
-#opening #picks{display:flex;flex-direction:column;gap:6px} #opening .favours{margin:0 0 2px}
-.orow{border:1px solid rgba(42,35,32,.45);background:rgba(255,255,255,.3);box-shadow:1px 2px 3px rgba(40,30,20,.14)} .orow.open{border-color:var(--ink);background:rgba(255,255,255,.55)}
-.ohead{display:grid;grid-template-columns:9.2rem minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;width:100%;min-height:42px;padding:7px 14px 6px;background:none;border:0;text-align:left}
-.ohead > span:first-child, .ohd span{font-family:var(--caps);font-size:.8rem;letter-spacing:.1em;color:var(--muted)} .ohead b{font-family:var(--display);font-weight:400;font-size:1.12rem;line-height:1.25;min-width:0}
-.ohead:hover b, .ohead:focus-visible b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-#opening .pickblurb{margin:0;padding:0 14px 9px;font-style:italic;font-size:.9rem;line-height:1.45;color:var(--muted)}
-.oopts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid rgba(42,35,32,.3);margin:0 14px;padding:4px 0 8px} .ohd{display:none}
+.signed span, .signed b{font-family:var(--hand);font-weight:400;font-size:clamp(1.7rem,3.2vw,2.7rem);line-height:1.05;color:var(--ink)}
+.signed b{margin-left:-.3em}
+/* the heir's paragraph, and the blanks in it */
+#opening #picks{display:block} #opening .favours{margin:0 0 2px}
+.squire{position:relative;margin:2px 0 0;font-family:var(--display);font-size:1.2rem;line-height:1.9;color:var(--ink)}
+.blank{border-bottom:1px dotted rgba(42,35,32,.6);padding:0 1px 1px;color:var(--madder);cursor:pointer} .blank:hover, .blank:focus-visible, .blank.open{border-bottom-style:solid;background:rgba(255,255,255,.45)}
+.blank i{font-style:normal;font-size:.62em;margin-left:.35em;color:var(--muted);vertical-align:.12em}
+#opening .pickblurb{margin:8px 0 0;font-style:italic;font-size:.9rem;line-height:1.45;color:var(--muted)}
+.reck{margin:10px 0 0;padding-top:8px;border-top:1px solid rgba(42,35,32,.3)} .reck h5{margin:0 0 3px;font-family:var(--caps);font-weight:400;font-size:.76rem;letter-spacing:.1em;color:var(--muted)}
+.reck p{margin:0 0 3px;font-family:var(--display);font-size:.86rem;line-height:1.35;color:#746e60} .reck p b{font-weight:400;color:var(--muted)} .reck .fav{font-size:.8rem;margin:0 .3em}
+.oopts{position:absolute;left:0;right:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:6px 14px 10px;border:1px solid var(--ink);background:#f6efd9;box-shadow:2px 4px 9px rgba(40,30,20,.3);line-height:1.3} .ohd{display:none}
 .oopts > button{grid-column:1/-1} .oopts > div{display:flex;flex-direction:column;min-width:0} .oopts > div + div{border-left:1px solid var(--rule);padding-left:12px} .oopts > div:first-of-type{padding-right:12px}
-.oopts [role=option]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;text-align:left;background:none;border:0;padding:5px 0 4px 26px;position:relative}
+.oopts [role=option]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;text-align:left;background:none;border:0;padding:4px 0 4px 26px;position:relative}
 .oopts [role=option] b{font-family:var(--display);font-weight:400;font-size:1.04rem;line-height:1.2}
-.oopts [role=option] small{grid-column:1/-1;font-size:.82rem;line-height:1.25} .oopts [role=option] small i{display:block;font-style:normal;font-family:var(--display);font-size:.9rem} .oopts small i.pos{color:var(--good)} .oopts small i.neg{color:var(--bad)}
+.oopts [role=option] small{grid-column:1/-1;font-family:var(--display);font-size:.8rem;line-height:1.3;color:#746e60;margin-top:2px}
 .oopts [role=option]::before{content:"\261E\FE0E";position:absolute;left:0;top:2px;font-family:var(--body);font-size:1.15rem;color:var(--madder);opacity:0}
 .oopts [role=option][aria-selected="true"]::before{opacity:1} .oopts [role=option]:hover:not(:disabled)::before, .oopts [role=option]:focus-visible::before{opacity:.55} .oopts [role=option]:hover:not(:disabled) b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .oopts [role=option]:disabled{opacity:.42;cursor:not-allowed}
 #opening .go{min-height:64px} #opening .go::before{width:62px;height:62px}
 /* the title of the plan, lettered on the sheet beside the arms */
-#land .cartouche{position:absolute;left:12%;top:4.6%;margin:0;display:flex;flex-direction:column;align-items:center;gap:.25cqw;text-align:center;line-height:1.05;color:#3a2a1c;mix-blend-mode:multiply;pointer-events:none}
+#land .cartouche{position:absolute;left:12%;top:4.6%;margin:0;display:flex;flex-direction:column;align-items:center;gap:.25cqw;text-align:center;line-height:1.05;color:#3a2a1c;pointer-events:none}
+/* a slip of thin paper under the lettering, feathered at every edge and stopping short of the arms; the lettering is bitten into it, the slip itself lies on the map plain */
+#land .cartouche::before{content:"";position:absolute;inset:-1.3cqw -2.6cqw -1.5cqw -.75cqw;border-radius:1.2cqw;background:rgba(251,247,236,.66);-webkit-mask-image:linear-gradient(90deg, transparent, #000 .8cqw, #000 calc(100% - 2.6cqw), transparent), linear-gradient(transparent, #000 1.3cqw, #000 calc(100% - 1.5cqw), transparent);mask-image:linear-gradient(90deg, transparent, #000 .8cqw, #000 calc(100% - 2.6cqw), transparent), linear-gradient(transparent, #000 1.3cqw, #000 calc(100% - 1.5cqw), transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+#land .cartouche > *{position:relative;mix-blend-mode:multiply}
 #land .cartouche.baronet{left:17.2%}
 #land .cartouche small{font-family:var(--caps);font-size:.86cqw;letter-spacing:.14em} #land .cartouche b{font-family:var(--display);font-weight:400;font-size:2cqw;letter-spacing:.16em;text-transform:uppercase;margin:.1cqw 0 .15cqw}
 #land .cartouche i{font-family:var(--hand);font-style:normal;font-size:2.15cqw;line-height:1.1;padding-top:.1cqw} #land .cartouche i span{font-family:var(--caps);font-size:.5em;letter-spacing:.14em;white-space:nowrap}
@@ -613,11 +615,10 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
   #opening .pside, #opening.heir .pside{max-height:none;gap:10px} #opening .pside .sheet{padding:12px 14px 14px;gap:6px} #opening .pside .sheet::before, #opening .sheet .kicker{display:none} #opening .prose p{font-size:.86rem;line-height:1.44;margin-bottom:.55em}
   #opening .answer{position:sticky;bottom:0;z-index:2;padding:8px 12px}
   #opening.heir .print{width:auto;transform:none} #opening.heir .print img{aspect-ratio:5/2;object-position:50% 34%}
-  .signed input, .signed b, #namefit{font-size:1.9rem}
-  .ohead{grid-template-columns:minmax(0,1fr) auto;padding:3px 12px 3px;min-height:42px;gap:0 12px} .ohead > span:first-child{grid-column:1/-1} .ohead b{font-size:1.05rem}
-  #opening .pickblurb{display:none} #opening #picks{gap:4px} #opening .favours{margin:0}
+  .signed span, .signed b{font-size:1.9rem}
+  .squire{font-size:1.08rem;line-height:1.85} #opening .pickblurb{display:none} #opening .favours{margin:0} .reck p{font-size:.8rem}
   /* a list is read by itself, over the page */
-  .oopts{position:fixed;inset:0;z-index:40;margin:0;padding:10px 16px 20px;display:block;overflow-y:auto;overscroll-behavior:contain;background:#f3ead0 var(--leaf) 12% 50%/150% 150%;border:0}
+  .oopts{position:fixed;inset:0;z-index:40;margin:0;padding:10px 16px 20px;display:block;overflow-y:auto;overscroll-behavior:contain;background:#f3ead0 var(--leaf) 12% 50%/150% 150%;border:0;box-shadow:none}
   .ohd{display:flex;justify-content:space-between;align-items:center;margin:0 0 4px;padding-bottom:4px;border-bottom:3px double var(--ink)} .ohd span{font-size:.95rem} .ohd button{background:none;border:0;font-family:var(--display);font-size:2rem;line-height:1;padding:0 6px;min-width:44px;min-height:44px}
   .oopts > div + div{border-left:0;padding-left:0;border-top:1px solid var(--rule);margin-top:4px;padding-top:4px} .oopts > div:first-of-type{padding-right:0;border-top:1px solid var(--rule);margin-top:4px;padding-top:4px}
   .oopts [role=option]{width:100%;padding-top:8px;padding-bottom:7px;min-height:44px} .oopts [role=option]::before{top:5px}
@@ -1931,7 +1932,7 @@ function outcome(kind){ let all = OUTCOMES[kind].filter(o => !o.w || o.w()); S.d
 /* He holds the lease of a house in Upper Brook Street (estate.js), and has no occasion to hire another. */
 const inTown = () => typeof held === 'function' && typeof SOCIETY === 'object' && !!SOCIETY.townhouse && held('townhouse');
 const UNDERTAKINGS = [
-  { id:'ride', t:'Ride round the tenancies', hint:'Goodwill', go:() => { duty('ride'); add({goodwill: T('gout') && !F('goutEased') ? pick([1, 2]) : 2}); return outcome('ride'); }},
+  { id:'ride', t:'Ride round the tenancies', hint:'Goodwill', go:() => { const seen = rideMends(); duty('ride'); add({goodwill: T('gout') && !F('goutEased') ? pick([1, 2]) : 2}); return outcome('ride') + seen; }},
   { id:'dine', t:'Dine the county', note:'£35', hint:'Standing', go:() => { duty('county'); add({money:-35, standing:2}); return outcome('dine'); }},
   { id:'sessions', t:'Sit on the bench at Quarter Sessions', hint:'Standing', go:() => { duty('county'); const g = pick([-1, 0, 0, 1]); add({standing: T('silver') ? 3 : 2, goodwill:g}); return outcome('sessions'); }},
   { id:'home', t:'Keep at home with the family', hint:'Household', go:() => { duty('home'); add({family:3}); return outcome('home'); }},
@@ -2099,6 +2100,11 @@ function mend(s){ const from = s.v || 1;
   for (let v = from; v < SAVE_VERSION; v++) if (MENDS[v]) MENDS[v](s);
   /* A new estate begins with the uncle's pug in S.soc. One begun before that was so, and which never held anything there, is not to find him in the drawing-room mid-life. */
   if (s.soc === undefined) s.soc = {};
+  /* A chariot ordered upon Henrietta's paper under a build before the 28th of November 2026 was paid for and entered nowhere, so that Long Acre still offered it. The day-book has the order; the coach house is given the chariot.
+     The earliest builds printed that answer as plain 'Let her have it.', and theirs is known by the quarter in which her paper was drawn. */
+  if (!s.soc.chariot) { const t = s.did && s.did['henrietta-chariot'], at = t === undefined ? '' : SEASONS[t % 4] + ' ' + (FIRST_YEAR + Math.floor(t / 4));
+    const j = (s.journal || []).find(x => x && (/^Order the chariot from Hatchett/.test(x.did || '') || (x.did === 'Let her have it.' && x.title === 'Henrietta Has Been Thinking' && x.when === at)));
+    if (j) s.soc.chariot = {year:+(String(j.when).match(/\d{4}/) || [s.year || FIRST_YEAR])[0]}; }
   /* Nor does an estate begun before favours were kept find three of them in its pocket. */
   if (s.favours === undefined) { s.favours = 0; s.owedBy = {}; }
   const f = freshState(); if (!f) return s;
@@ -8647,6 +8653,50 @@ function quit(f){ f.void = 2; f.arrears = 0; f.lease = {type:'will'}; f.level = 
 const unspent = () => S.t - (S.laid || 0) >= 16 && typeof worksList === 'function' && worksList().some(w => w.state === 'open' && !w.off);
 const unridden = () => Math.max(0, S.t - ((S.duty && S.duty.ride) || 0) - 6);
 const riddenLast = () => { const t = (S.duty && S.duty.ride) || 0; return t ? SEASONS[t % 4] + ' ' + (FIRST_YEAR + Math.floor(t / 4)) : 'your uncle’s time'; };
+/* The landlord's eye. A squire who has kept up his riding may, upon any ride, see one thing at one farm that a word or his own carpenter can put right, and the farm goes up a grade.
+   One farm is looked at, the worse kept the likelier, upon the first ride of each year and no other; it mends by RIDE_MEND for the order it is in; and a racked farm never.
+   It is small beside a work (about two grades in a whole life, however often he rides); and after six idle seasons the first ride only stops the rot. Ned, 30 Nov 2026. */
+const RIDE_MEND = [0.25, 0.2, 0.12, 0.05];
+const RIDE_SEEN = {
+  longbarrow:(f, p, st, o) => `The heavy ground under the hill at Long Barrow is sour, and wants chalk; of which there is a whole down lying above it, though no tenant may break the turf for a pit without his landlord’s leave in writing. You write it upon a leaf of ${st}’s book, against the gatepost, with his pencil.
+
+The pit is open by the month’s end, with forty loads gone down upon the clay; and the farm is entered as ${o}.`,
+  kennet:(f, p, st, o) => `The floor of the cheese-loft at Kennet Bottom has gone through at one end; and as the cheeses must lie somewhere, ${called(f)} has them in the parlour, forty of them, upon the table and both the window-seats.
+
+Your carpenter puts in two joists of oak and a new floor. The parlour is opened again upon the Sunday; and ${st} enters Kennet Bottom as ${o}.`,
+  church:(f, p, st, o) => `The granary at Church Farm was built upon nine staddle stones, that no rat might climb to the corn. You count eight, and a heap of bricks; and upon the bricks, washing its face, a rat.
+
+The ninth stone is found in the garden, where it carries a beehive; and being put back under its corner by four men and a lever, it brings Church Farm into ${st}’s book as ${o}.`,
+  coldharbour:(f, p, st, o) => `The well at Coldharbour goes two hundred feet into the chalk; and the rope having parted some months since, with the bucket upon it, ${called(f)} has fetched every drop for the house and the stock from the Kennet, in a barrel, behind two horses.
+
+You order forty fathom of rope from Newbury. It comes upon the Friday, when the two horses go back to the plough; and Coldharbour is entered as ${o}.`,
+  starveall:(f, p, st, o) => `One corner of the stable at Starveall is held up by the shaft of a wagon, and the shaft is still fast to the wagon; so that ${called(f)}, who has had no other since the corner post went, carries ${p.his} dung to the field in a wheelbarrow.
+
+You send the carpenter with a post of oak. The wagon is drawn out upon the Tuesday, before the whole family; and ${st} puts Starveall down as ${o}.`,
+  commonpiece:(f, p, st, o) => `The quickset along the lane at Common Piece was planted without a guard rail, and has been eaten down every spring by whatever was driven past it; so that it stands, at this day, nine inches high.
+
+Posts and rails are cut in your own coppice that week, and set by Saturday, and the first sheep to come down the lane look through them; upon which ${st} strikes out his last entry for the farm, and writes it ${o}.`,
+  rooksnest:(f, p, st, o) => `The hedgerow oaks at Rooksnest, being timber, are yours, and no tenant may put a bill to them; and they have so grown out over the Long Ground that the wheat beneath them stands a foot shorter than the wheat in the sun. ${swCap(called(f))} walks you the whole line of it without a word.
+
+Your woodman has the lower boughs off in three days, the lop going to the farm for firing; and Rooksnest is written down as ${o}.`,
+  withymead:(f, p, st, o) => `The plank bridge over the brook at Withy Mead wants its two middle planks; and the cows, which will not jump, go round to the far pasture by the lane, a mile and a quarter, twice in the day.
+
+You have it planked afresh from the Hall yard. The dairymaid, ${st} reports, is now at her pail before six; and he enters Withy Mead as ${o}.`,
+  maddle:(f, p, st, o) => `The rabbits of the wood above Maddle Farm have eaten the barley for thirty yards out from the hedge; and ${called(f)}, who may not by ${p.his} agreement set so much as a wire there, has reckoned the loss in bushels, and carries the paper in ${p.his} hat.
+
+Mudge goes up with the ferrets and four men, and takes two hundred and sixty couple in the week; and ${st} enters Maddle as ${o}.`
+};
+const rideSeen = (f, p, st, o) => `The pump in the yard at ${f.name} has drawn nothing but air since the frost; and ${called(f)}, that you may know how the house is served in the mean time, fills a kettle before you at the horse-pond, among the ducks.
+
+A plumber comes out from Newbury with a new leather for the sucker; and ${st} enters ${f.name} as ${o}.`;
+/* Called by the ride (engine.js) before the ride is entered, so that unridden() still speaks of the ride before this one. Returns a paragraph to follow the ride's own, or nothing. */
+function rideMends(){
+  if (unridden() > 0 || S.rodeMend === S.year) return ''; S.rodeMend = S.year;   // the year's one look is spent, whether or not anything is found
+  const can = S.farms.filter(f => !f.void && f.id !== 'grange' && f.level !== 'rack' && f.cond < 4); if (!can.length) return '';
+  let n = Math.random() * can.reduce((a, f) => a + 4 - f.cond, 0); const f = can.find(x => (n -= 4 - x.cond) < 0) || can[0];
+  if (chance(RIDE_MEND[f.cond])) { f.cond++;
+    return '\n\n' + capYoung((RIDE_SEEN[f.id] || rideSeen)(f, pro(f), steward(), ORDER_W[f.cond].toLowerCase())); }
+  return ''; }
 /* A farm in hand is farmed by a man the steward puts in, and makes about a fifth of its rent, or loses a little in a bad year. */
 const ableOf = (f, hy) => means(hy) * farmF(f) * f.base * (0.86 + S.goodwill / 350);
 const handMakes = (f, able) => Math.max(-0.075 * f.base, 0.175 * (able - 0.4 * f.base));
@@ -8759,7 +8809,7 @@ function offerLease(id){ const f = farm(id); if (S.phase === 'end' || S.dead || 
    leaseTerms(id) lists them with what each does to the rent, and grantLease(id, i) signs one and returns what was said. S.leaseSaid keeps the last for the page to print under the farm. */
 function asLetting(id, fn){ const x = {id, why:'offer'}; S.letQueue.unshift(x); try { return fn(byId('leaseFalls')); } finally { const i = S.letQueue.indexOf(x); if (i >= 0) S.letQueue.splice(i, 1); } }
 function leaseTerms(id){ const f = farm(id); if (!f || f.void || f.lease.type !== 'will' || S.phase === 'end' || S.dead || S.letQueue.some(x => x.id === id) || (goneNow() && goneNow().id === id)) return [];
-  return asLetting(id, e => e.choices.slice(1).map((c, i) => ({i, label:lab(c), note:typeof c.note === 'function' ? c.note() : c.note || ''}))); }
+  return asLetting(id, e => e.choices.slice(1).map((c, i) => ({i, on:!c.if || c.if(), label:lab(c), note:typeof c.note === 'function' ? c.note() : c.note || ''})).filter(c => c.on)); }
 function grantLease(id, i){ if (!leaseTerms(id)[i]) return false; const f = farm(id);
   const said = asLetting(id, e => { const c = e.choices[i + 1], did = lab(c), text = c.go(); S.journal.unshift({when:stamp(), title:'The Letting of ' + f.name, did}); return text; });
   S.leaseSaid = {id, t:S.t, text:said}; save(); render(); return said; }
@@ -8959,7 +9009,26 @@ ${old} leaves with two wagons and a crate of fowls, and ${n[0]} signs for seven 
       f.rent = cornNow(f); add({goodwill:2});
       return `The rent of ${f.name} is fixed in wheat, and not in money; so that each rent day ${steward()} is to take the Wyvern price, and work the sum. He works it now, twice, and this year it comes to ${fmt(asPaid(f.rent))}.
 
-${f.tenant} asks to see the working, and signs.`; }}
+${f.tenant} asks to see the working, and signs.`; }},
+    /* A lease that has run its term gives the tenant no claim, and the farm may be taken in hand without a notice to quit: his stock at a valuation if the purse will stand it, and a caretaker if it will not. Ned, 30 Nov 2026. */
+    {t:'Give no new lease. Take the stock at a valuation, and farm it yourself.', if:() => letting().why !== 'offer',
+      note:() => { const {f} = letting(), cost = stockCost(f), m = five(farmedMakes(f, handYear())); return S.money >= cost ? MINUS + fmt(cost) + ' for the stock. ' + (m < 0 ? MINUS : '+') + fmt(Math.abs(m)) + ' this year, wheat being at ' + wheatOf(handYear()) + 's.; more when it is dearer, and a loss when it is cheap. −Goodwill' : 'The purse will not stand ' + fmt(cost) + ' for the stock. In hand a year, then let in worse order. −Goodwill'; },
+      go:() => { const {f} = letting(), p = pro(f), st = steward(), old = f.tenant, cost = stockCost(f), can = S.money >= cost;
+        if (old === 'Mrs Thorne') reg('thorne', -4, 'You took Long Barrow in hand when her lease was out'); if (old === 'Edmund') { reg('edmund', -3, 'You took Kennet Bottom in hand over his head'); add({family:-6}); f.edmundOut = true; }
+        S.letQueue.shift(); S.payQueue = S.payQueue.filter(x => x !== f.id); Object.assign(f, {void:2, arrears:0, lease:{type:'will'}, level:'fair'}); delete f.rebate; add({goodwill:-4});
+        if (!can) return `“There will be no new lease, ${old}.”
+
+As the purse will not stand ${pounds(cost)} for ${p.his} stock, ${p.he} drives it before ${p.him} to Wyvern market, and is out by the month’s end.
+
+${st} puts a man in. ${f.name} is in hand.`;
+        add({money:-cost}); S.laid = S.t; f.hand = {t:S.t, paid:cost};
+        return `“There will be no new lease, ${old}; I mean to farm it.”
+
+${p.He} takes up the old one from the table, and asks only who is to value.
+
+Two valuers walk ${f.name} upon the Wednesday, one for each side, with a third man from Hungerford to stand between them; and what they cannot agree in the rickyard they agree at the Bear, the ewes, the horses and the wheat in the ground being put at ${pounds(cost)}. ${old} is paid upon the Friday in notes, counts them twice in the porch, and leaves by the Hungerford road.
+
+${st} has a bailiff out of Wiltshire by the month’s end, at forty pounds a year and his house.`; }}
   ]});
 
 /* The steward's rule for arrears. A player's report, 29 Nov 2026: the same asking, one farm at a time, through the last two years, crowded out the family's papers.
@@ -13467,6 +13536,14 @@ Edmund’s next is from Palermo. The dealer, he writes, was paid upon the Tuesda
 The Prince gives his note of hand at twelve months. He has Edmund three times to breakfast, to be sung to, and once to hear a clock that he has bought; and upon the night in December when the Court goes on board the Vanguard, with the French at Capua, it is one of His Royal Highness’s gentlemen who knocks at the door in the Chiaia at two in the morning, so that Edmund and Mr Peploe are in a boat by three.
 
 They are at Palermo within the week. The twelve months run out there; and the note is not spoken of, upon either side.`; }},
+    {t:'Buy the Bacchus, and oblige the Prince.', note:'£176', go:() => { fl('augustusSeen'); fl('tourBuy'); fl('sussexMan'); add({money:-176, standing:2}); reg('edmund', 2, 'You bought him his Bacchus');
+      return `Tidmarsh makes the two sums into one bill, for a hundred and seventy-six pounds; and having asked whether it is the Prince or the Bacchus that he is to think of as the security, and been told that he may take his choice, he sends it by the Hamburg mail, and enters the whole against you.
+
+It is at Naples in December. The dealer is paid upon the Tuesday; and upon the Wednesday His Royal Highness, who has given his note of hand at twelve months, comes down to the Strada di Chiaia to see what a private gentleman buys, walks twice round the Bacchus, and sings to him.
+
+Edmund’s next is from Palermo, the King of Naples having marched upon Rome and run back from it, and the whole Court gone on board the Vanguard by night, with the French at Capua.
+
+“One of the Prince’s gentlemen knocked at two in the morning, and we were in a boat by three; and as His Royal Highness’s cart was going down to the mole with his clocks, our nine cases went upon it, and are in a hired transport. Mr Peploe saw every one nailed down. I have the note safe. The Prince has twice asked me whether I have it.”`; }},
     {t:'Tell him to keep his money, and his eyes open.', go:() => { fl('augustusSeen'); add({family:1});
       return `You write that a Bacchus without a head is no rarity in Berkshire, and that a Prince who wants fifty pounds will be found to want a hundred.
 
@@ -17148,6 +17225,35 @@ He takes it standing; says that he is obliged to you for a plain answer; and goe
 
 The sextant comes by the carrier a week afterwards, in its case, directed to Miss ${S.sur}. She takes the altitude of the sun from the leads upon every fine day until Michaelmas, and enters each in a book.`; }}
   ]});
+
+/* ---------- a portion found upon the land ---------- */
+/* Where the purse will not stand a portion, the same answer is offered with the want of it raised upon the land (Ned, 30 Nov 2026). The purse pays what it has; the rest goes
+   upon the mortgage in hundreds, within what the estate will carry (mortCap), and upon the terms of any other borrowing (raiseFor, borrowGets: nine tenths in a tight year,
+   or when the county has cut him). The purse answer and this one are never shown together, and an answer that may be refused borrows only if the money is paid.
+   Each twin stands next below its original, so that a favour still comes last. Nothing new is kept in the save. */
+const portionLoan = short => { const loan = raiseFor(short), rate = F('cheapCredit') ? 4 : 5; return {loan, gets:Math.round(loan * borrowGets() / 500), fee:Math.round(loan * (500 - borrowGets()) / 500), rate:rate === 4 ? 'four' : 'five', yearly:Math.round(loan * rate / 100)}; };
+const portionShort = sum => sum - Math.max(0, S.money);
+const portionCan = sum => S.money < sum && S.mortgage + portionLoan(portionShort(sum)).loan <= mortCap();
+const portionNote = (sum, maybe) => { const L = portionLoan(portionShort(sum)), purse = Math.max(0, Math.round(sum - L.gets));
+  return 'Mortgage +' + fmt(L.loan) + (purse ? ' and ' + fmt(purse) + ' from the purse' : '') + (maybe ? ', ' + maybe : '') + '. ' + (L.fee ? 'The lender’s attorney keeps ' + fmt(L.fee) + '. ' : '') + fmt(L.yearly) + ' a year in interest'; };
+/* Who lends, and upon what terms: the one clause that every such paper has, to be set into a period of the paper's own. */
+const portionLent = L => L.fee ? `a gentleman at Newbury, whose attorney keeps ${pounds(L.fee)} for the finding, lends ${pounds(L.loan)} upon the land at ${L.rate} per cent.` : `Mr Tidmarsh finds ${pounds(L.loan)} upon the land at ${L.rate} per cent.`;
+function portionTwin(id, at, sum, t, maybe, line, where){ const e = byId(id), c = e.choices[at], g0 = c.go;
+  const go = () => { const m0 = S.money, text = g0(), spent = m0 - S.money; if (spent <= 0 || S.money >= 0) return text;
+    const L = portionLoan(Math.min(spent, -S.money)); S.mortgage += L.loan; S.money += L.gets;
+    const P = text.split('\n\n'); P.splice(where < 0 ? P.length : where, 0, line(L)); return P.join('\n\n'); };
+  go.toString = () => String(g0);
+  e.choices.splice(at + 1, 0, {t, note:() => portionNote(sum(), maybe), if:() => portionCan(sum()), go}); }
+portionTwin('suitPurefoy', 1, () => 1200, 'Tell Kitty that the answer is hers, and look to the land for her portion.', 'if she takes him',
+  L => `${cap1(portionLent(L))}, so that the portion is at Shalbourne before the bride; and you are entered in the ${L.fee ? 'lender’s' : 'banker’s'} book, the same day, for ${pounds(L.yearly)} a year.`, -1);
+portionTwin('suitPurefoy', 0, () => 2000, 'Close with old Mr Purefoy at two thousand, and find it upon the land.', '',
+  L => `There is a fourth skin drawn with them, which is your own; for ${portionLent(L)}, and the mortgage is signed at Wyvern after the settlement, with the one pen. The interest is ${pounds(L.yearly)} a year.`, 1);
+portionTwin('suitWray', 1, () => wrayPortion() / 2, 'Offer half, to be raised upon the land, and bid him carry it to Stanmere.', 'if his lordship will take it',
+  L => `As his lordship’s roof is not to be mended upon expectations, ${portionLent(L)}; the draft goes up to Lincoln’s Inn by the mail; and ${steward()} rules a new line in the estate book, for ${pounds(L.yearly)} a year.`, 2);
+portionTwin('suitWray', 0, () => wrayPortion(), 'Raise what his lordship asks upon the land.', '',
+  L => `Mr Pettiward is two nights at the George before he has it; in which time ${portionLent(L)}, Mr Spurling engrosses the mortgage, and you set your finger upon two wafers, and your name to ${pounds(L.yearly)} a year.`, 0);
+portionTwin('suitLyde', 0, () => 1000, 'Consent, with a thousand pounds raised upon the land, and upon one condition.', '',
+  L => `The thousand pounds is not in the house. But ${portionLent(L)}, for which you are to pay ${pounds(L.yearly)} a year; and the notes, being handed to Mr Lyde in the hall, are put by him for safety into the deal box, between two sheets of moss.`, 2);
 
 /* ---------- her letters, when she is married ---------- */
 KITTY.push(
@@ -23738,14 +23844,16 @@ function warm(list){ for (const u of list) { if (!u || WARM.has(u)) continue; co
   while (WARM.size > 300) WARM.delete(WARM.keys().next().value); }
 const whenIdle = f => (window.requestIdleCallback || (g => setTimeout(g, 200)))(f);
 /* While the will is being read: the sheet for the season the game opens in (or was left in), with everything that may stand on it. */
-function warmIntro(){ let q = 0, first = 'events/speen'; try { const s = load(); if (s) { q = s.season; first = ''; } } catch (err) {}
+/* Of the pieces, only those that will lie on the sheet are sent for: the kept estate's, or an heir's upon his first day. Every piece ever drawn was a megabyte at the door, most of it never built. */
+function warmIntro(){ let q = 0, first = 'events/speen', kept = null; try { kept = load(); if (kept) { q = kept.season; first = ''; } } catch (err) { kept = null; }
+  let on = null; const was = S; try { if (kept) S = kept; else newGame('Thomas', 'Merridew', []); on = piecesOn().map(id => pieceAt(id, q)); } catch (err) { on = null; } S = was;
   warm([artURL('plan/' + q), artURL('arms/esquire'), artURL('plan/hand'), artURL('plan/wheel'), artURL('ui/book-leaf'), artURL('ui/seal'), artURL(first)]
-    .concat(ICONS ? ['p/' + ICONS.u] : [], [...ART].filter(a => a.startsWith('plan/s/') || (a.startsWith('plan/f/') && a.includes('-' + q + '.')) || (!ICONS && a.startsWith('icons/'))).map(a => artAt(a)))); }
+    .concat(ICONS ? ['p/' + ICONS.u] : [], on || [], [...ART].filter(a => a.startsWith('plan/s/') || (!on && a.startsWith('plan/f/') && a.includes('-' + q + '.')) || (!ICONS && a.startsWith('icons/'))).map(a => artAt(a)))); }
 /* In the quarter: the view of every place on the sheet, the cut of whatever is waiting, and next quarter's sheet. */
 function warmQuarter(){ if (!S || S.phase === 'end') return; const q = (S.season + 1) % 4, e = S.phase === 'event' && S.pending && byId(S.pending);
   const cut = e ? eventCut(e) : '';
   warm([artURL(cut), artURL('ui/balloon'), artURL('seasons/' + S.season)].concat(Object.keys(PLACES).filter(placeOn).map(id => artURL(PLACES[id].pic())), [artURL('plan/' + q)],
-    piecesOn().map(id => { for (const p of ['plan/f/' + id + '-' + q, 'plan/f/' + id, 'plan/' + id + '-' + q, 'plan/' + id.replace('hall-', '') + '-' + q]) { const u = artURL(p); if (u) return u; } return ''; }))); }
+    piecesOn().map(id => pieceAt(id, q)))); }
 function planSync(){ if (!S) { VIEW = 'book'; SHEET = ''; PLATEUP = false; PROGRESS = -1; PSTEP = ''; SEC = ''; SECAT = {}; if (typeof FOLD === 'object') FOLD.clear(); if (typeof RESUMED !== 'undefined') RESUMED = false;   /* a new life is not told that it was left, and does not open at the last one's folds */ const lp = document.getElementById('lastplate'); if (lp) { lp.hidden = true; lp.innerHTML = ''; } document.body.classList.remove('plateup'); whenIdle(warmIntro); return; }
   if (!S.plates) S.plates = [];
   const k = S.t + ':' + S.phase + ':' + S.pending; if (k === PSTEP) return; if (PSTEP && typeof RESUMED !== 'undefined') RESUMED = false; PSTEP = k;
@@ -23916,7 +24024,8 @@ function piecesOn(){ const on = [], y = S.year, est = footing();
   if (F('volunteers') && !F('enclosed')) on.push('butts');
   /* The Hall is one drawing for each state of the house: brick or stone, and each of those plain, with the new wing, or with the wing and its conservatory. */
   on.push((isBuilt('front') ? 'hall-front' : 'hall-old') + (!isBuilt('wing') ? '' : isBuilt('conservatory') ? '-cons' : '-wing')); const lay = Object.keys(PLAN_BOX); return on.sort((a, b) => lay.indexOf(a) - lay.indexOf(b)); }
-const pieceURL = id => { const q = S.season; for (const p of ['plan/f/' + id + '-' + q, 'plan/f/' + id, 'plan/' + id + '-' + q, 'plan/' + id.replace('hall-', '') + '-' + q]) { const u = artURL(p); if (u) return u; } return ''; };
+function pieceAt(id, q){ for (const p of ['plan/f/' + id + '-' + q, 'plan/f/' + id, 'plan/' + id + '-' + q, 'plan/' + id.replace('hall-', '') + '-' + q]) { const u = artURL(p); if (u) return u; } return ''; }
+const pieceURL = id => pieceAt(id, S.season);
 const armsOf = () => isKept('baronet') ? 'baronet' : isKept('knight') ? 'knight' : 'esquire';
 /* The sheet is laid in three layers, each redrawn only when its own contents change, so that the moving things do not start again at every touch. */
 const CALM = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -24101,7 +24210,7 @@ function willHTML(){ const has = !!load();
 function heirHTML(){
   return `<div class="pcard">
       <figure class="print"><div class="mark"><span class="pn">Plate the Second</span><div class="cutwrap">${pic('opening/heir', 'The heir')}</div>
-        <figcaption><form id="begin" class="signed" onsubmit="event.preventDefault(); start();"><input id="first" value="Thomas" maxlength="18" autocomplete="off" spellcheck="false" aria-label="Christian name" oninput="nameFit()"><input id="sur" value="Merridew" maxlength="18" autocomplete="off" spellcheck="false" aria-label="Surname" oninput="nameFit()"><b>, Esq.</b><i id="namefit" aria-hidden="true"></i></form>
+        <figcaption><form id="begin" class="signed" onsubmit="event.preventDefault(); start();"><span>Thomas Merridew</span><b>, Esq.</b></form>
           <small>${imprint('Lady Day 1795')}</small></figcaption></div></figure>
       <div class="pside"><article class="sheet"><p class="kicker">Lady Day 1795</p><div class="prose">
         <p>It is Lady Day before you come down to take possession. Henrietta is gone through the house with a pencil, counting bedrooms; Kitty, who is seventeen, disputes the library window with Edmund, who is nineteen; and Mr Crabbe the steward waits in the hall with the rent book. Upstairs your man has laid out everything you own upon one chair, and stands before the glass with a coat in each hand, waiting to be told what manner of man he is to dress.</p>
@@ -24110,30 +24219,52 @@ function heirHTML(){
       <div class="answer"><div class="row"><button class="go" id="takeit" type="submit" form="begin"><span>Take possession</span></button></div></div></div>
     </div>`; }
 
-/* Each heading is a printed row. One opens at a time, upon the page, with the advantages to the left and the burdens to the right;
-   and the row last settled keeps its paragraph under it. */
-function picksHTML(){ const left = pointsLeft(pickList());
+/* The heir is made in one paragraph, and each heading is a blank in it. BLANKS has what stands in each: under the heading's own name the plain answer, and under a trait's id what is printed when it is chosen.
+   Every phrase must follow the words before its blank: "You ...", "the estate comes to you ...", "Your wife Henrietta ...", "In the county you ...", "and you ...". */
+const BLANKS = {
+  past:'have done nothing as yet that anybody speaks of', soldier:'carried the colours of the 23rd in the American war', captain:'were twenty-two years at sea, and came ashore a post-captain',
+  court:'once held the King’s horse at Windsor, and have been in favour at Court since', stranger:'were brought up in Marylebone, a stranger to the country', trade:'had a father in sugar at Bristol', oxford:'left Oxford in your second year, without a degree',
+  fortune:'as your uncle left it', legacy:'with twelve hundred pounds from an aunt in Bath beside it', coldharbour:'with Coldharbour added to it, which your uncle bought upon borrowed money', clear:'with the mortgage half paid',
+  debts:'with your uncle’s debts of honour upon it', second:'with a second mortgage upon it, which the attorneys found behind a stuffed pike', jointure:'charged with a jointure to your uncle’s widow',
+  marriage:'was a sensible match', lovematch:'married you for love, against her mother’s advice', dean:'has an uncle who is Dean of Wells', portion:'brought you eight thousand pounds, and was married for them',
+  mother:'has her mother living at the Hall', taste:'has her gowns from Bond Street, and a taste for town', brother:'has a brother in the Militia, who borrows',
+  name:'are neither loved nor hated', beloved:'have been known to the parish from a boy', connexions:'have good connexions, your mother having been second cousin to a marquess', hunt:'are known to ride straight to hounds',
+  enemy:'have an enemy at the Castle, having once shot his lordship’s pointer', whig:'are a Whig among Tories', lawsuit:'have a lawsuit with the Tamworths, about a pew',
+  character:'are not otherwise remarked on', bred:'were bred to the land', silver:'have a persuasive tongue', figures:'have a head for figures', play:'are a gambling man', gout:'have the gout in your left foot', bottle:'drink three bottles of port a day'
+};
+/* A blank opens its list under its own line (over the whole page on a phone), one at a time; what is chosen is reckoned up in small type beneath, and the heading last settled keeps its paragraph there. */
+function picksHTML(){ const left = pointsLeft(pickList()), G = g => TRAIT_GROUPS.find(r => r[0] === g), picked = TRAIT_GROUPS.map(r => PICKS[r[0]] && traitById(PICKS[r[0]])).filter(Boolean);
+  const blank = g => `<span role="button" tabindex="0" class="blank${OPENROW === g ? ' open' : ''}" data-g="${g}" aria-haspopup="listbox" aria-expanded="${OPENROW === g}" title="${G(g)[1]}" onclick="openRow('${g}')" onkeydown="blankKey(event, '${g}')">${esc(BLANKS[PICKS[g] || g])}<i aria-hidden="true">▾</i></span>`;
+  const list = g => { const [, label, plain] = G(g), cur = PICKS[g] && traitById(PICKS[g]), room = left + (cur ? cur.cost : 0);
+    const opt = (id, name, cost, fx) => `<button type="button" role="option" aria-selected="${(PICKS[g] || '') === id}" ${cost > room || traitBarred(id, pickList()) ? 'disabled' : ''} onclick="setPick('${g}', '${id}')"><b>${esc(name)}</b>${favour(cost)}${fx && fx.length ? `<small>${fx.map(esc).join(' · ')}</small>` : ''}</button>`;
+    return `<div class="oopts" role="listbox" aria-label="${label}"><p class="ohd"><span>${label}</span><button type="button" onclick="openRow('${g}')" aria-label="Shut the list">×</button></p>${opt('', plain, 0, '')}${[1, -1].map(sg => `<div>${TRAITS.filter(t => t.group === g && Math.sign(t.cost) === sg).map(t => opt(t.id, t.name, t.cost, t.fx)).join('')}</div>`).join('')}</div>`; };
+  const last = LASTROW && PICKS[LASTROW] && traitById(PICKS[LASTROW]);
   return `<p class="favours"><span>Favours in hand</span><b id="pts" aria-label="${left}">${'●'.repeat(Math.max(0, left))}<i>${'○'.repeat(Math.max(0, TRAIT_POINTS - Math.max(0, left)))}</i></b></p>
-    ${TRAIT_GROUPS.map(([g, label, plain]) => { const cur = PICKS[g] && traitById(PICKS[g]), room = left + (cur ? cur.cost : 0), open = OPENROW === g;
-      const opt = (id, name, cost, fx) => `<button type="button" role="option" aria-selected="${(PICKS[g] || '') === id}" ${cost > room || traitBarred(id, pickList()) ? 'disabled' : ''} onclick="setPick('${g}', '${id}')"><b>${esc(name)}</b>${favour(cost)}${fx && fx.length ? `<small>${fx.map(t => `<i class="${signOf(t) || 'neg'}">${esc(t)}</i>`).join('')}</small>` : ''}</button>`;
-      return `<div class="orow${open ? ' open' : ''}"><button type="button" class="ohead" aria-expanded="${open}" onclick="openRow('${g}')"><span>${label}</span><b>${esc(cur ? cur.name : plain)}</b>${cur ? favour(cur.cost) : ''}</button>
-        ${open ? `<div class="oopts" role="listbox" aria-label="${label}"><p class="ohd"><span>${label}</span><button type="button" onclick="openRow('${g}')" aria-label="Shut the list">×</button></p>${opt('', plain, 0, '')}${[1, -1].map(sg => `<div>${TRAITS.filter(t => t.group === g && Math.sign(t.cost) === sg).map(t => opt(t.id, t.name, t.cost, t.fx)).join('')}</div>`).join('')}</div>`
-          : LASTROW === g && cur ? `<p class="pickblurb">${esc(cur.blurb)}</p>` : ''}</div>`; }).join('')}`; }
-function drawPicks(){ const el = $('picks'); if (el) el.innerHTML = picksHTML(); }
-function openRow(g){ OPENROW = OPENROW === g ? '' : g; drawPicks(); }
-function setPick(g, id){ PICKS[g] = id || null; OPENROW = ''; LASTROW = g; drawPicks(); }
+    <div class="squire">You ${blank('past')}; and the estate comes to you ${blank('fortune')}. Your wife Henrietta ${blank('marriage')}. In the county you ${blank('name')}; and you ${blank('character')}.${OPENROW ? list(OPENROW) : ''}</div>
+    ${last ? `<p class="pickblurb">${esc(last.blurb)}</p>` : ''}
+    ${picked.length ? `<div class="reck"><h5>What it comes to</h5>${picked.map(t => `<p><b>${esc(t.name)}</b>${favour(t.cost)} ${t.fx.map(esc).join(' · ')}</p>`).join('')}</div>` : ''}`; }
+/* The list is seated under the last line of its blank, and the sheet moved until the whole of it can be seen. */
+function seatList(){ const b = document.querySelector('#picks .blank.open'), o = document.querySelector('#picks .oopts'), p = document.querySelector('#picks .squire'); if (!b || !o || !p) return;
+  if (innerWidth <= 1080) { o.style.top = ''; return; }
+  const rs = b.getClientRects(); o.style.top = Math.round(rs[rs.length - 1].bottom - p.getBoundingClientRect().top + 4) + 'px'; o.scrollIntoView({block:'nearest'}); }
+function drawPicks(){ const el = $('picks'); if (!el) return; el.innerHTML = picksHTML(); seatList(); }
+function openRow(g){ OPENROW = OPENROW === g ? '' : g; drawPicks(); const f = document.querySelector(OPENROW ? '#picks .oopts [aria-selected="true"]' : `#picks .blank[data-g="${g}"]`); if (f) f.focus({preventScroll:true}); }
+function setPick(g, id){ PICKS[g] = id || null; OPENROW = ''; LASTROW = g; drawPicks(); const f = document.querySelector(`#picks .blank[data-g="${g}"]`); if (f) f.focus({preventScroll:true}); }
+function blankKey(e, g){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRow(g); } }
+/* A touch anywhere else upon the plate, or Escape, shuts an open list. */
+document.addEventListener('click', e => { if (OPENROW && !S && !e.target.closest('.blank, .oopts')) openRow(OPENROW); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && OPENROW && !S) openRow(OPENROW); });
+addEventListener('resize', () => { if (OPENROW && !S) seatList(); });
 
-/* The name is the title of the plate, and each word of it is as broad as what is written there. */
-function nameFit(){ const m = $('namefit'); if (!m) return; for (const id of ['first', 'sur']) { const el = $(id); m.textContent = el.value || 'M'; el.style.width = Math.ceil(m.getBoundingClientRect().width) + 4 + 'px'; } }
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(nameFit);
+/* The name is the title of the plate. He is Thomas Merridew in every new life; an old save keeps the name it was begun under. */
 
 function drawOpening(){ const el = $('opening'); if (!el) return;
   if (S) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; } OPENAT = 'will'; OPENROW = ''; LASTROW = ''; PICKS = {}; return; }
   const key = OPENAT; if (!el.hidden && el.dataset.key === key) return;
-  el.hidden = false; el.dataset.key = key; el.className = OPENAT; el.innerHTML = OPENAT === 'heir' ? heirHTML() : willHTML(); el.scrollTop = 0; nameFit(); fitBalloons();
+  el.hidden = false; el.dataset.key = key; el.className = OPENAT; el.innerHTML = OPENAT === 'heir' ? heirHTML() : willHTML(); el.scrollTop = 0; fitBalloons();
   if (typeof warm === 'function') warm([artURL('opening/heir'), artURL('opening/will')]); }
-function openHeir(){ OPENAT = 'heir'; drawOpening(); const b = $('first'); if (b && innerWidth > 700) b.select(); }
-function start(){ if (pointsLeft(pickList()) < 0) return; const f = ($('first').value || '').trim() || 'Thomas', s = ($('sur').value || '').trim() || 'Merridew'; newGame(f, s, pickList()); render(); window.scrollTo({top:0}); if (typeof owedPaper === 'function') owedPaper(); }
+function openHeir(){ OPENAT = 'heir'; drawOpening(); }
+function start(){ if (pointsLeft(pickList()) < 0) return; newGame('Thomas', 'Merridew', pickList()); render(); window.scrollTo({top:0}); if (typeof owedPaper === 'function') owedPaper(); }
 function resume(){ const s = load(); if (s) { S = s; render(); } }
 
 /* The title of the plan, lettered upon the sheet beside the arms, in the name of whoever now has it. */
@@ -24156,22 +24287,27 @@ const quarterDay = () => QUARTER[S.season] + ' ' + S.year;
    for a telephone or a small laptop, which are sent nothing larger than they can show. Opened from the folder, the page takes them from art/ as they are. */
 const PRESSED = typeof PRESS === 'object' && PRESS ? PRESS : null;
 const SMALLART = Math.max(screen.width, screen.height) * Math.min(window.devicePixelRatio || 1, 2) < 1900;
-/* A plate is shown some 560 wide upon a desk, so the desk size of one is kept for a sharp screen; the plan, the endings and the portraits fill what they are given.
+/* A plate is shown some 560 wide upon a desk, so the desk size of one is kept for a sharp screen; the plan and the endings fill what they are given.
+   The plan has a middle size besides, for a desk whose screen is under 2,200 dots the long way, where the sheet is shown under 1,800; and a portrait a thumb, for a medal.
+   The pieces laid on the plan are drawn twice as fine as the sheet, and the small size of one serves every screen under 3,400 dots.
    The pictures are AVIF. A browser too old to read it (found out at once by a picture of one dot) is given the small size in WebP. */
-const DULL = (window.devicePixelRatio || 1) < 1.5, WIDE = /^(plan|endings|opening|portraits|arms)\//;
+const DULL = (window.devicePixelRatio || 1) < 1.5, WIDE = /^(plan|endings)\//;
+const DOTS = Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1), ALSO = PRESSED && PRESSED.x || [], MID = !SMALLART && ALSO.includes('m') && DOTS < 2200, THUMB = ALSO.includes('t');
 let OLDEYE = false; { const t = new Image(); t.onerror = () => { OLDEYE = true; }; t.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKW1kYXQSAAoIGAAGiAhoNCAyExxHh4Xd0000wsAAAJA1jjx9F1A='; }
 const artAt = (rel, small, old = OLDEYE) => { const v = PRESSED && PRESSED.f[rel]; if (!v) return 'art/' + rel; const stem = 'p/' + rel.replace(/\.\w+$/, '.');
   if (v.includes('.')) return stem + v; if (rel.startsWith('ui/')) return stem + v + '.webp';
-  if (small === undefined) small = SMALLART || (DULL && !WIDE.test(rel));
+  if (small === 't') return stem + v + (old ? '.s.webp' : THUMB && rel.startsWith('portraits/') ? '.t.avif' : '.s.avif');
+  if (small === undefined) { small = SMALLART || (DULL && !WIDE.test(rel));
+    if (rel.startsWith('plan/f/')) small = DOTS < 3400; else if (MID && !old && rel.startsWith('plan/') && !rel.startsWith('plan/s/')) return stem + v + '.m.avif'; }
   return stem + v + (old ? '.s.webp' : small ? '.s.avif' : '.avif'); };
-const artURL = p => { for (const x of ['.jpg', '.webp', '.png']) if (ART.has(p + x)) return artAt(p + x); return ''; };
+const artURL = (p, size) => { for (const x of ['.jpg', '.webp', '.png']) if (ART.has(p + x)) return artAt(p + x, size); return ''; };
 /* A page left open while a new edition is laid out still holds the old table, and asks the host for a redrawn picture under a name the host has thrown away.
    So a picture that fails sends once for the table now in force (press.json, which press.py lays beside the page) and is asked for again by its new name.
    One that is still not to be had is taken out of its frame, and takes its balloon with it: nothing speaks over an empty cut. */
 let FRESH = null, WHERE = null;
 function lostPic(img){ const was = img.getAttribute('src') || '', gone = () => { if (!img.isConnected) return; const w = img.closest('.cutwrap'); if (w) w.classList.add('nocut'); if (img.parentNode.classList.contains('plate')) img.parentNode.classList.remove('has'); if (!img.classList.contains('base')) img.remove(); };
   if (!PRESSED || img.dataset.again || !was.startsWith('p/')) return gone();
-  if (!WHERE) { WHERE = {}; for (const r in PRESSED.f) for (const small of [false, true]) for (const old of [false, true]) WHERE[artAt(r, small, old)] = r; }
+  if (!WHERE) { WHERE = {}; for (const r in PRESSED.f) for (const small of [undefined, false, true, 't']) for (const old of [false, true]) WHERE[artAt(r, small, old)] = r; }
   const rel = WHERE[was]; if (!rel) return gone();
   FRESH = FRESH || fetch('press.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(t => { if (t && t.f) Object.assign(PRESSED.f, t.f); if (t && t.i && ICONS && String(t.i.n) === String(ICONS.n)) ICONS.u = t.i.u; }).catch(() => {});
   FRESH.then(() => { let now = artAt(rel); if (now === was) now = artAt(rel, true, true);   // the same name still: then perhaps it is the AVIF that this browser cannot read
@@ -24188,10 +24324,10 @@ const agedFace = id => { if (id === 'edmund' && edmVicar()) { const v = aged('po
 const bareCut = src => src ? src.replace(/@\d$/, '') : src;
 /* The icons come on one sheet where there is one, and each is shown through a window upon it. */
 const ICONS = PRESSED && PRESSED.i, BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-const pic = (p, alt) => { const k = ICONS && p.startsWith('icons/') ? ICONS.n.indexOf(p.slice(6)) : -1, n = k < 0 ? 0 : ICONS.n.length;
+const pic = (p, alt, size) => { const k = ICONS && p.startsWith('icons/') ? ICONS.n.indexOf(p.slice(6)) : -1, n = k < 0 ? 0 : ICONS.n.length;
   if (n) return `<img src="${BLANK}" alt="${esc(alt || '')}" style="background:url(p/${ICONS.u}) ${n > 1 ? (k / (n - 1) * 100).toFixed(3) : 0}% 0/${n * 100}% 100% no-repeat">`;
-  const u = artURL(p); return u ? `<img src="${u}" alt="${esc(alt || '')}">` : ''; };
-function medal(id, big){ const n = PEOPLE[id].name; return `<span class="medal${big ? ' big' : ''}"><span aria-hidden="true">${esc(n.split(' ').pop()[0])}</span>${pic(agedFace(id), n)}</span>`; }
+  const u = artURL(p, size); return u ? `<img src="${u}" alt="${esc(alt || '')}">` : ''; };
+function medal(id, big){ const n = PEOPLE[id].name; return `<span class="medal${big ? ' big' : ''}"><span aria-hidden="true">${esc(n.split(' ').pop()[0])}</span>${pic(agedFace(id), n, 't')}</span>`; }
 function whoOf(text){ let best = null, at = Infinity;
   for (const id in PEOPLE){ if (!S.chars[id]) continue; const i = text.indexOf(PEOPLE[id].name.split(' ').pop()); if (i >= 0 && i < at) { at = i; best = id; } }
   return best; }

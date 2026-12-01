@@ -21,15 +21,17 @@ AVIF, AVIF_CLEAR, SPEED = 52, 58, 6  # AVIF quality likewise, and how long the p
 CELL = 128             # an icon on the sheet, in pixels
 
 # pattern, widest on a desk, widest in the small size. A whole number is a width in pixels; a fraction is a share of the picture's own width; None leaves it be.
+# A fourth entry names further sizes by their letter: m, a middle size for a desk of ordinary sharpness (MID in src/ui.js); t, a thumb for a medal.
 RULES = [
     ('plan/s/*',       .65, .4),     # strips of frames, drawn half as large again as the sheet can show them
-    ('plan/*',         None, .6),    # the sheet and everything laid on it
+    ('plan/f/*',       None, .6),    # the pieces laid on the sheet, drawn twice as fine as the sheet itself: only the very sharpest desk wants the whole of one (artAt in src/ui.js)
+    ('plan/*',         None, .6, {'m': .75}),    # the sheet and everything laid on it. The sheet is shown some 1,570 dots wide on a screen of 1,920, which the middle size covers
     # a plate is shown about 560 wide on a desk and 330 on a telephone: the desk size is for sharp screens only (PLATES in src/ui.js)
     ('events/*',       900, 640), ('undertakings/*', 900, 640), ('ventures/*', 900, 640), ('honours/*', 900, 640), ('frontispiece.*', 900, 640),
     ('endings/*',      1500, 1000), ('opening/*', 1500, 1000),
     ('places/*',       1000, 720),
     ('seasons/*',      1000, 720),
-    ('portraits/*',    None, 480),
+    ('portraits/*',    480, 480, {'t': 280}),   # a portrait is never shown wider than some 410 dots, and in a medal never wider than 280
     ('arms/*',         400, 240),
     ('icons/*',        CELL, CELL),
     ('ui/*',           None, None),  # named by the stylesheet, which has one size for everybody
@@ -38,9 +40,9 @@ RULES = [
 PICTURES = ('.jpg', '.jpeg', '.png', '.webp')
 
 def rule(rel):
-    for pat, desk, small in RULES:
-        if fnmatch.fnmatch(rel, pat): return desk, small
-    return None, None
+    for pat, desk, small, *more in RULES:
+        if fnmatch.fnmatch(rel, pat): return desk, small, (more[0] if more else {})
+    return None, None, {}
 
 # how many frames in each strip (src/stock.js), so that a strip is never cut to a width that splits a frame across two pixels
 try: FRAMES = {m.group(1): int(m.group(2)) for m in re.finditer(r'(\w+):\{n:(\d+)', open(os.path.join(ROOT, 'src', 'stock.js'), encoding='utf-8').read())}
@@ -62,8 +64,8 @@ def encode(im, w, avif=True):
 def press(rel):
     """Returns (rel, value for the PRESS table, [file names under p/]). Writes into the keeping folder only what is not already there."""
     src = os.path.join(ART, rel); raw = open(src, 'rb').read()
-    stem, ext = os.path.splitext(rel); desk, small = rule(rel)
-    h = hashlib.sha1(raw + repr((MARK, PLAIN, CLEAR, AVIF, AVIF_CLEAR, desk, small, FRAMES if '-walk.' in rel else 0)).encode()).hexdigest()[:8]
+    stem, ext = os.path.splitext(rel); desk, small, more = rule(rel)
+    h = hashlib.sha1(raw + repr((MARK, PLAIN, CLEAR, AVIF, AVIF_CLEAR, desk, small, FRAMES if '-walk.' in rel else 0) + ((sorted(more.items()),) if more else ())).encode()).hexdigest()[:8]
     def put(name, make):
         f = os.path.join(KEEP, name)
         if not os.path.exists(f):
@@ -83,7 +85,8 @@ def press(rel):
     # AVIF in both sizes; and the small size once more in WebP for a browser that cannot read AVIF. That one is laid down twice, the second time under
     # the name a page from before this press would ask for (.webp), so that a page left open through the change still finds its pictures.
     old = put(f'{stem}.{h}.s.webp', lambda: encode(im, ws, False))
-    return rel, h, [put(f'{stem}.{h}.avif', lambda: encode(im, wd)), put(f'{stem}.{h}.s.avif', lambda: encode(im, ws) if ws != wd else open(os.path.join(KEEP, f'{stem}.{h}.avif'), 'rb').read()),
+    extra = [put(f'{stem}.{h}.{k}.avif', lambda r=r: encode(im, width(im.width, r, rel))) for k, r in sorted(more.items())]
+    return rel, h, extra + [put(f'{stem}.{h}.avif', lambda: encode(im, wd)), put(f'{stem}.{h}.s.avif', lambda: encode(im, ws) if ws != wd else open(os.path.join(KEEP, f'{stem}.{h}.avif'), 'rb').read()),
                     old, put(f'{stem}.{h}.webp', lambda: open(os.path.join(KEEP, old), 'rb').read())]
 
 def sheet(icons):
@@ -108,6 +111,7 @@ def main(site):
     icons = [r for r in rels if r.startswith('icons/') and r.lower().endswith(PICTURES)]
     press_js = {'f': table}
     if icons: name, names = sheet(icons); files.append(name); press_js['i'] = {'u': name, 'n': names}
+    press_js['x'] = sorted({k for r in RULES if len(r) > 3 for k in r[3]})   # the further sizes this press lays down, so that a page asks for none the host has not got
     out = os.path.join(site, 'p'); shutil.rmtree(out, ignore_errors=True)
     for n in files:
         os.makedirs(os.path.dirname(os.path.join(out, n)), exist_ok=True); shutil.copyfile(os.path.join(KEEP, n), os.path.join(out, n))
