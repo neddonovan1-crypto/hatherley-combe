@@ -17,4 +17,9 @@ cat > "$out/_headers" <<'H'
 /sound/*
   Cache-Control: public, max-age=604800
 H
+# The old netlify.app address sends every visitor, with the path they asked for, to the real one. Forced, so it applies even though a file of that name is here.
+cat > "$out/_redirects" <<'R'
+https://hatherley-combe.netlify.app/* https://regencytycoon.com/:splat 301!
+http://hatherley-combe.netlify.app/* https://regencytycoon.com/:splat 301!
+R
 echo "site laid out in $out"
