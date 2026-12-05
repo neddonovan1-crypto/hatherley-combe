@@ -7,9 +7,10 @@ vm.runInContext(src + '\nindexEvents(); this.api={newGame,societyList,byId,recko
 const A = ctx.api; let bad = 0; const ok = (what, v) => { if (!v) { bad++; console.log('FAIL ' + what); } };
 const fresh = () => { A.newGame('Thomas', 'Merridew', []); A.S.money = 5000; return A.S; };
 const lot = id => A.societyList().find(r => r.id === id);
-ok('bars', A.BAR.deputy === 54 && A.BAR.frs === 70 && A.BAR.baronet === 72);
+ok('bars', A.BAR.deputy === 54 && A.BAR.knight === 64 && A.BAR.frs === 70 && A.BAR.baronet === 72);
 let S = fresh(); S.standing = 53; ok('deputy shut at 53', !lot('deputy').can); S.standing = 54; ok('deputy open at 54', lot('deputy').can);
 S = fresh(); S.year = 1806; S.newLots = {royalsoc:40, institution:36}; S.soc = {institution:{year:1804}}; S.standing = 69; ok('F.R.S. shut at 69', !lot('royalsoc').can); S.standing = 70; ok('F.R.S. open at 70', lot('royalsoc').can);
+S = fresh(); S.standing = 63; ok('knighthood shut at 63', !lot('knight').can); S.standing = 64; ok('knighthood open at 64', lot('knight').can);
 S = fresh(); S.standing = 71; ok('baronetcy shut at 71', !lot('baronet').can); S.standing = 72; ok('baronetcy open at 72', lot('baronet').can);
 S = fresh(); S.flags.mp = true; S.standing = 53; ok('a Member under the Deputy’s mark is refused', !lot('baronet').can && /content with a standing of 54/.test(lot('baronet').why));
 S.standing = 54; ok('a Member at the mark has it', lot('baronet').can);
