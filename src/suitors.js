@@ -276,12 +276,14 @@ const portionNote = (sum, maybe) => { const L = portionLoan(portionShort(sum)), 
   return 'Mortgage +' + fmt(L.loan) + (purse ? ' and ' + fmt(purse) + ' from the purse' : '') + (maybe ? ', ' + maybe : '') + '. ' + (L.fee ? 'The lender’s attorney keeps ' + fmt(L.fee) + '. ' : '') + fmt(L.yearly) + ' a year in interest'; };
 /* Who lends, and upon what terms: the one clause that every such paper has, to be set into a period of the paper's own. */
 const portionLent = L => L.fee ? `a gentleman at Newbury, whose attorney keeps ${pounds(L.fee)} for the finding, lends ${pounds(L.loan)} upon the land at ${L.rate} per cent.` : `Mr Tidmarsh finds ${pounds(L.loan)} upon the land at ${L.rate} per cent.`;
-function portionTwin(id, at, sum, t, maybe, line, where){ const e = byId(id), c = e.choices[at], g0 = c.go;
+/* The answer's own other conditions, with the purse made as full as need be. */
+const purseFull = c => { if (!c.if) return true; const m = S.money; S.money = 1e12; try { return !!c.if(); } finally { S.money = m; } };
+function portionTwin(id, at, sum, t, maybe, line, where){ const e = byId(id); if (at instanceof RegExp) { const re = at; at = e.choices.findIndex(c => re.test(String(c.t))); } const c = e.choices[at], g0 = c.go;
   const go = () => { const m0 = S.money, text = g0(), spent = m0 - S.money; if (spent <= 0 || S.money >= 0) return text;
     const L = portionLoan(Math.min(spent, -S.money)); S.mortgage += L.loan; S.money += L.gets;
     const P = text.split('\n\n'); P.splice(where < 0 ? P.length : where, 0, line(L)); return P.join('\n\n'); };
   go.toString = () => String(g0);
-  e.choices.splice(at + 1, 0, {t, note:() => portionNote(sum(), maybe), if:() => portionCan(sum()), go}); }
+  e.choices.splice(at + 1, 0, {t, note:() => portionNote(sum(), maybe), if:() => purseFull(c) && portionCan(sum()), go}); }
 portionTwin('suitPurefoy', 1, () => 1200, 'Tell Kitty that the answer is hers, and look to the land for her portion.', 'if she takes him',
   L => `${cap1(portionLent(L))}, so that the portion is at Shalbourne before the bride; and you are entered in the ${L.fee ? 'lender’s' : 'banker’s'} book, the same day, for ${pounds(L.yearly)} a year.`, -1);
 portionTwin('suitPurefoy', 0, () => 2000, 'Close with old Mr Purefoy at two thousand, and find it upon the land.', '',

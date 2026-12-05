@@ -67,7 +67,7 @@ The Captain, having read the figure, folds the paper in four.
 “I had a gunner once who kept a book of what he was owed,” he says. “It was a thin book.”
 
 He bows to ${steward()} as well as to you, and goes out to the chaise.`; }},
-    {t:'Lend him two hundred pounds on his bond, and let the arrears wait on the dividend.', note:() => '−£200. ' + fmt(capOwed() + 200) + ' owed to you', if:() => S.money >= 200, go:() => { const f = grange(), a = capOwed(); S.capDebt = Math.round(a) + 200; S.capRepays = chance(0.6); f.arrears = 0; f.rent = five(0.85 * lettingValue(f, S.year)); f.flush = false; f.K = 0.4 * f.rent; fl('captainPeace'); fl('captainPath', 'lent'); add({money:-200, goodwill:2}); later('captainAfter', S.year <= 1802 ? 8 : S.year >= 1814 ? 1 : 4);
+    {t:'Lend him two hundred pounds on his bond, and let the arrears wait on the dividend.', note:() => '−£200. ' + fmt(capOwed() + 200) + ' owed to you', if:() => purse(200), go:() => { const f = grange(), a = capOwed(); S.capDebt = Math.round(a) + 200; S.capRepays = chance(0.6); f.arrears = 0; f.rent = five(0.85 * lettingValue(f, S.year)); f.flush = false; f.K = 0.4 * f.rent; fl('captainPeace'); fl('captainPath', 'lent'); add({money:-200, goodwill:2}); later('captainAfter', S.year <= 1802 ? 8 : S.year >= 1814 ? 1 : 4);
       return `${steward()} draws a bond upon a half-sheet, and the Captain signs it standing, at the corner of the table, in the same round hand as his letters; by which he is bound to pay ${fmt(S.capDebt)} with interest at five per cent out of the first money to come from Craven Street.
 
 You count out two hundred pounds, and he puts them in his coat without counting them again.`; }},

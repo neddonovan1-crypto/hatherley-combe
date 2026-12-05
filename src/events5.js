@@ -364,7 +364,7 @@ There is lobscouse that night, and no singing.`; }},
 It makes, with his own, two pounds six shillings a man. The letters come in through the winter, from Portsmouth, from the Nore, from a public house at Wapping, and one from the Marshalsea: some in a fair hand, and the most part by a mark with a witness. ${crewAboard() ? 'Tarbuck reads them out in the servants’ hall on Sundays, after the Articles of War.' : 'Pascoe has them read to him by the kitchen-maid, and keeps them in the leg of a sea-boot.'}
 
 Henrietta has done the sum upon the back of a milliner’s bill, and has left the bill where you will see it.`; }},
-    {t:'Dispute the account in the Court of Admiralty.', note:'£60 to the proctors. The issue is not sure', if:() => S.money >= 60, go:() => { const won = chance(0.5);
+    {t:'Dispute the account in the Court of Admiralty.', note:'£60 to the proctors. The issue is not sure', if:() => purse(60), go:() => { const won = chance(0.5);
       if (won) { add({money:337, goodwill:3, standing:2});
         return `You send the draft to Mr Tidmarsh, and the nine sheets to a proctor in Doctors’ Commons, with sixty pounds; and for eleven months you hear nothing from him but what he charges for saying so.
 
@@ -543,7 +543,7 @@ I have the honour to be, Sir, your obedient servant, J. Whitlock, Dean.”
 
 A printed list is enclosed. The subscriptions run from five guineas to two hundred; and against the name of ${F('gallDead') ? 'the late Dr Gall' : 'Dr Gall'}, in ink, there is “Twenty”.`,
   choices:[
-    {t:'Subscribe fifty guineas, and take the degree.', note:'50 guineas', if:() => S.money >= 53, go:() => { fl('squireMA'); add({money:-53, standing:5}); if (!F('gallDead')) reg('gall',1,'You are a Master of Arts, and he must write it');
+    {t:'Subscribe fifty guineas, and take the degree.', note:'50 guineas', if:() => purse(53), go:() => { fl('squireMA'); add({money:-53, standing:5}); if (!F('gallDead')) reg('gall',1,'You are a Master of Arts, and he must write it');
       return `Fifty guineas go to Oxford; and in June you are led up the Theatre by a bedel with a silver staff, behind a bishop and before a botanist, and are admitted Master of Arts in Latin, of which you follow the first six words.
 
 The hood is of crimson silk. You wear it into Hatherley church upon the Sunday after, over a brown coat, and sit in the Hall pew with it turned well towards the pulpit.
