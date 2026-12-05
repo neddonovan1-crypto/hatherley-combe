@@ -31,6 +31,7 @@ src/events4.js     the Post-Captain at the Grange
 src/events5.js     the squire's past and character, made to tell
 src/ventpapers.js  the papers a venture opens (with ventpapers.css)
 src/hallvents.js   four ventures at the Hall: the pigeon-house, white poppies for opium, pines for Mr Gunter, Mrs Bunce's sauce
+src/churchvents.js three ventures about the church: the old Rectory let to a gentleman, pew rents, a proprietary chapel at Wyvern
 src/swindles.js    two swindles kept for a rich squire: Georgia land grants, and a silver mine in Peru
 src/honours.js     the knighthood and the baronetcy: a paper and a plate each, and two papers after
 src/endings.js     how the life ends, and its last plate (with endings.css)
