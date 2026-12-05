@@ -373,7 +373,7 @@ ${f.name} is in hand.`; }},
       return `The wheat is valued as it stands, and sold with the dung to the next farm; the mare makes four pounds at Wyvern, to a man who has not seen her walk; and the whole comes to ${pounds(got)}.
 
 ${st} puts a man in. ${f.name} is in hand.`; }},
-    {t:'Send Mr Spurling’s clerk to Bristol after the wagons.', if:() => goneNow().kind === 'fled' && S.money >= 25, note:'£25 to the attorney. The half-year, if the man is found', go:() => { const {f, owed, who} = goneNow(), p = pro(f), found = chance(0.45); goneDone(); quit(f); add({money:-25 + (found ? owed : 0)});
+    {t:'Send Mr Spurling’s clerk to Bristol after the wagons.', if:() => goneNow().kind === 'fled' && purse(25), note:'£25 to the attorney. The half-year, if the man is found', go:() => { const {f, owed, who} = goneNow(), p = pro(f), found = chance(0.45); goneDone(); quit(f); add({money:-25 + (found ? owed : 0)});
       return found ? `The clerk is ten days about it, and finds the wagons in the yard of an inn upon the Welsh Back, with ${who} at breakfast in the parlour, and a passage taken for Philadelphia.
 
 ${p.He} pays ${pounds(owed)} upon the breakfast table, in notes, sooner than be taken up for it; and Mr Spurling’s account, which comes by the same post, is twenty-five pounds.
@@ -1221,7 +1221,7 @@ Hartopp, having had one too, brings it over folded in his hat.
 
 ${hh('Henrietta has read the list of Directors, in which there is a baronet, and two Members.', 'Another has gone to Gay Street; and Henrietta writes that she has read the list of Directors, in which there is a baronet, and two Members.')}`,
   choices:[
-    {t:'Take ten shares.', note:'£500', if:() => S.money >= 500, go:() => { const b = S.bub; b.tipped = true; b.shares = 10; b.paid = 500; S.money -= 500; later('bubbleRise', 3);
+    {t:'Take ten shares.', note:'£500', if:() => purse(500), go:() => { const b = S.bub; b.tipped = true; b.shares = 10; b.paid = 500; S.money -= 500; later('bubbleRise', 3);
       return `You write to Mr Quill for ten shares, and enclose a draft upon Tidmarsh’s for five hundred pounds.
 
 The scrip comes back in a week, engraved with a ship under full sail, and a native holding a cornucopia; and Mr Quill begs to add that the list closed on Friday, three times over.`; }},

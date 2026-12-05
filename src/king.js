@@ -264,7 +264,7 @@ ${kingSig()}
 
 “I have priced it, sir, all but the last, at a hundred and forty pounds; and I do not know what the ringers will ask for leaving off.”`; },
   choices:[
-    {t:'Have it all done; and speak to the ringers.', note:'£140', if:() => S.money >= 140, go:() => { S.king.works = 'all'; add({money:-140, goodwill:-3});
+    {t:'Have it all done; and speak to the ringers.', note:'£140', if:() => purse(140), go:() => { S.king.works = 'all'; add({money:-140, goodwill:-3});
       return `The smith is nine days about the bars, and the plumber from Newbury a fortnight about the bath; which holds, when it is filled, four hundred gallons of pump water, and into which Mr Robinson is put at six every morning.
 
 The ringers are harder to deal with than the plumber. They have rung at Hatherley for every wedding, every burying and every Fifth of November since King Charles’s time, and desire to know who it is that cannot bear a bell; and being told that it is a gentleman from Lincolnshire, they answer that there are bells in Lincolnshire.
@@ -388,7 +388,7 @@ ${held('knight') ? `As it was at a Levee that you were knighted, with the addres
 
 Of ${kingDoc()} the equerry writes nothing. It is said at Windsor that the name is not to be spoken there.`,
   choices:[
-    {t:'Go up to the Levee, and kneel.', if:() => !kingTitled() && S.money >= 110, note:'£110', go:() => { S.soc = S.soc || {}; S.soc.knight = {year:S.year, t:S.t}; add({money:-110, standing:3}); SOCIETY.knight.begin();
+    {t:'Go up to the Levee, and kneel.', if:() => !kingTitled() && purse(110), note:'£110', go:() => { S.soc = S.soc || {}; S.soc.knight = {year:S.year, t:S.t}; add({money:-110, standing:3}); SOCIETY.knight.begin();
       return `You kneel upon a red cushion at St James’s. The King, having come out without a sword, borrows the Lord in Waiting’s; and he lays it upon your left shoulder, and then, having considered, upon your right.
 
 “Rise, Sir ${firstName()}. What? ${swans() ? 'Count ’em twice' : 'Hoe ’em twice'}.”

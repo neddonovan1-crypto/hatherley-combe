@@ -14,7 +14,12 @@ const styled = () => { const h = id => typeof held === 'function' && typeof SOCI
 /* A Fellow of the Royal Society (flag frs) has the letters after his style upon the plan and in the closing Mercury: "Esq. F.R.S.", "Bart. F.R.S.";
    and with a comma where Esquire is written at length. Nobody says them aloud. */
 const fellow = () => !!(S && S.flags && S.flags.frs);
-const lettered = () => { const n = styled(); return fellow() ? n + (/\.$/.test(n) ? ' F.R.S.' : ', F.R.S.') : n; };
+/* A choice that costs no more than five hundred pounds is open to a squire who has not the money: it goes upon the tradesmen's bills (the overdraft).
+   One that costs more is shown to him only if he has it; and where it is a choice that opens a mortgage (openpurse.js) he may find it upon the land. */
+const purse = n => n <= 500 || S.money >= n;
+/* The letters after his style, in the order of the period: Master of Arts, then Fellow of the Royal Society. */
+const degrees = () => [F('squireMA') ? 'M.A.' : '', fellow() ? 'F.R.S.' : ''].filter(Boolean);
+const lettered = () => { const n = styled(), d = degrees(); return d.length ? n + (/\.$/.test(n) ? ' ' : ', ') + d.join(' ') : n; };
 function kittyRole(){ const k = S.flags.kitty || 'free';
   if (k === 'vane') return F('vaneGone') && F('kittyAllowance') ? 'Mrs Vane, over the stationer’s at Wyvern' : F('vaneGone') && F('kittyNorthampton') ? 'Mrs Vane, at Northampton' : 'Mrs Vane, wherever the regiment is';
   if (k === 'pinch') return F('kittyWidow') ? 'Mr Pinch’s widow, and rich' : 'Mrs Pinch, at Clifton';

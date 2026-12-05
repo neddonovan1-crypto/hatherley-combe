@@ -85,5 +85,5 @@ function start(){ if (pointsLeft(pickList()) < 0) return; newGame('Thomas', 'Mer
 function resume(){ const s = load(); if (s) { S = s; render(); } }
 
 /* The title of the plan, lettered upon the sheet beside the arms, in the name of whoever now has it. */
-function cartoucheHTML(){ const k = armsOf(), n = k === 'esquire' ? S.name + ', Esq.' : 'Sir ' + S.name + (k === 'baronet' ? ', Bart.' : ', Knt.'), f = typeof fellow === 'function' && fellow() ? ' <span>F.R.S.</span>' : '';
+function cartoucheHTML(){ const k = armsOf(), n = k === 'esquire' ? S.name + ', Esq.' : 'Sir ' + S.name + (k === 'baronet' ? ', Bart.' : ', Knt.'), f = (typeof degrees === 'function' ? degrees() : []).map(d => ' <span>' + d + '</span>').join('');
   return `<p class="cartouche ${k}" data-k="cartouche"><small>A Plan of the Manor of</small><b>Hatherley Combe</b><small>in the County of Berks, the Estate of</small><i>${esc(n)}${f}</i></p>`; }

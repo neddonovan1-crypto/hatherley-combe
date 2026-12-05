@@ -60,7 +60,7 @@ Hartopp is at the Hall within the hour, upon a horse that he has not stayed to h
 
 The ringers are in the churchyard already, asking for the key of the tower; and Mr Tidmarsh’s clerk, who rides to town to-night with the bank’s letters, will carry an order for any gentleman that gives him one before six.`,
   choices:[
-    {t:'Give the clerk an order for two thousand pounds of Omnium.', note:'A hazard', if:() => S.money >= 400, go:() => { if (chance(0.55)) { S.flags.hoax = 'bit'; add({money:-320});
+    {t:'Give the clerk an order for two thousand pounds of Omnium.', note:'A hazard', if:() => purse(400), go:() => { if (chance(0.55)) { S.flags.hoax = 'bit'; add({money:-320});
         return `The clerk was at the broker’s door in Cornhill by nine on Tuesday, and bought at thirty-one. By noon it was known that nobody at the Admiralty had seen the officer in scarlet; that a second party, wearing the white cockade, had driven over London Bridge in a chaise and four, and got down at a hackney stand; and that Omnium was at twenty-seven and a half.
 
 The Committee of the Stock Exchange has since found that three gentlemen sold near a million of it upon the Monday morning, and that one of them is a Post-Captain, and Member for Westminster. Your own is sold upon the Thursday; and the difference, with the broker’s eighth, is three hundred and twenty pounds.`; }
@@ -96,7 +96,7 @@ He lets you read the paper while he eats: a hundred and fifty guns taken, and tw
 
 The wheelwright says an hour; Tidmarsh opens at nine; and until the chaise is upon the road again, nobody in the county but yourself and two post-boys knows what the Captain has in his pocket${hadShutters() ? `. Upon the Down, where the Admiralty put Lieutenant Tregear back into his hut in April, the six shutters stand open to the first of the light, and nothing has yet come down from London` : ''}.`,
   choices:[
-    {t:'Bid the wheelwright take till noon, and be at Tidmarsh’s counter at nine.', note:() => 'Lays out ' + fmt(newsStake()), if:() => S.money >= 300, go:() => { const stake = newsStake(), gain = Math.round(stake * .2 / 10) * 10, known = chance(.5); add({money:gain}); S.flags.waterloo = known ? 'known' : 'bought'; S.flags.waterlooGain = gain;
+    {t:'Bid the wheelwright take till noon, and be at Tidmarsh’s counter at nine.', note:() => 'Lays out ' + fmt(newsStake()), if:() => purse(300), go:() => { const stake = newsStake(), gain = Math.round(stake * .2 / 10) * 10, known = chance(.5); add({money:gain}); S.flags.waterloo = known ? 'known' : 'bought'; S.flags.waterlooGain = gain;
       if (known) { add({standing:-5}); reg('hartopp', -2, 'You bought his Omnium upon the morning of the news'); }
       return `The wheelwright, who has had a crown and a word, finds the box of the wheel cracked, and sends to Kintbury for another. The Captain is given a second breakfast, and the Peerage to read; and between nine and noon, at five discount and under, you take across Tidmarsh’s counter the Omnium of eleven gentlemen, two clergymen, and a widow at Speen, to the amount of ${fmt(stake)}.
 
@@ -104,7 +104,7 @@ At ten minutes past twelve the chaise goes through Wyvern at a gallop, with the 
 
 ${known ? `It is recollected in Wyvern by Sunday that the chaise stood six hours at your gate upon the Thursday, with your own wheelwright under it; and Hartopp, who sold at eleven o’clock that morning, goes by you in the churchyard without his hat moving.`
   : `The wheelwright, who is deaf, has since been asked by half the county what it was that kept him.`}`; }},
-    {t:'Walk up to the Down, and put fifty pounds and an order for Plymouth into the Lieutenant’s hand.', note:() => '£50, and lays out ' + fmt(newsStake()), if:() => hadShutters() && S.money >= 350, go:() => { const stake = newsStake(), gain = Math.round(stake * .8 / 10) * 10 - 50, found = chance(.35); add({money:found ? -stake - 50 : gain}); S.flags.waterloo = found ? 'inquiry' : 'shutters'; S.flags.waterlooGain = gain;
+    {t:'Walk up to the Down, and put fifty pounds and an order for Plymouth into the Lieutenant’s hand.', note:() => '£50, and lays out ' + fmt(newsStake()), if:() => hadShutters() && purse(350), go:() => { const stake = newsStake(), gain = Math.round(stake * .8 / 10) * 10 - 50, found = chance(.35); add({money:found ? -stake - 50 : gain}); S.flags.waterloo = found ? 'inquiry' : 'shutters'; S.flags.waterlooGain = gain;
       if (found) add({standing:-8});
       return `Lieutenant Tregear looks at the fifty pounds for some time, and at the order for longer. He then sends both his seamen down to the Hall for their breakfast, and goes to the ropes himself; and in four minutes, by sixty-three changes of which he has never told you the meaning of one, a prize agent at Plymouth Dock is desired to buy Omnium and Navy bills, for a gentleman in Berkshire, of every officer’s widow and dockyard clerk that will sell.
 

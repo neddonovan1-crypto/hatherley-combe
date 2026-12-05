@@ -158,7 +158,7 @@ As a banker parts with a sound security only when somebody has paid him more tha
       return `On quarter day ${steward()} carries the interest to the Castle instead of to Wyvern; and the agent, having counted it, enters it in a book bound in green vellum, upon a page which has your name at the head and nothing else written under it.
 
 “His lordship desires his compliments,” says the agent, “and hopes he shall see Mr ${S.sur} in his place at the poll.”`; }},
-    {t:'Borrow in London, and pay the Earl off.', note:() => fmt(londonCost()), if:() => S.money >= londonCost(), go:() => { const p = londonCost(); add({money:-p}); reg('cullerne', -1, 'You paid him off sooner than owe him');
+    {t:'Borrow in London, and pay the Earl off.', note:() => fmt(londonCost()), if:() => purse(londonCost()), go:() => { const p = londonCost(); add({money:-p}); reg('cullerne', -1, 'You paid him off sooner than owe him');
       return `Mr Spurling goes up to town by the Tuesday mail, and is nine days gone; at the end of which an insurance office in Lombard Street has lent upon Hatherley at five per cent, and has charged, for its surveyor, its solicitor and the stamps, ${pounds(p)}.
 
 The Earl has his principal by a draft upon London within the month. At the next Sessions he asks after your hay again.`; }},

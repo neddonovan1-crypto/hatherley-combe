@@ -1058,7 +1058,12 @@ const styled = () => { const h = id => typeof held === 'function' && typeof SOCI
 /* A Fellow of the Royal Society (flag frs) has the letters after his style upon the plan and in the closing Mercury: "Esq. F.R.S.", "Bart. F.R.S.";
    and with a comma where Esquire is written at length. Nobody says them aloud. */
 const fellow = () => !!(S && S.flags && S.flags.frs);
-const lettered = () => { const n = styled(); return fellow() ? n + (/\.$/.test(n) ? ' F.R.S.' : ', F.R.S.') : n; };
+/* A choice that costs no more than five hundred pounds is open to a squire who has not the money: it goes upon the tradesmen's bills (the overdraft).
+   One that costs more is shown to him only if he has it; and where it is a choice that opens a mortgage (openpurse.js) he may find it upon the land. */
+const purse = n => n <= 500 || S.money >= n;
+/* The letters after his style, in the order of the period: Master of Arts, then Fellow of the Royal Society. */
+const degrees = () => [F('squireMA') ? 'M.A.' : '', fellow() ? 'F.R.S.' : ''].filter(Boolean);
+const lettered = () => { const n = styled(), d = degrees(); return d.length ? n + (/\.$/.test(n) ? ' ' : ', ') + d.join(' ') : n; };
 function kittyRole(){ const k = S.flags.kitty || 'free';
   if (k === 'vane') return F('vaneGone') && F('kittyAllowance') ? 'Mrs Vane, over the stationer’s at Wyvern' : F('vaneGone') && F('kittyNorthampton') ? 'Mrs Vane, at Northampton' : 'Mrs Vane, wherever the regiment is';
   if (k === 'pinch') return F('kittyWidow') ? 'Mr Pinch’s widow, and rich' : 'Mrs Pinch, at Clifton';
@@ -8920,7 +8925,7 @@ ${f.name} is in hand.`; }},
       return `The wheat is valued as it stands, and sold with the dung to the next farm; the mare makes four pounds at Wyvern, to a man who has not seen her walk; and the whole comes to ${pounds(got)}.
 
 ${st} puts a man in. ${f.name} is in hand.`; }},
-    {t:'Send Mr Spurling’s clerk to Bristol after the wagons.', if:() => goneNow().kind === 'fled' && S.money >= 25, note:'£25 to the attorney. The half-year, if the man is found', go:() => { const {f, owed, who} = goneNow(), p = pro(f), found = chance(0.45); goneDone(); quit(f); add({money:-25 + (found ? owed : 0)});
+    {t:'Send Mr Spurling’s clerk to Bristol after the wagons.', if:() => goneNow().kind === 'fled' && purse(25), note:'£25 to the attorney. The half-year, if the man is found', go:() => { const {f, owed, who} = goneNow(), p = pro(f), found = chance(0.45); goneDone(); quit(f); add({money:-25 + (found ? owed : 0)});
       return found ? `The clerk is ten days about it, and finds the wagons in the yard of an inn upon the Welsh Back, with ${who} at breakfast in the parlour, and a passage taken for Philadelphia.
 
 ${p.He} pays ${pounds(owed)} upon the breakfast table, in notes, sooner than be taken up for it; and Mr Spurling’s account, which comes by the same post, is twenty-five pounds.
@@ -9768,7 +9773,7 @@ Hartopp, having had one too, brings it over folded in his hat.
 
 ${hh('Henrietta has read the list of Directors, in which there is a baronet, and two Members.', 'Another has gone to Gay Street; and Henrietta writes that she has read the list of Directors, in which there is a baronet, and two Members.')}`,
   choices:[
-    {t:'Take ten shares.', note:'£500', if:() => S.money >= 500, go:() => { const b = S.bub; b.tipped = true; b.shares = 10; b.paid = 500; S.money -= 500; later('bubbleRise', 3);
+    {t:'Take ten shares.', note:'£500', if:() => purse(500), go:() => { const b = S.bub; b.tipped = true; b.shares = 10; b.paid = 500; S.money -= 500; later('bubbleRise', 3);
       return `You write to Mr Quill for ten shares, and enclose a draft upon Tidmarsh’s for five hundred pounds.
 
 The scrip comes back in a week, engraved with a ship under full sail, and a native holding a cornucopia; and Mr Quill begs to add that the list closed on Friday, three times over.`; }},
@@ -10352,7 +10357,7 @@ The Captain, having read the figure, folds the paper in four.
 “I had a gunner once who kept a book of what he was owed,” he says. “It was a thin book.”
 
 He bows to ${steward()} as well as to you, and goes out to the chaise.`; }},
-    {t:'Lend him two hundred pounds on his bond, and let the arrears wait on the dividend.', note:() => '−£200. ' + fmt(capOwed() + 200) + ' owed to you', if:() => S.money >= 200, go:() => { const f = grange(), a = capOwed(); S.capDebt = Math.round(a) + 200; S.capRepays = chance(0.6); f.arrears = 0; f.rent = five(0.85 * lettingValue(f, S.year)); f.flush = false; f.K = 0.4 * f.rent; fl('captainPeace'); fl('captainPath', 'lent'); add({money:-200, goodwill:2}); later('captainAfter', S.year <= 1802 ? 8 : S.year >= 1814 ? 1 : 4);
+    {t:'Lend him two hundred pounds on his bond, and let the arrears wait on the dividend.', note:() => '−£200. ' + fmt(capOwed() + 200) + ' owed to you', if:() => purse(200), go:() => { const f = grange(), a = capOwed(); S.capDebt = Math.round(a) + 200; S.capRepays = chance(0.6); f.arrears = 0; f.rent = five(0.85 * lettingValue(f, S.year)); f.flush = false; f.K = 0.4 * f.rent; fl('captainPeace'); fl('captainPath', 'lent'); add({money:-200, goodwill:2}); later('captainAfter', S.year <= 1802 ? 8 : S.year >= 1814 ? 1 : 4);
       return `${steward()} draws a bond upon a half-sheet, and the Captain signs it standing, at the corner of the table, in the same round hand as his letters; by which he is bound to pay ${fmt(S.capDebt)} with interest at five per cent out of the first money to come from Craven Street.
 
 You count out two hundred pounds, and he puts them in his coat without counting them again.`; }},
@@ -10796,7 +10801,7 @@ There is lobscouse that night, and no singing.`; }},
 It makes, with his own, two pounds six shillings a man. The letters come in through the winter, from Portsmouth, from the Nore, from a public house at Wapping, and one from the Marshalsea: some in a fair hand, and the most part by a mark with a witness. ${crewAboard() ? 'Tarbuck reads them out in the servants’ hall on Sundays, after the Articles of War.' : 'Pascoe has them read to him by the kitchen-maid, and keeps them in the leg of a sea-boot.'}
 
 Henrietta has done the sum upon the back of a milliner’s bill, and has left the bill where you will see it.`; }},
-    {t:'Dispute the account in the Court of Admiralty.', note:'£60 to the proctors. The issue is not sure', if:() => S.money >= 60, go:() => { const won = chance(0.5);
+    {t:'Dispute the account in the Court of Admiralty.', note:'£60 to the proctors. The issue is not sure', if:() => purse(60), go:() => { const won = chance(0.5);
       if (won) { add({money:337, goodwill:3, standing:2});
         return `You send the draft to Mr Tidmarsh, and the nine sheets to a proctor in Doctors’ Commons, with sixty pounds; and for eleven months you hear nothing from him but what he charges for saying so.
 
@@ -10975,7 +10980,7 @@ I have the honour to be, Sir, your obedient servant, J. Whitlock, Dean.”
 
 A printed list is enclosed. The subscriptions run from five guineas to two hundred; and against the name of ${F('gallDead') ? 'the late Dr Gall' : 'Dr Gall'}, in ink, there is “Twenty”.`,
   choices:[
-    {t:'Subscribe fifty guineas, and take the degree.', note:'50 guineas', if:() => S.money >= 53, go:() => { fl('squireMA'); add({money:-53, standing:5}); if (!F('gallDead')) reg('gall',1,'You are a Master of Arts, and he must write it');
+    {t:'Subscribe fifty guineas, and take the degree.', note:'50 guineas', if:() => purse(53), go:() => { fl('squireMA'); add({money:-53, standing:5}); if (!F('gallDead')) reg('gall',1,'You are a Master of Arts, and he must write it');
       return `Fifty guineas go to Oxford; and in June you are led up the Theatre by a bedel with a silver staff, behind a bishop and before a botanist, and are admitted Master of Arts in Latin, of which you follow the first six words.
 
 The hood is of crimson silk. You wear it into Hatherley church upon the Sunday after, over a brown coat, and sit in the Hall pew with it turned well towards the pulpit.
@@ -14184,7 +14189,7 @@ As a banker parts with a sound security only when somebody has paid him more tha
       return `On quarter day ${steward()} carries the interest to the Castle instead of to Wyvern; and the agent, having counted it, enters it in a book bound in green vellum, upon a page which has your name at the head and nothing else written under it.
 
 “His lordship desires his compliments,” says the agent, “and hopes he shall see Mr ${S.sur} in his place at the poll.”`; }},
-    {t:'Borrow in London, and pay the Earl off.', note:() => fmt(londonCost()), if:() => S.money >= londonCost(), go:() => { const p = londonCost(); add({money:-p}); reg('cullerne', -1, 'You paid him off sooner than owe him');
+    {t:'Borrow in London, and pay the Earl off.', note:() => fmt(londonCost()), if:() => purse(londonCost()), go:() => { const p = londonCost(); add({money:-p}); reg('cullerne', -1, 'You paid him off sooner than owe him');
       return `Mr Spurling goes up to town by the Tuesday mail, and is nine days gone; at the end of which an insurance office in Lombard Street has lent upon Hatherley at five per cent, and has charged, for its surveyor, its solicitor and the stamps, ${pounds(p)}.
 
 The Earl has his principal by a draft upon London within the month. At the next Sessions he asks after your hay again.`; }},
@@ -15317,7 +15322,7 @@ ${kingSig()}
 
 “I have priced it, sir, all but the last, at a hundred and forty pounds; and I do not know what the ringers will ask for leaving off.”`; },
   choices:[
-    {t:'Have it all done; and speak to the ringers.', note:'£140', if:() => S.money >= 140, go:() => { S.king.works = 'all'; add({money:-140, goodwill:-3});
+    {t:'Have it all done; and speak to the ringers.', note:'£140', if:() => purse(140), go:() => { S.king.works = 'all'; add({money:-140, goodwill:-3});
       return `The smith is nine days about the bars, and the plumber from Newbury a fortnight about the bath; which holds, when it is filled, four hundred gallons of pump water, and into which Mr Robinson is put at six every morning.
 
 The ringers are harder to deal with than the plumber. They have rung at Hatherley for every wedding, every burying and every Fifth of November since King Charles’s time, and desire to know who it is that cannot bear a bell; and being told that it is a gentleman from Lincolnshire, they answer that there are bells in Lincolnshire.
@@ -15441,7 +15446,7 @@ ${held('knight') ? `As it was at a Levee that you were knighted, with the addres
 
 Of ${kingDoc()} the equerry writes nothing. It is said at Windsor that the name is not to be spoken there.`,
   choices:[
-    {t:'Go up to the Levee, and kneel.', if:() => !kingTitled() && S.money >= 110, note:'£110', go:() => { S.soc = S.soc || {}; S.soc.knight = {year:S.year, t:S.t}; add({money:-110, standing:3}); SOCIETY.knight.begin();
+    {t:'Go up to the Levee, and kneel.', if:() => !kingTitled() && purse(110), note:'£110', go:() => { S.soc = S.soc || {}; S.soc.knight = {year:S.year, t:S.t}; add({money:-110, standing:3}); SOCIETY.knight.begin();
       return `You kneel upon a red cushion at St James’s. The King, having come out without a sword, borrows the Lord in Waiting’s; and he lays it upon your left shoulder, and then, having considered, upon your right.
 
 “Rise, Sir ${firstName()}. What? ${swans() ? 'Count ’em twice' : 'Hoe ’em twice'}.”
@@ -17238,12 +17243,14 @@ const portionNote = (sum, maybe) => { const L = portionLoan(portionShort(sum)), 
   return 'Mortgage +' + fmt(L.loan) + (purse ? ' and ' + fmt(purse) + ' from the purse' : '') + (maybe ? ', ' + maybe : '') + '. ' + (L.fee ? 'The lender’s attorney keeps ' + fmt(L.fee) + '. ' : '') + fmt(L.yearly) + ' a year in interest'; };
 /* Who lends, and upon what terms: the one clause that every such paper has, to be set into a period of the paper's own. */
 const portionLent = L => L.fee ? `a gentleman at Newbury, whose attorney keeps ${pounds(L.fee)} for the finding, lends ${pounds(L.loan)} upon the land at ${L.rate} per cent.` : `Mr Tidmarsh finds ${pounds(L.loan)} upon the land at ${L.rate} per cent.`;
-function portionTwin(id, at, sum, t, maybe, line, where){ const e = byId(id), c = e.choices[at], g0 = c.go;
+/* The answer's own other conditions, with the purse made as full as need be. */
+const purseFull = c => { if (!c.if) return true; const m = S.money; S.money = 1e12; try { return !!c.if(); } finally { S.money = m; } };
+function portionTwin(id, at, sum, t, maybe, line, where){ const e = byId(id); if (at instanceof RegExp) { const re = at; at = e.choices.findIndex(c => re.test(String(c.t))); } const c = e.choices[at], g0 = c.go;
   const go = () => { const m0 = S.money, text = g0(), spent = m0 - S.money; if (spent <= 0 || S.money >= 0) return text;
     const L = portionLoan(Math.min(spent, -S.money)); S.mortgage += L.loan; S.money += L.gets;
     const P = text.split('\n\n'); P.splice(where < 0 ? P.length : where, 0, line(L)); return P.join('\n\n'); };
   go.toString = () => String(g0);
-  e.choices.splice(at + 1, 0, {t, note:() => portionNote(sum(), maybe), if:() => portionCan(sum()), go}); }
+  e.choices.splice(at + 1, 0, {t, note:() => portionNote(sum(), maybe), if:() => purseFull(c) && portionCan(sum()), go}); }
 portionTwin('suitPurefoy', 1, () => 1200, 'Tell Kitty that the answer is hers, and look to the land for her portion.', 'if she takes him',
   L => `${cap1(portionLent(L))}, so that the portion is at Shalbourne before the bride; and you are entered in the ${L.fee ? 'lender’s' : 'banker’s'} book, the same day, for ${pounds(L.yearly)} a year.`, -1);
 portionTwin('suitPurefoy', 0, () => 2000, 'Close with old Mr Purefoy at two thousand, and find it upon the land.', '',
@@ -17338,7 +17345,7 @@ Hartopp is at the Hall within the hour, upon a horse that he has not stayed to h
 
 The ringers are in the churchyard already, asking for the key of the tower; and Mr Tidmarsh’s clerk, who rides to town to-night with the bank’s letters, will carry an order for any gentleman that gives him one before six.`,
   choices:[
-    {t:'Give the clerk an order for two thousand pounds of Omnium.', note:'A hazard', if:() => S.money >= 400, go:() => { if (chance(0.55)) { S.flags.hoax = 'bit'; add({money:-320});
+    {t:'Give the clerk an order for two thousand pounds of Omnium.', note:'A hazard', if:() => purse(400), go:() => { if (chance(0.55)) { S.flags.hoax = 'bit'; add({money:-320});
         return `The clerk was at the broker’s door in Cornhill by nine on Tuesday, and bought at thirty-one. By noon it was known that nobody at the Admiralty had seen the officer in scarlet; that a second party, wearing the white cockade, had driven over London Bridge in a chaise and four, and got down at a hackney stand; and that Omnium was at twenty-seven and a half.
 
 The Committee of the Stock Exchange has since found that three gentlemen sold near a million of it upon the Monday morning, and that one of them is a Post-Captain, and Member for Westminster. Your own is sold upon the Thursday; and the difference, with the broker’s eighth, is three hundred and twenty pounds.`; }
@@ -17374,7 +17381,7 @@ He lets you read the paper while he eats: a hundred and fifty guns taken, and tw
 
 The wheelwright says an hour; Tidmarsh opens at nine; and until the chaise is upon the road again, nobody in the county but yourself and two post-boys knows what the Captain has in his pocket${hadShutters() ? `. Upon the Down, where the Admiralty put Lieutenant Tregear back into his hut in April, the six shutters stand open to the first of the light, and nothing has yet come down from London` : ''}.`,
   choices:[
-    {t:'Bid the wheelwright take till noon, and be at Tidmarsh’s counter at nine.', note:() => 'Lays out ' + fmt(newsStake()), if:() => S.money >= 300, go:() => { const stake = newsStake(), gain = Math.round(stake * .2 / 10) * 10, known = chance(.5); add({money:gain}); S.flags.waterloo = known ? 'known' : 'bought'; S.flags.waterlooGain = gain;
+    {t:'Bid the wheelwright take till noon, and be at Tidmarsh’s counter at nine.', note:() => 'Lays out ' + fmt(newsStake()), if:() => purse(300), go:() => { const stake = newsStake(), gain = Math.round(stake * .2 / 10) * 10, known = chance(.5); add({money:gain}); S.flags.waterloo = known ? 'known' : 'bought'; S.flags.waterlooGain = gain;
       if (known) { add({standing:-5}); reg('hartopp', -2, 'You bought his Omnium upon the morning of the news'); }
       return `The wheelwright, who has had a crown and a word, finds the box of the wheel cracked, and sends to Kintbury for another. The Captain is given a second breakfast, and the Peerage to read; and between nine and noon, at five discount and under, you take across Tidmarsh’s counter the Omnium of eleven gentlemen, two clergymen, and a widow at Speen, to the amount of ${fmt(stake)}.
 
@@ -17382,7 +17389,7 @@ At ten minutes past twelve the chaise goes through Wyvern at a gallop, with the 
 
 ${known ? `It is recollected in Wyvern by Sunday that the chaise stood six hours at your gate upon the Thursday, with your own wheelwright under it; and Hartopp, who sold at eleven o’clock that morning, goes by you in the churchyard without his hat moving.`
   : `The wheelwright, who is deaf, has since been asked by half the county what it was that kept him.`}`; }},
-    {t:'Walk up to the Down, and put fifty pounds and an order for Plymouth into the Lieutenant’s hand.', note:() => '£50, and lays out ' + fmt(newsStake()), if:() => hadShutters() && S.money >= 350, go:() => { const stake = newsStake(), gain = Math.round(stake * .8 / 10) * 10 - 50, found = chance(.35); add({money:found ? -stake - 50 : gain}); S.flags.waterloo = found ? 'inquiry' : 'shutters'; S.flags.waterlooGain = gain;
+    {t:'Walk up to the Down, and put fifty pounds and an order for Plymouth into the Lieutenant’s hand.', note:() => '£50, and lays out ' + fmt(newsStake()), if:() => hadShutters() && purse(350), go:() => { const stake = newsStake(), gain = Math.round(stake * .8 / 10) * 10 - 50, found = chance(.35); add({money:found ? -stake - 50 : gain}); S.flags.waterloo = found ? 'inquiry' : 'shutters'; S.flags.waterlooGain = gain;
       if (found) add({standing:-8});
       return `Lieutenant Tregear looks at the fifty pounds for some time, and at the order for longer. He then sends both his seamen down to the Hall for their breakfast, and goes to the ropes himself; and in four minutes, by sixty-three changes of which he has never told you the meaning of one, a prize agent at Plymouth Dock is desired to buy Omnium and Navy bills, for a gentleman in Berkshire, of every officer’s widow and dockyard clerk that will sell.
 
@@ -17675,6 +17682,17 @@ The Rector has paid also. He preaches upon the Sunday from the sixth of Matthew,
     if (f.silverFate === 'made') P.push(`He sold out of the San Judas silver mine, in Peru, at five for one${f.silverKept ? `, and holds ${numWords(f.silverKept)} sixty-fourths of it yet` : ''}. The purchasers have a clerk at Lima, who is looking for it.`);
     else if (f.silverFate === 'ruin') P.push(`His name stood first in the cost-book of the San Judas silver mine. The Captain who kept the book is believed to be at Lisbon.`);
     return P; }; }
+/* Papers that cost more than five hundred pounds, for a squire who has not the money (Ned, 5 Dec 2026): the same answer, with the want of it raised upon the land.
+   Those of five hundred pounds or less are simply open (purse() in engine.js) and go upon the bills. The mortgage twin is portionTwin of suitors.js, which pays what the
+   purse has, puts the rest on the mortgage in hundreds within mortCap, and stands next below its original. Loaded after every paper it touches. */
+const openLent = L => `${cap1(portionLent(L))} The interest is ${pounds(L.yearly)} a year.`;
+portionTwin('newmarket', /Buy the manor/, () => MANOR_PRICE, 'Buy the manor, and find the price upon the land.', '', openLent, 1);
+portionTwin('newmarket', /Lend his lordship/, () => NOTE_LENT, 'Lend his lordship fifteen hundred pounds upon his note, and find it upon the land.', '', openLent, 1);
+portionTwin('farmOffered', /Buy it with your own money/, () => askPrice(landFor(offerId()), 13), 'Buy it, and find the price upon the land.', '', openLent, 1);
+portionTwin('bubbleTip', /Take thirty/, () => 1500, 'Take thirty, upon money found on the land.', '', openLent, 1);
+portionTwin('bubbleRise', /at ninety/, () => 90 * (bub().shares || 10), () => (bub().shares ? 'Take as many again at ninety' : 'Buy ten at ninety') + ', upon money found on the land.', '', openLent, 1);
+portionTwin('landLure', /Take twenty thousand acres/, () => 1000, 'Take twenty thousand acres, upon money found on the land.', '', openLent, 1);
+portionTwin('silverLure', /Take two sixty-fourths/, () => 1000, 'Take two sixty-fourths, upon money found on the land.', '', openLent, 1);
 /* The Prince. A line of papers upon the Prince of Wales, Regent from February 1811, which takes up what the game had of him already (the bond, the fête,
    the Address to the Princess, Ascot, the Chinese taste, and Lord Cullerne's "it's the Prince, and we're in") and gives it a beginning, a middle and a sale.
    Written in the Hatherley hand (docs/voice/VOICE.md). Loaded after king.js; it edits no other file's papers, and reaches the engine by wrapping ventureTick.
@@ -24268,7 +24286,7 @@ function start(){ if (pointsLeft(pickList()) < 0) return; newGame('Thomas', 'Mer
 function resume(){ const s = load(); if (s) { S = s; render(); } }
 
 /* The title of the plan, lettered upon the sheet beside the arms, in the name of whoever now has it. */
-function cartoucheHTML(){ const k = armsOf(), n = k === 'esquire' ? S.name + ', Esq.' : 'Sir ' + S.name + (k === 'baronet' ? ', Bart.' : ', Knt.'), f = typeof fellow === 'function' && fellow() ? ' <span>F.R.S.</span>' : '';
+function cartoucheHTML(){ const k = armsOf(), n = k === 'esquire' ? S.name + ', Esq.' : 'Sir ' + S.name + (k === 'baronet' ? ', Bart.' : ', Knt.'), f = (typeof degrees === 'function' ? degrees() : []).map(d => ' <span>' + d + '</span>').join('');
   return `<p class="cartouche ${k}" data-k="cartouche"><small>A Plan of the Manor of</small><b>Hatherley Combe</b><small>in the County of Berks, the Estate of</small><i>${esc(n)}${f}</i></p>`; }
 /* The page: Mr Crabbe's book. The standing account on the left-hand page, the paper in hand on the right. */
 const $ = id => document.getElementById(id);
