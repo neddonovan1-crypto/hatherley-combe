@@ -31,7 +31,7 @@ A Gentleman Usher comes down the room with a list and a pencil.
 
 “Berks was presented in March. What do you carry?”
 
-You give him the card. He reads the front of it, and the back, and the equerry’s name a second time; after which he draws his pencil through your own, where it stood near the foot of his list, and writes it again at the head.
+You give him the card. He reads the front of it, and the back, and the equerry’s name a second time; after which, your own name being nowhere upon his list, he asks you how it is spelt, and writes it in the margin at the head.
 
 “You will go in first, sir. The fees of honour are the same with an address or without one; they are a hundred and ten pounds, and are payable before you pass the door.”
 
