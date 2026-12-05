@@ -116,7 +116,7 @@ function tinted(t, bare, debt){ const sums = new RegExp('^(?:' + SUM_RE + ')$');
     const up = (sign === '+') !== !!debt;
     return `${pre}<span class="${sums.test(body) ? 'amt ' : ''}${up ? 'pos' : 'neg'}">${sign === '+' ? '+' : '−'}${body}</span>`; }); }
 /* A list of effects, one to a line. A line that opens with a sign is coloured whole; any other is searched for signs within it. */
-const fxList = fx => fx && fx.length ? `<ul class="fx">${fx.map(t => signOf(t) ? `<li class="${signOf(t)}">${esc(t)}</li>` : `<li>${tinted(t)}</li>`).join('')}</ul>` : '';
+const fxList = fx => (fx = fx && fx.filter(t => !goneNamed(t))) && fx.length ? `<ul class="fx">${fx.map(t => signOf(t) ? `<li class="${signOf(t)}">${esc(t)}</li>` : `<li>${tinted(t)}</li>`).join('')}</ul>` : '';
 const fxHTML = v => fxList(v.fx);
 /* What an undertaking touches. "Costs Standing and Goodwill" is a loss of each; a bare name is a gain. */
 function hintHTML(h){ if (!h) return ''; const m = /^Costs (.+)$/.exec(h);
@@ -321,13 +321,14 @@ function householdHTML(){ const h = householdList(), yearly = t => /a year/.test
 const regardScale = c => `<span class="scale ${c.r > 0 ? 'pos' : c.r < 0 ? 'neg' : ''}" role="img" aria-label="Regard ${c.r + 6} of 11">${REGARD.map((_, i) => `<i class="${i <= c.r + 5 ? 'on' : ''}"></i>`).join('')}</span>`;
 function peopleHTML(){
   if (WHO && S.chars[WHO] && S.chars[WHO].met) { const c = S.chars[WHO], p = PEOPLE[WHO], full = pic(agedFace(WHO), p.name), notes = c.notes.slice().reverse();
-    return `<div class="who">${full ? `<figure class="plate">${full}</figure>` : medal(WHO, true)}<div><h3>${esc(p.name)}</h3><p class="role">${esc(p.role())}</p>
-      <p class="regard"><span class="r r${c.r + 5}">${REGARD[c.r + 5]}</span>${regardScale(c)}</p>
+    return `<div class="who${gone(WHO) ? ' late' : ''}">${full ? `<figure class="plate">${full}</figure>` : medal(WHO, true)}<div><h3>${esc(p.name)}</h3><p class="role">${esc(p.role())}</p>
+      ${gone(WHO) ? '' : `<p class="regard"><span class="r r${c.r + 5}">${REGARD[c.r + 5]}</span>${regardScale(c)}</p>`}
       ${p.bio ? `<p class="bio">${esc(typeof p.bio === 'function' ? p.bio() : p.bio)}</p>` : ''}
       ${notes.length ? `<ul class="dealings">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : `<p class="role">No dealings entered.</p>`}
       <button class="inkbtn" onclick="showWho('')">All persons</button></div></div>`; }
   return `<ul class="people">${personsList().map(id => { const c = S.chars[id], p = PEOPLE[id];
-    return `<li><button onclick="showWho('${id}')">${medal(id)}<span class="pp"><b>${esc(p.name)}</b><small>${esc(p.role())}</small><span class="r r${c.r + 5}">${REGARD[c.r + 5]}</span>${regardScale(c)}</span></button></li>`; }).join('')}</ul>`; }
+    const late = gone(id);   // the dead are kept in a black frame, with the manner of their death where the regard was
+    return `<li${late ? ' class="late"' : ''}><button onclick="showWho('${id}')">${medal(id)}<span class="pp"><b>${esc(p.name)}</b><small>${esc(p.role())}</small>${late ? '<i class="weeds" aria-hidden="true"></i>' : `<span class="r r${c.r + 5}">${REGARD[c.r + 5]}</span>${regardScale(c)}`}</span></button></li>`; }).join('')}</ul>`; }
 
 function chartHTML(){ const W = 300, H = 110, pad = 18, n = LAST_YEAR - FIRST_YEAR + 1, bw = (W - pad) / n; let bars = '';
   const yOf = v => H - 16 - (v / 130) * (H - 28);
