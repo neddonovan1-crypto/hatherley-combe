@@ -6,7 +6,10 @@ const F = k => S.flags[k];
 function fl(k, v = true){ S.flags[k] = v; }
 function add(d){ for (const k in d){ if (k === 'money') S.money += d[k]; else S[k] = clamp(S[k] + d[k], 0, 100); } }
 function meet(id){ const c = S.chars[id]; c.met = true; c.at = S.t; }
-function reg(id, n, note){ const c = S.chars[id]; c.met = true; c.at = S.t; c.r = clamp(c.r + n, -5, 5); if (note) c.notes.push(note + ', ' + S.year); }
+/* The dead: Edmund, Dr Gall, Mr Pinch, the Rajah. Nothing is entered against them, they neither warm nor cool, and no lot promises their regard. */
+const gone = id => !!S && !!S.flags && (id === 'edmund' ? !!F('edmundDead') : id === 'gall' ? !!F('gallDead') : id === 'pinch' ? !!F('kittyWidow') : id === 'rajah' ? typeof rajDead === 'function' && rajDead() : false);
+const goneNamed = t => { if (!S || !S.flags || typeof PEOPLE !== 'object') return false; const s = String(t); return (gone('edmund') && /(?<!Mrs |Mr |Sir )\bEdmund\b(?!’s (widow|boy|son))/.test(s)) || (gone('gall') && /\bDr Gall\b/.test(s)) || (gone('pinch') && /\bMr Pinch\b/.test(s)) || (gone('rajah') && /\bthe Rajah\b/i.test(s)); };
+function reg(id, n, note){ const c = S.chars[id]; if (gone(id)) return; c.met = true; c.at = S.t; c.r = clamp(c.r + n, -5, 5); if (note) c.notes.push(note + ', ' + S.year); }
 function later(id, delay){ S.queue.push({id, at: S.t + delay}); }
 
 /* How the prints style him: an esquire, until he is knighted or made a baronet. */
@@ -309,7 +312,7 @@ function snapshot(){ const c = {}; for (const id in S.chars) c[id] = S.chars[id]
 function deltas(b){ const out = [];
   const dm = Math.round(S.money - b.money); if (dm) out.push(['Purse ' + (dm > 0 ? '+' : '') + fmt(dm).replace('−', '−'), dm > 0]);
   for (const [k, label] of [['standing','Standing'],['goodwill','Goodwill'],['family','Household']]){ const d = S[k] - b[k]; if (d) out.push([label + (d > 0 ? ' rises' : ' falls') + (Math.abs(d) >= 8 ? ' sharply' : ''), d > 0]); }
-  for (const id in S.chars){ const d = S.chars[id].r - b.c[id]; if (d) out.push([PEOPLE[id].name + (d > 0 ? (d > 2 ? ' is won over' : ' warms') : (d < -2 ? ' will not forget this' : ' cools')), d > 0]); }
+  for (const id in S.chars){ const d = S.chars[id].r - b.c[id]; if (d && !gone(id)) out.push([PEOPLE[id].name + (d > 0 ? (d > 2 ? ' is won over' : ' warms') : (d < -2 ? ' will not forget this' : ' cools')), d > 0]); }
   return out; }
 
 function stamp(){ return SEASONS[S.season] + ' ' + S.year; }

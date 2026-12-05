@@ -354,3 +354,9 @@ p.line{margin:0 0 6px;font-family:var(--display);font-style:italic;font-size:1.0
 
 /* A farm's order: the meter's rule cut in five, one step to a division. */
 .lots .meter.ord{align-self:stretch;margin:4px 0 2px} .meter.ord i{background:repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 20%) left bottom/100% 5px no-repeat} .meter.ord b{font-size:1.2rem} .meter.ord s{margin-left:-2px}
+/* The dead upon the Persons leaf: the portrait in grey within a black frame, as a mourning ring is set; no regard is shown, and a black rule stands where it was. */
+.people li.late .medal, .who.late .medal{box-shadow:0 0 0 2px #14110f, 0 0 0 4px #3a3431, 0 0 0 5px #14110f, 2px 4px 8px rgba(0,0,0,.35)}
+.people li.late .medal img, .who.late .medal img, .who.late .plate img{filter:grayscale(1) contrast(.92) brightness(.97)}
+.who.late .plate{outline:3px solid #14110f;outline-offset:-3px}
+.people li.late b, .who.late h3{color:#3a3431}
+.people .weeds{display:block;width:74px;height:0;border-top:3px solid #14110f;margin-top:7px}
