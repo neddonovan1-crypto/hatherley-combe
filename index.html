@@ -8631,7 +8631,7 @@ function ladyDay(){ const y = S.year, st = steward(), up = [];
     if (f.rebate && y >= f.rebate) delete f.rebate;
     if (f.lease.type !== 'will' && y >= f.lease.ends) { f.lease = {type:'will'}; f.level = 'fair'; askLet(f.id, 'out'); continue; }
     if (f.lease.type === 'will' && !S.letQueue.some(x => x.id === f.id)) { const target = LEVEL[f.level] * lettingValue(f, y) * (F('cut') ? 0.93 : 1), was = f.rent;   // no man of substance bids for a farm under a landlord the county has dropped
-      f.rent = five(target > f.rent ? Math.min(target, f.rent * 1.12) : Math.max(target, f.rent * 0.9));
+      if (!f.lease.corn) f.rent = five(target > f.rent ? Math.min(target, f.rent * 1.12) : Math.max(target, f.rent * 0.9));   // a corn rent is moved by the market upon the rent day, and not by the steward
       if (f.rent !== was) up.push(f.name + ' to ' + fmt(asPaid(f.rent)));
       if (f.level === 'rack' && f.cond > 0 && chance(0.1)) { f.cond--; S.notes.push(`${f.name} is going back: ${st} has counted three fields there in wheat after wheat.`); }
       else if (f.level !== 'rack' && f.cond < 2 && f.id !== 'kennet' && chance(0.2)) f.cond++; }
@@ -8731,7 +8731,7 @@ function rentDay(line){
       if (v <= -1) S.notes.push(`${f.name} has cost you ${fmt(-v)} this half-year in your own hands; the wheat off it having made ${wheatOf(hy)}s. the quarter, and the men who grew it their wages.`);
       if (q === 2 && wheatOf(hy) >= FAMINE) { add({goodwill:-2}); S.notes.push(`The wheat off ${f.name} is sold at Newbury in your name, at ${wheatOf(hy)}s. the quarter; and the price is known in the village before the wagon is home.`); } continue; }
     if (f.void) { const v = handMakes(f, able); line(f.name + ', in hand', v); S.yearIncome += Math.round(v); f.void--; if (!f.void) relet(f); continue; }
-    if (f.lease.type === 'corn') f.rent = five(LEVEL[f.lease.level] * 0.86 * f.base * farmF(f) * (0.5 * means(hy) + 0.5 * market(y)));
+    if (f.lease.type === 'corn' || f.lease.corn) f.rent = five(LEVEL[f.lease.level || f.level] * 0.86 * f.base * farmF(f) * (0.5 * means(hy) + 0.5 * market(y)));
     const due = rentDue(f) / 2, surplus = able / 2 - due, val = lettingValue(f, y); let got = due;
     n++; if (rentDue(f) > 1.06 * val) racked++; else if (rentDue(f) < 0.92 * val) easy++;
     if (surplus >= 0) { const back = Math.min(f.arrears, surplus * 0.5); f.arrears -= back; got += back; f.K = Math.min(1.6 * f.rent, f.K + 0.3 * (surplus - back)); }
@@ -8752,14 +8752,14 @@ function rentDay(line){
 
 /* ---------- what the book shows, and what the squire may do from it ---------- */
 function tenureOf(f){ if (f.void) return 'In hand'; const l = f.lease;
-  return l.type === 'will' ? 'From year to year' : (l.type === 'corn' ? 'Corn rent' : 'Lease') + ' to Lady Day ' + l.ends; }
+  return l.type === 'will' ? (l.corn ? 'From year to year, at a corn rent' : 'From year to year') : (l.type === 'corn' ? 'Corn rent' : 'Lease') + ' to Lady Day ' + l.ends; }
 function rentRoll(){ estateSync(); const y = S.year, open = S.phase !== 'end' && !S.dead;
   return S.farms.map(f => { const will = !f.void && f.lease.type === 'will', waiting = S.letQueue.some(x => x.id === f.id);
     return {id:f.id, name:f.name, acres:f.acres, tenant:f.void ? '' : f.tenant, rent:f.void ? 0 : Math.round(rentDue(f)), value:lettingValue(f, y),
       tenure:tenureOf(f), order:ORDER_W[f.cond], cond:f.cond, condWas:foundOrder(f.id), means:f.void ? '' : MEANS_W[Math.min(4, Math.floor(f.K / Math.max(1, f.rent) / 0.3))],
       arrears:Math.round(f.arrears), level:f.level, own:!!f.own, abated:!!f.rebate, waiting, canLevel:open && will && !waiting, canOffer:open && will && !waiting && !(goneNow() && goneNow().id === f.id),
       makes:f.void ? handNow(f) : 0, farmed:!!(f.void && f.hand), stock:stockSells(f), wheat:wheatOf(handYear()), canLet:open && handOpen(f),
-      state:f.void ? 'hand' : will ? 'will' : f.lease.type, ends:will || f.void ? 0 : f.lease.ends, toRun:will || f.void ? 0 : Math.max(0, f.lease.ends - y)}; }); }
+      state:f.void ? 'hand' : will ? 'will' : f.lease.type, corn:will && !!f.lease.corn, ends:will || f.void ? 0 : f.lease.ends, toRun:will || f.void ? 0 : Math.max(0, f.lease.ends - y)}; }); }
 const LAND = {longbarrow:'Down and sheepwalk', kennet:'Wet clay, with the mill', church:'Strips in the open field', coldharbour:'Sound loam beyond the turnpike', starveall:'Thin chalk on the hill', commonpiece:'New ground off the common', rooksnest:'Mixed land under the hanger', withymead:'Meadow and osiers on the Lambourn', maddle:'Open down, nine miles from a market'};
 /* For the Farms leaf of the book. held is ready to print; the rest is there for the page to draw as it likes. */
 function farmsList(){ return rentRoll().map(f => { const bits = [f.farmed ? 'Farmed in hand' : f.tenure === 'In hand' ? 'In hand, no tenant' : f.tenure, f.order];
@@ -8810,7 +8810,7 @@ function offerLease(id){ const f = farm(id); if (S.phase === 'end' || S.dead || 
 function asLetting(id, fn){ const x = {id, why:'offer'}; S.letQueue.unshift(x); try { return fn(byId('leaseFalls')); } finally { const i = S.letQueue.indexOf(x); if (i >= 0) S.letQueue.splice(i, 1); } }
 function leaseTerms(id){ const f = farm(id); if (!f || f.void || f.lease.type !== 'will' || S.phase === 'end' || S.dead || S.letQueue.some(x => x.id === id) || (goneNow() && goneNow().id === id)) return [];
   return asLetting(id, e => e.choices.slice(1).map((c, i) => ({i, on:!c.if || c.if(), label:lab(c), note:typeof c.note === 'function' ? c.note() : c.note || ''})).filter(c => c.on)); }
-function grantLease(id, i){ if (!leaseTerms(id)[i]) return false; const f = farm(id);
+function grantLease(id, i){ if (!leaseTerms(id).some(c => c.i === i)) return false; const f = farm(id);
   const said = asLetting(id, e => { const c = e.choices[i + 1], did = lab(c), text = c.go(); S.journal.unshift({when:stamp(), title:'The Letting of ' + f.name, did}); return text; });
   S.leaseSaid = {id, t:S.t, text:said}; save(); render(); return said; }
 
@@ -8988,12 +8988,12 @@ ${st} has walked the farm, and brings his valuation upon a half sheet, by which 
 
 ${f.tenant} is in the hall, and has brought the old lease with ${p.him}.`; },
   choices:[
-    {t:() => letting().why === 'offer' ? 'Leave things as they are.' : `Let ${pro(letting().f).him} hold on from year to year.`, note:() => rentNote(letting().f, willNext(letting().f), 'and moved again each Lady Day'), go:() => { const {f} = letting(), p = pro(f); sign(f, 'will', 0, 'fair');
+    /* Ned, 4 Dec 2026: five answers when a lease is out. Seven years; fourteen with the mending; from year to year at a corn rent; farm it; the best bidder.
+       The plain fourteen years and the fourteen at a corn rent are gone, though leases of either kind already signed run their term. This first answer is seen only where the squire has sent for a tenant who holds from year to year, and it leaves him as he is. */
+    {t:'Leave things as they are.', if:() => letting().why === 'offer', note:() => { const {f} = letting(); return f.lease.corn ? rentNote(f, f.rent, 'as wheat sells at Wyvern') : rentNote(f, willNext(f), 'and moved again each Lady Day'); }, go:() => { const {f} = letting(), p = pro(f), corn = f.lease.corn, lvl = f.level; sign(f, 'will', 0, corn ? lvl : 'fair'); if (corn) f.lease.corn = true;
       return `Nothing is signed. ${f.tenant} pays the half-year, and asks whether the barn roof is ${p.his} to mend or yours; and ${steward()} enters ${f.name} in the book as held from year to year.`; }},
     {t:'A lease of seven years.', note:() => rentNote(letting().f, lettingValue(letting().f, S.year), 'fixed for seven years'), go:() => { const {f} = letting(), r = lettingValue(f, S.year); sign(f, 'term', 7, 'fair', r);
       return `The lease, being engrossed upon one skin at Wyvern, is read over in the steward’s room, and ${f.tenant} signs. The rent is ${fmt(asPaid(r))} until Lady Day ${S.year + 7}.`; }},
-    {t:'A lease of fourteen years.', note:() => rentNote(letting().f, five(LONG_LEASE * lettingValue(letting().f, S.year)), 'fixed for fourteen years. +Goodwill; the tenant improves the farm in time'), go:() => { const {f} = letting(), r = five(LONG_LEASE * lettingValue(f, S.year)); sign(f, 'term', 14, 'fair', r); add({goodwill:2});
-      return `Fourteen years being agreed upon, ${steward()} reads the covenants aloud: ${covenants}. ${f.tenant} signs below your name, and the rent is ${fmt(asPaid(r))} until Lady Day ${S.year + 14}.`; }},
     {t:() => `Fourteen years at an easy rent, the tenant ${mendOf(letting().f).t}.`, note:() => rentNote(letting().f, five(0.88 * lettingValue(letting().f, S.year)), 'fixed for fourteen years. +Goodwill; the farm a step better by Lady Day'), go:() => { const {f} = letting(), p = pro(f), r = five(0.88 * lettingValue(f, S.year)); sign(f, 'term', 14, 'easy', r); f.lease.drain = true; add({goodwill:3});
       if (f.tenant === 'Mrs Thorne') reg('thorne', 1, 'You gave her fourteen years at a rent she could mend the farm on');
       return `The rent is set at ${fmt(asPaid(r))} for fourteen years, ${f.tenant} covenanting ${mendOf(f).cov}; and ${p.he} asks to take the lease home and read it.
@@ -9005,11 +9005,11 @@ On Monday ${mendOf(f).seen(p)}.`; }},
       return `The notice being in the Mercury two Saturdays running, nine letters come; of which the best is from a ${n[0]} of ${n[1]}, who offers ${fmt(asPaid(r))}, and has not seen the farm.
 
 ${old} leaves with two wagons and a crate of fowls, and ${n[0]} signs for seven years.`; }},
-    {t:'Fourteen years at a corn rent.', note:() => rentNote(letting().f, cornNow(letting().f), 'this year, and after that as wheat sells at Wyvern. +Goodwill'), go:() => { const {f} = letting(); sign(f, 'corn', 14, 'fair');
-      f.rent = cornNow(f); add({goodwill:2});
-      return `The rent of ${f.name} is fixed in wheat, and not in money; so that each rent day ${steward()} is to take the Wyvern price, and work the sum. He works it now, twice, and this year it comes to ${fmt(asPaid(f.rent))}.
+    {t:() => letting().why === 'offer' ? 'From year to year still, but at a corn rent.' : `Let ${pro(letting().f).him} hold on from year to year, at a corn rent.`, if:() => !letting().f.lease.corn, note:() => rentNote(letting().f, cornNow(letting().f), 'this year, and after that as wheat sells at Wyvern. No lease signed'), go:() => { const {f} = letting(), p = pro(f), st = steward(); sign(f, 'will', 0, 'fair'); f.lease.corn = true;
+      f.rent = cornNow(f);
+      return `No lease is drawn. ${st}, having the Wyvern prices of the last three market days out of the Mercury, turns the rent of ${f.name} into quarters of wheat, and the wheat back again into money; by which working, gone through twice upon his half sheet, it comes this year to ${fmt(asPaid(f.rent))}.
 
-${f.tenant} asks to see the working, and signs.`; }},
+${f.tenant}, who is to hold from year to year and to pay as the market pays ${p.him}, asks what wheat made on Thursday; and is told ${numWords(wheatOf(handYear()))} shillings the quarter.`; }},
     /* A lease that has run its term gives the tenant no claim, and the farm may be taken in hand without a notice to quit: his stock at a valuation if the purse will stand it, and a caretaker if it will not. Ned, 30 Nov 2026. */
     {t:'Give no new lease. Take the stock at a valuation, and farm it yourself.', if:() => letting().why !== 'offer',
       note:() => { const {f} = letting(), cost = stockCost(f), m = five(farmedMakes(f, handYear())); return S.money >= cost ? MINUS + fmt(cost) + ' for the stock. ' + (m < 0 ? MINUS : '+') + fmt(Math.abs(m)) + ' this year, wheat being at ' + wheatOf(handYear()) + 's.; more when it is dearer, and a loss when it is cheap. −Goodwill' : 'The purse will not stand ' + fmt(cost) + ' for the stock. In hand a year, then let in worse order. −Goodwill'; },
@@ -9960,7 +9960,7 @@ function marks(){ const i = estIdx(), why = {standing:[], goodwill:[], family:[]
   st += put('standing', F('wages') ? -2 : 0, 'The farmers dislike your wages'); st += put('standing', idle('county', 2) ? -4 : 0, 'Not seen in the county this half-year'); st += put('standing', S.money < 0 && S.red ? -4 : 0, 'Living on credit'); st += put('standing', F('henriettaAway') ? -5 : 0, 'Henrietta at Bath');
   let g = 44; why.goodwill.push('44 The parish as you found it');
   /* The word upon the farm's page is not the rent: a rent racked in winter and called Easy in spring is a racked rent until Lady Day brings it down. So a farm is easy only when the rent paid is truly under the land's worth, and racked when it is truly over, whatever it is called. Ned, 30 Nov 2026. */
-  const over = f => f.void || !f.rent ? 1 : f.rent / lettingValue(f, S.year), rack = S.farms.filter(f => f.level === 'rack' || (f.lease.type === 'will' && over(f) > 1.1)).length, easy = S.farms.filter(f => f.level === 'easy' && over(f) <= 0.95).length;
+  const over = f => f.void || !f.rent ? 1 : f.rent / lettingValue(f, S.year), rack = S.farms.filter(f => f.level === 'rack' || (f.lease.type === 'will' && !f.lease.corn && over(f) > 1.1)).length, easy = S.farms.filter(f => f.level === 'easy' && over(f) <= 0.95).length;
   g += put('goodwill', -4 * Math.min(4, rack), 'Rack rents'); g += put('goodwill', 2 * Math.min(4, easy), 'Easy rents'); g += put('goodwill', idle('ride', 2) ? -5 : 0, 'The tenants have not seen you this half-year');
   g += put('goodwill', F('cottages') ? 4 : 0, 'The cottages'); g += put('goodwill', F('school') ? 3 : 0, 'The school'); g += put('goodwill', F('wages') ? 5 : 0, 'Wages by the loaf'); g += put('goodwill', F('soup') ? 2 : 0, 'The soup kitchen');
   g += put('goodwill', F('enclosed') ? (F('allotments') ? -3 : -9) : 0, 'The common inclosed'); g += put('goodwill', vent('thresher') && !vent('thresher').ended ? -5 : 0, 'The threshing machine');
@@ -24525,7 +24525,7 @@ function farmsHTML(only){ const live = typeof farmsList === 'function', list = l
   const raised = f => f.sellToYou === undefined ? f.sellPrice : f.sellToYou + (f.sellToMortgage || 0), sum = f => raised(f) ? amt(raised(f), 1) : fmt(0), tf = typeof trustFund === 'function' ? trustFund() : null;
   /* How the farm is held is set out first and plainly: the tenure, the rent, and whether the rent can move. A lease is granted here, on this paper, and the paper stays open until it is signed or put by. */
   const yrs = n => n === 1 ? '1 year to run' : n + ' years to run';
-  const tenure = f => { const t = f.says ? f.says : f.farmed ? ['Farmed in hand', (f.makes > 0 ? 'Your bailiff farms it. About ' + fmt(f.makes) + ' this year' : f.makes < 0 ? 'Your bailiff farms it. A loss of about ' + fmt(-f.makes) + ' this year' : 'Your bailiff farms it, and it pays its wages') + ', wheat being at ' + f.wheat + 's. The stock would sell for ' + fmt(f.stock)] : f.state === 'hand' ? ['In hand', f.makes > 0 ? 'No tenant. Your own man farms it, for about ' + fmt(f.makes) + ' a year' : f.makes < 0 ? 'No tenant. Your own man farms it, at a loss of about ' + fmt(-f.makes) + ' a year' : 'No tenant, and no rent'] : f.waiting ? ['Out of lease', 'Terms to be settled this quarter'] : f.state === 'will' ? ['From year to year', 'No lease. The rent moves each Lady Day'] : f.state === 'corn' ? ['On a corn rent to Lady Day ' + f.ends, yrs(f.toRun) + '. The rent follows wheat'] : ['On lease to Lady Day ' + f.ends, yrs(f.toRun) + '. The rent is fixed'];
+  const tenure = f => { const t = f.says ? f.says : f.farmed ? ['Farmed in hand', (f.makes > 0 ? 'Your bailiff farms it. About ' + fmt(f.makes) + ' this year' : f.makes < 0 ? 'Your bailiff farms it. A loss of about ' + fmt(-f.makes) + ' this year' : 'Your bailiff farms it, and it pays its wages') + ', wheat being at ' + f.wheat + 's. The stock would sell for ' + fmt(f.stock)] : f.state === 'hand' ? ['In hand', f.makes > 0 ? 'No tenant. Your own man farms it, for about ' + fmt(f.makes) + ' a year' : f.makes < 0 ? 'No tenant. Your own man farms it, at a loss of about ' + fmt(-f.makes) + ' a year' : 'No tenant, and no rent'] : f.waiting ? ['Out of lease', 'Terms to be settled this quarter'] : f.state === 'will' ? (f.corn ? ['From year to year, at a corn rent', 'No lease. The rent follows wheat'] : ['From year to year', 'No lease. The rent moves each Lady Day']) : f.state === 'corn' ? ['On a corn rent to Lady Day ' + f.ends, yrs(f.toRun) + '. The rent follows wheat'] : ['On lease to Lady Day ' + f.ends, yrs(f.toRun) + '. The rent is fixed'];
     return `<p class="tenure ${f.state === 'will' || f.state === 'hand' ? 'loose' : 'fast'}"><b>${esc(t[0])}</b><span>${esc(t[1])}</span></p>`; };
   const leasing = f => { if (LEASING === f.id && f.canLet) return `<div class="leasing"><h4>The Letting of ${esc(f.name)}</h4><div class="prose">${paras(handText(f.id))}</div><div class="choices">${handTerms(f.id).map(c => `<button class="choice" onclick="signHand('${f.id}', ${c.i})" ${c.off ? 'disabled' : ''}><span>${esc(c.label)}</span>${noteOf(c)}</button>`).join('')}</div><button class="quiet" onclick="leaseOff()">${f.farmed ? 'Go on farming it' : 'Keep it in hand'}</button></div>`;
     const terms = LEASING === f.id && typeof leaseTerms === 'function' ? leaseTerms(f.id) : []; if (!terms.length) return '';
