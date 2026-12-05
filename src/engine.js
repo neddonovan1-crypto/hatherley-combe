@@ -18,6 +18,12 @@ const styled = () => { const h = id => typeof held === 'function' && typeof SOCI
    and with a comma where Esquire is written at length. Nobody says them aloud. */
 const fellow = () => !!(S && S.flags && S.flags.frs);
 const lettered = () => { const n = styled(); return fellow() ? n + (/\.$/.test(n) ? ' F.R.S.' : ', F.R.S.') : n; };
+/* Edmund knighted as a baronet's heir (flag edmKnight, honours.js). The Gazette, a colonel's letter and a stone give him "Captain Sir Edmund"; the household say Sir Edmund for Mr Edmund;
+   his father's narrative calls him Edmund still, and he signs as he did. */
+const edmSir = () => !!(S && S.flags && S.flags.edmKnight);
+const eSur = () => (edmSir() ? 'Sir Edmund ' : '') + S.sur;          // after a rank: Captain Sir Edmund Merridew
+const eFull = () => (edmSir() ? 'Sir ' : '') + 'Edmund ' + S.sur;     // where the Christian name is printed already
+const edmMr = () => edmSir() ? 'Sir Edmund' : 'Mr Edmund';           // in the mouths of servants and the parish
 function kittyRole(){ const k = S.flags.kitty || 'free';
   if (k === 'vane') return F('vaneGone') && F('kittyAllowance') ? 'Mrs Vane, over the stationer’s at Wyvern' : F('vaneGone') && F('kittyNorthampton') ? 'Mrs Vane, at Northampton' : 'Mrs Vane, wherever the regiment is';
   if (k === 'pinch') return F('kittyWidow') ? 'Mr Pinch’s widow, and rich' : 'Mrs Pinch, at Clifton';
@@ -984,12 +990,23 @@ function reckoning(){
   P.push(kl[k] || (typeof KITTY_END === 'object' && KITTY_END[k] ? KITTY_END[k]() : kl.free));
   if (F('privyChamber')) P.push(`He is a Gentleman of the Privy Chamber to the Prince Regent. There is no salary and no duty.`);
   else if (F('princeLoan')) P.push(`The Prince Regent owes him a thousand pounds.`);
+  /* What else he has had that may be worn or written after a name: the cross from Hanover, the Persian star, the Oxford degree; and his son's knighthood. */
+  { const g = S.flags.guelph, l = S.flags.lion;
+    if (g === 'worn') P.push(`He is a Knight of the Guelphic Order of Hanover, of the third class, which gives no rank in this kingdom; and he wears the cross to the magistrates’ dinner.`);
+    else if (g === 'kept') P.push(`He has the Guelphic cross of Hanover, of the third class. It has not been seen upon his coat.`);
+    else if (g === 'sent') P.push(`He was sent the Guelphic cross of Hanover, and sent it back. The Chancery has written for its fees.`);
+    if (l === 'worn') P.push(`He has the Persian Order of the Lion and Sun, and the royal licence to wear it. Both are entered at the Heralds’ College.`);
+    else if (l === 'home') P.push(`He has the Persian star of the Lion and Sun, and has not the royal licence. He dines in it upon Sundays.`);
+    else if (l === 'hen') P.push(`He has the Persian star of the Lion and Sun. It has been worn at the Wyvern assembly, in a turban, by ${titled() ? 'Lady' : 'Mrs'}\u00A0${S.sur}.`);
+    else if (l === 'by') P.push(`He has the Persian star of the Lion and Sun. It lies in a drawer, in a shawl.`);
+    if (F('squireMA')) P.push(`He is a Master of Arts of the University of Oxford, having been admitted to that degree in the year in which his College finished its new library.`);
+    if (edmSir() && !F('edmundDead') && S.flags.edmund !== 'army') P.push(`His son is Sir Edmund, having claimed at the Levee the knighthood which a baronet’s patent gives to the heir.`); }
   if (F('crimcon')) P.push(`The case of ${S.sur} against the Earl of Cullerne is in the law reports. Mrs ${S.sur} lives at ${F('henriettaAway') ? 'Bath.' : 'Hatherley. They dine together.'}`);
   if (S.flags.heir === 'kitty') P.push(`The land is settled on his daughter.`);
   if (S.flags.heir === 'cousin') P.push(`The heir is a button-maker of Birmingham. He has asked twice about the chimneys.`);
   if (F('edmundDead') && S.flags.edmundTomb) P.push(S.flags.edmundTomb);
-  else if (F('edmundDead')) P.push(`His son, ${F('major') ? 'Major' : 'Captain'} ${S.sur} of the 52nd, lies in the orchard of a farm in Brabant. There is a tablet in Hatherley church.${hh(' His mother has had the pew moved to face it.', '')}`);
-  else if (e === 'army') P.push(`His son, ${F('major') ? 'Major' : 'Captain'} ${S.sur}, ${S.flags.edmundFate || 'served through the Peninsula'}. He is home on half-pay. He has the Volunteers’ old serjeant out on the lawn at six, learning the new drill.`);
+  else if (F('edmundDead')) P.push(`His son, ${F('major') ? 'Major' : 'Captain'} ${eSur()} of the 52nd, lies in the orchard of a farm in Brabant. There is a tablet in Hatherley church.${hh(' His mother has had the pew moved to face it.', '')}`);
+  else if (e === 'army') P.push(`His son, ${F('major') ? 'Major' : 'Captain'} ${eSur()}, ${S.flags.edmundFate || 'served through the Peninsula'}. He is home on half-pay. He has the Volunteers’ old serjeant out on the lawn at six, learning the new drill.`);
   else if (e === 'navy' && F('navPeaceShip')) P.push(`His son is gone to the Cape in the ${navRank() === 2 ? 'Cygnet brig, which he commands' : navRank() === 3 ? 'Hyperion, which he commands' : 'Hyperion'}. It is peace. He writes that there is nothing to do, and that he does it by the watch.`);
   else if (e === 'prisoner') P.push(`His son is a prisoner of war in France. The letters come in threes.`);
   else if (e === 'tour') P.push(F('tourHeld') ? `His son went to Paris for one winter in the peace, and is detained at Verdun.` : `His son is upon his travels, with a tutor.`);

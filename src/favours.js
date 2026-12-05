@@ -62,9 +62,9 @@ You write the draft. The paper of 1791 goes back into the tin box; and of the wh
 owedOn('clarke', 'Burn it, and write to Colonel Strangways, who is obliged to the Hall.', () => { fl('major'); add({standing:1}); reg('edmund',2,'You got him his majority without purchase');
   return `Mr Dawlish’s letter goes upon the fire; and you write one of your own to Colonel Strangways at the Horse Guards, who is under an obligation to Hatherley, and who has been all this winter the one man in that building whom nobody suspects.
 
-He replies that a Majority in the 52nd is vacant by a death at Corunna, and not by Mrs Clarke; that it is at present the Duke’s wish to be seen giving such things away; and that Captain ${S.sur}’s name went in upon Tuesday.
+He replies that a Majority in the 52nd is vacant by a death at Corunna, and not by Mrs Clarke; that it is at present the Duke’s wish to be seen giving such things away; and that Captain ${eSur()}’s name went in upon Tuesday.
 
-“52nd Foot. Captain ${S.sur} to be Major, without purchase.”
+“52nd Foot. Captain ${eSur()} to be Major, without purchase.”
 
 Edmund reads it at breakfast, and asks whom he is to thank; and being told, he writes the Colonel a letter of four sides, which you advise him to make one.`; });
 

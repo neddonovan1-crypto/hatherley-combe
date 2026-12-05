@@ -661,7 +661,7 @@ const WEATHER = {1795:0.78,1796:1.0,1797:1.05,1798:1.1,1799:0.74,1800:0.7,1801:0
 const PEOPLE = {
   henrietta: {name:'Henrietta', role:() => 'Your wife', r:1, met:true},
   kitty: {name:'Kitty', role:() => kittyRole(), r:2, met:true},
-  edmund: {name:'Edmund', role:() => edmundRole(), r:1, met:true},
+  edmund: {get name(){ return typeof edmSir === 'function' && edmSir() ? 'Sir Edmund' : 'Edmund'; }, role:() => edmundRole(), r:1, met:true},
   crabbe: {name:'Mr Crabbe', role:() => F('crabbeGone') ? 'Late your steward, now of Newbury' : 'Your steward', r:0, met:true},
   gall: {name:'Dr Septimus Gall', role:() => F('gallDead') ? 'Late vicar of Hatherley' : 'Vicar, magistrate, tithe-owner', r:0, met:true},
   cullerne: {name:'Lord Cullerne', role:() => 'Earl. Owns most of Wyvern', r:0, met:true},
@@ -1068,6 +1068,12 @@ const styled = () => { const h = id => typeof held === 'function' && typeof SOCI
    and with a comma where Esquire is written at length. Nobody says them aloud. */
 const fellow = () => !!(S && S.flags && S.flags.frs);
 const lettered = () => { const n = styled(); return fellow() ? n + (/\.$/.test(n) ? ' F.R.S.' : ', F.R.S.') : n; };
+/* Edmund knighted as a baronet's heir (flag edmKnight, honours.js). The Gazette, a colonel's letter and a stone give him "Captain Sir Edmund"; the household say Sir Edmund for Mr Edmund;
+   his father's narrative calls him Edmund still, and he signs as he did. */
+const edmSir = () => !!(S && S.flags && S.flags.edmKnight);
+const eSur = () => (edmSir() ? 'Sir Edmund ' : '') + S.sur;          // after a rank: Captain Sir Edmund Merridew
+const eFull = () => (edmSir() ? 'Sir ' : '') + 'Edmund ' + S.sur;     // where the Christian name is printed already
+const edmMr = () => edmSir() ? 'Sir Edmund' : 'Mr Edmund';           // in the mouths of servants and the parish
 function kittyRole(){ const k = S.flags.kitty || 'free';
   if (k === 'vane') return F('vaneGone') && F('kittyAllowance') ? 'Mrs Vane, over the stationer’s at Wyvern' : F('vaneGone') && F('kittyNorthampton') ? 'Mrs Vane, at Northampton' : 'Mrs Vane, wherever the regiment is';
   if (k === 'pinch') return F('kittyWidow') ? 'Mr Pinch’s widow, and rich' : 'Mrs Pinch, at Clifton';
@@ -2034,12 +2040,23 @@ function reckoning(){
   P.push(kl[k] || (typeof KITTY_END === 'object' && KITTY_END[k] ? KITTY_END[k]() : kl.free));
   if (F('privyChamber')) P.push(`He is a Gentleman of the Privy Chamber to the Prince Regent. There is no salary and no duty.`);
   else if (F('princeLoan')) P.push(`The Prince Regent owes him a thousand pounds.`);
+  /* What else he has had that may be worn or written after a name: the cross from Hanover, the Persian star, the Oxford degree; and his son's knighthood. */
+  { const g = S.flags.guelph, l = S.flags.lion;
+    if (g === 'worn') P.push(`He is a Knight of the Guelphic Order of Hanover, of the third class, which gives no rank in this kingdom; and he wears the cross to the magistrates’ dinner.`);
+    else if (g === 'kept') P.push(`He has the Guelphic cross of Hanover, of the third class. It has not been seen upon his coat.`);
+    else if (g === 'sent') P.push(`He was sent the Guelphic cross of Hanover, and sent it back. The Chancery has written for its fees.`);
+    if (l === 'worn') P.push(`He has the Persian Order of the Lion and Sun, and the royal licence to wear it. Both are entered at the Heralds’ College.`);
+    else if (l === 'home') P.push(`He has the Persian star of the Lion and Sun, and has not the royal licence. He dines in it upon Sundays.`);
+    else if (l === 'hen') P.push(`He has the Persian star of the Lion and Sun. It has been worn at the Wyvern assembly, in a turban, by ${titled() ? 'Lady' : 'Mrs'}\u00A0${S.sur}.`);
+    else if (l === 'by') P.push(`He has the Persian star of the Lion and Sun. It lies in a drawer, in a shawl.`);
+    if (F('squireMA')) P.push(`He is a Master of Arts of the University of Oxford, having been admitted to that degree in the year in which his College finished its new library.`);
+    if (edmSir() && !F('edmundDead') && S.flags.edmund !== 'army') P.push(`His son is Sir Edmund, having claimed at the Levee the knighthood which a baronet’s patent gives to the heir.`); }
   if (F('crimcon')) P.push(`The case of ${S.sur} against the Earl of Cullerne is in the law reports. Mrs ${S.sur} lives at ${F('henriettaAway') ? 'Bath.' : 'Hatherley. They dine together.'}`);
   if (S.flags.heir === 'kitty') P.push(`The land is settled on his daughter.`);
   if (S.flags.heir === 'cousin') P.push(`The heir is a button-maker of Birmingham. He has asked twice about the chimneys.`);
   if (F('edmundDead') && S.flags.edmundTomb) P.push(S.flags.edmundTomb);
-  else if (F('edmundDead')) P.push(`His son, ${F('major') ? 'Major' : 'Captain'} ${S.sur} of the 52nd, lies in the orchard of a farm in Brabant. There is a tablet in Hatherley church.${hh(' His mother has had the pew moved to face it.', '')}`);
-  else if (e === 'army') P.push(`His son, ${F('major') ? 'Major' : 'Captain'} ${S.sur}, ${S.flags.edmundFate || 'served through the Peninsula'}. He is home on half-pay. He has the Volunteers’ old serjeant out on the lawn at six, learning the new drill.`);
+  else if (F('edmundDead')) P.push(`His son, ${F('major') ? 'Major' : 'Captain'} ${eSur()} of the 52nd, lies in the orchard of a farm in Brabant. There is a tablet in Hatherley church.${hh(' His mother has had the pew moved to face it.', '')}`);
+  else if (e === 'army') P.push(`His son, ${F('major') ? 'Major' : 'Captain'} ${eSur()}, ${S.flags.edmundFate || 'served through the Peninsula'}. He is home on half-pay. He has the Volunteers’ old serjeant out on the lawn at six, learning the new drill.`);
   else if (e === 'navy' && F('navPeaceShip')) P.push(`His son is gone to the Cape in the ${navRank() === 2 ? 'Cygnet brig, which he commands' : navRank() === 3 ? 'Hyperion, which he commands' : 'Hyperion'}. It is peace. He writes that there is nothing to do, and that he does it by the watch.`);
   else if (e === 'prisoner') P.push(`His son is a prisoner of war in France. The letters come in threes.`);
   else if (e === 'tour') P.push(F('tourHeld') ? `His son went to Paris for one winter in the peace, and is detained at Verdun.` : `His son is upon his travels, with a tutor.`);
@@ -3057,17 +3074,17 @@ At breakfast he reads aloud from the Parliamentary report. Mrs Mary Anne Clarke,
 
 By the same post there is a letter for you, from a Mr Dawlish, of Craven Street.
 
-“Sir, The regular channels being at present somewhat crowded, I am in a position to obtain for Captain ${S.sur} a Majority in the 52nd. Nine hundred pounds. The matter would be private.”
+“Sir, The regular channels being at present somewhat crowded, I am in a position to obtain for Captain ${eSur()} a Majority in the 52nd. Nine hundred pounds. The matter would be private.”
 
 Edmund is still reading, and has not seen it.`,
   choices:[
     {t:'Pay Dawlish his nine hundred.', note:'£900', go:() => { fl('major'); add({money:-900}); reg('edmund',1);
-      if (chance(0.35)) { add({standing:-6}); return `You send Dawlish a draft for nine hundred pounds; and within the month the Gazette has it: “Captain ${S.sur} to be Major.”
+      if (chance(0.35)) { add({standing:-6}); return `You send Dawlish a draft for nine hundred pounds; and within the month the Gazette has it: “Captain ${eSur()} to be Major.”
 
 In April Dawlish is taken up for fraud, and his ledger is read out at Bow Street; where your name is found upon the fourth page, between a bishop’s nephew and a wine merchant.
 
 Edmund keeps the rank. A cutting from the Morning Chronicle comes by post from the Castle, without a note.`; }
-      return `You send Dawlish a draft for nine hundred pounds; and within the month the Gazette has it: “52nd Foot. Captain ${S.sur} to be Major.”
+      return `You send Dawlish a draft for nine hundred pounds; and within the month the Gazette has it: “52nd Foot. Captain ${eSur()} to be Major.”
 
 Edmund reads the line at breakfast, and reads it again. He asks you nothing; but he gets up, and goes out to the stables, and is there until dinner.`; }},
     {t:'Burn the letter. He shall rise by merit or not at all.', go:() => { add({standing:1}); reg('edmund',chance(0.5) ? 1 : -1);
@@ -3287,7 +3304,7 @@ The 52nd was in the line. ${hh(`Henrietta met the post-boy at the gate; and she 
       if (r < 0.2) { fl('edmundDead'); fl('edmundFate','killed at Waterloo'); add({family:-25, standing:4}); reg('henrietta',-1);
         return `You find the 52nd, and go down the column with your finger.
 
-“Killed. ${F('major') ? 'Major' : 'Captain'} ${S.sur}.”
+“Killed. ${F('major') ? 'Major' : 'Captain'} ${eSur()}.”
 
 The colonel writes in July. It was in the last half-hour, when the regiment wheeled out of the line upon the flank of the Guard. “He can have felt nothing.”
 
@@ -3297,7 +3314,7 @@ ${hh(`Henrietta gives her coloured gowns to the maids.`, `At Gay Street Henriett
       if (r < 0.6) { fl('edmundFate','lost an arm at Waterloo'); add({family:6, standing:4}); reg('edmund',1);
         return `You find the 52nd, and go down the column with your finger.
 
-“Wounded, severely. ${F('major') ? 'Major' : 'Captain'} ${S.sur}.”
+“Wounded, severely. ${F('major') ? 'Major' : 'Captain'} ${eSur()}.”
 
 Six weeks afterwards he gets down from the Bath coach, with his left sleeve pinned across his breast. ${hh(`He puts his one arm about his mother.`, `His mother gets down after him.`)}
 
@@ -6610,8 +6627,8 @@ const edmAge = () => 19 + S.year - 1795;
 const peril = (kind, p, how) => { S.peril = {kind, p, how}; later('edmundFate', kind === 'duel' ? 1 : 2); };
 const fate = () => { const P = S.peril || {kind:'walcheren', p:0}; if (P.dead === undefined) P.dead = chance(P.p); return P; };
 const TOMB = {
-  walcheren:() => ['Died of the fever at Walcheren, 1809', `His son, Captain ${S.sur} of the 52nd, died of the fever at Walcheren in 1809, and is buried upon the island; and there is a tablet in Hatherley church.`],
-  badajoz:() => ['Killed in the breach at Badajoz, 1812', `His son, ${F('major') ? 'Major' : 'Captain'} ${S.sur} of the 52nd, fell in the great breach at Badajoz. There is a tablet in Hatherley church${hh(', and his mother has had the pew moved to face it', '')}.`],
+  walcheren:() => ['Died of the fever at Walcheren, 1809', `His son, Captain ${eSur()} of the 52nd, died of the fever at Walcheren in 1809, and is buried upon the island; and there is a tablet in Hatherley church.`],
+  badajoz:() => ['Killed in the breach at Badajoz, 1812', `His son, ${F('major') ? 'Major' : 'Captain'} ${eSur()} of the 52nd, fell in the great breach at Badajoz. There is a tablet in Hatherley church${hh(', and his mother has had the pew moved to face it', '')}.`],
   fever:() => ['Died of the yellow fever at Port Royal, ' + S.year, `His son, a Lieutenant in the Navy, died of the yellow fever at Port Royal, and is buried at the Palisadoes; and his quadrant is upon the library table.`],
   duel:() => ['Shot on Hatherley Down, ' + S.year, `His son was shot upon Hatherley Down by a Cornet of Dragoons, at ${edmAge()}, and lies in the churchyard. The Cornet is believed to be in Ostend.`]
 };
@@ -6731,7 +6748,7 @@ const FATES = {
   walcheren:{
     dead:() => `The letter is from the Surgeon of the 52nd, dated Middelburg.
 
-“Sir, It is my painful duty to acquaint you that Captain ${S.sur} was taken with the fever of this island on the ninth of September, and died on the fourteenth, at four in the afternoon, having been sensible until the last day. He asked that his watch might go to his sister, and his sword to you. We have buried four officers and fifty-one men this month; and I have not the bark to treat the rest.”
+“Sir, It is my painful duty to acquaint you that Captain ${eSur()} was taken with the fever of this island on the ninth of September, and died on the fourteenth, at four in the afternoon, having been sensible until the last day. He asked that his watch might go to his sister, and his sword to you. We have buried four officers and fifty-one men this month; and I have not the bark to treat the rest.”
 
 The sword comes in November, by the Harwich wagon, in a deal case. The watch is not with it.`,
     kept:() => `The transports come into Deal in September, and Edmund is sent over from Chatham to meet them.
@@ -6745,7 +6762,7 @@ He has signed it with his rank, and his full name.`,
   badajoz:{
     dead:() => `The letter is from his Colonel.
 
-“Sir, ${F('major') ? 'Major' : 'Captain'} ${S.sur} fell in the great breach at Badajoz, on the night of the sixth of April. He was seen upon the ladder three times; and he was found in the morning under the chevaux-de-frise, with eleven men of his company. The Regiment has lost more officers in one night than in four years. I enclose his ring.”
+“Sir, ${F('major') ? 'Major' : 'Captain'} ${eSur()} fell in the great breach at Badajoz, on the night of the sixth of April. He was seen upon the ladder three times; and he was found in the morning under the chevaux-de-frise, with eleven men of his company. The Regiment has lost more officers in one night than in four years. I enclose his ring.”
 
 The Gazette comes the day after. His name is fourth in the list of the 52nd, and is spelt with one R.`,
     alive:P => `“My dear Father, I am alive, and cannot tell you why. We went down into the ditch at ten at night, the French having chained planks across the breach, stuck full of sword-blades; and I do not know how many times we went up. A dead man knocked me off the ladder, and I lay under him until morning, which I think preserved me. The Light Division has lost nine hundred. Lord Wellington came to look at the breach at daylight, and I am told that he wept. ${P.how === 'bought' ? 'I had rather have the men.' : 'I am a Major. I had rather have the men.'}”${P.how === 'forbade' ? '\n\nYour own letter is enclosed. It reached him on the twentieth; and he has not broken the seal.' : ''}`},
@@ -6810,7 +6827,7 @@ She reads it in the passage. She folds it in four and puts it inside her gown. T
     {t:'Put up a tablet in the church.', note:'£40', if:() => fate().dead, go:() => { const rank = fate().kind === 'fever' ? 'Lieutenant' : edmRank(), role = TOMB[fate().kind]()[0], age = edmAge(); edmundDies(); add({money:-40, standing:1});
       return `A tablet of white marble is put up on the north wall, by a mason from Reading, for forty pounds.
 
-“${rank} Edmund ${S.sur}. ${role}. Aged ${age}.”
+“${rank} ${eFull()}. ${role}. Aged ${age}.”
 
 The mason has room for one line more. ${hh(`Henrietta is asked for it, and says that there is nothing to add to the age.`, `Henrietta is asked for it by letter, and writes that there is nothing to add to the age.`)}`; }},
     {t:'Go into the gun room and shut the door.', if:() => fate().dead, go:() => { edmundDies(); add({family:-3});
@@ -6854,7 +6871,7 @@ After dinner he brings the decanter round to your end of the table himself.`; }}
 
 “Yes, sir,” says Edmund.
 
-He is at the stables before nine, and has the brown mare out; and the groom reports at noon that Mr Edmund has been twice round the park wall, and has not once put her at it.`; }},
+He is at the stables before nine, and has the brown mare out; and the groom reports at noon that ${edmMr()} has been twice round the park wall, and has not once put her at it.`; }},
     {t:'Say that a hat is cheaper.', if:() => !fate().dead && fate().kind === 'duel' && fate().p > 0, go:() => { edmundLives();
       return `“A hat would have been twelve guineas, Edmund.”
 
@@ -7756,7 +7773,7 @@ The vestry finds that a man with ninepence a day from the King cannot come upon 
 
 Will Tubb drinks the five guineas at the Bell in eleven days. He tells the story of the dollars for a pint; and as it is a good story, he is not often thirsty.`; }},
     {t:'Ask what he saw of the 52nd.', go:() => { add({goodwill:2}); if (E() === 'army' && !F('edmundDead')) reg('edmund',1);
-      return `“The 52nd, sir? They were the rear-guard. They was the last off the beach. ${E() === 'army' && !F('edmundDead') ? 'I saw Mr Edmund at Betanzos with a private’s musket on his shoulder. He had given the man his horse.' : 'They never lost a man by straggling. Not one. The Guards neither.'}”
+      return `“The 52nd, sir? They were the rear-guard. They was the last off the beach. ${E() === 'army' && !F('edmundDead') ? 'I saw ' + edmMr() + ' at Betanzos with a private’s musket on his shoulder. He had given the man his horse.' : 'They never lost a man by straggling. Not one. The Guards neither.'}”
 
 You have him into the kitchen, where he eats for an hour, Mrs Bunce cutting up his meat without being asked.
 
@@ -9631,6 +9648,9 @@ ventureTick = function(line){ ventureTickTwo(line); if (!S.vent) return; const y
 /* ---------- society: what money buys in the county and in town, and what can be sold out of the house ---------- */
 /* mark: how far the thing raises (or, sold, lowers) the level the county's opinion settles at. keep: its cost a year in 1795 money. */
 const beechey = () => S && (S.year > 1798 || (S.year === 1798 && S.season >= 1)) ? 'Sir William Beechey' : 'Mr Beechey';   // knighted in May 1798
+/* The standing asked for an honour. Ned, 5 Dec 2026: the Deputy Lieutenancy a little higher, the Royal Society a great deal, the baronetcy a little; and the county's address for a knighthood higher too (64, was 58).
+   A Member has the baronetcy of the Minister at the Deputy Lieutenant's mark, if he comes to the House and does not vote with Opposition; any other gentleman at the county's. */
+const BAR = {deputy:54, knight:64, frs:70, baronet:72};
 const SOCIETY = {
   plate:{ fx:["+£420 if sold", "− Standing, if sold", "− Henrietta, if sold"], effects:`Sold: £420. Standing settles four lower. Henrietta and the household take it hard.`, name:'The family plate', line:'The silver for the dining table, bought by four generations and engraved with the rooks.', where:'The strong room', heir:true, mark:4, held:'In the strong room',
     well:'Two tureens, four dozen plates and the Queen Anne salvers, with the arms on every piece.', ill:'Henrietta counts it herself on the first of the month.',
@@ -9669,18 +9689,23 @@ const SOCIETY = {
   presentation:{ fx:["+ Kitty’s prospects", "+ Household", "+ Standing"], effects:`Kitty is out in the world. The household pleased. Standing settles one higher.`, name:'Present Kitty at a Drawing Room', line:'The Queen holds her Drawing Rooms at St James’s. A girl led up to her in court dress may afterwards go into company.', where:'St James’s', cost:260, mark:1, held:'Presented', verb:'Present her', if:() => (S.flags.kitty || 'free') === 'free', ifWhy:'She is spoken for.',
     well:'A hoop, a train, three feathers, and her name called to the Queen.', ill:'The gown is worn once.',
     begin:() => { fl('kittyPresented'); add({family:3}); reg('kitty', 1); reg('henrietta', 1); }},
-  deputy:{ fx:["+ Standing", "+ Lord Cullerne"], effects:`Standing settles four higher. Lord Cullerne a little warmer. Nothing to keep.`, name:'A Deputy Lieutenant’s commission', line:'The Lord Lieutenant names gentlemen of the county to act under him. They raise the militia and sign its returns.', where:'The county', cost:90, mark:4, held:'In commission', verb:'Take it out', needs:() => [standNeed(50, 'The Lord Lieutenant names none but gentlemen of settled consequence in the county')],
+  deputy:{ fx:["+ Standing", "+ Lord Cullerne"], effects:`Standing settles four higher. Lord Cullerne a little warmer. Nothing to keep.`, name:'A Deputy Lieutenant’s commission', line:'The Lord Lieutenant names gentlemen of the county to act under him. They raise the militia and sign its returns.', where:'The county', cost:90, mark:4, held:'In commission', verb:'Take it out', needs:() => [standNeed(BAR.deputy, 'The Lord Lieutenant names none but gentlemen of settled consequence in the county')],
     well:'A scarlet coat with silver lace, and your name in the list after the peers.', ill:'Fees to the Clerk of the Peace, and the uniform at your own charge.',
     begin:() => { reg('cullerne', 1); }},
   knight:{ fx:["+ Standing", "+ Henrietta", "+ Household"], effects:`Standing settles six higher. Henrietta is Lady. Nothing to keep.`, name:'A knighthood', get line(){ return 'A knighthood is not to be bought: it falls to the gentleman whom the county sends up to the Levee with its loyal address, upon whose shoulder ' + (S && S.year >= 1811 ? 'the Prince Regent' : 'the King') + ' lays a sword; and it ' + (S && S.flags && S.flags.edmundDead ? 'dies with him.' : 'does not pass to Edmund.'); }, get where(){ return S && S.year >= 1811 ? 'Carlton House' : 'St James’s'; }, cost:110, mark:6, held:'Sir, and Lady', verb:'Carry up the address',
-    needs:() => [standNeed(58, 'The county must choose you to carry its address, and it chooses a man of whom it thinks well')].concat(held('baronet') ? [{t:'A baronet is Sir already, and cannot be knighted into the bargain.', ok:false}] : []),
+    needs:() => [standNeed(BAR.knight, 'The county must choose you to carry its address, and it chooses a man of whom it thinks well')].concat(held('baronet') ? [{t:'A baronet is Sir already, and cannot be knighted into the bargain.', ok:false}] : []),
     well:'You carry the county’s loyal address to the Levee and rise Sir. Henrietta is Lady from that day.', ill:'A hundred and ten pounds in fees to the Heralds, the Lord Chamberlain’s office and eleven doorkeepers.',
     begin:() => { fl('knight'); add({family:5}); reg('henrietta', 2, 'You made her Lady'); }},
   baronet:{ fx:["+ Standing, a great deal", "+ Henrietta", "+ Household", "+ Edmund"], get effects(){ return `Standing settles ten higher. Henrietta gets what she hoped for. ${S && S.flags && S.flags.edmundDead ? 'The title goes to heirs male.' : 'Edmund inherits the title.'}`; }, name:'A baronetcy', get line(){ return 'A baronetcy is asked of ' + (S && S.year >= 1811 ? 'the Prince Regent by the' : 'the King by his') + ' Minister, who asks it for gentlemen whose names he has reason to know: a Member who votes with him, or one of the first men of a county. It passes under the Great Seal, upon vellum, in a red box; and ' + (S && S.flags && S.flags.edmundDead ? 'it descends to the heirs male of your body.' : 'Edmund is Sir after you.'); }, where:'The Patent Office', cost:1200, mark:10, held:'By patent, to heirs male', verb:'Pay the fees',
-    needs:() => { const n = Math.round(S.standing), poll = [1796, 1802, 1806, 1807, 1812].find(y => y > S.year);
-      const sits = !!F('mp') && !(typeof parlAt === 'function' && parlAt('votes') === 'opp');   // a Member who votes with Opposition is known to the Minister, and not as a friend
-      return [{ok:sits || S.standing >= 68, t:sits ? 'The Minister must know your name. You sit for Wyvern, and he counts your vote.' : S.standing < 68 && F('mp') ? 'The Minister knows your name: you sit for Wyvern, and vote with Opposition. He would overlook it if your standing in the county, which is ' + n + ', were 68.' : S.standing >= 68 ? 'The Minister must know your name. Your standing in the county is ' + n + ', and at 68 he cannot help knowing it.'
-        : 'The Minister must know your name, and does not. He would know it if you sat for Wyvern' + (poll ? ', which is next polled in ' + poll : '') + '; or if your standing in the county, which is ' + n + ', were 68.'}]; },
+    needs:() => { const n = Math.round(S.standing), poll = [1796, 1802, 1806, 1807, 1812].find(y => y > S.year), top = BAR.baronet, low = BAR.deputy, mp = !!F('mp');
+      const opp = mp && typeof parlAt === 'function' && parlAt('votes') === 'opp', paired = mp && typeof parlAway === 'function' && parlAway();   // a Member who votes with Opposition is known to the Minister, and not as a friend; one who is paired gives him no vote to count
+      const sits = mp && !opp && !paired, king = S.year >= 1811 ? 'the Regent' : 'the King';
+      return [{ok:(sits && S.standing >= low) || S.standing >= top, t:sits && S.standing >= low ? 'The Minister must know your name. You sit for Wyvern, and he counts your vote.'
+        : S.standing >= top ? 'The Minister must know your name. Your standing in the county is ' + n + ', and at ' + top + ' he cannot help knowing it.'
+        : sits ? 'The Minister knows your name, and counts your vote. But before he lays a name before ' + king + ' he writes into the county to learn what is thought of the gentleman there; and for a Member he is content with a standing of ' + low + '. Yours is ' + n + '.'
+        : paired && !opp ? 'The Minister knows your name: you sit for Wyvern, are paired for the session, and have given him no vote that he can count. He would overlook it if your standing in the county, which is ' + n + ', were ' + top + '.'
+        : opp ? 'The Minister knows your name: you sit for Wyvern, and vote with Opposition. He would overlook it if your standing in the county, which is ' + n + ', were ' + top + '.'
+        : 'The Minister must know your name, and does not. He would know it if you sat for Wyvern' + (poll ? ', which is next polled in ' + poll : '') + ', and stood at ' + low + ' in the county; or if your standing there, which is ' + n + ', were ' + top + '.'}]; },
     get well(){ return S && S.flags && S.flags.edmundDead ? 'Sir, by patent, to you and the heirs male of your body.' : 'Sir, by patent, and Edmund Sir after you.'; }, ill:'The fees on the patent are near twelve hundred pounds. What the Minister expects besides is not written down.',
     begin:() => { fl('baronet'); add({family:8}); reg('henrietta', 3, 'You made her a baronet’s lady'); reg('edmund', 1); }}
 };
@@ -11839,7 +11864,7 @@ Your own step cost you nothing. It was had at Guilford, at about three in the af
     {t:'Lodge the hundred and fifty, and find Garrow his sixty guineas.', note:'£213', go:() => { fl('armLtAt', S.year); add({money:-213}); reg('edmund',2,'You bought him his Lieutenancy');
       return `A hundred and fifty pounds go to Mr Cox, and are acknowledged upon a printed form. The sixty guineas go down to Chelmsford in the foot of a stocking, by the hand of Tamworth’s servant, and are not acknowledged at all.
 
-The Gazette has it within the fortnight: “52nd Foot. Ensign Edmund ${S.sur} to be Lieutenant, by purchase, vice Garrow, who retires.”
+The Gazette has it within the fortnight: “52nd Foot. Ensign ${eFull()} to be Lieutenant, by purchase, vice Garrow, who retires.”
 
 Edmund writes that he has now five shillings and eightpence a day; and that the mess, having met upon it, has raised his subscription.`; }},
     {t:'Ask a Lieutenancy without purchase, through the Board of Green Cloth.', note:courtNote(21), if:() => swans(), go:() => { fl('armLtAt', S.year); add({money:-courtFee(21)}); reg('edmund',1,'You had him made Lieutenant by your place at Windsor');
@@ -11882,7 +11907,7 @@ The Ensign of the 9th buys in before the month is out.`; }}
 ev({ id:'armCompany', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1804, to:1806, cond:() => edmServes('army') && armRank() === 1, title:'The Price of a Company',
   text:() => `Tidmarsh’s clerk rides out with a letter that has come under cover to the bank; and it is not in Edmund’s hand.
 
-“Craig’s Court. Sir, I am desired by Lieutenant ${S.sur} of the 52nd Regiment to acquaint you, that a Company in that corps is become vacant by the retirement of Captain Molesworth, and that the Lieutenant stands first for purchase. The regulated price of a Company being £1,500, and the value of his Lieutenancy £550, the difference to be lodged is £950; upon receipt of which I shall have the honour to lay his name before His Royal Highness the Commander-in-Chief. I am, Sir, your most obedient humble servant, Cox and Greenwood.”
+“Craig’s Court. Sir, I am desired by Lieutenant ${eSur()} of the 52nd Regiment to acquaint you, that a Company in that corps is become vacant by the retirement of Captain Molesworth, and that the Lieutenant stands first for purchase. The regulated price of a Company being £1,500, and the value of his Lieutenancy £550, the difference to be lodged is £950; upon receipt of which I shall have the honour to lay his name before His Royal Highness the Commander-in-Chief. I am, Sir, your most obedient humble servant, Cox and Greenwood.”
 
 Folded within it is a slip of a different paper, in pencil.
 
@@ -11891,13 +11916,13 @@ Folded within it is a slip of a different paper, in pencil.
     {t:'Lodge the nine hundred and fifty.', note:'£950', go:() => { fl('armCaptAt', S.year); add({money:-950}); reg('edmund',2,'You bought him his Company');
       return `Tidmarsh’s draft for nine hundred and fifty pounds goes up to Craig’s Court by the mail.
 
-The Gazette has it on the 9th of the month following: “52nd Foot. Lieutenant Edmund ${S.sur} to be Captain of a Company, by purchase, vice Molesworth, who retires.”
+The Gazette has it on the 9th of the month following: “52nd Foot. Lieutenant ${eFull()} to be Captain of a Company, by purchase, vice Molesworth, who retires.”
 
 He has sixty men, a pay-serjeant, and nine shillings and fivepence a day. Molesworth, he writes, was seen upon the morning after in the High Street of Hythe, at half past ten, in a dressing-gown, buying a newspaper.`; }},
     {t:'Ask a Company in the second battalion, through the Board of Green Cloth.', note:courtNote(105), if:() => swans(), go:() => { fl('armCaptAt', Math.min(1808, S.year + 1)); add({money:-courtFee(105)}); reg('edmund',1,'He has his Company by your place at Windsor');
       return `You answer Mr Cox that the money will not be lodged; and you write by the same post to Windsor.
 
-The Lord Steward, Mr Meux replies, is to wait upon the Commander-in-Chief on Thursday about the coals for the Castle guard, and will name Lieutenant ${S.sur} to him when the coals are done with. ${courtFree() ? `A Company would be a hundred guineas to the Clerk; but His Majesty having been pleased to know the Deputy Keeper by sight, the Clerk is not at liberty to take them, and has said so in the margin.` : `He begs leave to add that the fee is a hundred guineas, payable to the Clerk; and that there is none to the Lord Steward, who is a nobleman.`}
+The Lord Steward, Mr Meux replies, is to wait upon the Commander-in-Chief on Thursday about the coals for the Castle guard, and will name Lieutenant ${eSur()} to him when the coals are done with. ${courtFree() ? `A Company would be a hundred guineas to the Clerk; but His Majesty having been pleased to know the Deputy Keeper by sight, the Clerk is not at liberty to take them, and has said so in the margin.` : `He begs leave to add that the fee is a hundred guineas, payable to the Clerk; and that there is none to the Lord Steward, who is a nobleman.`}
 
 Molesworth’s company is bought by a Lieutenant Dobbs. In the spring the second battalion is gazetted, with ten Captains; and the tenth name is Edmund’s, with no “by purchase” after it.
 
@@ -12000,7 +12025,7 @@ He moves the decanter, to show you where the redoubt stood, and brings up the sa
 ${BREVET_YES()}`; }
       return `You write two sides to Colonel Torrens, in which you state the redoubt, the two companies, and Colonel Colborne’s letter, and ask for nothing.
 
-“Sir, I am directed by the Commander-in-Chief to acquaint you, that the claims of Captain ${S.sur} will be considered with those of other deserving officers.”
+“Sir, I am directed by the Commander-in-Chief to acquaint you, that the claims of Captain ${eSur()} will be considered with those of other deserving officers.”
 
 ${BREVET_NO()}`; }},
     {t:'Write to General Stanwix, and ask him to turn it.', if:() => T('soldier'), go:() => { brevet(); reg('edmund',1,'Your old captain turned over the heap for him');
@@ -13016,7 +13041,7 @@ after('clarke', () => F('yorkMan') && E() === 'army' && !F('edmundDead') ? `He l
 byId('armPeace').choices.splice(2, 0, {t:'Write to the Duke of York, to keep him upon full pay.', if:() => F('yorkMan'), go:() => { add({family:-1, standing:1}); reg('edmund',2,'The Duke of York kept him in the first battalion');
   return `You write to the Horse Guards; and the answer is from Colonel Torrens, upon a half sheet.
 
-He is directed by the Commander-in-Chief to acquaint you, that Captain ${S.sur} of the 52nd is not to be reduced, and will do duty with the first battalion until further orders; and His Royal Highness desires him to add, that ${F('yorkPug') ? 'the pug is dead' : 'he has not forgot the facings'}.
+He is directed by the Commander-in-Chief to acquaint you, that Captain ${eSur()} of the 52nd is not to be reduced, and will do duty with the first battalion until further orders; and His Royal Highness desires him to add, that ${F('yorkPug') ? 'the pug is dead' : 'he has not forgot the facings'}.
 
 Edmund goes back to Hythe with the mule, and Ortiz behind him. Mr Cox strikes one name out of his book, and the eleven gentlemen who wait to purchase are still eleven.`; }});
 
@@ -13099,7 +13124,7 @@ There are eleven barges at Wyvern wharf this morning, as ${steward()} is able to
 
 You carried such a paper yourself in the year ’78, through the back lanes of Wapping; and you had it backed by an Alderman at his breakfast, who desired you, in return, to take his wife’s cousin.` : ''}
 
-Nobody at the Hall has been told anything. At nine o’clock, notwithstanding, Sukey Pryor is at the kitchen door with her youngest; and she has asked Mrs Bunce whether it is true that Mr Edmund is come home for the boys.`,
+Nobody at the Hall has been told anything. At nine o’clock, notwithstanding, Sukey Pryor is at the kitchen door with her youngest; and she has asked Mrs Bunce whether it is true that ${edmMr()} is come home for the boys.`,
   choices:[
     {t:'Back it. The King wants men, and the law says where he may find them.', go:() => { fl('navPress', 'backed'); add({goodwill:-5, standing:2}); reg('pryor',-2,'His boy Dan was pressed upon your warrant'); reg('edmund',1);
       return `You write your name upon the back of it, and the day; and Edmund blots it himself.
@@ -13660,7 +13685,7 @@ The three hundred are lodged in the name of a lady. Nothing is acknowledged. ${h
     {t:'Ask the Duke of Sussex for a line to Mr Fox.', if:() => F('sussexMan'), go:() => { tourHold('fox'); add({standing:1}); later('edmTourBack', 4);
       return `His Royal Highness, who is Duke of Sussex since the year before last, has not paid the fifty pounds, and has not forgotten them. He writes the same evening to Mr Fox; and Mr Fox, who dined with the First Consul in September, and contradicted him across the table, writes to Monsieur de Talleyrand.
 
-You are shown none of it. You have four lines from the Duke, in a hand that goes uphill, to say that the thing is in train; that such things are slow; and that he has a new clock, which he would be glad to have Mr Edmund hear.`; }},
+You are shown none of it. You have four lines from the Duke, in a hand that goes uphill, to say that the thing is in train; that such things are slow; and that he has a new clock, which he would be glad to have ${edmMr()} hear.`; }},
     {t:'Send him sixty pounds a year, and bid him keep his word.', note:'£60 a year', go:() => { tourHold('wait'); reg('edmund', -1, 'You left him at Verdun'); later('edmTourBack', Math.max(4, (1814 - 1795) * 4 + 1 - S.t));
       return `You write that he has given his parole, and that a ${S.sur} keeps it; that sixty pounds a year will be paid to him through Perregaux; and that no war lasts for ever.
 
@@ -14885,6 +14910,26 @@ You give a draft upon Tidmarsh for one hundred and ten pounds. The last man in t
 
 Upon Saturday the Gazette has the address at length, and under it: “Which Address ${L.him} was pleased to receive very graciously; and to confer the honour of Knighthood upon ${S.name}, Esq.”${F('henriettaAway') ? '' : ' Henrietta sends to the newsman for six copies.'}`; } },
 
+  /* The same honour had by the King's card (king.js, kingThanks) and not by the county's address: the paper stops at the door of the Presence, and the answer upon the card kneels him. */
+  card:{ title:'The Fees of Honour',
+    text:() => `The Lord Chamberlain’s card admits one gentleman, in a full-dress coat, with a bag-wig and a sword; and the tailor in Bond Street who makes the coat in four days lets the sword with it, at half a guinea the day.
+
+In the ante-room at St James’s there stand, upon a Levee day, some forty country gentlemen, every one of whom has the address of his county or his borough rolled up in a tin case under his arm; and as you have nothing in your hands but your hat, you are asked by three of them, within the quarter of an hour, what you have done with yours.
+
+A Gentleman Usher comes down the room with a list and a pencil.
+
+“Your county, sir?”
+
+“Berks.”
+
+“Berks was presented in March. What do you carry?”
+
+You give him the card. He reads the front of it, and the back, and the equerry’s name a second time; after which, your own name being nowhere upon his list, he asks you how it is spelt, and writes it in the margin at the head.
+
+“You will go in first, sir. The fees of honour are the same with an address or without one; they are a hundred and ten pounds, and are payable before you pass the door.”
+
+The folding doors are opened at two. The gentlemen with the tin cases are called by their counties, in the order of the alphabet; and you are called before Bedfordshire.` },
+
   baronet:{ title:'A Red Box from the Patent Office',
     text:() => `A post-chaise from London sets down at the Hall door a messenger of the Patent Office, who has upon his knees a box covered with red leather, and will not let the footman carry it.
 
@@ -14900,7 +14945,7 @@ He dines in the steward’s room, and is gone by four, with the box empty upon h
 };
 
 /* The paper is held up in the venture's frame (ventpapers.js), and struck into The Progress with the rest. */
-function honourPaper(id){ const p = HONOUR_PAPERS[id]; if (!p) return; const raw = p.text(), text = bankIsNew() ? raw.replace(BANKER_OLD, BANKER_NEW) : raw;   // the banker's new name, and the Gazette's "Esq." left as it is
+function honourPaper(id, as){ const p = HONOUR_PAPERS[as || id]; if (!p) return; const raw = p.text(), text = bankIsNew() ? raw.replace(BANKER_OLD, BANKER_NEW) : raw;   // the banker's new name, and the Gazette's "Esq." left as it is
   if (typeof document === 'undefined' || typeof printHTML !== 'function') return;
   if (!S.plates) S.plates = [];
   const src = artURL('honours/' + id) ? 'honours/' + id : placeCut(id === 'baronet' ? 'hall' : 'london');
@@ -15017,7 +15062,7 @@ He has enquired the fees. They are those of any other knight, and go to the same
 
 He has not asked you for the money. He has laid the paper of fees upon the patent, with the figures uppermost.`,
   choices:[
-    {t:'Pay his fees, and send him up to the Levee.', note:'£110, +Edmund, +Standing', go:() => { const L = leveeNow(); add({money:-110, standing:1, family:2}); reg('edmund', 2, 'You paid for his knighthood');
+    {t:'Pay his fees, and send him up to the Levee.', note:'£110, +Edmund, +Standing', go:() => { const L = leveeNow(); fl('edmKnight'); add({money:-110, standing:1, family:2}); reg('edmund', 2, 'You paid for his knighthood');
       return `Edmund goes up by the Wyvern coach upon the Tuesday, kneels at ${L.at} upon the Friday, and is at Hatherley again, Sir Edmund, in time for church.
 
 The first letter that comes to the Hall for a knight of your name, the Christian name upon it having been blotted by the rain, is laid by the footman beside your plate. It is from a tailor in Bond Street, for a court suit and the hire of a sword; and you have read as far as the sum before you observe that it bears this month’s date.`; }},
@@ -15025,7 +15070,7 @@ The first letter that comes to the Hall for a knight of your name, the Christian
       return `You tell him that there is one Sir at Hatherley; and that, in the course of nature, there will not be two until there is again but one. Edmund bows, rolls up the three skins, and carries them back to the deed chest himself.
 
 The paper of fees he does not take with him. It is found a month afterwards, folded very small, in the tin box with the Great Seal.`; }},
-    {t:'Let him be knighted, if he will find the fees himself.', note:'+Standing, −Edmund', go:() => { const L = leveeNow(); add({standing:1}); reg('edmund', -1, 'He paid for his own knighthood');
+    {t:'Let him be knighted, if he will find the fees himself.', note:'+Standing, −Edmund', go:() => { const L = leveeNow(); fl('edmKnight'); add({standing:1}); reg('edmund', -1, 'He paid for his own knighthood');
       return `Edmund finds them. A banker at Reading, to whom the name of a baronet’s heir is security enough, lends him a hundred and ten pounds upon his note of hand, at five per cent; he kneels at ${L.at} within the month; and of the two Sirs who now sit down to dinner at Hatherley, one pays to a banker at Reading five pounds ten shillings a year.`; }}
   ]});
 
@@ -15450,7 +15495,7 @@ ${held('knight') ? `As it was at a Levee that you were knighted, with the addres
 
 Of ${kingDoc()} the equerry writes nothing. It is said at Windsor that the name is not to be spoken there.`,
   choices:[
-    {t:'Go up to the Levee, and kneel.', if:() => !kingTitled() && S.money >= 110, note:'£110', go:() => { S.soc = S.soc || {}; S.soc.knight = {year:S.year, t:S.t}; add({money:-110, standing:3}); SOCIETY.knight.begin();
+    {t:'Go up to the Levee, and kneel.', if:() => !kingTitled() && S.money >= 110, note:'£110', go:() => { S.soc = S.soc || {}; S.soc.knight = {year:S.year, t:S.t}; add({money:-110, standing:3}); SOCIETY.knight.begin(); if (typeof honourPaper === 'function') honourPaper('knight', 'card');
       return `You kneel upon a red cushion at St James’s. The King, having come out without a sword, borrows the Lord in Waiting’s; and he lays it upon your left shoulder, and then, having considered, upon your right.
 
 “Rise, Sir ${firstName()}. What? ${swans() ? 'Count ’em twice' : 'Hoe ’em twice'}.”
@@ -16158,7 +16203,7 @@ Edmund writes in March. Muley is come aboard, he says, and is quite recovered. T
 ev({ id:'parrotComes', from:1808, to:1810, weight:40, hen:false, at:'hall', who:() => 'edmund', cond:() => at('army') && !F('edmundDead') && !F('parrot') && (S.year > 1808 || S.season >= 2), title:'Corporal Dacey’s Cage',
   text:() => `A soldier of the 52nd, discharged at Hilsea with one sleeve pinned across his breast, has walked from Portsmouth in four days with a wicker cage upon his back, and a letter in his cap; and he sets the cage down upon the hall table before he will give up either.
 
-“Mr Edmund’s duty, sir; and I was to say that he bites.”
+“${edmMr()}’s duty, sir; and I was to say that he bites.”
 
 In the cage there is a grey parrot, with a red tail, who is hanging by his beak from the top of it, and regarding the company upside down.
 
@@ -16167,7 +16212,7 @@ In the cage there is a grey parrot, with a red tail, who is hanging by his beak 
 Junot rights himself; looks at the footman; and says, in the voice of a very hoarse man a long way off, something which Corporal Dacey begs to explain is only the word of command for a column to form line.`,
   choices:[
     {t:'Hang him in the breakfast-room window.', note:'£1 1s.', go:() => { fl('parrot', 'house'); fl('parrotT', S.t); add({money:-1, family:1}); reg('edmund', 1, 'You hung his parrot in the breakfast-room');
-      return `Dacey has his guinea, and his dinner in the kitchen; where he is kept until dark, telling it how Mr Edmund stood upon the hill.
+      return `Dacey has his guinea, and his dinner in the kitchen; where he is kept until dark, telling it how ${edmMr()} stood upon the hill.
 
 Junot is hung in the south window of the breakfast-room. He says nothing for three days. Upon the fourth, as the urn is brought in, he observes, in the footman’s own voice, and so that the footman turns round, that the toast is cold.`; }},
     {t:'Give him to the kitchen.', note:'£1 1s.', go:() => { fl('parrot', 'kitchen'); fl('parrotT', S.t); add({money:-1, goodwill:1}); reg('edmund', 1, 'You kept his parrot');
@@ -20927,7 +20972,7 @@ function parlQuarter(line){ const c = S.parl; if (!c) return; c.said = '';
    unknown in Count Lieven’s carriage and four to the Pulteney Hotel, and Marshal Blücher was taken by the Horse Guards to Carlton House, where the people burst the gates; premiums to labourers who had reared most children without parish relief;
    the Local Militia Act of 1808, and its twenty-eight days; the Jubilee of 25 October 1809, its oxen and its debtors.
    Checked against the sources 28 Nov 2026: Bence Jones on the Institution, J. T. Smith on Nollekens, the Covent Garden Journal, Williams on Lawrence, Gronow, the Annual Register for 1814, Mavor’s Berkshire, Fortescue’s County Lieutenancies, and the Birmingham Account of the Jubilee.
-   The Royal Society (30 Nov 2026, Ned: a lot that follows from the Institution and gives F.R.S.): royalsoc 1804, wants the subscription in Albemarle Street and a standing of 56.
+   The Royal Society (30 Nov 2026, Ned: a lot that follows from the Institution and gives F.R.S.): royalsoc 1804, wants the subscription in Albemarle Street and a standing of 56 (70 since 5 Dec 2026, BAR.frs in estate.js).
    Of record, from Weld's History of the Royal Society (1848), vol. ii: the candidate presented to Sir Joseph Banks at one of his Thursday morning breakfasts in Soho Square; the certificate fixed up ten weeks
    in the Meeting-room; the ballot, and Sir Joseph's way of asking for a black ball; the admission fee of five guineas and the composition of twenty-six, as they stood from 1766 until 1823; the Transactions given to the Fellows.
    The words of the certificate and of the admission are the Society's forms. Mr Davy was elected in November 1803. Mr Hatchett was a Fellow, and Mr Home (a baronet from 1813) read there for thirty years, much of it upon stomachs.
@@ -20968,7 +21013,7 @@ Object.assign(SOCIETY, {
     begin:() => { add({family:2}); if (henHome()) reg('henrietta', 1, 'You took her to the lectures in Albemarle Street'); }},
   royalsoc:{ effects:`Standing settles two higher. The household pleased. Nothing to keep. The letters F.R.S. go after your name, upon the plan and in the prints.`, name:'A Fellowship of the Royal Society', line:'The Royal Society meets at Somerset House upon Thursdays, with Sir Joseph Banks in the chair. A candidate is recommended in writing by Fellows who know him; the paper hangs ten weeks in the meeting-room; and he is then balloted for.', where:'Somerset House', cost:33, mark:2, held:'F.R.S.', verb:'Be put up',
     if:() => held('institution'), ifWhy:'A candidate must be recommended by Fellows who know him, and you know none. They are to be met with upon the stairs in Albemarle Street: subscribe to the Institution first.',
-    needs:() => [standNeed(56, 'Sir Joseph reads every certificate himself, and has had eleven gentlemen black-balled')],
+    needs:() => [standNeed(BAR.frs, 'Sir Joseph reads every certificate himself, and has had eleven gentlemen black-balled')],
     well:'Three letters after your name, and the Transactions sent to you every year in quarto.', ill:'A paper is read at every meeting, and no Fellow is known to have gone out before the end of one.',
     begin:() => { fl('frs'); add({family:1}); }},
   bust:{ effects:`Standing settles two higher. The household pleased. Nothing to keep.`, name:'Your bust in marble, by Mr Nollekens', line:'Mr Nollekens of Mortimer Street is the first maker of busts in England. He models the head in clay at four sittings, and his men cut it in marble.', where:'The library', cost:126, mark:2, held:'Upon a pedestal', verb:'Sit to him',
@@ -23527,9 +23572,9 @@ You write the draft. The paper of 1791 goes back into the tin box; and of the wh
 owedOn('clarke', 'Burn it, and write to Colonel Strangways, who is obliged to the Hall.', () => { fl('major'); add({standing:1}); reg('edmund',2,'You got him his majority without purchase');
   return `Mr Dawlish’s letter goes upon the fire; and you write one of your own to Colonel Strangways at the Horse Guards, who is under an obligation to Hatherley, and who has been all this winter the one man in that building whom nobody suspects.
 
-He replies that a Majority in the 52nd is vacant by a death at Corunna, and not by Mrs Clarke; that it is at present the Duke’s wish to be seen giving such things away; and that Captain ${S.sur}’s name went in upon Tuesday.
+He replies that a Majority in the 52nd is vacant by a death at Corunna, and not by Mrs Clarke; that it is at present the Duke’s wish to be seen giving such things away; and that Captain ${eSur()}’s name went in upon Tuesday.
 
-“52nd Foot. Captain ${S.sur} to be Major, without purchase.”
+“52nd Foot. Captain ${eSur()} to be Major, without purchase.”
 
 Edmund reads it at breakfast, and asks whom he is to thank; and being told, he writes the Colonel a letter of four sides, which you advise him to make one.`; });
 
