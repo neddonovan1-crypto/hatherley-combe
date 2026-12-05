@@ -361,6 +361,12 @@ p.line{margin:0 0 6px;font-family:var(--display);font-style:italic;font-size:1.0
 
 /* A farm's order: the meter's rule cut in five, one step to a division. */
 .lots .meter.ord{align-self:stretch;margin:4px 0 2px} .meter.ord i{background:repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 20%) left bottom/100% 5px no-repeat} .meter.ord b{font-size:1.2rem} .meter.ord s{margin-left:-2px}
+/* The dead upon the Persons leaf: the portrait in grey within a black frame, as a mourning ring is set; no regard is shown, and a black rule stands where it was. */
+.people li.late .medal, .who.late .medal{box-shadow:0 0 0 2px #14110f, 0 0 0 4px #3a3431, 0 0 0 5px #14110f, 2px 4px 8px rgba(0,0,0,.35)}
+.people li.late .medal img, .who.late .medal img, .who.late .plate img{filter:grayscale(1) contrast(.92) brightness(.97)}
+.who.late .plate{outline:3px solid #14110f;outline-offset:-3px}
+.people li.late b, .who.late h3{color:#3a3431}
+.people .weeds{display:block;width:74px;height:0;border-top:3px solid #14110f;margin-top:7px}
 /* The plan: the survey sheet lies on the baize with the quarter's slips beside it. A place's paper is laid over one side. Plates are held up over everything. */
 body.planview{overflow:hidden} body.planview .desk{display:none} body.plateup{overflow:hidden}
 #plan[hidden], #plate[hidden], #sheet[hidden]{display:none}
@@ -1050,7 +1056,10 @@ const F = k => S.flags[k];
 function fl(k, v = true){ S.flags[k] = v; }
 function add(d){ for (const k in d){ if (k === 'money') S.money += d[k]; else S[k] = clamp(S[k] + d[k], 0, 100); } }
 function meet(id){ const c = S.chars[id]; c.met = true; c.at = S.t; }
-function reg(id, n, note){ const c = S.chars[id]; c.met = true; c.at = S.t; c.r = clamp(c.r + n, -5, 5); if (note) c.notes.push(note + ', ' + S.year); }
+/* The dead: Edmund, Dr Gall, Mr Pinch, the Rajah. Nothing is entered against them, they neither warm nor cool, and no lot promises their regard. */
+const gone = id => !!S && !!S.flags && (id === 'edmund' ? !!F('edmundDead') : id === 'gall' ? !!F('gallDead') : id === 'pinch' ? !!F('kittyWidow') : id === 'rajah' ? typeof rajDead === 'function' && rajDead() : false);
+const goneNamed = t => { if (!S || !S.flags || typeof PEOPLE !== 'object') return false; const s = String(t); return (gone('edmund') && /(?<!Mrs |Mr |Sir )\bEdmund\b(?!’s (widow|boy|son))/.test(s)) || (gone('gall') && /\bDr Gall\b/.test(s)) || (gone('pinch') && /\bMr Pinch\b/.test(s)) || (gone('rajah') && /\bthe Rajah\b/i.test(s)); };
+function reg(id, n, note){ const c = S.chars[id]; if (gone(id)) return; c.met = true; c.at = S.t; c.r = clamp(c.r + n, -5, 5); if (note) c.notes.push(note + ', ' + S.year); }
 function later(id, delay){ S.queue.push({id, at: S.t + delay}); }
 
 /* How the prints style him: an esquire, until he is knighted or made a baronet. */
@@ -1347,7 +1356,7 @@ function snapshot(){ const c = {}; for (const id in S.chars) c[id] = S.chars[id]
 function deltas(b){ const out = [];
   const dm = Math.round(S.money - b.money); if (dm) out.push(['Purse ' + (dm > 0 ? '+' : '') + fmt(dm).replace('−', '−'), dm > 0]);
   for (const [k, label] of [['standing','Standing'],['goodwill','Goodwill'],['family','Household']]){ const d = S[k] - b[k]; if (d) out.push([label + (d > 0 ? ' rises' : ' falls') + (Math.abs(d) >= 8 ? ' sharply' : ''), d > 0]); }
-  for (const id in S.chars){ const d = S.chars[id].r - b.c[id]; if (d) out.push([PEOPLE[id].name + (d > 0 ? (d > 2 ? ' is won over' : ' warms') : (d < -2 ? ' will not forget this' : ' cools')), d > 0]); }
+  for (const id in S.chars){ const d = S.chars[id].r - b.c[id]; if (d && !gone(id)) out.push([PEOPLE[id].name + (d > 0 ? (d > 2 ? ' is won over' : ' warms') : (d < -2 ? ' will not forget this' : ' cools')), d > 0]); }
   return out; }
 
 function stamp(){ return SEASONS[S.season] + ' ' + S.year; }
@@ -24457,7 +24466,7 @@ function tinted(t, bare, debt){ const sums = new RegExp('^(?:' + SUM_RE + ')$');
     const up = (sign === '+') !== !!debt;
     return `${pre}<span class="${sums.test(body) ? 'amt ' : ''}${up ? 'pos' : 'neg'}">${sign === '+' ? '+' : '−'}${body}</span>`; }); }
 /* A list of effects, one to a line. A line that opens with a sign is coloured whole; any other is searched for signs within it. */
-const fxList = fx => fx && fx.length ? `<ul class="fx">${fx.map(t => signOf(t) ? `<li class="${signOf(t)}">${esc(t)}</li>` : `<li>${tinted(t)}</li>`).join('')}</ul>` : '';
+const fxList = fx => (fx = fx && fx.filter(t => !goneNamed(t))) && fx.length ? `<ul class="fx">${fx.map(t => signOf(t) ? `<li class="${signOf(t)}">${esc(t)}</li>` : `<li>${tinted(t)}</li>`).join('')}</ul>` : '';
 const fxHTML = v => fxList(v.fx);
 /* What an undertaking touches. "Costs Standing and Goodwill" is a loss of each; a bare name is a gain. */
 function hintHTML(h){ if (!h) return ''; const m = /^Costs (.+)$/.exec(h);
@@ -24662,13 +24671,14 @@ function householdHTML(){ const h = householdList(), yearly = t => /a year/.test
 const regardScale = c => `<span class="scale ${c.r > 0 ? 'pos' : c.r < 0 ? 'neg' : ''}" role="img" aria-label="Regard ${c.r + 6} of 11">${REGARD.map((_, i) => `<i class="${i <= c.r + 5 ? 'on' : ''}"></i>`).join('')}</span>`;
 function peopleHTML(){
   if (WHO && S.chars[WHO] && S.chars[WHO].met) { const c = S.chars[WHO], p = PEOPLE[WHO], full = pic(agedFace(WHO), p.name), notes = c.notes.slice().reverse();
-    return `<div class="who">${full ? `<figure class="plate">${full}</figure>` : medal(WHO, true)}<div><h3>${esc(p.name)}</h3><p class="role">${esc(p.role())}</p>
-      <p class="regard"><span class="r r${c.r + 5}">${REGARD[c.r + 5]}</span>${regardScale(c)}</p>
+    return `<div class="who${gone(WHO) ? ' late' : ''}">${full ? `<figure class="plate">${full}</figure>` : medal(WHO, true)}<div><h3>${esc(p.name)}</h3><p class="role">${esc(p.role())}</p>
+      ${gone(WHO) ? '' : `<p class="regard"><span class="r r${c.r + 5}">${REGARD[c.r + 5]}</span>${regardScale(c)}</p>`}
       ${p.bio ? `<p class="bio">${esc(typeof p.bio === 'function' ? p.bio() : p.bio)}</p>` : ''}
       ${notes.length ? `<ul class="dealings">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : `<p class="role">No dealings entered.</p>`}
       <button class="inkbtn" onclick="showWho('')">All persons</button></div></div>`; }
   return `<ul class="people">${personsList().map(id => { const c = S.chars[id], p = PEOPLE[id];
-    return `<li><button onclick="showWho('${id}')">${medal(id)}<span class="pp"><b>${esc(p.name)}</b><small>${esc(p.role())}</small><span class="r r${c.r + 5}">${REGARD[c.r + 5]}</span>${regardScale(c)}</span></button></li>`; }).join('')}</ul>`; }
+    const late = gone(id);   // the dead are kept in a black frame, with the manner of their death where the regard was
+    return `<li${late ? ' class="late"' : ''}><button onclick="showWho('${id}')">${medal(id)}<span class="pp"><b>${esc(p.name)}</b><small>${esc(p.role())}</small>${late ? '<i class="weeds" aria-hidden="true"></i>' : `<span class="r r${c.r + 5}">${REGARD[c.r + 5]}</span>${regardScale(c)}`}</span></button></li>`; }).join('')}</ul>`; }
 
 function chartHTML(){ const W = 300, H = 110, pad = 18, n = LAST_YEAR - FIRST_YEAR + 1, bw = (W - pad) / n; let bars = '';
   const yOf = v => H - 16 - (v / 130) * (H - 28);
