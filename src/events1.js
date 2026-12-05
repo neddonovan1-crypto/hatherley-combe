@@ -601,21 +601,35 @@ The guard stands up on the roof, and shouts it to the street: a battle off Cape 
 
 The ringers run to the tower, and begin a peal; somebody stops them, and one bell tolls; and then it is the peal again.${E() === 'navy' && !F('edmundDead') && !S.peril && !F('perilDone') ? `
 
-There is a letter from Edmund in the bag, the writing of which slopes uphill. “The Thetis repeated signals, and we hardly fired. I saw the Victory go into their line. I was not afraid until it was over; and then I was sick into the hammock nettings. The boatswain says everybody is.”` : ''}`,
+There is a letter from Edmund in the bag, the writing of which slopes uphill. “The Thetis repeated signals, and we hardly fired. I saw the Victory go into their line. I was not afraid until it was over; and then I was sick into the hammock nettings. The boatswain says everybody is.”` : ''}${lostAtSea() ? `
+
+It is ${sinceNews()} since the letter came from Port Royal. ${hh(`Henrietta has the Mercury sent up to her as soon as it is in the house; and having read the line of battle down to the frigates, and found among them the Thetis, in which he learnt his trade, she brings the paper to the library herself, and lays it upon the table by the quadrant, folded to that column.`, `The Mercury is three days in going to Gay Street and coming back; and when it comes there is a pencil stroke in the margin of the line of battle, against the Thetis, in which he learnt his trade, and not a word written.`)}` : ''}`,
   choices:[
     {t:'Illuminate the Hall.', note:'£40', go:() => { add({money:-40, standing:3});
       return `There is a candle in every window of the Hall; and as the Hall has fifty-four windows, it comes to forty pounds in wax and lamp oil.
 
 People walk out from Wyvern to stand in the road and look, and somebody strikes up “Rule, Britannia”.
 
-${hh(`Henrietta walks the gallery with a snuffer, counting the candles aloud; and at ten o’clock she begins to put them out.`, `The elder John walks the gallery with a snuffer, counting the candles aloud; and at ten o’clock he begins to put them out.`)}`; }},
+${hh(`Henrietta walks the gallery with a snuffer, counting the candles aloud; and at ten o’clock she begins to put them out.`, `The elder John walks the gallery with a snuffer, counting the candles aloud; and at ten o’clock he begins to put them out.`)}${lostAtSea() ? hh(` She puts out fifty-three. The candle in the window of Edmund’s room, which she set there with her own hand, is burning when the house goes to bed; and in the morning there is a new one in the stick.`, ` He puts out fifty-three; for the candle in the window of Mr Edmund’s room was set there by Mrs Bunce, who has let him know that it is not his to touch.`) : ''}`; }},
     {t:'Roast a sheep for the village.', note:'£60', go:() => { add({money:-60, goodwill:6});
       return `You give a sheep and three barrels, and the sheep is roasted upon ${ground()}.
 
 They drink first to Lord Nelson, and not a word is spoken; and next, confusion to the French, with a noise that is heard at the Hall.
 
-The fiddler plays “Hearts of Oak” nine times. Old Dewey sits crying by the fire; and a boy who begins to laugh at him is cuffed by his own mother.`; }},
-    {t:'Order the bells tolled, and put the household in black.', go:() => { add({standing:1, family:-1}); if (!F('gallDead')) reg('gall',1);
+The fiddler plays “Hearts of Oak” nine times. Old Dewey sits crying by the fire; and a boy who begins to laugh at him is cuffed by his own mother.${lostAtSea() ? `
+
+Before the barrels are out Mudge, who was never known to make a speech, gets upon the tail of the cart and holds up his mug; and the company drinks to Mr Edmund, of the Navy, in the same silence that it gave the Admiral.` : ''}`; }},
+    /* A squire whose son died in the Navy is thought the better of for it, and the house is easier (Ned, 4 Dec 2026). The passing bell tells a man by three strokes thrice, and then his years. */
+    {t:'Order the bells tolled, and put the household in black.', go:() => { if (!F('gallDead')) reg('gall',1);
+      if (lostAtSea()) { add({standing:2, family:3}); reg('henrietta', 1, 'The ringers gave Edmund his years');
+        return `One bell is tolled for an hour; and as the black that was made for the household when the letter came from Port Royal has lain ever since in the press, with pepper in the folds, everybody is in it by evening, and nobody has been measured.
+
+${F('gallDead') ? 'The rector of Kintbury' : 'Dr Gall'}, who has ridden through three parishes this morning, and heard nothing in any of them but pealing, sends up his compliments, and calls it very proper.
+
+When the hour is out the ringers do not come down. No bell was rung for Edmund at Port Royal, where a man is buried upon the evening of the day he dies; and so, nobody having ordered it, the bell is raised again, and gives three strokes three times over, which is for a man, and after them ${deathAge()}, one for each of his years, ${hh('which Henrietta counts aloud at the library window', 'which you count at the library window, and write that night to Gay Street')}.
+
+Afterwards they come to the kitchen door, and stand there, until Mrs Bunce asks what they want. They do not want anything; and she draws the beer.`; }
+      add({standing:1, family:-1});
       return `One bell is tolled for an hour, and by evening the household is in black.
 
 As no other parish within ten miles has thought of it, ${F('gallDead') ? 'the rector of Kintbury' : 'Dr Gall'} calls it very proper.
