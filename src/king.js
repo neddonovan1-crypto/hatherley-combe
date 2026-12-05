@@ -421,3 +421,72 @@ No card comes back. But within the month a groom in the Windsor livery walks up 
     if (k.letter === 'sent' && S.seen.kingThanks === undefined && !S.queue.some(x => x.id === 'kingThanks')) later('kingThanks', 2);
     if (k.letter === 'given' && end === 'well' && !k.snubbed) { k.snubbed = true; k.snub = S.t + 2; }
     return text; }; } }
+
+/* Works finished, and ventures begun, upon the farm while the Doctor has it (Ned, 5 Dec: "the text and cards should reflect it"). The house is commonly Church Farm,
+   whose three works and cheese dairy have each an account of their own; a work or venture upon any other farm so held gets a paragraph after its common account.
+   Nothing is reckoned differently: the plain `done` runs first, and only what it says is changed. 'hoe' is the first stay (black coats, powder, field work),
+   'brown' the second (Dr Simmons's keepers, and no field work), 'shut' the house kept upon a retainer. */
+const kingAt = id => { const k = S.king; return !k || k.id !== id || !kingF() ? '' : k.st === 'here' ? (k.n > 1 ? 'brown' : 'hoe') : k.st === 'empty' ? 'shut' : ''; };
+const KING_WORKS = {
+  churchhouse:{ cut:{hoe:'works/churchhouse-king', brown:'works/churchhouse-king', shut:'places/none'},
+    hoe:() => `The new house at Church Farm has its slates on, a parlour with a sash window, and a bell-pull that rings in the kitchen; and as ${kingDoc()} holds the new upon the terms of the old, his patient is moved into it before the plaster is dry.
+
+Mr Robinson, who has not been suffered to ring for anybody since he came into Berkshire, finds the bell-pull within the hour. He rings for his hat. He rings to know what the slates cost by the thousand, and whether they are Welsh; and at the eleventh summons, which is for nothing at all, the men in black coats, who have gone each time from the kitchen to the parlour at a walk, are observed to come at a run.
+
+The wire is cut upon the Thursday, by the Doctor’s order; but as his patient will not be parted from the rope, it is left hanging, and is pulled forty times a day.`,
+    brown:() => `The new house at Church Farm has its slates on, a parlour with a sash window, and a bell-pull that rings in the kitchen. Dr Simmons has been over it with a foot-rule, and takes it for his patient upon the terms of the old; observing only that the sash opens, which no window does at St Luke’s, and desiring to have it nailed.
+
+Of Mr Robinson nothing is to be seen from the lane. But the kitchen bell is heard as far as the yard gate, at every hour from six; and each time the passage window is crossed by a brown coat, and after it by a second.`,
+    shut:() => `The new house at Church Farm has its slates on, a parlour with a sash window, and a bell-pull that rings in the kitchen. Nobody is to ring it. The slater is no sooner gone than the door is locked, like that of the old house beside it; and the woman from the lane, who has a shilling a week for the one set of shutters, has asked ${steward()} for sixpence more upon account of the other.` },
+  barns:{
+    hoe:() => `The new barn at Church Farm is tiled, with a threshing floor of oak plank, and yards walled round for forty beasts; and as the land lies in your own hand while the Doctor has the house, it is your own wheat that ${steward()}’s men carry in.
+
+They are not left to thresh it. Upon the Lincolnshire plan, it appears, a flail is thought as good as a hoe; and from the first morning there are three men upon the new floor in black coats and powder, of whom the middle one strikes loudest, calls the time for the other two, and has enquired across the yard wall what the oak cost by the foot.
+
+${steward()}, who pays a thresher fourteenpence a day, has eleven days standing in his book against the name of Robinson, and cannot learn from the Doctor to whom the money is to be offered.`,
+    brown:() => `The new barn at Church Farm is tiled, with a threshing floor of oak plank, and yards walled round for forty beasts. Your own wheat goes into it, the land being in hand; but as Dr Simmons does not hold with field work for his patient, the threshers are men of the parish, who are let in at the yard gate by a keeper in a brown coat, and counted by him at morning, and again at night.`,
+    shut:() => `The new barn at Church Farm is tiled, with a threshing floor of oak plank, and yards walled round for forty beasts. Your own wheat off the land in hand is the first into it; and the carters, as they pass the house, which stands shut upon the Doctor’s retainer, are seen to walk upon the far side of their horses.` },
+  enclosure:{ after:true,
+    hoe:() => `The surveyor has chained every strip of Church Farm but the four closes about the house, into which ${kingDoc()} would not admit him. These are entered upon the map from the report of a stout gentleman in a black coat, who paced them of his own motion between two others, and called the figures over the hedge; and the Commissioners, having nothing better, have signed to them.`,
+    brown:() => `The four closes about the house at Church Farm, into which Dr Simmons would admit neither the chain nor the surveyor, are entered upon the map from the tithe book.` } };
+const KING_ELSE = {
+  hoe:[f => `As ${kingDoc()} has the house at ${f.name}, the workmen were let in by the field gate, and counted out by it at night; and they report in the taproom of the Bell that a stout gentleman in powder came every forenoon between two others to look at what they had done, and found fault with it very civilly.`,
+    f => `The bill is paid by you, and not by the Doctor, who holds ${f.name} during pleasure; but Mr Robinson has walked over the whole between his two men in black, and has sent word by ${steward()} that it is well done, and that he would have done it sooner.`],
+  brown:[f => `The men had orders from Dr Simmons to make no noise at ${f.name} but between noon and one, while his patient walks in the orchard upon the other side of the house; and they have accordingly worked for one hour of the day, and whispered for the rest.`] };
+const KING_VENT_ELSE = f => `${kingDoc()}, who has the house at ${f.name} during pleasure, was asked his leave; and he gave it in two lines, upon condition that nobody concerned in the business shall come within the yard gate, nor speak to any person whom he may see over it.`;
+const KING_VENTS = {
+  dairy:{
+    hoe:() => `Thirty cows are bought at Hungerford fair; but before one of them may be driven into the yard of Church Farm, ${steward()} must carry to ${kingDoc()}, in writing, the name, age and parish of the dairy-woman, with a character from her last place.
+
+Mrs Ody, of Wootton Bassett, aged fifty-one, is let in upon the Tuesday, sitting upon her own cheese-press in the carrier’s cart; and the Doctor’s conditions are read to her at the gate: that she is to have the dairy, the cheese-room, and the room over them; that she is to carry no letter out, and no newspaper in; and that there will stand at the dairy door, from milking to milking, a person in a black coat.
+
+“Then he wipes his feet,” says Mrs Ody.
+
+By the second week the person in the black coat has learnt to turn a cheese. By the third there is company for him; the stout gentleman who hoes having found his way to the cheese-room, where he is to be met with every morning before seven, asking why the curd is yellow.
+
+“The factor won’t look at a white cheese, sir. So we colours ’em.”
+
+“Then the factor’s a fool. What? Milk is white. Leave mine as it came from the cow.”
+
+${cap1(pounds(VENTURES.dairy.cost))} stand against the dairy in ${steward()}’s book. Upon the top shelf, under the north window, among the yellow cheeses, there is one of eleven pounds as pale as a tallow candle, with an R scratched in its rind; which Mrs Ody turns every morning with the rest, and which is not to go to Reading.`,
+    brown:() => `Thirty cows are bought at Hungerford fair; and after them, upon the carrier’s cart, sitting upon her own cheese-press, comes Mrs Ody, dairy-woman, out of Wiltshire, who is to have ten guineas a year and her tea. At the yard gate of Church Farm the cart is stopped by a keeper in a brown coat; for Dr Simmons will have no stranger within it, and has said so in writing.
+
+The dairy is therefore made upon the lane side of the wall, in the old cart-house, where the carpenter cuts her a window to the north, and hangs a door that locks; and Mrs Ody lodges with the carter’s wife.
+
+“I never see who lives there, sir, and I don’t ask. But somebody’s at that pump two hours of a morning; and it’s more water than my thirty cows gets.”
+
+The first cheese is out of the press upon the third day, a thin one of eleven pounds, coloured for the Reading factor. ${cap1(pounds(VENTURES.dairy.cost))} stand against it in ${steward()}’s book; and it is laid under the north window, to be turned every morning until Michaelmas.` } };
+/* The cut for a work so finished, asked for once by the works hook of lotpapers.js. */
+let KING_CUT = {};
+const kingCut = id => { const c = KING_CUT[id] || ''; delete KING_CUT[id]; return c; };
+for (const id in PROJECTS) { const P = PROJECTS[id], of = id === 'enclosure' ? 'church' : P.of, plain = P.done; if (!of || typeof plain !== 'function') continue;
+  P.done = function(){ const t = plain.apply(P, arguments), how = kingAt(of), f = farm(of); if (!how || !f || typeof t !== 'string') return t;
+    const K = KING_WORKS[id], pool = KING_ELSE[how];
+    if (K) { if (!K[how]) return t; if (K.cut && K.cut[how]) KING_CUT[id] = K.cut[how]; return K.after ? t + '\n\n' + K[how]() : K[how](); }
+    return pool ? t + '\n\n' + pool[id.length % pool.length](f) : t; }; }
+/* What a venture's first paper says in that case: a function for its text, or nothing if the common paper stands. */
+function kingVentSays(id){ const p = VENT_PAPERS[id], d = VENTURES[id], of = d && (d.farm || d.of), how = p && of ? kingAt(of) : '', f = of && farm(of); if (!how || !f) return null;
+  const K = KING_VENTS[id], was = p.text; return K ? K[how] || null : how === 'shut' ? null : () => was.call(p) + '\n\n' + KING_VENT_ELSE(f); }
+const ventPaperKing = ventPaper;
+ventPaper = function(id){ const said = kingVentSays(id), p = VENT_PAPERS[id]; if (!said) return ventPaperKing(id);
+  const was = p.text; p.text = said; try { return ventPaperKing(id); } finally { p.text = was; } };

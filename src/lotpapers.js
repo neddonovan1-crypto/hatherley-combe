@@ -117,7 +117,7 @@ if (typeof document !== 'undefined') {
   beginSeason = function(){ WORKUP = []; beginSeasonPapers(); const up = WORKUP; WORKUP = []; if (!up.length || typeof printHTML !== 'function') return;
     S.notes = S.notes.filter(n => !up.some(u => u.text === n));
     setTimeout(() => { for (const u of up) { const P = PROJECTS[u.id], name = typeof P.name === 'function' ? P.name() : P.name;
-      lotPaper('works/' + u.id, (typeof WORK_AT !== 'undefined' && WORK_AT[u.id]) || 'hall', name, u.text, 0, 'work:' + u.id); } }, 0); };
+      lotPaper((typeof kingCut === 'function' && kingCut(u.id)) || 'works/' + u.id, (typeof WORK_AT !== 'undefined' && WORK_AT[u.id]) || 'hall', name, u.text, 0, 'work:' + u.id); } }, 0); };
 }
 
 /* ---------- the Deputy Lieutenant's commission ---------- */
