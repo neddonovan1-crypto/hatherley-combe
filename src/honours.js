@@ -17,6 +17,26 @@ You give a draft upon Tidmarsh for one hundred and ten pounds. The last man in t
 
 Upon Saturday the Gazette has the address at length, and under it: “Which Address ${L.him} was pleased to receive very graciously; and to confer the honour of Knighthood upon ${S.name}, Esq.”${F('henriettaAway') ? '' : ' Henrietta sends to the newsman for six copies.'}`; } },
 
+  /* The same honour had by the King's card (king.js, kingThanks) and not by the county's address: the paper stops at the door of the Presence, and the answer upon the card kneels him. */
+  card:{ title:'The Fees of Honour',
+    text:() => `The Lord Chamberlain’s card admits one gentleman, in a full-dress coat, with a bag-wig and a sword; and the tailor in Bond Street who makes the coat in four days lets the sword with it, at half a guinea the day.
+
+In the ante-room at St James’s there stand, upon a Levee day, some forty country gentlemen, every one of whom has the address of his county or his borough rolled up in a tin case under his arm; and as you have nothing in your hands but your hat, you are asked by three of them, within the quarter of an hour, what you have done with yours.
+
+A Gentleman Usher comes down the room with a list and a pencil.
+
+“Your county, sir?”
+
+“Berks.”
+
+“Berks was presented in March. What do you carry?”
+
+You give him the card. He reads the front of it, and the back, and the equerry’s name a second time; after which he draws his pencil through your own, where it stood near the foot of his list, and writes it again at the head.
+
+“You will go in first, sir. The fees of honour are the same with an address or without one; they are a hundred and ten pounds, and are payable before you pass the door.”
+
+The folding doors are opened at two. The gentlemen with the tin cases are called by their counties, in the order of the alphabet; and you are called before Bedfordshire.` },
+
   baronet:{ title:'A Red Box from the Patent Office',
     text:() => `A post-chaise from London sets down at the Hall door a messenger of the Patent Office, who has upon his knees a box covered with red leather, and will not let the footman carry it.
 
@@ -32,7 +52,7 @@ He dines in the steward’s room, and is gone by four, with the box empty upon h
 };
 
 /* The paper is held up in the venture's frame (ventpapers.js), and struck into The Progress with the rest. */
-function honourPaper(id){ const p = HONOUR_PAPERS[id]; if (!p) return; const raw = p.text(), text = bankIsNew() ? raw.replace(BANKER_OLD, BANKER_NEW) : raw;   // the banker's new name, and the Gazette's "Esq." left as it is
+function honourPaper(id, as){ const p = HONOUR_PAPERS[as || id]; if (!p) return; const raw = p.text(), text = bankIsNew() ? raw.replace(BANKER_OLD, BANKER_NEW) : raw;   // the banker's new name, and the Gazette's "Esq." left as it is
   if (typeof document === 'undefined' || typeof printHTML !== 'function') return;
   if (!S.plates) S.plates = [];
   const src = artURL('honours/' + id) ? 'honours/' + id : placeCut(id === 'baronet' ? 'hall' : 'london');
@@ -149,7 +169,7 @@ He has enquired the fees. They are those of any other knight, and go to the same
 
 He has not asked you for the money. He has laid the paper of fees upon the patent, with the figures uppermost.`,
   choices:[
-    {t:'Pay his fees, and send him up to the Levee.', note:'£110, +Edmund, +Standing', go:() => { const L = leveeNow(); add({money:-110, standing:1, family:2}); reg('edmund', 2, 'You paid for his knighthood');
+    {t:'Pay his fees, and send him up to the Levee.', note:'£110, +Edmund, +Standing', go:() => { const L = leveeNow(); fl('edmKnight'); add({money:-110, standing:1, family:2}); reg('edmund', 2, 'You paid for his knighthood');
       return `Edmund goes up by the Wyvern coach upon the Tuesday, kneels at ${L.at} upon the Friday, and is at Hatherley again, Sir Edmund, in time for church.
 
 The first letter that comes to the Hall for a knight of your name, the Christian name upon it having been blotted by the rain, is laid by the footman beside your plate. It is from a tailor in Bond Street, for a court suit and the hire of a sword; and you have read as far as the sum before you observe that it bears this month’s date.`; }},
@@ -157,7 +177,7 @@ The first letter that comes to the Hall for a knight of your name, the Christian
       return `You tell him that there is one Sir at Hatherley; and that, in the course of nature, there will not be two until there is again but one. Edmund bows, rolls up the three skins, and carries them back to the deed chest himself.
 
 The paper of fees he does not take with him. It is found a month afterwards, folded very small, in the tin box with the Great Seal.`; }},
-    {t:'Let him be knighted, if he will find the fees himself.', note:'+Standing, −Edmund', go:() => { const L = leveeNow(); add({standing:1}); reg('edmund', -1, 'He paid for his own knighthood');
+    {t:'Let him be knighted, if he will find the fees himself.', note:'+Standing, −Edmund', go:() => { const L = leveeNow(); fl('edmKnight'); add({standing:1}); reg('edmund', -1, 'He paid for his own knighthood');
       return `Edmund finds them. A banker at Reading, to whom the name of a baronet’s heir is security enough, lends him a hundred and ten pounds upon his note of hand, at five per cent; he kneels at ${L.at} within the month; and of the two Sirs who now sit down to dinner at Hatherley, one pays to a banker at Reading five pounds ten shillings a year.`; }}
   ]});
 

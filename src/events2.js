@@ -3285,8 +3285,8 @@ const edmAge = () => 19 + S.year - 1795;
 const peril = (kind, p, how) => { S.peril = {kind, p, how}; later('edmundFate', kind === 'duel' ? 1 : 2); };
 const fate = () => { const P = S.peril || {kind:'walcheren', p:0}; if (P.dead === undefined) P.dead = chance(P.p); return P; };
 const TOMB = {
-  walcheren:() => ['Died of the fever at Walcheren, 1809', `His son, Captain ${S.sur} of the 52nd, died of the fever at Walcheren in 1809, and is buried upon the island; and there is a tablet in Hatherley church.`],
-  badajoz:() => ['Killed in the breach at Badajoz, 1812', `His son, ${F('major') ? 'Major' : 'Captain'} ${S.sur} of the 52nd, fell in the great breach at Badajoz. There is a tablet in Hatherley church${hh(', and his mother has had the pew moved to face it', '')}.`],
+  walcheren:() => ['Died of the fever at Walcheren, 1809', `His son, Captain ${eSur()} of the 52nd, died of the fever at Walcheren in 1809, and is buried upon the island; and there is a tablet in Hatherley church.`],
+  badajoz:() => ['Killed in the breach at Badajoz, 1812', `His son, ${F('major') ? 'Major' : 'Captain'} ${eSur()} of the 52nd, fell in the great breach at Badajoz. There is a tablet in Hatherley church${hh(', and his mother has had the pew moved to face it', '')}.`],
   fever:() => ['Died of the yellow fever at Port Royal, ' + S.year, `His son, a Lieutenant in the Navy, died of the yellow fever at Port Royal, and is buried at the Palisadoes; and his quadrant is upon the library table.`],
   duel:() => ['Shot on Hatherley Down, ' + S.year, `His son was shot upon Hatherley Down by a Cornet of Dragoons, at ${edmAge()}, and lies in the churchyard. The Cornet is believed to be in Ostend.`]
 };
@@ -3406,7 +3406,7 @@ const FATES = {
   walcheren:{
     dead:() => `The letter is from the Surgeon of the 52nd, dated Middelburg.
 
-“Sir, It is my painful duty to acquaint you that Captain ${S.sur} was taken with the fever of this island on the ninth of September, and died on the fourteenth, at four in the afternoon, having been sensible until the last day. He asked that his watch might go to his sister, and his sword to you. We have buried four officers and fifty-one men this month; and I have not the bark to treat the rest.”
+“Sir, It is my painful duty to acquaint you that Captain ${eSur()} was taken with the fever of this island on the ninth of September, and died on the fourteenth, at four in the afternoon, having been sensible until the last day. He asked that his watch might go to his sister, and his sword to you. We have buried four officers and fifty-one men this month; and I have not the bark to treat the rest.”
 
 The sword comes in November, by the Harwich wagon, in a deal case. The watch is not with it.`,
     kept:() => `The transports come into Deal in September, and Edmund is sent over from Chatham to meet them.
@@ -3420,7 +3420,7 @@ He has signed it with his rank, and his full name.`,
   badajoz:{
     dead:() => `The letter is from his Colonel.
 
-“Sir, ${F('major') ? 'Major' : 'Captain'} ${S.sur} fell in the great breach at Badajoz, on the night of the sixth of April. He was seen upon the ladder three times; and he was found in the morning under the chevaux-de-frise, with eleven men of his company. The Regiment has lost more officers in one night than in four years. I enclose his ring.”
+“Sir, ${F('major') ? 'Major' : 'Captain'} ${eSur()} fell in the great breach at Badajoz, on the night of the sixth of April. He was seen upon the ladder three times; and he was found in the morning under the chevaux-de-frise, with eleven men of his company. The Regiment has lost more officers in one night than in four years. I enclose his ring.”
 
 The Gazette comes the day after. His name is fourth in the list of the 52nd, and is spelt with one R.`,
     alive:P => `“My dear Father, I am alive, and cannot tell you why. We went down into the ditch at ten at night, the French having chained planks across the breach, stuck full of sword-blades; and I do not know how many times we went up. A dead man knocked me off the ladder, and I lay under him until morning, which I think preserved me. The Light Division has lost nine hundred. Lord Wellington came to look at the breach at daylight, and I am told that he wept. ${P.how === 'bought' ? 'I had rather have the men.' : 'I am a Major. I had rather have the men.'}”${P.how === 'forbade' ? '\n\nYour own letter is enclosed. It reached him on the twentieth; and he has not broken the seal.' : ''}`},
@@ -3485,7 +3485,7 @@ She reads it in the passage. She folds it in four and puts it inside her gown. T
     {t:'Put up a tablet in the church.', note:'£40', if:() => fate().dead, go:() => { const rank = fate().kind === 'fever' ? 'Lieutenant' : edmRank(), role = TOMB[fate().kind]()[0], age = edmAge(); edmundDies(); add({money:-40, standing:1});
       return `A tablet of white marble is put up on the north wall, by a mason from Reading, for forty pounds.
 
-“${rank} Edmund ${S.sur}. ${role}. Aged ${age}.”
+“${rank} ${eFull()}. ${role}. Aged ${age}.”
 
 The mason has room for one line more. ${hh(`Henrietta is asked for it, and says that there is nothing to add to the age.`, `Henrietta is asked for it by letter, and writes that there is nothing to add to the age.`)}`; }},
     {t:'Go into the gun room and shut the door.', if:() => fate().dead, go:() => { edmundDies(); add({family:-3});
@@ -3529,7 +3529,7 @@ After dinner he brings the decanter round to your end of the table himself.`; }}
 
 “Yes, sir,” says Edmund.
 
-He is at the stables before nine, and has the brown mare out; and the groom reports at noon that Mr Edmund has been twice round the park wall, and has not once put her at it.`; }},
+He is at the stables before nine, and has the brown mare out; and the groom reports at noon that ${edmMr()} has been twice round the park wall, and has not once put her at it.`; }},
     {t:'Say that a hat is cheaper.', if:() => !fate().dead && fate().kind === 'duel' && fate().p > 0, go:() => { edmundLives();
       return `“A hat would have been twelve guineas, Edmund.”
 
@@ -4431,7 +4431,7 @@ The vestry finds that a man with ninepence a day from the King cannot come upon 
 
 Will Tubb drinks the five guineas at the Bell in eleven days. He tells the story of the dollars for a pint; and as it is a good story, he is not often thirsty.`; }},
     {t:'Ask what he saw of the 52nd.', go:() => { add({goodwill:2}); if (E() === 'army' && !F('edmundDead')) reg('edmund',1);
-      return `“The 52nd, sir? They were the rear-guard. They was the last off the beach. ${E() === 'army' && !F('edmundDead') ? 'I saw Mr Edmund at Betanzos with a private’s musket on his shoulder. He had given the man his horse.' : 'They never lost a man by straggling. Not one. The Guards neither.'}”
+      return `“The 52nd, sir? They were the rear-guard. They was the last off the beach. ${E() === 'army' && !F('edmundDead') ? 'I saw ' + edmMr() + ' at Betanzos with a private’s musket on his shoulder. He had given the man his horse.' : 'They never lost a man by straggling. Not one. The Guards neither.'}”
 
 You have him into the kitchen, where he eats for an hour, Mrs Bunce cutting up his meat without being asked.
 

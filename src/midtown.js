@@ -9,7 +9,7 @@
    unknown in Count Lieven’s carriage and four to the Pulteney Hotel, and Marshal Blücher was taken by the Horse Guards to Carlton House, where the people burst the gates; premiums to labourers who had reared most children without parish relief;
    the Local Militia Act of 1808, and its twenty-eight days; the Jubilee of 25 October 1809, its oxen and its debtors.
    Checked against the sources 28 Nov 2026: Bence Jones on the Institution, J. T. Smith on Nollekens, the Covent Garden Journal, Williams on Lawrence, Gronow, the Annual Register for 1814, Mavor’s Berkshire, Fortescue’s County Lieutenancies, and the Birmingham Account of the Jubilee.
-   The Royal Society (30 Nov 2026, Ned: a lot that follows from the Institution and gives F.R.S.): royalsoc 1804, wants the subscription in Albemarle Street and a standing of 56.
+   The Royal Society (30 Nov 2026, Ned: a lot that follows from the Institution and gives F.R.S.): royalsoc 1804, wants the subscription in Albemarle Street and a standing of 56 (70 since 5 Dec 2026, BAR.frs in estate.js).
    Of record, from Weld's History of the Royal Society (1848), vol. ii: the candidate presented to Sir Joseph Banks at one of his Thursday morning breakfasts in Soho Square; the certificate fixed up ten weeks
    in the Meeting-room; the ballot, and Sir Joseph's way of asking for a black ball; the admission fee of five guineas and the composition of twenty-six, as they stood from 1766 until 1823; the Transactions given to the Fellows.
    The words of the certificate and of the admission are the Society's forms. Mr Davy was elected in November 1803. Mr Hatchett was a Fellow, and Mr Home (a baronet from 1813) read there for thirty years, much of it upon stomachs.
@@ -50,7 +50,7 @@ Object.assign(SOCIETY, {
     begin:() => { add({family:2}); if (henHome()) reg('henrietta', 1, 'You took her to the lectures in Albemarle Street'); }},
   royalsoc:{ effects:`Standing settles two higher. The household pleased. Nothing to keep. The letters F.R.S. go after your name, upon the plan and in the prints.`, name:'A Fellowship of the Royal Society', line:'The Royal Society meets at Somerset House upon Thursdays, with Sir Joseph Banks in the chair. A candidate is recommended in writing by Fellows who know him; the paper hangs ten weeks in the meeting-room; and he is then balloted for.', where:'Somerset House', cost:33, mark:2, held:'F.R.S.', verb:'Be put up',
     if:() => held('institution'), ifWhy:'A candidate must be recommended by Fellows who know him, and you know none. They are to be met with upon the stairs in Albemarle Street: subscribe to the Institution first.',
-    needs:() => [standNeed(56, 'Sir Joseph reads every certificate himself, and has had eleven gentlemen black-balled')],
+    needs:() => [standNeed(BAR.frs, 'Sir Joseph reads every certificate himself, and has had eleven gentlemen black-balled')],
     well:'Three letters after your name, and the Transactions sent to you every year in quarto.', ill:'A paper is read at every meeting, and no Fellow is known to have gone out before the end of one.',
     begin:() => { fl('frs'); add({family:1}); }},
   bust:{ effects:`Standing settles two higher. The household pleased. Nothing to keep.`, name:'Your bust in marble, by Mr Nollekens', line:'Mr Nollekens of Mortimer Street is the first maker of busts in England. He models the head in clay at four sittings, and his men cut it in marble.', where:'The library', cost:126, mark:2, held:'Upon a pedestal', verb:'Sit to him',
