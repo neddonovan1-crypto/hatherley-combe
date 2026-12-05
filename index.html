@@ -24680,12 +24680,21 @@ const Sound = (() => {
   // A spare element that is not in the middle of a recording, or none: a cue that finds none is let go.
   function borrow(){ for (let i = 0; i < pool.length; i++) { const a = pool[(poolAt + i) % pool.length]; if (a.ready && (a.paused || a.ended)) { poolAt = (poolAt + i + 1) % pool.length; return a; } } return null; }
 
+  // A tab that has been shut away, or put to sleep by the browser, must not wake with everything it owed all at once. On leaving,
+  // every cue is stopped and every cue still waiting on its delay is struck out; on coming back, the cues of the first moment
+  // are let go (the air only fades in), and never more than a few are heard together.
+  const waiting = new Set(); let calmTo = 0; const CROWD = 4;
+  const crowded = () => { let n = 0; for (const k in els) { const a = els[k]; if (a !== airEl && !a.paused && !a.ended && ++n >= CROWD) return true; } for (const a of pool) if (!a.paused && !a.ended && ++n >= CROWD) return true; return false; };
+  function settle(){ for (const t of waiting) clearTimeout(t); waiting.clear();
+    for (const k in els) if (els[k] !== airEl) { try { els[k].pause(); } catch (err) {} } for (const a of pool) { try { a.pause(); } catch (err) {} } }
+  const calm = (ms = 1500) => { calmTo = Date.now() + ms; };
+
   // A rate other than 1 plays the recording faster or slower, and higher or lower with it.
   function play(name, vol = 1, delay = 0, rate = 1){ if (muted || !blessed) return;
-    const go = () => { if (muted) return; let a; if (LAZY.has(name)) { a = borrow(); if (!a) return; a.src = DIR + name + '.mp3'; } else a = el(name); a.live = true; a.muted = false; a.loop = false; a.volume = Math.min(1, VOL * vol); try { a.currentTime = 0; } catch (err) {}
+    const go = () => { if (muted || document.hidden || Date.now() < calmTo || crowded()) return; let a; if (LAZY.has(name)) { a = borrow(); if (!a) return; a.src = DIR + name + '.mp3'; } else a = el(name); a.live = true; a.muted = false; a.loop = false; a.volume = Math.min(1, VOL * vol); try { a.currentTime = 0; } catch (err) {}
       try { a.preservesPitch = a.webkitPreservesPitch = a.mozPreservesPitch = false; a.defaultPlaybackRate = a.playbackRate = rate; } catch (err) {}
       try { const p = a.play(); if (p && p.then) p.then(() => { tally.ok++; a.ok = true; }, err => fail(name, err)); } catch (err) { fail(name, err); } };
-    if (delay) setTimeout(go, delay * 1000); else go(); }
+    if (delay) { const t = setTimeout(() => { waiting.delete(t); go(); }, delay * 1000); waiting.add(t); } else go(); }
 
   // Cards from a pack: each kind has its recordings shuffled and dealt, the pack made up again when it is out,
   // and the first of the new pack is never the last of the old.
@@ -24741,7 +24750,7 @@ const Sound = (() => {
   // For when somebody hears nothing: shown when the pointer rests on the control.
   const report = () => !blessed ? 'Sound not yet woken by a touch' : `Plain audio${fixed ? ', fixed volume' : ''}. ${tally.ok} played, ${tally.bad} refused${tally.err ? ' (' + tally.err + ')' : ''}. Air: ${airName || 'none'}`;
   const ring = () => play('bell', .6);
-  return {play, pen, cue, tune, strike, air, wake, quiet, report, ring, has:k => k in TAKES, music:k => k in TUNES, get muted(){ return muted; }};
+  return {play, pen, cue, tune, strike, air, wake, quiet, settle, calm, report, ring, has:k => k in TAKES, music:k => k in TUNES, get muted(){ return muted; }};
 })();
 
 (() => {
@@ -24812,7 +24821,9 @@ const Sound = (() => {
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.inkbtn, .lv button'); if (!b || !S) return;
     if (Math.abs(S.money - purse) >= 1) Sound.play('coins', .6); else if (!IDLE.test(b.getAttribute('onclick') || '')) Sound.pen('nib', .5); });
   for (const ev of ['click', 'keydown', 'touchend']) document.addEventListener(ev, Sound.wake, true);
-  document.addEventListener('visibilitychange', () => Sound.air(document.hidden ? '' : airNow()));
+  const away = () => { Sound.settle(); Sound.air(''); }, back = () => { Sound.calm(); Sound.air(airNow()); };
+  document.addEventListener('visibilitychange', () => document.hidden ? away() : back());
+  window.addEventListener('pagehide', away); window.addEventListener('pageshow', e => { if (e.persisted) back(); });
 
   // The one control: a word in the corner of the desk.
   const b = document.createElement('button'); b.id = 'hush'; b.type = 'button';
