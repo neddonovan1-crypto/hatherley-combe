@@ -604,7 +604,7 @@ Edmund writes in March. Muley is come aboard, he says, and is quite recovered. T
 ev({ id:'parrotComes', from:1808, to:1810, weight:40, hen:false, at:'hall', who:() => 'edmund', cond:() => at('army') && !F('edmundDead') && !F('parrot') && (S.year > 1808 || S.season >= 2), title:'Corporal Dacey’s Cage',
   text:() => `A soldier of the 52nd, discharged at Hilsea with one sleeve pinned across his breast, has walked from Portsmouth in four days with a wicker cage upon his back, and a letter in his cap; and he sets the cage down upon the hall table before he will give up either.
 
-“Mr Edmund’s duty, sir; and I was to say that he bites.”
+“${edmMr()}’s duty, sir; and I was to say that he bites.”
 
 In the cage there is a grey parrot, with a red tail, who is hanging by his beak from the top of it, and regarding the company upside down.
 
@@ -613,7 +613,7 @@ In the cage there is a grey parrot, with a red tail, who is hanging by his beak 
 Junot rights himself; looks at the footman; and says, in the voice of a very hoarse man a long way off, something which Corporal Dacey begs to explain is only the word of command for a column to form line.`,
   choices:[
     {t:'Hang him in the breakfast-room window.', note:'£1 1s.', go:() => { fl('parrot', 'house'); fl('parrotT', S.t); add({money:-1, family:1}); reg('edmund', 1, 'You hung his parrot in the breakfast-room');
-      return `Dacey has his guinea, and his dinner in the kitchen; where he is kept until dark, telling it how Mr Edmund stood upon the hill.
+      return `Dacey has his guinea, and his dinner in the kitchen; where he is kept until dark, telling it how ${edmMr()} stood upon the hill.
 
 Junot is hung in the south window of the breakfast-room. He says nothing for three days. Upon the fourth, as the urn is brought in, he observes, in the footman’s own voice, and so that the footman turns round, that the toast is cold.`; }},
     {t:'Give him to the kitchen.', note:'£1 1s.', go:() => { fl('parrot', 'kitchen'); fl('parrotT', S.t); add({money:-1, goodwill:1}); reg('edmund', 1, 'You kept his parrot');

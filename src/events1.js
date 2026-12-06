@@ -925,17 +925,17 @@ At breakfast he reads aloud from the Parliamentary report. Mrs Mary Anne Clarke,
 
 By the same post there is a letter for you, from a Mr Dawlish, of Craven Street.
 
-“Sir, The regular channels being at present somewhat crowded, I am in a position to obtain for Captain ${S.sur} a Majority in the 52nd. Nine hundred pounds. The matter would be private.”
+“Sir, The regular channels being at present somewhat crowded, I am in a position to obtain for Captain ${eSur()} a Majority in the 52nd. Nine hundred pounds. The matter would be private.”
 
 Edmund is still reading, and has not seen it.`,
   choices:[
     {t:'Pay Dawlish his nine hundred.', note:'£900', go:() => { fl('major'); add({money:-900}); reg('edmund',1);
-      if (chance(0.35)) { add({standing:-6}); return `You send Dawlish a draft for nine hundred pounds; and within the month the Gazette has it: “Captain ${S.sur} to be Major.”
+      if (chance(0.35)) { add({standing:-6}); return `You send Dawlish a draft for nine hundred pounds; and within the month the Gazette has it: “Captain ${eSur()} to be Major.”
 
 In April Dawlish is taken up for fraud, and his ledger is read out at Bow Street; where your name is found upon the fourth page, between a bishop’s nephew and a wine merchant.
 
 Edmund keeps the rank. A cutting from the Morning Chronicle comes by post from the Castle, without a note.`; }
-      return `You send Dawlish a draft for nine hundred pounds; and within the month the Gazette has it: “52nd Foot. Captain ${S.sur} to be Major.”
+      return `You send Dawlish a draft for nine hundred pounds; and within the month the Gazette has it: “52nd Foot. Captain ${eSur()} to be Major.”
 
 Edmund reads the line at breakfast, and reads it again. He asks you nothing; but he gets up, and goes out to the stables, and is there until dinner.`; }},
     {t:'Burn the letter. He shall rise by merit or not at all.', go:() => { add({standing:1}); reg('edmund',chance(0.5) ? 1 : -1);
@@ -1155,7 +1155,7 @@ The 52nd was in the line. ${hh(`Henrietta met the post-boy at the gate; and she 
       if (r < 0.2) { fl('edmundDead'); fl('edmundFate','killed at Waterloo'); add({family:-25, standing:4}); reg('henrietta',-1);
         return `You find the 52nd, and go down the column with your finger.
 
-“Killed. ${F('major') ? 'Major' : 'Captain'} ${S.sur}.”
+“Killed. ${F('major') ? 'Major' : 'Captain'} ${eSur()}.”
 
 The colonel writes in July. It was in the last half-hour, when the regiment wheeled out of the line upon the flank of the Guard. “He can have felt nothing.”
 
@@ -1165,7 +1165,7 @@ ${hh(`Henrietta gives her coloured gowns to the maids.`, `At Gay Street Henriett
       if (r < 0.6) { fl('edmundFate','lost an arm at Waterloo'); add({family:6, standing:4}); reg('edmund',1);
         return `You find the 52nd, and go down the column with your finger.
 
-“Wounded, severely. ${F('major') ? 'Major' : 'Captain'} ${S.sur}.”
+“Wounded, severely. ${F('major') ? 'Major' : 'Captain'} ${eSur()}.”
 
 Six weeks afterwards he gets down from the Bath coach, with his left sleeve pinned across his breast. ${hh(`He puts his one arm about his mother.`, `His mother gets down after him.`)}
 

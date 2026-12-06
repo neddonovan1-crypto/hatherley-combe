@@ -84,7 +84,7 @@ function ladyDay(){ const y = S.year, st = steward(), up = [];
     if (f.rebate && y >= f.rebate) delete f.rebate;
     if (f.lease.type !== 'will' && y >= f.lease.ends) { f.lease = {type:'will'}; f.level = 'fair'; askLet(f.id, 'out'); continue; }
     if (f.lease.type === 'will' && !S.letQueue.some(x => x.id === f.id)) { const target = LEVEL[f.level] * lettingValue(f, y) * (F('cut') ? 0.93 : 1), was = f.rent;   // no man of substance bids for a farm under a landlord the county has dropped
-      f.rent = five(target > f.rent ? Math.min(target, f.rent * 1.12) : Math.max(target, f.rent * 0.9));
+      if (!f.lease.corn) f.rent = five(target > f.rent ? Math.min(target, f.rent * 1.12) : Math.max(target, f.rent * 0.9));   // a corn rent is moved by the market upon the rent day, and not by the steward
       if (f.rent !== was) up.push(f.name + ' to ' + fmt(asPaid(f.rent)));
       if (f.level === 'rack' && f.cond > 0 && chance(0.1)) { f.cond--; S.notes.push(`${f.name} is going back: ${st} has counted three fields there in wheat after wheat.`); }
       else if (f.level !== 'rack' && f.cond < 2 && f.id !== 'kennet' && chance(0.2)) f.cond++; }
@@ -184,7 +184,7 @@ function rentDay(line){
       if (v <= -1) S.notes.push(`${f.name} has cost you ${fmt(-v)} this half-year in your own hands; the wheat off it having made ${wheatOf(hy)}s. the quarter, and the men who grew it their wages.`);
       if (q === 2 && wheatOf(hy) >= FAMINE) { add({goodwill:-2}); S.notes.push(`The wheat off ${f.name} is sold at Newbury in your name, at ${wheatOf(hy)}s. the quarter; and the price is known in the village before the wagon is home.`); } continue; }
     if (f.void) { const v = handMakes(f, able); line(f.name + ', in hand', v); S.yearIncome += Math.round(v); f.void--; if (!f.void) relet(f); continue; }
-    if (f.lease.type === 'corn') f.rent = five(LEVEL[f.lease.level] * 0.86 * f.base * farmF(f) * (0.5 * means(hy) + 0.5 * market(y)));
+    if (f.lease.type === 'corn' || f.lease.corn) f.rent = five(LEVEL[f.lease.level || f.level] * 0.86 * f.base * farmF(f) * (0.5 * means(hy) + 0.5 * market(y)));
     const due = rentDue(f) / 2, surplus = able / 2 - due, val = lettingValue(f, y); let got = due;
     n++; if (rentDue(f) > 1.06 * val) racked++; else if (rentDue(f) < 0.92 * val) easy++;
     if (surplus >= 0) { const back = Math.min(f.arrears, surplus * 0.5); f.arrears -= back; got += back; f.K = Math.min(1.6 * f.rent, f.K + 0.3 * (surplus - back)); }
@@ -205,14 +205,14 @@ function rentDay(line){
 
 /* ---------- what the book shows, and what the squire may do from it ---------- */
 function tenureOf(f){ if (f.void) return 'In hand'; const l = f.lease;
-  return l.type === 'will' ? 'From year to year' : (l.type === 'corn' ? 'Corn rent' : 'Lease') + ' to Lady Day ' + l.ends; }
+  return l.type === 'will' ? (l.corn ? 'From year to year, at a corn rent' : 'From year to year') : (l.type === 'corn' ? 'Corn rent' : 'Lease') + ' to Lady Day ' + l.ends; }
 function rentRoll(){ estateSync(); const y = S.year, open = S.phase !== 'end' && !S.dead;
   return S.farms.map(f => { const will = !f.void && f.lease.type === 'will', waiting = S.letQueue.some(x => x.id === f.id);
     return {id:f.id, name:f.name, acres:f.acres, tenant:f.void ? '' : f.tenant, rent:f.void ? 0 : Math.round(rentDue(f)), value:lettingValue(f, y),
       tenure:tenureOf(f), order:ORDER_W[f.cond], cond:f.cond, condWas:foundOrder(f.id), means:f.void ? '' : MEANS_W[Math.min(4, Math.floor(f.K / Math.max(1, f.rent) / 0.3))],
       arrears:Math.round(f.arrears), level:f.level, own:!!f.own, abated:!!f.rebate, waiting, canLevel:open && will && !waiting, canOffer:open && will && !waiting && !(goneNow() && goneNow().id === f.id),
       makes:f.void ? handNow(f) : 0, farmed:!!(f.void && f.hand), stock:stockSells(f), wheat:wheatOf(handYear()), canLet:open && handOpen(f),
-      state:f.void ? 'hand' : will ? 'will' : f.lease.type, ends:will || f.void ? 0 : f.lease.ends, toRun:will || f.void ? 0 : Math.max(0, f.lease.ends - y)}; }); }
+      state:f.void ? 'hand' : will ? 'will' : f.lease.type, corn:will && !!f.lease.corn, ends:will || f.void ? 0 : f.lease.ends, toRun:will || f.void ? 0 : Math.max(0, f.lease.ends - y)}; }); }
 const LAND = {longbarrow:'Down and sheepwalk', kennet:'Wet clay, with the mill', church:'Strips in the open field', coldharbour:'Sound loam beyond the turnpike', starveall:'Thin chalk on the hill', commonpiece:'New ground off the common', rooksnest:'Mixed land under the hanger', withymead:'Meadow and osiers on the Lambourn', maddle:'Open down, nine miles from a market'};
 /* For the Farms leaf of the book. held is ready to print; the rest is there for the page to draw as it likes. */
 function farmsList(){ return rentRoll().map(f => { const bits = [f.farmed ? 'Farmed in hand' : f.tenure === 'In hand' ? 'In hand, no tenant' : f.tenure, f.order];
@@ -263,7 +263,7 @@ function offerLease(id){ const f = farm(id); if (S.phase === 'end' || S.dead || 
 function asLetting(id, fn){ const x = {id, why:'offer'}; S.letQueue.unshift(x); try { return fn(byId('leaseFalls')); } finally { const i = S.letQueue.indexOf(x); if (i >= 0) S.letQueue.splice(i, 1); } }
 function leaseTerms(id){ const f = farm(id); if (!f || f.void || f.lease.type !== 'will' || S.phase === 'end' || S.dead || S.letQueue.some(x => x.id === id) || (goneNow() && goneNow().id === id)) return [];
   return asLetting(id, e => e.choices.slice(1).map((c, i) => ({i, on:!c.if || c.if(), label:lab(c), note:typeof c.note === 'function' ? c.note() : c.note || ''})).filter(c => c.on)); }
-function grantLease(id, i){ if (!leaseTerms(id)[i]) return false; const f = farm(id);
+function grantLease(id, i){ if (!leaseTerms(id).some(c => c.i === i)) return false; const f = farm(id);
   const said = asLetting(id, e => { const c = e.choices[i + 1], did = lab(c), text = c.go(); S.journal.unshift({when:stamp(), title:'The Letting of ' + f.name, did}); return text; });
   S.leaseSaid = {id, t:S.t, text:said}; save(); render(); return said; }
 
@@ -441,12 +441,12 @@ ${st} has walked the farm, and brings his valuation upon a half sheet, by which 
 
 ${f.tenant} is in the hall, and has brought the old lease with ${p.him}.`; },
   choices:[
-    {t:() => letting().why === 'offer' ? 'Leave things as they are.' : `Let ${pro(letting().f).him} hold on from year to year.`, note:() => rentNote(letting().f, willNext(letting().f), 'and moved again each Lady Day'), go:() => { const {f} = letting(), p = pro(f); sign(f, 'will', 0, 'fair');
+    /* Ned, 4 Dec 2026: five answers when a lease is out. Seven years; fourteen with the mending; from year to year at a corn rent; farm it; the best bidder.
+       The plain fourteen years and the fourteen at a corn rent are gone, though leases of either kind already signed run their term. This first answer is seen only where the squire has sent for a tenant who holds from year to year, and it leaves him as he is. */
+    {t:'Leave things as they are.', if:() => letting().why === 'offer', note:() => { const {f} = letting(); return f.lease.corn ? rentNote(f, f.rent, 'as wheat sells at Wyvern') : rentNote(f, willNext(f), 'and moved again each Lady Day'); }, go:() => { const {f} = letting(), p = pro(f), corn = f.lease.corn, lvl = f.level; sign(f, 'will', 0, corn ? lvl : 'fair'); if (corn) f.lease.corn = true;
       return `Nothing is signed. ${f.tenant} pays the half-year, and asks whether the barn roof is ${p.his} to mend or yours; and ${steward()} enters ${f.name} in the book as held from year to year.`; }},
     {t:'A lease of seven years.', note:() => rentNote(letting().f, lettingValue(letting().f, S.year), 'fixed for seven years'), go:() => { const {f} = letting(), r = lettingValue(f, S.year); sign(f, 'term', 7, 'fair', r);
       return `The lease, being engrossed upon one skin at Wyvern, is read over in the steward’s room, and ${f.tenant} signs. The rent is ${fmt(asPaid(r))} until Lady Day ${S.year + 7}.`; }},
-    {t:'A lease of fourteen years.', note:() => rentNote(letting().f, five(LONG_LEASE * lettingValue(letting().f, S.year)), 'fixed for fourteen years. +Goodwill; the tenant improves the farm in time'), go:() => { const {f} = letting(), r = five(LONG_LEASE * lettingValue(f, S.year)); sign(f, 'term', 14, 'fair', r); add({goodwill:2});
-      return `Fourteen years being agreed upon, ${steward()} reads the covenants aloud: ${covenants}. ${f.tenant} signs below your name, and the rent is ${fmt(asPaid(r))} until Lady Day ${S.year + 14}.`; }},
     {t:() => `Fourteen years at an easy rent, the tenant ${mendOf(letting().f).t}.`, note:() => rentNote(letting().f, five(0.88 * lettingValue(letting().f, S.year)), 'fixed for fourteen years. +Goodwill; the farm a step better by Lady Day'), go:() => { const {f} = letting(), p = pro(f), r = five(0.88 * lettingValue(f, S.year)); sign(f, 'term', 14, 'easy', r); f.lease.drain = true; add({goodwill:3});
       if (f.tenant === 'Mrs Thorne') reg('thorne', 1, 'You gave her fourteen years at a rent she could mend the farm on');
       return `The rent is set at ${fmt(asPaid(r))} for fourteen years, ${f.tenant} covenanting ${mendOf(f).cov}; and ${p.he} asks to take the lease home and read it.
@@ -458,11 +458,11 @@ On Monday ${mendOf(f).seen(p)}.`; }},
       return `The notice being in the Mercury two Saturdays running, nine letters come; of which the best is from a ${n[0]} of ${n[1]}, who offers ${fmt(asPaid(r))}, and has not seen the farm.
 
 ${old} leaves with two wagons and a crate of fowls, and ${n[0]} signs for seven years.`; }},
-    {t:'Fourteen years at a corn rent.', note:() => rentNote(letting().f, cornNow(letting().f), 'this year, and after that as wheat sells at Wyvern. +Goodwill'), go:() => { const {f} = letting(); sign(f, 'corn', 14, 'fair');
-      f.rent = cornNow(f); add({goodwill:2});
-      return `The rent of ${f.name} is fixed in wheat, and not in money; so that each rent day ${steward()} is to take the Wyvern price, and work the sum. He works it now, twice, and this year it comes to ${fmt(asPaid(f.rent))}.
+    {t:() => letting().why === 'offer' ? 'From year to year still, but at a corn rent.' : `Let ${pro(letting().f).him} hold on from year to year, at a corn rent.`, if:() => !letting().f.lease.corn, note:() => rentNote(letting().f, cornNow(letting().f), 'this year, and after that as wheat sells at Wyvern. No lease signed'), go:() => { const {f} = letting(), p = pro(f), st = steward(); sign(f, 'will', 0, 'fair'); f.lease.corn = true;
+      f.rent = cornNow(f);
+      return `No lease is drawn. ${st}, having the Wyvern prices of the last three market days out of the Mercury, turns the rent of ${f.name} into quarters of wheat, and the wheat back again into money; by which working, gone through twice upon his half sheet, it comes this year to ${fmt(asPaid(f.rent))}.
 
-${f.tenant} asks to see the working, and signs.`; }},
+${f.tenant}, who is to hold from year to year and to pay as the market pays ${p.him}, asks what wheat made on Thursday; and is told ${numWords(wheatOf(handYear()))} shillings the quarter.`; }},
     /* A lease that has run its term gives the tenant no claim, and the farm may be taken in hand without a notice to quit: his stock at a valuation if the purse will stand it, and a caretaker if it will not. Ned, 30 Nov 2026. */
     {t:'Give no new lease. Take the stock at a valuation, and farm it yourself.', if:() => letting().why !== 'offer',
       note:() => { const {f} = letting(), cost = stockCost(f), m = five(farmedMakes(f, handYear())); return S.money >= cost ? MINUS + fmt(cost) + ' for the stock. ' + (m < 0 ? MINUS : '+') + fmt(Math.abs(m)) + ' this year, wheat being at ' + wheatOf(handYear()) + 's.; more when it is dearer, and a loss when it is cheap. −Goodwill' : 'The purse will not stand ' + fmt(cost) + ' for the stock. In hand a year, then let in worse order. −Goodwill'; },
@@ -1075,6 +1075,9 @@ ventureTick = function(line){ ventureTickTwo(line); if (!S.vent) return; const y
 /* ---------- society: what money buys in the county and in town, and what can be sold out of the house ---------- */
 /* mark: how far the thing raises (or, sold, lowers) the level the county's opinion settles at. keep: its cost a year in 1795 money. */
 const beechey = () => S && (S.year > 1798 || (S.year === 1798 && S.season >= 1)) ? 'Sir William Beechey' : 'Mr Beechey';   // knighted in May 1798
+/* The standing asked for an honour. Ned, 5 Dec 2026: the Deputy Lieutenancy a little higher, the Royal Society a great deal, the baronetcy a little; and the county's address for a knighthood higher too (64, was 58).
+   A Member has the baronetcy of the Minister at the Deputy Lieutenant's mark, if he comes to the House and does not vote with Opposition; any other gentleman at the county's. */
+const BAR = {deputy:54, knight:64, frs:70, baronet:72};
 const SOCIETY = {
   plate:{ fx:["+£420 if sold", "− Standing, if sold", "− Henrietta, if sold"], effects:`Sold: £420. Standing settles four lower. Henrietta and the household take it hard.`, name:'The family plate', line:'The silver for the dining table, bought by four generations and engraved with the rooks.', where:'The strong room', heir:true, mark:4, held:'In the strong room',
     well:'Two tureens, four dozen plates and the Queen Anne salvers, with the arms on every piece.', ill:'Henrietta counts it herself on the first of the month.',
@@ -1113,18 +1116,23 @@ const SOCIETY = {
   presentation:{ fx:["+ Kitty’s prospects", "+ Household", "+ Standing"], effects:`Kitty is out in the world. The household pleased. Standing settles one higher.`, name:'Present Kitty at a Drawing Room', line:'The Queen holds her Drawing Rooms at St James’s. A girl led up to her in court dress may afterwards go into company.', where:'St James’s', cost:260, mark:1, held:'Presented', verb:'Present her', if:() => (S.flags.kitty || 'free') === 'free', ifWhy:'She is spoken for.',
     well:'A hoop, a train, three feathers, and her name called to the Queen.', ill:'The gown is worn once.',
     begin:() => { fl('kittyPresented'); add({family:3}); reg('kitty', 1); reg('henrietta', 1); }},
-  deputy:{ fx:["+ Standing", "+ Lord Cullerne"], effects:`Standing settles four higher. Lord Cullerne a little warmer. Nothing to keep.`, name:'A Deputy Lieutenant’s commission', line:'The Lord Lieutenant names gentlemen of the county to act under him. They raise the militia and sign its returns.', where:'The county', cost:90, mark:4, held:'In commission', verb:'Take it out', needs:() => [standNeed(50, 'The Lord Lieutenant names none but gentlemen of settled consequence in the county')],
+  deputy:{ fx:["+ Standing", "+ Lord Cullerne"], effects:`Standing settles four higher. Lord Cullerne a little warmer. Nothing to keep.`, name:'A Deputy Lieutenant’s commission', line:'The Lord Lieutenant names gentlemen of the county to act under him. They raise the militia and sign its returns.', where:'The county', cost:90, mark:4, held:'In commission', verb:'Take it out', needs:() => [standNeed(BAR.deputy, 'The Lord Lieutenant names none but gentlemen of settled consequence in the county')],
     well:'A scarlet coat with silver lace, and your name in the list after the peers.', ill:'Fees to the Clerk of the Peace, and the uniform at your own charge.',
     begin:() => { reg('cullerne', 1); }},
   knight:{ fx:["+ Standing", "+ Henrietta", "+ Household"], effects:`Standing settles six higher. Henrietta is Lady. Nothing to keep.`, name:'A knighthood', get line(){ return 'A knighthood is not to be bought: it falls to the gentleman whom the county sends up to the Levee with its loyal address, upon whose shoulder ' + (S && S.year >= 1811 ? 'the Prince Regent' : 'the King') + ' lays a sword; and it ' + (S && S.flags && S.flags.edmundDead ? 'dies with him.' : 'does not pass to Edmund.'); }, get where(){ return S && S.year >= 1811 ? 'Carlton House' : 'St James’s'; }, cost:110, mark:6, held:'Sir, and Lady', verb:'Carry up the address',
-    needs:() => [standNeed(58, 'The county must choose you to carry its address, and it chooses a man of whom it thinks well')].concat(held('baronet') ? [{t:'A baronet is Sir already, and cannot be knighted into the bargain.', ok:false}] : []),
+    needs:() => [standNeed(BAR.knight, 'The county must choose you to carry its address, and it chooses a man of whom it thinks well')].concat(held('baronet') ? [{t:'A baronet is Sir already, and cannot be knighted into the bargain.', ok:false}] : []),
     well:'You carry the county’s loyal address to the Levee and rise Sir. Henrietta is Lady from that day.', ill:'A hundred and ten pounds in fees to the Heralds, the Lord Chamberlain’s office and eleven doorkeepers.',
     begin:() => { fl('knight'); add({family:5}); reg('henrietta', 2, 'You made her Lady'); }},
   baronet:{ fx:["+ Standing, a great deal", "+ Henrietta", "+ Household", "+ Edmund"], get effects(){ return `Standing settles ten higher. Henrietta gets what she hoped for. ${S && S.flags && S.flags.edmundDead ? 'The title goes to heirs male.' : 'Edmund inherits the title.'}`; }, name:'A baronetcy', get line(){ return 'A baronetcy is asked of ' + (S && S.year >= 1811 ? 'the Prince Regent by the' : 'the King by his') + ' Minister, who asks it for gentlemen whose names he has reason to know: a Member who votes with him, or one of the first men of a county. It passes under the Great Seal, upon vellum, in a red box; and ' + (S && S.flags && S.flags.edmundDead ? 'it descends to the heirs male of your body.' : 'Edmund is Sir after you.'); }, where:'The Patent Office', cost:1200, mark:10, held:'By patent, to heirs male', verb:'Pay the fees',
-    needs:() => { const n = Math.round(S.standing), poll = [1796, 1802, 1806, 1807, 1812].find(y => y > S.year);
-      const sits = !!F('mp') && !(typeof parlAt === 'function' && parlAt('votes') === 'opp');   // a Member who votes with Opposition is known to the Minister, and not as a friend
-      return [{ok:sits || S.standing >= 68, t:sits ? 'The Minister must know your name. You sit for Wyvern, and he counts your vote.' : S.standing < 68 && F('mp') ? 'The Minister knows your name: you sit for Wyvern, and vote with Opposition. He would overlook it if your standing in the county, which is ' + n + ', were 68.' : S.standing >= 68 ? 'The Minister must know your name. Your standing in the county is ' + n + ', and at 68 he cannot help knowing it.'
-        : 'The Minister must know your name, and does not. He would know it if you sat for Wyvern' + (poll ? ', which is next polled in ' + poll : '') + '; or if your standing in the county, which is ' + n + ', were 68.'}]; },
+    needs:() => { const n = Math.round(S.standing), poll = [1796, 1802, 1806, 1807, 1812].find(y => y > S.year), top = BAR.baronet, low = BAR.deputy, mp = !!F('mp');
+      const opp = mp && typeof parlAt === 'function' && parlAt('votes') === 'opp', paired = mp && typeof parlAway === 'function' && parlAway();   // a Member who votes with Opposition is known to the Minister, and not as a friend; one who is paired gives him no vote to count
+      const sits = mp && !opp && !paired, king = S.year >= 1811 ? 'the Regent' : 'the King';
+      return [{ok:(sits && S.standing >= low) || S.standing >= top, t:sits && S.standing >= low ? 'The Minister must know your name. You sit for Wyvern, and he counts your vote.'
+        : S.standing >= top ? 'The Minister must know your name. Your standing in the county is ' + n + ', and at ' + top + ' he cannot help knowing it.'
+        : sits ? 'The Minister knows your name, and counts your vote. But before he lays a name before ' + king + ' he writes into the county to learn what is thought of the gentleman there; and for a Member he is content with a standing of ' + low + '. Yours is ' + n + '.'
+        : paired && !opp ? 'The Minister knows your name: you sit for Wyvern, are paired for the session, and have given him no vote that he can count. He would overlook it if your standing in the county, which is ' + n + ', were ' + top + '.'
+        : opp ? 'The Minister knows your name: you sit for Wyvern, and vote with Opposition. He would overlook it if your standing in the county, which is ' + n + ', were ' + top + '.'
+        : 'The Minister must know your name, and does not. He would know it if you sat for Wyvern' + (poll ? ', which is next polled in ' + poll : '') + ', and stood at ' + low + ' in the county; or if your standing there, which is ' + n + ', were ' + top + '.'}]; },
     get well(){ return S && S.flags && S.flags.edmundDead ? 'Sir, by patent, to you and the heirs male of your body.' : 'Sir, by patent, and Edmund Sir after you.'; }, ill:'The fees on the patent are near twelve hundred pounds. What the Minister expects besides is not written down.',
     begin:() => { fl('baronet'); add({family:8}); reg('henrietta', 3, 'You made her a baronet’s lady'); reg('edmund', 1); }}
 };
@@ -1413,7 +1421,7 @@ function marks(){ const i = estIdx(), why = {standing:[], goodwill:[], family:[]
   st += put('standing', F('wages') ? -2 : 0, 'The farmers dislike your wages'); st += put('standing', idle('county', 2) ? -4 : 0, 'Not seen in the county this half-year'); st += put('standing', S.money < 0 && S.red ? -4 : 0, 'Living on credit'); st += put('standing', F('henriettaAway') ? -5 : 0, 'Henrietta at Bath');
   let g = 44; why.goodwill.push('44 The parish as you found it');
   /* The word upon the farm's page is not the rent: a rent racked in winter and called Easy in spring is a racked rent until Lady Day brings it down. So a farm is easy only when the rent paid is truly under the land's worth, and racked when it is truly over, whatever it is called. Ned, 30 Nov 2026. */
-  const over = f => f.void || !f.rent ? 1 : f.rent / lettingValue(f, S.year), rack = S.farms.filter(f => f.level === 'rack' || (f.lease.type === 'will' && over(f) > 1.1)).length, easy = S.farms.filter(f => f.level === 'easy' && over(f) <= 0.95).length;
+  const over = f => f.void || !f.rent ? 1 : f.rent / lettingValue(f, S.year), rack = S.farms.filter(f => f.level === 'rack' || (f.lease.type === 'will' && !f.lease.corn && over(f) > 1.1)).length, easy = S.farms.filter(f => f.level === 'easy' && over(f) <= 0.95).length;
   g += put('goodwill', -4 * Math.min(4, rack), 'Rack rents'); g += put('goodwill', 2 * Math.min(4, easy), 'Easy rents'); g += put('goodwill', idle('ride', 2) ? -5 : 0, 'The tenants have not seen you this half-year');
   g += put('goodwill', F('cottages') ? 4 : 0, 'The cottages'); g += put('goodwill', F('school') ? 3 : 0, 'The school'); g += put('goodwill', F('wages') ? 5 : 0, 'Wages by the loaf'); g += put('goodwill', F('soup') ? 2 : 0, 'The soup kitchen');
   g += put('goodwill', F('enclosed') ? (F('allotments') ? -3 : -9) : 0, 'The common inclosed'); g += put('goodwill', vent('thresher') && !vent('thresher').ended ? -5 : 0, 'The threshing machine');

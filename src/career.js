@@ -354,7 +354,7 @@ Your own step cost you nothing. It was had at Guilford, at about three in the af
     {t:'Lodge the hundred and fifty, and find Garrow his sixty guineas.', note:'£213', go:() => { fl('armLtAt', S.year); add({money:-213}); reg('edmund',2,'You bought him his Lieutenancy');
       return `A hundred and fifty pounds go to Mr Cox, and are acknowledged upon a printed form. The sixty guineas go down to Chelmsford in the foot of a stocking, by the hand of Tamworth’s servant, and are not acknowledged at all.
 
-The Gazette has it within the fortnight: “52nd Foot. Ensign Edmund ${S.sur} to be Lieutenant, by purchase, vice Garrow, who retires.”
+The Gazette has it within the fortnight: “52nd Foot. Ensign ${eFull()} to be Lieutenant, by purchase, vice Garrow, who retires.”
 
 Edmund writes that he has now five shillings and eightpence a day; and that the mess, having met upon it, has raised his subscription.`; }},
     {t:'Ask a Lieutenancy without purchase, through the Board of Green Cloth.', note:courtNote(21), if:() => swans(), go:() => { fl('armLtAt', S.year); add({money:-courtFee(21)}); reg('edmund',1,'You had him made Lieutenant by your place at Windsor');
@@ -397,7 +397,7 @@ The Ensign of the 9th buys in before the month is out.`; }}
 ev({ id:'armCompany', weight:40, hen:false, at:'hall', who:() => 'edmund', from:1804, to:1806, cond:() => edmServes('army') && armRank() === 1, title:'The Price of a Company',
   text:() => `Tidmarsh’s clerk rides out with a letter that has come under cover to the bank; and it is not in Edmund’s hand.
 
-“Craig’s Court. Sir, I am desired by Lieutenant ${S.sur} of the 52nd Regiment to acquaint you, that a Company in that corps is become vacant by the retirement of Captain Molesworth, and that the Lieutenant stands first for purchase. The regulated price of a Company being £1,500, and the value of his Lieutenancy £550, the difference to be lodged is £950; upon receipt of which I shall have the honour to lay his name before His Royal Highness the Commander-in-Chief. I am, Sir, your most obedient humble servant, Cox and Greenwood.”
+“Craig’s Court. Sir, I am desired by Lieutenant ${eSur()} of the 52nd Regiment to acquaint you, that a Company in that corps is become vacant by the retirement of Captain Molesworth, and that the Lieutenant stands first for purchase. The regulated price of a Company being £1,500, and the value of his Lieutenancy £550, the difference to be lodged is £950; upon receipt of which I shall have the honour to lay his name before His Royal Highness the Commander-in-Chief. I am, Sir, your most obedient humble servant, Cox and Greenwood.”
 
 Folded within it is a slip of a different paper, in pencil.
 
@@ -406,13 +406,13 @@ Folded within it is a slip of a different paper, in pencil.
     {t:'Lodge the nine hundred and fifty.', note:'£950', go:() => { fl('armCaptAt', S.year); add({money:-950}); reg('edmund',2,'You bought him his Company');
       return `Tidmarsh’s draft for nine hundred and fifty pounds goes up to Craig’s Court by the mail.
 
-The Gazette has it on the 9th of the month following: “52nd Foot. Lieutenant Edmund ${S.sur} to be Captain of a Company, by purchase, vice Molesworth, who retires.”
+The Gazette has it on the 9th of the month following: “52nd Foot. Lieutenant ${eFull()} to be Captain of a Company, by purchase, vice Molesworth, who retires.”
 
 He has sixty men, a pay-serjeant, and nine shillings and fivepence a day. Molesworth, he writes, was seen upon the morning after in the High Street of Hythe, at half past ten, in a dressing-gown, buying a newspaper.`; }},
     {t:'Ask a Company in the second battalion, through the Board of Green Cloth.', note:courtNote(105), if:() => swans(), go:() => { fl('armCaptAt', Math.min(1808, S.year + 1)); add({money:-courtFee(105)}); reg('edmund',1,'He has his Company by your place at Windsor');
       return `You answer Mr Cox that the money will not be lodged; and you write by the same post to Windsor.
 
-The Lord Steward, Mr Meux replies, is to wait upon the Commander-in-Chief on Thursday about the coals for the Castle guard, and will name Lieutenant ${S.sur} to him when the coals are done with. ${courtFree() ? `A Company would be a hundred guineas to the Clerk; but His Majesty having been pleased to know the Deputy Keeper by sight, the Clerk is not at liberty to take them, and has said so in the margin.` : `He begs leave to add that the fee is a hundred guineas, payable to the Clerk; and that there is none to the Lord Steward, who is a nobleman.`}
+The Lord Steward, Mr Meux replies, is to wait upon the Commander-in-Chief on Thursday about the coals for the Castle guard, and will name Lieutenant ${eSur()} to him when the coals are done with. ${courtFree() ? `A Company would be a hundred guineas to the Clerk; but His Majesty having been pleased to know the Deputy Keeper by sight, the Clerk is not at liberty to take them, and has said so in the margin.` : `He begs leave to add that the fee is a hundred guineas, payable to the Clerk; and that there is none to the Lord Steward, who is a nobleman.`}
 
 Molesworth’s company is bought by a Lieutenant Dobbs. In the spring the second battalion is gazetted, with ten Captains; and the tenth name is Edmund’s, with no “by purchase” after it.
 
@@ -515,7 +515,7 @@ He moves the decanter, to show you where the redoubt stood, and brings up the sa
 ${BREVET_YES()}`; }
       return `You write two sides to Colonel Torrens, in which you state the redoubt, the two companies, and Colonel Colborne’s letter, and ask for nothing.
 
-“Sir, I am directed by the Commander-in-Chief to acquaint you, that the claims of Captain ${S.sur} will be considered with those of other deserving officers.”
+“Sir, I am directed by the Commander-in-Chief to acquaint you, that the claims of Captain ${eSur()} will be considered with those of other deserving officers.”
 
 ${BREVET_NO()}`; }},
     {t:'Write to General Stanwix, and ask him to turn it.', if:() => T('soldier'), go:() => { brevet(); reg('edmund',1,'Your old captain turned over the heap for him');
@@ -1531,7 +1531,7 @@ after('clarke', () => F('yorkMan') && E() === 'army' && !F('edmundDead') ? `He l
 byId('armPeace').choices.splice(2, 0, {t:'Write to the Duke of York, to keep him upon full pay.', if:() => F('yorkMan'), go:() => { add({family:-1, standing:1}); reg('edmund',2,'The Duke of York kept him in the first battalion');
   return `You write to the Horse Guards; and the answer is from Colonel Torrens, upon a half sheet.
 
-He is directed by the Commander-in-Chief to acquaint you, that Captain ${S.sur} of the 52nd is not to be reduced, and will do duty with the first battalion until further orders; and His Royal Highness desires him to add, that ${F('yorkPug') ? 'the pug is dead' : 'he has not forgot the facings'}.
+He is directed by the Commander-in-Chief to acquaint you, that Captain ${eSur()} of the 52nd is not to be reduced, and will do duty with the first battalion until further orders; and His Royal Highness desires him to add, that ${F('yorkPug') ? 'the pug is dead' : 'he has not forgot the facings'}.
 
 Edmund goes back to Hythe with the mule, and Ortiz behind him. Mr Cox strikes one name out of his book, and the eleven gentlemen who wait to purchase are still eleven.`; }});
 
@@ -1614,7 +1614,7 @@ There are eleven barges at Wyvern wharf this morning, as ${steward()} is able to
 
 You carried such a paper yourself in the year ’78, through the back lanes of Wapping; and you had it backed by an Alderman at his breakfast, who desired you, in return, to take his wife’s cousin.` : ''}
 
-Nobody at the Hall has been told anything. At nine o’clock, notwithstanding, Sukey Pryor is at the kitchen door with her youngest; and she has asked Mrs Bunce whether it is true that Mr Edmund is come home for the boys.`,
+Nobody at the Hall has been told anything. At nine o’clock, notwithstanding, Sukey Pryor is at the kitchen door with her youngest; and she has asked Mrs Bunce whether it is true that ${edmMr()} is come home for the boys.`,
   choices:[
     {t:'Back it. The King wants men, and the law says where he may find them.', go:() => { fl('navPress', 'backed'); add({goodwill:-5, standing:2}); reg('pryor',-2,'His boy Dan was pressed upon your warrant'); reg('edmund',1);
       return `You write your name upon the back of it, and the day; and Edmund blots it himself.
@@ -2175,7 +2175,7 @@ The three hundred are lodged in the name of a lady. Nothing is acknowledged. ${h
     {t:'Ask the Duke of Sussex for a line to Mr Fox.', if:() => F('sussexMan'), go:() => { tourHold('fox'); add({standing:1}); later('edmTourBack', 4);
       return `His Royal Highness, who is Duke of Sussex since the year before last, has not paid the fifty pounds, and has not forgotten them. He writes the same evening to Mr Fox; and Mr Fox, who dined with the First Consul in September, and contradicted him across the table, writes to Monsieur de Talleyrand.
 
-You are shown none of it. You have four lines from the Duke, in a hand that goes uphill, to say that the thing is in train; that such things are slow; and that he has a new clock, which he would be glad to have Mr Edmund hear.`; }},
+You are shown none of it. You have four lines from the Duke, in a hand that goes uphill, to say that the thing is in train; that such things are slow; and that he has a new clock, which he would be glad to have ${edmMr()} hear.`; }},
     {t:'Send him sixty pounds a year, and bid him keep his word.', note:'£60 a year', go:() => { tourHold('wait'); reg('edmund', -1, 'You left him at Verdun'); later('edmTourBack', Math.max(4, (1814 - 1795) * 4 + 1 - S.t));
       return `You write that he has given his parole, and that a ${S.sur} keeps it; that sixty pounds a year will be paid to him through Perregaux; and that no war lasts for ever.
 

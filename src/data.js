@@ -11,7 +11,7 @@ const WEATHER = {1795:0.78,1796:1.0,1797:1.05,1798:1.1,1799:0.74,1800:0.7,1801:0
 const PEOPLE = {
   henrietta: {name:'Henrietta', role:() => 'Your wife', r:1, met:true},
   kitty: {name:'Kitty', role:() => kittyRole(), r:2, met:true},
-  edmund: {name:'Edmund', role:() => edmundRole(), r:1, met:true},
+  edmund: {get name(){ return typeof edmSir === 'function' && edmSir() ? 'Sir Edmund' : 'Edmund'; }, role:() => edmundRole(), r:1, met:true},
   crabbe: {name:'Mr Crabbe', role:() => F('crabbeGone') ? 'Late your steward, now of Newbury' : 'Your steward', r:0, met:true},
   gall: {name:'Dr Septimus Gall', role:() => F('gallDead') ? 'Late vicar of Hatherley' : 'Vicar, magistrate, tithe-owner', r:0, met:true},
   cullerne: {name:'Lord Cullerne', role:() => 'Earl. Owns most of Wyvern', r:0, met:true},
