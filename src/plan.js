@@ -56,8 +56,9 @@ let LETUP = null;
 const letTerms = x => x.hand ? handTerms(x.id) : leaseTerms(x.id);
 function letUp(id){ const hand = !leaseTerms(id).length && handTerms(id).length > 0; if (!hand && !leaseTerms(id).length) return; LETUP = {id, hand}; LEASING = ''; WHO = ''; drawPlan(); }
 function letDown(){ LETUP = null; drawPlan(); }
-function letSign(i){ const x = LETUP; if (!x || x.said) return; LETUP = null; let said = null; try { said = x.hand ? letHand(x.id, i) : grantLease(x.id, i); } finally { LETUP = said ? {id:x.id, said} : null; drawPlan(); } }
-function letHTML(){ const f = farm(LETUP.id), title = 'The Letting of ' + f.name, src = LETUP.hand ? 'events/tenantGone-fled' : 'events/leaseFalls';
+function letSign(i){ const x = LETUP; if (!x || x.said) return; LETUP = null; let said = null; try { said = x.hand ? letHand(x.id, i) : grantLease(x.id, i); } finally { LETUP = said ? {id:x.id, said, cut:x.cut} : null; drawPlan(); } }
+SAY_AT['events/letting-widow'] = [38.2, 40.8]; SAY_AT['events/letting-yard'] = [61.7, 38]; SAY_AT['events/letting-sign'] = [50, 41.5];
+function letHTML(){ const f = farm(LETUP.id), title = 'The Letting of ' + f.name, src = LETUP.hand ? 'events/tenantGone-fled' : 'events/' + (LETUP.cut || (LETUP.cut = letCut(f)));
   if (LETUP.said) return `${printHTML(S.plates.length + 1, src, title, quarterDay(), '')}
     <div class="pside"><article class="sheet came"><p class="kicker">${esc(stamp())}</p><div class="prose lead">${paras(LETUP.said)}</div></article>
     <div class="answer"><div class="row"><button class="go" onclick="letDown()"><span>Carry on</span></button></div></div></div>`;
@@ -222,7 +223,7 @@ function dealt(e, n){ const o = Array.from({length:n}, (_, i) => i); if (e.keep)
   const o = S.outcome, p = S.plates[S.plates.length - 1] || {src:placeCut('hall'), pub:quarterDay()};
   return `${printHTML(S.plates.length, p.src, o.title, p.pub, p.say)}
     <div class="pside"><article class="sheet came"><p class="kicker">${esc(stamp())}</p><div class="prose lead">${paras(o.text)}</div>
-      ${o.d.length ? `<ul class="deltas">${o.d.map(([t, up]) => `<li class="${up ? 'up' : 'down'}">${esc(t)}</li>`).join('')}</ul>` : ''}</article>
+      ${o.d.length ? `<ul class="deltas">${o.d.map(([t, up]) => `<li class="${up === null ? 'of' : up ? 'up' : 'down'}">${esc(t)}</li>`).join('')}</ul>` : ''}</article>
     <div class="answer"><div class="row"><button class="go" onclick="next()"><span>${S.dead ? 'And then' : S.phase === 'undone' && ridesLeft() <= 0 ? (S.t === 83 ? 'Close the books' : 'Turn the page') : 'Carry on'}</span></button></div></div></div>`; }
 /* The Progress: every plate struck so far, a dozen to the leaf, and any one of them taken up to look at. */
 function progressHTML(){ const P = S.plates, i = Math.max(0, Math.min(P.length - 1, PROGRESS)), per = 8, leaf = Math.floor(i / per), from = leaf * per, leaves = Math.ceil(P.length / per), p = P[i];
@@ -310,7 +311,7 @@ function landLblHTML(){
   const by = p => p.by ? ' by-' + p.by : '';
   const labels = Object.keys(PLACES).filter(placeOn).map(id => { const p = PLACES[id];
     if (caller !== id && !placeHas(id)) return `<span class="lbl mute${by(p)}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%"><span>${esc(p.n)}</span></span>`;
-    return `<button class="lbl tag${by(p)}${SHEET === id ? ' on' : ''}${caller === id ? ' called' : ''}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%" ${caller === id ? 'onclick="callOn()"' : `onclick="goPlace('${id}')"`}>${caller === id ? `<i class="fist${p.at[1] < 18 || p.by === 'b' || p.under ? ' under' : ''}"><img src="${artAt('plan/hand.webp')}" alt="You are wanted here"></i>` : free.has(id) ? `<i class="stir">${pic('icons/ride', '')}</i>` : ''}${p.farm && forSale(p.farm) ? '<em>For sale</em>' : p.farm && toLet(p.farm) && caller !== id ? '<em class="let">Negotiate lease</em>' : p.farm && (heldFarm(p.farm) || {}).canLet && caller !== id ? '<em class="let">To let</em>' : ''}<span>${esc(p.n)}</span>${todo.w.has(id) ? `<i class="todo" title="Works to be put in hand">${pic('icons/todo-works', 'Works to be put in hand')}</i>` : ''}${todo.v.has(id) ? `<i class="todo" title="Ventures untried">${pic('icons/todo-ventures', 'Ventures untried')}</i>` : ''}${todo.b.has(id) ? `<i class="todo" title="To be bought">${pic('icons/todo-buy', 'To be bought')}</i>` : ''}${todo.c.has(id) ? `<i class="todo" title="Figure and consequence">${pic('icons/todo-society', 'Figure and consequence')}</i>` : ''}${heldAs(p.farm)}</button>`; }).join('');
+    return `<button class="lbl tag${by(p)}${SHEET === id ? ' on' : ''}${caller === id ? ' called' : ''}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%" ${caller === id ? 'onclick="callOn()"' : `onclick="goPlace('${id}')"`}>${caller === id ? `<i class="fist${p.at[1] < 18 || p.by === 'b' || p.under ? ' under' : ''}"><img src="${artAt('plan/hand.webp')}" alt="You are wanted here"></i>` : free.has(id) ? `<i class="stir">${pic('icons/ride', '')}</i>` : ''}${p.farm && forSale(p.farm) ? '<em>For sale</em>' : p.farm && toLet(p.farm) && !((S.farms.find(f => f.id === p.farm) || {}).lease || {}).corn && caller !== id ? '<em class="let">Negotiate lease</em>' : p.farm && (heldFarm(p.farm) || {}).canLet && caller !== id ? '<em class="let">To let</em>' : ''}<span>${esc(p.n)}</span>${todo.w.has(id) ? `<i class="todo" title="Works to be put in hand">${pic('icons/todo-works', 'Works to be put in hand')}</i>` : ''}${todo.v.has(id) ? `<i class="todo" title="Ventures untried">${pic('icons/todo-ventures', 'Ventures untried')}</i>` : ''}${todo.b.has(id) ? `<i class="todo" title="To be bought">${pic('icons/todo-buy', 'To be bought')}</i>` : ''}${todo.c.has(id) ? `<i class="todo" title="Figure and consequence">${pic('icons/todo-society', 'Figure and consequence')}</i>` : ''}${heldAs(p.farm)}</button>`; }).join('');
   return `${arms ? `<img class="arms ${armsOf()}" src="${arms}" alt="The arms of ${esc(S.sur || 'the family')}">` : ''}${cartoucheHTML()}${labels}${keyHTML()}`; }
 /* The surveyor's explanation of his marks, in the corner of the sheet where there is nothing but meadow. */
 function keyHTML(){ const row = (mark, words) => `<p>${mark}<span>${words}</span></p>`;
@@ -331,9 +332,23 @@ function cartHTML(){ const vig = (icon, label, v, words) => `<div class="vig${v 
     ${favLeft() ? `<p class="favours kept"><span>Favours in hand</span><b aria-label="${favLeft()}">${'●'.repeat(favLeft())}</b></p>` : ''}
     ${typeof RESUMED !== 'undefined' && RESUMED ? `<p class="resumed"><b>Your estate, as you left it</b><span>${esc(QUARTER[S.season])} ${S.year}. Nothing is lost.</span></p>` : ''}
     ${cueHTML()}
+    ${guideHTML()}
     ${SAVE_FAILED ? '<p class="nosave">This browser will keep no copy of the book. Shut the page, and the estate is gone.</p>' : ''}
     <div class="foot"><button onclick="openBook()">The ledger</button></div>
     ${wipeHTML() ? `<div class="giveup">${wipeHTML()}</div>` : ''}`; }
+
+/* Mr Crabbe shows the new squire round (Ned, 19 Dec 2026): one errand a quarter for the first year, in his own voice, each with a way to it; and one word sends him back to his desk for good. */
+const GUIDE = [
+  () => { const f = S.farms.find(x => toLet(x.id) && !(x.lease || {}).corn), at = f && Object.keys(PLACES).find(k => PLACES[k].farm === f.id); return at && { at,
+    say:`${PLACES[at].n} is held upon nothing but your late uncle’s word, sir, which was buried with him. I have had a board put up there.` }; },
+  () => ({ at:'hall', say:`The footing of the Hall was settled in the year ’71, sir, and has not been looked at since. The book for it lies within.` }),
+  () => { const at = [...toDoAt().w].find(k => PLACES[k] && placeOn(k)); return at && { at, say:`A hammer upon the plan, sir, is a thing that has wanted doing since before my time. There is one at ${PLACES[at].n.replace(/^The /, 'the ')}.` }; },
+  () => { const at = [...toDoAt().v].find(k => PLACES[k] && placeOn(k)); return at && { at, say:`The money bag, sir, is a thing by which a gentleman may gain or lose; and I had rather not say which. One is proposed at ${PLACES[at].n.replace(/^The /, 'the ')}.` }; }
+];
+function guideNow(){ if (!S || S.dead || S.phase === 'end' || S.t > 3 || F('noGuide') || steward() !== 'Crabbe') return null; const g = GUIDE[S.t] && GUIDE[S.t](); return g || null; }
+function guideHTML(){ const g = guideNow(); if (!g) return '';
+  return `<div class="guide"><p><b>Mr Crabbe</b>“${esc(g.say)}”</p><div><button onclick="goPlace('${g.at}')">Show me</button><button class="no" onclick="guideOff()">No more, Mr Crabbe</button></div></div>`; }
+function guideOff(){ S.flags.noGuide = true; save(); drawPlan(); }
 
 /* ---------- the paper of a place ---------- */
 function underHTML(at){ if (S.phase !== 'undertake') return ''; const o = undertakingOptions();

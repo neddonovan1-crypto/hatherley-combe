@@ -14,7 +14,7 @@
 #opening.heir .print img{aspect-ratio:3/4}
 .signed{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .32em;margin:0;max-width:100%}
 .signed span, .signed b{font-family:var(--hand);font-weight:400;font-size:clamp(1.7rem,3.2vw,2.7rem);line-height:1.05;color:var(--ink)}
-.signed b{margin-left:-.3em}
+
 /* the heir's paragraph, and the blanks in it */
 #opening #picks{display:block} #opening .favours{margin:0 0 2px}
 .squire{position:relative;margin:2px 0 0;font-family:var(--display);font-size:1.2rem;line-height:1.9;color:var(--ink)}
@@ -57,3 +57,5 @@
   .oopts [role=option]{width:100%;padding-top:8px;padding-bottom:7px;min-height:44px} .oopts [role=option]::before{top:5px}
   #opening .go{min-height:52px} #opening .go::before{width:50px;height:50px}
 }
+
+.reck .figs{margin-top:6px} .reck .figs summary{cursor:pointer;font-style:italic;font-size:.86em;opacity:.8} .reck .figs p{font-size:.86em;opacity:.85}

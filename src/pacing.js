@@ -157,8 +157,13 @@ let HUSH = false, SNAP = null;
     S.pending = e.id; S.phase = 'event'; save(); render(); if (typeof callOn === 'function' && S.phase === 'event') callOn(); };
 
   // What the undertaking did is shown with what the answer did.
-  const answer = choose; choose = function(i){ const P = S && S.pace; if (S && S.phase === 'event' && P && P.t === S.t && P.from === 'biz' && P.snap && !P.bring) { SNAP = P.snap; delete P.snap; }
-    try { return answer(i); } finally { SNAP = null; } };
+  /* What the undertaking did and what the answer did are set down apart, each under its own name; they were once shown as one sum, so that a rude answer given at a dinner read as "Standing rises". */
+  const answer = choose; choose = function(i){ const P = S && S.pace; let was = null, mid = null;
+    if (S && S.phase === 'event' && P && P.t === S.t && P.from === 'biz' && P.snap && !P.bring) { was = P.snap; delete P.snap; mid = snap(); }
+    const r = answer(i);
+    if (was && S && S.outcome && Array.isArray(S.outcome.d)) { const first = deltas(was, mid), j = S.journal.find(x => x.title === 'The season’s undertaking');
+      if (first.length) { S.outcome.d = [[j ? j.did : 'The season’s business', null]].concat(first, S.outcome.d.length ? [[S.outcome.title, null]] : [], S.outcome.d); save(); render(); } }
+    return r; };
 
   const go = next; next = function(){ const P = S && S.pace && S.pace.t === S.t ? S.pace : null;
     if (PACE.on && P && !S.dead) {

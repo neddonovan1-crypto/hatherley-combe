@@ -27,7 +27,7 @@ function willHTML(){ const has = !!load();
 function heirHTML(){
   return `<div class="pcard">
       <figure class="print"><div class="mark"><span class="pn">Plate the Second</span><div class="cutwrap">${pic('opening/heir', 'The heir')}</div>
-        <figcaption><form id="begin" class="signed" onsubmit="event.preventDefault(); start();"><span>Thomas Merridew</span><b>, Esq.</b></form>
+        <figcaption><form id="begin" class="signed" onsubmit="event.preventDefault(); start();"><span>Thomas Merridew,</span><b>Esq.</b></form>
           <small>${imprint('Lady Day 1795')}</small></figcaption></div></figure>
       <div class="pside"><article class="sheet"><p class="kicker">Lady Day 1795</p><div class="prose">
         <p>It is Lady Day before you come down to take possession. Henrietta is gone through the house with a pencil, counting bedrooms; Kitty, who is seventeen, disputes the library window with Edmund, who is nineteen; and Mr Crabbe the steward waits in the hall with the rent book. Upstairs your man has laid out everything you own upon one chair, and stands before the glass with a coat in each hand, waiting to be told what manner of man he is to dress.</p>
@@ -49,17 +49,51 @@ const BLANKS = {
   enemy:'have an enemy at the Castle, having once shot his lordship’s pointer', whig:'are a Whig among Tories', lawsuit:'have a lawsuit with the Tamworths, about a pew',
   character:'are not otherwise remarked on', bred:'were bred to the land', silver:'have a persuasive tongue', figures:'have a head for figures', play:'are a gambling man', gout:'have the gout in your left foot', bottle:'drink three bottles of port a day'
 };
+/* What each choice comes to, as the squire would be told it (Ned, 19 Dec 2026). The figures are kept, folded under "In figures". */
+const SAYS = {
+  soldier:'The county thinks the better of an old officer, and so does Edmund. Volunteers are raised at half the charge; and no duel will kill you.',
+  captain:'You have prize money in hand, and the county’s respect. The crew keep the Hall cheaply while they stay; Edmund admires it, and Henrietta does not sleep.',
+  court:'A sinecure of ninety pounds a year. The county stands a good deal straighter for you, and Lord Cullerne is civil.',
+  legacy:'Twelve hundred pounds at the bank upon the day you come in.',
+  coldharbour:'A fourth farm from the first day, at four hundred a year; and three thousand pounds more upon the mortgage.',
+  clear:'You owe two thousand pounds upon the land, where another heir would owe four.',
+  bred:'Your own wheat stands thicker, and your tenants’ a little. Works upon the estate come cheaper; and Mr Hartopp will talk to you.',
+  beloved:'The parish is yours before you have done anything for it; and Jem Pryor remembers.',
+  connexions:'You stand very well in the county from the first, and Lord Cullerne knows who you are.',
+  silver:'An election is likelier won; and the bench thinks the more of you each time you sit.',
+  lovematch:'The house is easy, and Henrietta fond.',
+  figures:'The Hall is kept for a tenth less, and nobody takes a commission upon your sundries. Mr Crabbe does not love you for it.',
+  debts:'Seven hundred pounds are gone out of the purse before you have opened it.',
+  second:'Six thousand pounds upon the land, where there were four.',
+  play:'Every winter the cards take something: seventy pounds in a good year, and near two hundred in a bad.',
+  enemy:'Lord Cullerne is against you from the first day; and the county, which dines with him, is a little cooler.',
+  stranger:'The parish does not know you, and is in no hurry.',
+  whig:'The county holds you a good deal lower, and Lord Cullerne somewhat. Mr Hartopp approves.',
+  portion:'Fifteen hundred pounds the less upon the mortgage. The house is colder, and Henrietta cool.',
+  gout:'A ride round the tenancies does half the good; and each winter costs the household some of its peace.',
+  dean:'The county thinks the better of the connexion, and Dr Gall is very civil.',
+  hunt:'The county likes you the better for it. The parish, whose fences you go over, likes you a little the less.',
+  trade:'Three hundred pounds in hand; and the county holds you a good deal lower.',
+  oxford:'Dr Gall is cold, and the county a little.',
+  jointure:'A hundred and twenty pounds a year goes out of the estate to her.',
+  mother:'The house is the less peaceful.',
+  taste:'A hundred and twenty pounds a year goes to the milliners.',
+  brother:'Every spring he must have something: forty pounds, or a hundred and fifty.',
+  lawsuit:'Forty pounds a year to the attorneys; and the county thinks a little the less of a man at law.',
+  bottle:'Forty pounds a year to the wine merchant; and the house is the less easy.'
+};
+const saysOf = t => SAYS[t.id] || t.fx.join(' · ');
 /* A blank opens its list under its own line (over the whole page on a phone), one at a time; what is chosen is reckoned up in small type beneath, and the heading last settled keeps its paragraph there. */
 function picksHTML(){ const left = pointsLeft(pickList()), G = g => TRAIT_GROUPS.find(r => r[0] === g), picked = TRAIT_GROUPS.map(r => PICKS[r[0]] && traitById(PICKS[r[0]])).filter(Boolean);
   const blank = g => `<span role="button" tabindex="0" class="blank${OPENROW === g ? ' open' : ''}" data-g="${g}" aria-haspopup="listbox" aria-expanded="${OPENROW === g}" title="${G(g)[1]}" onclick="openRow('${g}')" onkeydown="blankKey(event, '${g}')">${esc(BLANKS[PICKS[g] || g])}<i aria-hidden="true">▾</i></span>`;
   const list = g => { const [, label, plain] = G(g), cur = PICKS[g] && traitById(PICKS[g]), room = left + (cur ? cur.cost : 0);
-    const opt = (id, name, cost, fx) => `<button type="button" role="option" aria-selected="${(PICKS[g] || '') === id}" ${cost > room || traitBarred(id, pickList()) ? 'disabled' : ''} onclick="setPick('${g}', '${id}')"><b>${esc(name)}</b>${favour(cost)}${fx && fx.length ? `<small>${fx.map(esc).join(' · ')}</small>` : ''}</button>`;
-    return `<div class="oopts" role="listbox" aria-label="${label}"><p class="ohd"><span>${label}</span><button type="button" onclick="openRow('${g}')" aria-label="Shut the list">×</button></p>${opt('', plain, 0, '')}${[1, -1].map(sg => `<div>${TRAITS.filter(t => t.group === g && Math.sign(t.cost) === sg).map(t => opt(t.id, t.name, t.cost, t.fx)).join('')}</div>`).join('')}</div>`; };
+    const opt = (id, name, cost, fx) => `<button type="button" role="option" aria-selected="${(PICKS[g] || '') === id}" ${cost > room || traitBarred(id, pickList()) ? 'disabled' : ''} onclick="setPick('${g}', '${id}')"><b>${esc(name)}</b>${favour(cost)}${fx ? `<small>${esc(fx)}</small>` : ''}</button>`;
+    return `<div class="oopts" role="listbox" aria-label="${label}"><p class="ohd"><span>${label}</span><button type="button" onclick="openRow('${g}')" aria-label="Shut the list">×</button></p>${opt('', plain, 0, '')}${[1, -1].map(sg => `<div>${TRAITS.filter(t => t.group === g && Math.sign(t.cost) === sg).map(t => opt(t.id, t.name, t.cost, saysOf(t))).join('')}</div>`).join('')}</div>`; };
   const last = LASTROW && PICKS[LASTROW] && traitById(PICKS[LASTROW]);
   return `<p class="favours"><span>Favours in hand</span><b id="pts" aria-label="${left}">${'●'.repeat(Math.max(0, left))}<i>${'○'.repeat(Math.max(0, TRAIT_POINTS - Math.max(0, left)))}</i></b></p>
     <div class="squire">You ${blank('past')}; and the estate comes to you ${blank('fortune')}. Your wife Henrietta ${blank('marriage')}. In the county you ${blank('name')}; and you ${blank('character')}.${OPENROW ? list(OPENROW) : ''}</div>
     ${last ? `<p class="pickblurb">${esc(last.blurb)}</p>` : ''}
-    ${picked.length ? `<div class="reck"><h5>What it comes to</h5>${picked.map(t => `<p><b>${esc(t.name)}</b>${favour(t.cost)} ${t.fx.map(esc).join(' · ')}</p>`).join('')}</div>` : ''}`; }
+    ${picked.length ? `<div class="reck"><h5>What it comes to</h5>${picked.map(t => `<p><b>${esc(t.name)}</b>${favour(t.cost)} ${esc(saysOf(t))}</p>`).join('')}<details class="figs"><summary>In figures</summary>${picked.map(t => `<p><b>${esc(t.name)}</b> ${t.fx.map(esc).join(' · ')}</p>`).join('')}</details></div>` : ''}`; }
 /* The list is seated under the last line of its blank, and the sheet moved until the whole of it can be seen. */
 function seatList(){ const b = document.querySelector('#picks .blank.open'), o = document.querySelector('#picks .oopts'), p = document.querySelector('#picks .squire'); if (!b || !o || !p) return;
   if (innerWidth <= 1080) { o.style.top = ''; return; }
