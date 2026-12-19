@@ -103,7 +103,7 @@ function personRank(id){
 const edmVicar = () => at('vicar') && !F('edmundDead');
 const personPlace = id => (id === 'edmund' && F('edmundDead')) || (id === 'rajah' && rajDead()) || personRank(id) === 4 || (id === 'vane' && F('vaneGone')) ? '' : ['henrietta', 'kitty', 'edmund'].includes(id) && personRank(id) === 1 ? 'turnpike'
   : id === 'edmund' && edmVicar() ? 'vestry' : id === 'edmund' && edmundAtKennet() ? 'kennet' : livesAt(id);
-const personShown = id => !!PEOPLE[id] && !!S.chars[id] && S.chars[id].met && (personRank(id) < 4 || personAge(id) < (SUITORS.has(id) && !kittyHome() && K() !== id ? SUITOR_STALE : PERSON_STALE));
+let personShown = id => !!PEOPLE[id] && !!S.chars[id] && S.chars[id].met && (personRank(id) < 4 || personAge(id) < (SUITORS.has(id) && !kittyHome() && K() !== id ? SUITOR_STALE : PERSON_STALE));
 const HOUSE_ORDER = ['henrietta', 'kitty', 'edmund', 'mrsEdmund', 'rajah', 'firooz', 'crabbe'];
 function personsList(){ personsSync(); const order = HOUSE_ORDER.concat(Object.keys(PEOPLE).filter(id => !HOUSE_ORDER.includes(id)));
   return order.filter(personShown).map(id => { const k = personRank(id); return [id, k, k === 2 || k === 4 ? personAge(id) : 0, order.indexOf(id)]; })

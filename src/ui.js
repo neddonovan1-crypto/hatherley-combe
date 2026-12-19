@@ -48,7 +48,7 @@ const RUNG = y => y <= 1797 ? 1 : y <= 1802 ? 2 : y <= 1807 ? 3 : y <= 1812 ? 4 
 const aged = src => { if (!src || typeof S !== 'object' || !S || !S.year) return src; const r = RUNG(S.year); for (const k of [r, r - 1, r + 1, r - 2, r + 2, r - 3, r + 3, r - 4, r + 4]) if (k >= 1 && k <= 5 && artURL(src + '@' + k)) return src + '@' + k; return src; };
 /* The family's portraits follow the ladder too. */
 /* Edmund, having the living, is drawn in his bands, where that drawing is on the press. */
-const agedFace = id => { if (id === 'edmund' && edmVicar()) { const v = aged('portraits/edmund-vicar'); if (artURL(v)) return v; } return aged('portraits/' + id); };
+const agedFace = id => { if (id === 'edmund' && edmVicar()) { const v = aged('portraits/edmund-vicar'); if (artURL(v)) return v; } if (PEOPLE[id] && PEOPLE[id].face) return 'portraits/' + PEOPLE[id].face(); return aged('portraits/' + id); };
 const bareCut = src => src ? src.replace(/@\d$/, '') : src;
 /* The icons come on one sheet where there is one, and each is shown through a window upon it. */
 const ICONS = PRESSED && PRESSED.i, BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
@@ -57,7 +57,7 @@ const pic = (p, alt, size) => { const k = ICONS && p.startsWith('icons/') ? ICON
   const u = artURL(p, size); return u ? `<img src="${u}" alt="${esc(alt || '')}">` : ''; };
 function medal(id, big){ const n = PEOPLE[id].name; return `<span class="medal${big ? ' big' : ''}"><span aria-hidden="true">${esc(n.split(' ').pop()[0])}</span>${pic(agedFace(id), n, 't')}</span>`; }
 function whoOf(text){ let best = null, at = Infinity;
-  for (const id in PEOPLE){ if (!S.chars[id]) continue; const i = text.indexOf(PEOPLE[id].name.split(' ').pop()); if (i >= 0 && i < at) { at = i; best = id; } }
+  for (const id in PEOPLE){ if (!S.chars[id] || PEOPLE[id].child) continue; const i = text.indexOf(PEOPLE[id].name.split(' ').pop()); if (i >= 0 && i < at) { at = i; best = id; } }
   return best; }
 function sceneSVG(q){ const C = [['#cddfdd','#b6cc9c','#98b97f','#7c9f69'], ['#cde2ea','#c3cd8a','#a6b668','#5d884d'], ['#e7dab9','#d6b97b','#c39954','#b0672e'], ['#dde2e6','#eff1ee','#e0e4e2','#6b6258']][q], k = '#4b3a2a';
   const tree = (x, y, s) => q === 3 ? `<path d="M${x} ${y}v${-34 * s}m0 ${14 * s}l${-11 * s} ${-13 * s}m${11 * s} ${5 * s}l${12 * s} ${-14 * s}m${-12 * s} ${-2 * s}l${-6 * s} ${-11 * s}m${6 * s} ${4 * s}l${7 * s} ${-9 * s}" fill="none" stroke="${k}" stroke-width="1.5"/>`
@@ -322,13 +322,13 @@ const regardScale = c => `<span class="scale ${c.r > 0 ? 'pos' : c.r < 0 ? 'neg'
 function peopleHTML(){
   if (WHO && S.chars[WHO] && S.chars[WHO].met) { const c = S.chars[WHO], p = PEOPLE[WHO], full = pic(agedFace(WHO), p.name), notes = c.notes.slice().reverse();
     return `<div class="who${gone(WHO) ? ' late' : ''}">${full ? `<figure class="plate">${full}</figure>` : medal(WHO, true)}<div><h3>${esc(p.name)}</h3><p class="role">${esc(p.role())}</p>
-      ${gone(WHO) ? '' : `<p class="regard"><span class="r r${c.r + 5}">${REGARD[c.r + 5]}</span>${regardScale(c)}</p>`}
+      ${gone(WHO) || p.child ? '' : `<p class="regard"><span class="r r${c.r + 5}">${REGARD[c.r + 5]}</span>${regardScale(c)}</p>`}
       ${p.bio ? `<p class="bio">${esc(typeof p.bio === 'function' ? p.bio() : p.bio)}</p>` : ''}
       ${notes.length ? `<ul class="dealings">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : `<p class="role">No dealings entered.</p>`}
       <button class="inkbtn" onclick="showWho('')">All persons</button></div></div>`; }
   return `<ul class="people">${personsList().map(id => { const c = S.chars[id], p = PEOPLE[id];
     const late = gone(id);   // the dead are kept in a black frame, with the manner of their death where the regard was
-    return `<li${late ? ' class="late"' : ''}><button onclick="showWho('${id}')">${medal(id)}<span class="pp"><b>${esc(p.name)}</b><small>${esc(p.role())}</small>${late ? '<i class="weeds" aria-hidden="true"></i>' : `<span class="r r${c.r + 5}">${REGARD[c.r + 5]}</span>${regardScale(c)}`}</span></button></li>`; }).join('')}</ul>`; }
+    return `<li${late ? ' class="late"' : ''}><button onclick="showWho('${id}')">${medal(id)}<span class="pp"><b>${esc(p.name)}</b><small>${esc(p.role())}</small>${late ? '<i class="weeds" aria-hidden="true"></i>' : p.child ? '' : `<span class="r r${c.r + 5}">${REGARD[c.r + 5]}</span>${regardScale(c)}`}</span></button></li>`; }).join('')}</ul>`; }
 
 function chartHTML(){ const W = 300, H = 110, pad = 18, n = LAST_YEAR - FIRST_YEAR + 1, bw = (W - pad) / n; let bars = '';
   const yOf = v => H - 16 - (v / 130) * (H - 28);
