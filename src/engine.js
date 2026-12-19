@@ -198,6 +198,7 @@ function beginSeason(){
   householdQuarter(line); homeFarmCosts(line);
   if (typeof castleQuarter === 'function') castleQuarter(line);
   if (typeof parlQuarter === 'function') parlQuarter(line);
+  if (typeof purseQuarter === 'function') purseQuarter(line);
   if (S.mortgage > 0) line('Interest on the mortgage', -S.mortgage * (F('cheapCredit') ? 0.04 : 0.05) / 4);
   if (F('skrine') && S.mortgage > 0) line('Miss Skrine’s sixth per cent', -5);
   if (F('pompey') && q === 0 && y <= 1799) S.notes.push('Mr Stroud of Bath has viewed the pug Pompey and found him alive.');
