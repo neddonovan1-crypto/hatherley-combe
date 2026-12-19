@@ -196,5 +196,6 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
 .inkbtn.byfav{margin-left:8px} .inkbtn .fav{font-style:normal}
 
 /* Mr Crabbe's word in the first year */
-#cart .guide{grid-column:1/-1;margin:6px 0;padding:8px 10px;border:1px solid var(--rule, currentColor);border-left:4px solid var(--madder);text-align:left} #cart .guide p{margin:0 0 7px;font-size:.92rem;line-height:1.32} #cart .guide b{display:block;font-family:var(--caps);font-weight:400;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--madder);margin-bottom:2px}
+#cart .guide{grid-column:1/-1;margin:6px 0;padding:8px 10px;border:1px solid var(--rule, currentColor);border-left:4px solid var(--madder);text-align:left} #cart .guide p{margin:0 0 6px;font-size:.86rem;line-height:1.3} #cart .guide b{display:block;font-family:var(--caps);font-weight:400;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--madder);margin-bottom:2px}
 #cart .guide div{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline} #cart .guide button{font:inherit;font-size:.86rem;background:none;border:0;border-bottom:1px solid currentColor;padding:0;cursor:pointer;color:inherit} #cart .guide button.no{font-style:italic;opacity:.75;border-bottom-style:dotted}
+@media (max-width:1080px){ #plan.sheeton #cart .guide{display:none} }

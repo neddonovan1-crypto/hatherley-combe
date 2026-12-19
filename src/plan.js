@@ -331,8 +331,8 @@ function cartHTML(){ const vig = (icon, label, v, words) => `<div class="vig${v 
     <div class="vigs">${vig('standing', 'Standing', S.standing, STANDING_W)}${vig('goodwill', 'Goodwill', S.goodwill, GOODWILL_W)}${vig('household', 'Household', S.family, FAMILY_W)}</div>
     ${favLeft() ? `<p class="favours kept"><span>Favours in hand</span><b aria-label="${favLeft()}">${'●'.repeat(favLeft())}</b></p>` : ''}
     ${typeof RESUMED !== 'undefined' && RESUMED ? `<p class="resumed"><b>Your estate, as you left it</b><span>${esc(QUARTER[S.season])} ${S.year}. Nothing is lost.</span></p>` : ''}
-    ${guideHTML()}
     ${cueHTML()}
+    ${guideHTML()}
     ${SAVE_FAILED ? '<p class="nosave">This browser will keep no copy of the book. Shut the page, and the estate is gone.</p>' : ''}
     <div class="foot"><button onclick="openBook()">The ledger</button></div>
     ${wipeHTML() ? `<div class="giveup">${wipeHTML()}</div>` : ''}`; }
@@ -340,14 +340,14 @@ function cartHTML(){ const vig = (icon, label, v, words) => `<div class="vig${v 
 /* Mr Crabbe shows the new squire round (Ned, 19 Dec 2026): one errand a quarter for the first year, in his own voice, each with a way to it; and one word sends him back to his desk for good. */
 const GUIDE = [
   () => { const f = S.farms.find(x => toLet(x.id) && !(x.lease || {}).corn), at = f && Object.keys(PLACES).find(k => PLACES[k].farm === f.id); return at && { at,
-    say:`${PLACES[at].n} is held from year to year, sir, upon nothing but the late Mr ${S.sur}’s word, which was buried with him; and if you would step over to the board that I have had put up there, a quarter of an hour would settle upon what terms it is to be let.` }; },
-  () => ({ at:'hall', say:`There is the footing upon which the Hall is to be kept, sir, which your late uncle settled in the year ’71, and did not afterwards look at. The book for it lies within; and Mrs Bunce, who has asked me twice, will not ask yourself.` }),
-  () => { const at = [...toDoAt().w].find(k => PLACES[k] && placeOn(k)); return at && { at, say:`Where you see a hammer upon the plan, sir, there is something that has wanted doing since before my time. It is not for me to say which of them presses the most; but the nearest to my own conscience is at ${PLACES[at].n.replace(/^The /, 'the ')}.` }; },
-  () => { const at = [...toDoAt().v].find(k => PLACES[k] && placeOn(k)); return at && { at, say:`The money bag, sir, marks a thing by which a gentleman may gain or lose; and I had rather be thought a poor steward than tell him which. There is one proposed at ${PLACES[at].n.replace(/^The /, 'the ')}, should you wish to hear it.` }; }
+    say:`${PLACES[at].n} is held upon nothing but your late uncle’s word, sir, which was buried with him. I have had a board put up there.` }; },
+  () => ({ at:'hall', say:`The footing of the Hall was settled in the year ’71, sir, and has not been looked at since. The book for it lies within.` }),
+  () => { const at = [...toDoAt().w].find(k => PLACES[k] && placeOn(k)); return at && { at, say:`A hammer upon the plan, sir, is a thing that has wanted doing since before my time. There is one at ${PLACES[at].n.replace(/^The /, 'the ')}.` }; },
+  () => { const at = [...toDoAt().v].find(k => PLACES[k] && placeOn(k)); return at && { at, say:`The money bag, sir, is a thing by which a gentleman may gain or lose; and I had rather not say which. One is proposed at ${PLACES[at].n.replace(/^The /, 'the ')}.` }; }
 ];
 function guideNow(){ if (!S || S.dead || S.phase === 'end' || S.t > 3 || F('noGuide') || steward() !== 'Crabbe') return null; const g = GUIDE[S.t] && GUIDE[S.t](); return g || null; }
 function guideHTML(){ const g = guideNow(); if (!g) return '';
-  return `<div class="guide"><p><b>Mr Crabbe</b>“${esc(g.say)}”</p><div><button onclick="goPlace('${g.at}')">Show me</button><button class="no" onclick="guideOff()">I shall find my own way, Mr Crabbe</button></div></div>`; }
+  return `<div class="guide"><p><b>Mr Crabbe</b>“${esc(g.say)}”</p><div><button onclick="goPlace('${g.at}')">Show me</button><button class="no" onclick="guideOff()">No more, Mr Crabbe</button></div></div>`; }
 function guideOff(){ S.flags.noGuide = true; save(); drawPlan(); }
 
 /* ---------- the paper of a place ---------- */

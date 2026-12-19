@@ -28,7 +28,7 @@ A subscriber of two guineas a year may recommend four patients. A benefactor of 
     b:() => `You write above the line, and not upon it. Mr Ferris reads the sum twice, and puts the paper in his breast; and when the board is painted, the sign-writer, who has ruled it for seven names of a size, is obliged to begin again upon the other side.`,
     c:() => `“A guinea,” says Mr Ferris, and writes it for you, small. He recommends, as he gets upon his horse, that you will be careful of your health; a subscriber at that rate having no letters to give away, and least of all to himself.`,
     d:() => `Mr Ferris folds the paper. He hopes that the family is well, and is told that it is; upon which he observes that it is a great blessing, bows, and rides on to Mr Hartopp, who gives five guineas and a receipt for the mange.` },
-  { id:'sub-clock', title:'Twenty Minutes Past Four', cut:'county-forbury',
+  { id:'sub-clock', title:'Twenty Minutes Past Four', cut:'georgeMeeting',
     x:() => `The clock upon the market house at Wyvern has stood at twenty minutes past four since the hard frost of ’89; and the town, which has in that time been late for the London coach, as it computes, upon some two thousand mornings, is resolved to have another.
 
 Mr Vulliamy of Pall Mall will make one, with two faces, and a bell that may be heard at Hatherley. The Mayor keeps the paper at the George, upon the table in the bow window; and there are upon it by Saturday the Corporation, for twenty pounds; Lord Cullerne, for ${fmt(subHi())}; the brewer, for ${fmt(subLo())}, upon condition that one face shall look towards the brewery; and a line with nothing in it, which the waiter has been told to show to any gentleman from Hatherley.`,
@@ -36,7 +36,7 @@ Mr Vulliamy of Pall Mall will make one, with two faces, and a bell that may be h
     b:() => `You put down ${fmt(subTop())}; and the waiter, who can read figures, carries the paper to the bar. Mr Vulliamy is written to for a third face. It looks up the Hatherley road, where nobody lives but yourself; and the carriers set their watches by it as they come in.`,
     c:() => `You write a guinea under the brewer. The clock is put up at Michaelmas with its two faces; and it is remarked in the bow window, by gentlemen who have the paper before them, that Mr ${S.sur} will now have the hour from Wyvern at a cheaper rate than any man in the county.`,
     d:() => `You dine, and pay for your dinner, and ride home. The waiter has the paper back in the window before you are out of the yard; and the line is still upon it at Christmas, when the clock is up, and when the Mayor, in returning thanks, reads the list of subscribers through, with the sums.` },
-  { id:'sub-history', title:'Proposals for Printing by Subscription', cut:'clergy-trusler', w:() => S.year >= 1804,
+  { id:'sub-history', title:'Proposals for Printing by Subscription', cut:'sub-history', w:() => S.year >= 1804,
     x:() => `The Reverend Mr Wightwick, of Shefford, has been nineteen years upon a History and Antiquities of the County of Berks, in two volumes quarto; and he now puts out his proposals, by which the work is to go to the press so soon as three hundred subscribers shall have paid their first two guineas.
 
 Gentlemen’s seats will be given in copper-plate, “at the expense of the respective proprietors”. Cullerne Castle is to have two plates, from the north and from the lake, at ${fmt(subHi())}; and Mr Loveday has bespoken his new lodge.
@@ -46,7 +46,7 @@ Mr Wightwick, who has walked over with his proposals under his arm, stands upon 
     b:() => `You bespeak two plates, and the dedication of the second volume. It is printed upon a leaf by itself, in four sizes of letter; and Mr Wightwick, who had written under Hatherley in his first draught “a plain brick mansion”, is found in the published work to have discovered that it is “a venerable and commodious pile”.`,
     c:() => `You subscribe for one copy, upon small paper, and pay the first guinea of it. Hatherley has four lines in the second volume, between a tumulus and a turnpike, of which two are given to your uncle’s pike.`,
     d:() => `Mr Wightwick is helped out of the ha-ha, and given a glass of wine. The work appears in its time, with nine-and-thirty plates; and the reader who looks in it for Hatherley is referred by the index to Kintbury, “near which are some inconsiderable seats”.` },
-  { id:'sub-fire', title:'Eleven Houses in Bridge Street', cut:'rickFire', parish:true,
+  { id:'sub-fire', title:'Eleven Houses in Bridge Street', cut:'sub-fire', parish:true,
     x:() => `There has been a fire at Wyvern, in Bridge Street, which began upon Tuesday night in a baker’s faggot-pile; and as the town engine was found, when it had been dragged to the place, to have no leather to its pump, eleven houses under thatch were down to their chimneys by morning.
 
 Nobody is dead. There are three-and-forty persons in the Town Hall, with what they carried out; which in the case of one old man is a warming-pan, and a single boot.
@@ -73,15 +73,15 @@ ev({ id:'subList', from:1796, to:1815, get weight(){ return S ? 2 + Math.min(10,
   cut:() => subNow().cut,
   text:() => subNow().x(),
   choices:[
-    {t:'Put down what is looked for.', note:() => '£' + subAsk(), if:() => S.money >= subAsk(), go:() => { const p = subNow(), t = p.a(); add({money:-subAsk(), standing:2, goodwill:p.parish ? 1 : 0}); return t; }},
-    {t:'Write the largest sum upon the paper.', note:() => '£' + subTop(), if:() => S.money >= subTop(), go:() => { const p = subNow(), t = p.b(); add({money:-subTop(), standing:4, goodwill:p.parish ? 2 : 0}); reg('cullerne', -1, 'You wrote a larger sum than his upon a county paper'); return t; }},
+    {t:'Put down what is looked for.', note:() => fmt(subAsk()), if:() => S.money >= subAsk(), go:() => { const p = subNow(), t = p.a(); add({money:-subAsk(), standing:2, goodwill:p.parish ? 1 : 0}); return t; }},
+    {t:'Write the largest sum upon the paper.', note:() => fmt(subTop()), if:() => S.money >= subTop(), go:() => { const p = subNow(), t = p.b(); add({money:-subTop(), standing:4, goodwill:p.parish ? 2 : 0}); reg('cullerne', -1, 'You wrote a larger sum than his upon a county paper'); return t; }},
     {t:'Put down a guinea.', note:'£1', go:() => { const p = subNow(), t = p.c(); add({money:-1, standing:-1 - subKnown()}); return t; }},
     {t:'Let the paper go by.', go:() => { const p = subNow(), t = p.d(); add({standing:-2 - subKnown(), goodwill:p.parish ? -2 : 0}); return t; }}
   ]});
 
 /* ---------- the banker ---------- */
 const offNow = () => Math.min(S.mortgage, Math.floor((S.money - 500) / 500) * 500);
-ev({ id:'idleBalance', from:1796, to:1815, weight:9, repeatGap:12, at:'wyvern', who:() => null, hen:false, cut:() => 'bank',
+ev({ id:'idleBalance', from:1796, to:1815, weight:9, repeatGap:12, at:'wyvern', who:() => null, hen:false,
   cond:() => S.mortgage >= 500 && S.money >= 2500 && S.money >= S.mortgage / 2 && !F('bankFailed'),
   title:'The Back Parlour',
   text:() => `Mr Tidmarsh has desired that you will step into the back parlour of the bank; where there is a fire, a decanter, and your own account, copied fair upon one sheet.
@@ -90,11 +90,11 @@ Upon the left of the sheet stands the mortgage, ${fmt(S.mortgage)}, for which yo
 
 “I am a banker, sir, and it is not for me to complain of it. But I was your uncle’s banker; and he would have had my ears.”`,
   choices:[
-    {t:() => offNow() >= S.mortgage ? 'Pay off the whole mortgage upon the spot.' : `Pay off ${fmt(offNow())} of it upon the spot.`, note:() => '£' + offNow() + '. ' + fmt(Math.round(offNow() * (F('cheapCredit') ? 4 : 5) / 100)) + ' a year the less in interest', go:() => { const x = offNow(), all = x >= S.mortgage; S.mortgage -= x; S.money -= x; fl('balanceSaid');
+    {t:() => offNow() >= S.mortgage ? 'Pay off the whole mortgage upon the spot.' : `Pay off ${fmt(offNow())} of it upon the spot.`, note:() => fmt(offNow()) + '. ' + fmt(Math.round(offNow() * (F('cheapCredit') ? 4 : 5) / 100)) + ' a year the less in interest', go:() => { const x = offNow(), all = x >= S.mortgage; S.mortgage -= x; S.money -= x; fl('balanceSaid');
       return `The draft is written at his desk, and with his pen; and the clerk, being called in, carries ${fmt(x)} from the right of the sheet to the left, where it goes out against ${all ? 'the whole of the mortgage' : 'so much of the mortgage'}.
 
 ${all ? `The deeds of Hatherley are brought up from the iron chest in their tin box, and set upon the table between you. Mr Tidmarsh, having had the keeping of them longer than he has had his wife, turns the box once round before he lets it go.` : `Mr Tidmarsh blots the entry himself. He observes, in filling your glass, that there are not three gentlemen in the county who have been asked into this room to be told that they have too much money in it.`}`; }},
-    {t:() => `Pay off ${fmt(five(offNow() / 2))}, and keep the rest by you.`, note:() => '£' + five(offNow() / 2), if:() => offNow() >= 1000, go:() => { const x = five(offNow() / 2); S.mortgage -= x; S.money -= x; fl('balanceSaid');
+    {t:() => `Pay off ${fmt(five(offNow() / 2))}, and keep the rest by you.`, note:() => fmt(five(offNow()) / 2), if:() => offNow() >= 1000, go:() => { const x = five(offNow() / 2); S.mortgage -= x; S.money -= x; fl('balanceSaid');
       return `“The half, then.” The clerk carries ${fmt(x)} across the sheet; and Mr Tidmarsh, who has rubbed out his pencil line, draws it again lower down.
 
 He sees you to the street door, which he does for depositors; and he hopes, upon the step, that he may have the pleasure of drawing it lower still.`; }},
@@ -148,13 +148,13 @@ My uncle’s likeness hangs in the parlour, where the parents wait. It is though
     c:() => `You write that the calls upon the estate are heavy. The boy takes the letter back with the rind of the cheese in his pocket. Miss Garth does not write again; and it is from Mr Spurling that you learn, at Lady Day, that a likeness of the late Mr ${S.sur}, in crayons, has been sold at Newbury, in its frame, for the price of four hundred slates.` }
 ];
 const cousinNow = () => drawPiece(COUSINS, 'cousin', 'cousin-ring');
-ev({ id:'cousinWrites', from:1797, to:1815, get weight(){ return S ? 2 + Math.min(6, Math.floor(lying() / 1500)) : 2; }, repeatGap:9, at:'hall', who:() => null, hen:false, cut:() => 'tLegacy',
+ev({ id:'cousinWrites', from:1797, to:1815, get weight(){ return S ? 2 + Math.min(6, Math.floor(lying() / 1500)) : 2; }, repeatGap:9, at:'hall', who:() => null, hen:false,
   cond:() => lying() >= 2500 && COUSINS.some(p => (S.did || {})[p.id] === undefined),
   get title(){ return cousinNow().title; },
   text:() => cousinNow().x(),
   choices:[
-    {t:'Send the whole by return of post.', note:() => '£' + cousinAsk(), go:() => { const t = cousinNow().a(); add({money:-cousinAsk(), family:2, standing:1}); return t; }},
-    {t:'Send the half, with your advice.', note:() => '£' + five(cousinAsk() / 2), go:() => { const t = cousinNow().b(); add({money:-five(cousinAsk() / 2)}); return t; }},
+    {t:'Send the whole by return of post.', note:() => fmt(cousinAsk()), go:() => { const t = cousinNow().a(); add({money:-cousinAsk(), family:2, standing:1}); return t; }},
+    {t:'Send the half, with your advice.', note:() => fmt(five(cousinAsk()) / 2), go:() => { const t = cousinNow().b(); add({money:-five(cousinAsk() / 2)}); return t; }},
     {t:'Write that the estate is not so rich as it is said to be.', go:() => { const t = cousinNow().c(); add({family:-2, standing:-1 - Math.min(2, subKnown())}); return t; }}
   ]});
 
@@ -173,14 +173,14 @@ ${i === 1 ? `“A butler, ${S.name.split(' ')[0]}. A second footman. Carriage ho
 
 It is the footing which Wyvern calls ${EST[i + 1].name}; and by her reckoning, which she has cast twice, it comes to ${fmt(more)} a year above what is spent.`; },
   choices:[
-    {t:'Let her have the whole list.', note:() => { const i = estIdx(); return fmt(estCost(i + 1, S.year) - estCost(i, S.year)) + ' a year more'; }, go:() => { const i = estIdx(), up = i === 1; setEstablishment(EST[i + 1].id); reg('henrietta', 1, 'You let her keep the house as the purse allowed');
+    {t:'Let her have the whole list.', note:() => { const i = estIdx(); return fmt(EST_SETUP[i + 1]) + ' to set up, and ' + fmt(estCost(i + 1, S.year) - estCost(i, S.year)) + ' a year more'; }, go:() => { const i = estIdx(), up = i === 1; (typeof setEstablishmentPlain === 'function' ? setEstablishmentPlain : setEstablishment)(EST[i + 1].id);   /* the plain one: this paper is the paper, and wants no second struck over it */ reg('henrietta', 1, 'You let her keep the house as the purse allowed');
       return up ? `“Very well.”
 
 She takes the list back, and writes upon the foot of it, before she is out of the room, the name of a butler; who, it appears, has been these six weeks out of a place at Newbury, and has known it.`
         : `“Very well.”
 
 The cook comes down from London by the coach, inside, with his own knives. He is called Monsieur Achille; he is from Jersey; and upon the first Sunday he sends up, between the fish and the mutton, a dish that Mr Loveday takes for a pudding.`; }},
-    {t:() => `Give her ${fmt(giftNow())} for the drawing-room, and keep the table as it is.`, note:() => '£' + giftNow(), go:() => { add({money:-giftNow(), family:3});
+    {t:() => `Give her ${fmt(giftNow())} for the drawing-room, and keep the table as it is.`, note:() => fmt(giftNow()), go:() => { add({money:-giftNow(), family:3});
       return `She has the draft in her work-bag before you have sanded it.
 
 The drawing-room is hung with a paper of birds, from London. There are new curtains to the three windows; the old ones go to the housekeeper’s room; and the list, which was left upon your desk, is found there a month afterwards, with a line drawn through the footman and nothing else.`; }},
