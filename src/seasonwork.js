@@ -845,7 +845,7 @@ By the end of April she has left three hundred and eleven, and had two hundred a
 The twenty-one are gone over at breakfast, by name. Nine are out of town, and may be forgiven; six are in mourning; and five she never liked.
 
 The last is Lady Salt; and Lady Salt’s card comes at noon, by a porter, with a corner turned down, and the ink not dry.`},
-  {id:'town-museum', w:() => S.year >= 1803, x:() => `The British Museum is shown to the public by ticket, in companies of fifteen, at the hours of eleven and one; and yours is taken round by an under-librarian with a watch in his hand, who has another company at his heels.
+  {id:'town-museum', w:() => S.year >= 1803 && S.year <= 1807, x:() => `The British Museum is shown to the public by ticket, in companies of fifteen, at the hours of eleven and one; and yours is taken round by an under-librarian with a watch in his hand, who has another company at his heels.
 
 You see the stuffed birds at a walk. You see the manuscripts, the minerals, and the South Sea curiosities; and you are allowed half a minute before a black stone from Egypt, which the French dug up, and which has three sorts of writing upon it.
 

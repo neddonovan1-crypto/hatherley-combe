@@ -235,6 +235,8 @@ Meer Hyder receives it at the door.
 For nine days the mutton comes to table underdone, and the library bell is answered at the second ringing. The Rajah says nothing of it then or afterwards. But upon the tenth morning there is an orange rag tied to the pump in the brewhouse yard, at the height of a boy’s reach; and nobody at Hatherley can be got to say who put it there.`; }}
   ]});
 
+/* Lord Castlereagh left the Board of Control in February 1806; Mr Tierney had it from the end of September. */
+const boardMan = () => S.year <= 1805 ? ['Lord Castlereagh', 'Castlereagh'] : ['Mr Tierney', 'Tierney'];
 ev({ id:'rajahAsks', follow:true, at:'hall', who:() => null, cond:() => rajHere(), title:'Which Door',
   text:() => `The Rajah has been ${rajTime()} at Hatherley; in which time he has read the first volume of Blackstone with his moonshee, learnt the name and the price of every horse in the parish, and had no word from the Court of Directors.
 
@@ -298,9 +300,9 @@ He has not yet looked at you. He does so now, with his head put forward; and the
 
 The Rajah, who was told nothing of your tenants, takes Mr Robinson for a Minister, and bows.` : ''}
 
-They are twenty minutes at it, while two Ambassadors wait; and at the end the King looks about him for Lord Castlereagh, who has the Board of Control, and who is found behind a pillar.
+They are twenty minutes at it, while two Ambassadors wait; and at the end the King looks about him for ${boardMan()[0]}, who has the Board of Control, and who is found behind a pillar.
 
-“See to it, Castlereagh. Good man. Grows wheat.”`; }}
+“See to it, ${boardMan()[1]}. Good man. Grows wheat.”`; }}
   ]});
 
 ev({ id:'rajahGoes', follow:true, at:'hall', who:() => null, cond:() => rajHere(), title:'Referred to Bengal',
@@ -721,7 +723,7 @@ Nobody present could say.` : `You have worn the star once, at your own table; up
 His lordship has since mentioned it in town; and there comes by Thursday’s post a letter from the Heralds’ College, to the effect following. That no subject of His Majesty may accept or wear the Order of a foreign Prince without the Royal licence. That the fees upon such licence, with the entry of it at the College, are thirty-eight pounds fourteen shillings. That the Order of the Lion and Sun having been instituted but ${numWords(Math.max(2, S.year - 1808))} years, and never before borne by a private gentleman in this kingdom, the College are not prepared to say upon which side of the coat it goes. And that as to the further question, whether the wearer of it be a knight, the College would be obliged if it were not put.`,
   choices:[
     {t:'Pay the fees, and wear it to the Assize ball.', note:'£39', go:() => { fl('lion', 'worn'); add({money:-39, standing:3});
-      return `The Gazette has it upon a Tuesday, between a bankrupt and a Commission of Sewers. “${S.year < 1811 && S.season < 3 ? 'The King has been pleased' : 'His Royal Highness the Prince Regent has been pleased, in the name and on the behalf of His Majesty,'} to grant unto ${titled() ? 'Sir ' : ''}${S.name}, of Hatherley Combe in the County of Berks, ${titled() === 'Bart.' ? 'Baronet' : titled() ? 'Knight' : 'Esquire'}, His Majesty’s royal Licence and Permission, that he may accept and wear the Insignia of the Persian Order of the Lion and Sun.”
+      return `The Gazette has it upon a Tuesday, between a bankrupt and a Commission of Sewers. “${S.year < 1811 ? 'The King has been pleased' : 'His Royal Highness the Prince Regent has been pleased, in the name and on the behalf of His Majesty,'} to grant unto ${titled() ? 'Sir ' : ''}${S.name}, of Hatherley Combe in the County of Berks, ${titled() === 'Bart.' ? 'Baronet' : titled() ? 'Knight' : 'Esquire'}, His Majesty’s royal Licence and Permission, that he may accept and wear the Insignia of the Persian Order of the Lion and Sun.”
 
 At the Assize ball you wear it upon the left side. The Judge, who has only a knighthood, asks leave to look at it through his glass; and the High Sheriff’s lady desires to be told whether the face in the sun be a portrait.
 
