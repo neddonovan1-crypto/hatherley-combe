@@ -1072,12 +1072,26 @@ const SAVE_KEY = 'hatherley-combe-save-v1', SAVE_BACKUP = 'hatherley-combe-save-
 
 const F = k => S.flags[k];
 function fl(k, v = true){ S.flags[k] = v; }
-function add(d){ for (const k in d){ if (k === 'money') S.money += d[k]; else S[k] = clamp(S[k] + d[k], 0, 100); } }
+/* A figure that already stands high is the harder raised: at eighty a gain counts for half, and at ninety for a third (rounded up, so that something is always got). Losses fall whole. */
+const gain = (v, n) => n <= 0 ? n : v >= 90 ? Math.ceil(n / 3) : v >= 80 ? Math.ceil(n / 2) : n;
+function add(d){ for (const k in d){ if (k === 'money') S.money += d[k]; else S[k] = clamp(S[k] + gain(S[k], d[k]), 0, 100); } }
 function meet(id){ const c = S.chars[id]; c.met = true; c.at = S.t; }
 /* The dead: Edmund, Dr Gall, Mr Pinch, the Rajah. Nothing is entered against them, they neither warm nor cool, and no lot promises their regard. */
 const gone = id => !!S && !!S.flags && (id === 'edmund' ? !!F('edmundDead') : id === 'gall' ? !!F('gallDead') : id === 'pinch' ? !!F('kittyWidow') : id === 'rajah' ? typeof rajDead === 'function' && rajDead() : false);
 const goneNamed = t => { if (!S || !S.flags || typeof PEOPLE !== 'object') return false; const s = String(t); return (gone('edmund') && /(?<!Mrs |Mr |Sir )\bEdmund\b(?!’s (widow|boy|son))/.test(s)) || (gone('gall') && /\bDr Gall\b/.test(s)) || (gone('pinch') && /\bMr Pinch\b/.test(s)) || (gone('rajah') && /\bthe Rajah\b/i.test(s)); };
-function reg(id, n, note){ const c = S.chars[id]; if (gone(id)) return; c.met = true; c.at = S.t; c.r = clamp(c.r + n, -5, 5); if (note) c.notes.push(note + ', ' + S.year); }
+/* Regard is easily had as far as Fond, and hard won beyond it (Ned, 19 Dec 2026: every person stood at the top of the scale in a determined life).
+   The step from Fond to Devoted takes two good turns and the last step three; an ill turn loses what was laid by towards the next.
+   Nor is the top of the scale kept for nothing: see regardCools(). */
+const REGARD_STEP = r => r >= 4 ? 3 : r >= 3 ? 2 : 1;
+function reg(id, n, note){ const c = S.chars[id]; if (gone(id)) return; c.met = true; c.at = S.t;
+  if (n > 0) { c.good = S.t; for (let i = 0; i < n && c.r < 5; i++) { c.won = (c.won || 0) + 1; if (c.won >= REGARD_STEP(c.r)) { c.r++; c.won = 0; } } }
+  else if (n < 0) { c.r = clamp(c.r + n, -5, 5); c.won = 0; }
+  if (note) c.notes.push(note + ', ' + S.year); }
+/* Called each quarter day. Whoever would die for the squire must have had a good turn of him within the twelvemonth, and whoever is devoted within two years; or each comes down a step. */
+const REGARD_KEPT = {5:4, 4:8};
+function regardCools(){ for (const id in S.chars) { const c = S.chars[id], keep = REGARD_KEPT[c.r]; if (!keep || !c.met || gone(id)) continue;
+  if (c.good === undefined) { c.good = S.t; continue; }   // a book begun before the rule: the count starts today
+  if (S.t - c.good >= keep) { c.notes.push((c.r === 5 ? 'A twelvemonth' : 'Two years') + ' without a good turn, ' + S.year); c.r--; c.won = 0; c.good = S.t; } } }
 function later(id, delay){ S.queue.push({id, at: S.t + delay}); }
 
 /* How the prints style him: an esquire, until he is knighted or made a baronet. */
@@ -10058,7 +10072,7 @@ function marks(){ const i = estIdx(), why = {standing:[], goodwill:[], family:[]
   g += put('goodwill', live('turnpike') ? -2 : 0, 'The gate on the London road'); g += put('goodwill', live('racecourse') ? 1 : 0, 'Hatherley races'); g += put('goodwill', F('bells') ? 2 : 0, 'The bells'); g += put('goodwill', F('churchRoof') ? 1 : 0, 'The church roof'); g += put('goodwill', F('hallPew') ? -1 : 0, 'The Hall pew'); g += put('goodwill', live('tithes') ? -3 : 0, 'Your wagon takes the tenth'); g += put('goodwill', -4 * Math.min(2, S.evicted || 0), 'Tenants turned out');
   g += put('goodwill', held('harriers') ? -2 : 0, 'Harriers over the wheat'); g += put('goodwill', i === 3 ? -4 : i === 0 ? 2 : 0, i === 3 ? 'A splendid house in a hungry parish' : 'A plain table');
   g += put('goodwill', PRICES[S.year] >= 95 && !F('soup') && !F('wages') && house('labour') !== 'high' ? -8 : 0, 'Bread at famine price');
-  let fm = 45; why.family.push('45 The house as you found it'); fm += put('family', idle('home', 3) ? -6 : 0, 'You have not kept at home these three quarters');
+  let fm = 48; why.family.push('48 The house as you found it');   /* forty-five until 19 Dec 2026: regard is now slower won, Henrietta's with the rest, and the three points keep the careless squire's house where it was */ fm += put('family', idle('home', 3) ? -6 : 0, 'You have not kept at home these three quarters');
   fm += put('family', 3 * S.chars.henrietta.r, 'Henrietta’s regard'); fm += put('family', F('edmundDead') ? 0 : S.chars.edmund.r, 'Edmund’s regard');
   fm += put('family', [-8, 0, 4, 7][i], cap1(EST[i].name)); fm += put('family', F('newFront') ? 3 : 0, 'The new front'); fm += put('family', F('icehouse') ? 2 : 0, 'The ice-house');
   fm += put('family', S.money < 0 && S.red ? -6 : 0, 'Duns at the door'); fm += put('family', T('gout') && !F('goutEased') ? -4 : 0, 'The gout');
@@ -10073,14 +10087,15 @@ const TRAIT_MARK = {
   standing:{soldier:5, captain:4, court:12, connexions:15, enemy:-3, whig:-10, dean:6, hunt:7, trade:-12, oxford:-4, lawsuit:-4},
   goodwill:{beloved:15, stranger:-12, hunt:-3},
   family:{captain:-5, lovematch:12, portion:-12, mother:-10, bottle:-6} };
-const SINK = 7, HOLD = 3;   // regard well earned holds: nothing is lost within three of the mark, and beyond that a point a season for every seven; above eighty it is harder kept
+const SINK = 5, HOLD = 3;   // regard well earned holds: nothing is lost within three of the mark, and beyond that a point a season for every five (it was seven until 19 Dec 2026, when Ned found all three too easily kept at the top)
+const THIN = v => v > 90 ? 3 : v > 80 ? 2 : v > 70 ? 1 : 0;   // and the higher a figure stands above its mark the faster it comes down: a point more a season above seventy, two above eighty, three above ninety
 /* The three duties: the tenancies, the county, the family. Each goes stale if the squire lets it lie. */
 const idle = (k, seasons) => S.t - ((S.duty && S.duty[k]) || 0) >= seasons;
 function duty(k){ S.duty = S.duty || {}; S.duty[k] = S.t; }
 function regardQuarter(line){ const m = marks(), q = S.season, d = {};
-  for (const k of ['standing', 'goodwill', 'family']) { const over = S[k] - m[k]; d[k] = over > HOLD ? -Math.ceil((over - HOLD) / SINK) - (S[k] > 80 ? 1 : 0) : over <= -20 ? 2 : over <= -5 ? 1 : 0; }
+  for (const k of ['standing', 'goodwill', 'family']) { const over = S[k] - m[k]; d[k] = over > HOLD ? -Math.ceil((over - HOLD) / SINK) - THIN(S[k]) : over <= -20 ? 2 : over <= -5 ? 1 : 0; }
   if (F('mp') && !(typeof parlAway === 'function' && parlAway())) d.standing += 1;   // a Member is somebody in the county for as long as he sits
-  add(d);
+  add(d); regardCools();
   // the parish
   if (S.goodwill < 38 && !F('sullen')) { fl('sullen'); S.notes.push(`No hat is touched in Hatherley street this morning; and the eleven men who stand at the door of the Bell, as you ride by, look at the road.`); }
   else if (S.goodwill >= 46 && F('sullen')) fl('sullen', false);

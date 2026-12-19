@@ -4,12 +4,26 @@ const SAVE_KEY = 'hatherley-combe-save-v1', SAVE_BACKUP = 'hatherley-combe-save-
 
 const F = k => S.flags[k];
 function fl(k, v = true){ S.flags[k] = v; }
-function add(d){ for (const k in d){ if (k === 'money') S.money += d[k]; else S[k] = clamp(S[k] + d[k], 0, 100); } }
+/* A figure that already stands high is the harder raised: at eighty a gain counts for half, and at ninety for a third (rounded up, so that something is always got). Losses fall whole. */
+const gain = (v, n) => n <= 0 ? n : v >= 90 ? Math.ceil(n / 3) : v >= 80 ? Math.ceil(n / 2) : n;
+function add(d){ for (const k in d){ if (k === 'money') S.money += d[k]; else S[k] = clamp(S[k] + gain(S[k], d[k]), 0, 100); } }
 function meet(id){ const c = S.chars[id]; c.met = true; c.at = S.t; }
 /* The dead: Edmund, Dr Gall, Mr Pinch, the Rajah. Nothing is entered against them, they neither warm nor cool, and no lot promises their regard. */
 const gone = id => !!S && !!S.flags && (id === 'edmund' ? !!F('edmundDead') : id === 'gall' ? !!F('gallDead') : id === 'pinch' ? !!F('kittyWidow') : id === 'rajah' ? typeof rajDead === 'function' && rajDead() : false);
 const goneNamed = t => { if (!S || !S.flags || typeof PEOPLE !== 'object') return false; const s = String(t); return (gone('edmund') && /(?<!Mrs |Mr |Sir )\bEdmund\b(?!’s (widow|boy|son))/.test(s)) || (gone('gall') && /\bDr Gall\b/.test(s)) || (gone('pinch') && /\bMr Pinch\b/.test(s)) || (gone('rajah') && /\bthe Rajah\b/i.test(s)); };
-function reg(id, n, note){ const c = S.chars[id]; if (gone(id)) return; c.met = true; c.at = S.t; c.r = clamp(c.r + n, -5, 5); if (note) c.notes.push(note + ', ' + S.year); }
+/* Regard is easily had as far as Fond, and hard won beyond it (Ned, 19 Dec 2026: every person stood at the top of the scale in a determined life).
+   The step from Fond to Devoted takes two good turns and the last step three; an ill turn loses what was laid by towards the next.
+   Nor is the top of the scale kept for nothing: see regardCools(). */
+const REGARD_STEP = r => r >= 4 ? 3 : r >= 3 ? 2 : 1;
+function reg(id, n, note){ const c = S.chars[id]; if (gone(id)) return; c.met = true; c.at = S.t;
+  if (n > 0) { c.good = S.t; for (let i = 0; i < n && c.r < 5; i++) { c.won = (c.won || 0) + 1; if (c.won >= REGARD_STEP(c.r)) { c.r++; c.won = 0; } } }
+  else if (n < 0) { c.r = clamp(c.r + n, -5, 5); c.won = 0; }
+  if (note) c.notes.push(note + ', ' + S.year); }
+/* Called each quarter day. Whoever would die for the squire must have had a good turn of him within the twelvemonth, and whoever is devoted within two years; or each comes down a step. */
+const REGARD_KEPT = {5:4, 4:8};
+function regardCools(){ for (const id in S.chars) { const c = S.chars[id], keep = REGARD_KEPT[c.r]; if (!keep || !c.met || gone(id)) continue;
+  if (c.good === undefined) { c.good = S.t; continue; }   // a book begun before the rule: the count starts today
+  if (S.t - c.good >= keep) { c.notes.push((c.r === 5 ? 'A twelvemonth' : 'Two years') + ' without a good turn, ' + S.year); c.r--; c.won = 0; c.good = S.t; } } }
 function later(id, delay){ S.queue.push({id, at: S.t + delay}); }
 
 /* How the prints style him: an esquire, until he is knighted or made a baronet. */
