@@ -596,14 +596,22 @@ For a month he does nothing that can be given a name. He winds the clocks. He ri
 On the Monday he asks ${steward()} for the key of the wood-yard, and for the name of the man who has been buying your oak at ninepence the foot.`; }}
   ]});
 
+/* What he has to sell at the peace. A Major by purchase, by the breach or by a Colonel's favour is a Major in the regiment, and Craig's Court writes to him as one of four;
+   a Major by brevet has the rank in the army only, and holds a Company still. */
+const fieldRank = () => F('major') && !F('brevet');
+const peaceStep = () => fieldRank() ? 'Majority' : 'Company';
+const peacePrice = () => fieldRank() ? 2600 : 1500;
+const peacePounds = () => fieldRank() ? 'two thousand six hundred' : 'fifteen hundred';
+const peaceWait = () => fieldRank() ? 'four' : 'eleven';
+
 ev({ id:'armPeace', fixed:'1814-3', hen:false, at:'hall', who:() => 'edmund', cond:() => edmServes('army') && sawSpain(1813) && !S.peril && S.season >= 1, title:'The Peace Establishment',
   text:() => `Edmund has six weeks’ leave from Hythe, and has been three of them at the Hall before he lays a letter beside your plate.
 
-“This is from Craig’s Court, sir, and every Captain in the regiment has had the same.”
+${fieldRank() ? '“This is from Craig’s Court, sir, and the other three Majors have had the same.”' : F('major') ? '“This is from Craig’s Court, sir, where a brevet is not reckoned; and every Captain in the regiment has had the same.”' : '“This is from Craig’s Court, sir, and every Captain in the regiment has had the same.”'}
 
 It is in a clerk’s hand, upon a printed head.
 
-“Sir, The second battalion being ordered to be reduced, and the establishment of Captains in the first complete, I am to acquaint you, that an officer desirous of retiring may at present sell at the regulated price of £1,500; which price, in the event of a long peace, I cannot undertake to say that a Company will continue to fetch. I have upon my books eleven gentlemen who wait to purchase. Cox and Greenwood.”
+“Sir, The second battalion being ordered to be reduced, and ${fieldRank() ? 'the first having its two Majors already' : 'the establishment of Captains in the first complete'}, I am to acquaint you, that an officer desirous of retiring may at present sell at the regulated price of ${fmt(peacePrice())}; which price, in the event of a long peace, I cannot undertake to say that a ${peaceStep()} will continue to fetch. I have upon my books ${peaceWait()} gentlemen who wait to purchase. Cox and Greenwood.”
 
 He has been ${inWords(S.year - 1797)} years in the regiment, and is ${edmYears()}. He has brought home from Toulouse a French drum, upon which ${hh('Henrietta', 'somebody')} has since set a fern; a Spanish mule, that will be led by nobody else; and a servant named Ortiz, who sleeps across his door.
 
@@ -611,8 +619,8 @@ He has been ${inWords(S.year - 1797)} years in the regiment, and is ${edmYears()
 
 You sold out yourself at the peace of ’83, and were a twelvemonth learning to get up without a drum.` : ''}`,
   choices:[
-    {t:'Sell, and give him the home farm and the woods.', note:'+£1,500', go:() => { comeHome('army', 'peace'); add({money:1500, family:4}); reg('henrietta',2); reg('edmund',1,'You sold his Company at the peace, and gave him the woods');
-      return `Mr Cox sells the Company within nine days, to a Lieutenant of the Guards who has never been out of London, and remits fifteen hundred pounds.
+    {t:'Sell, and give him the home farm and the woods.', note:() => '+' + fmt(peacePrice()), go:() => { const step = peaceStep(), sum = peacePounds(), buyer = fieldRank() ? 'a Captain of Dragoons who has never been out of Brighton' : 'a Lieutenant of the Guards who has never been out of London'; add({money:peacePrice(), family:4}); comeHome('army', 'peace'); reg('henrietta',2); reg('edmund',1,`You sold his ${step} at the peace, and gave him the woods`);
+      return `Mr Cox sells the ${step} within nine days, to ${buyer}, and remits ${sum} pounds.
 
 Edmund gives the mule to the home farm, and Ortiz to the stables. By Lady Day he has the woods measured, the oak apart from the ash; and he has found in the Long Hanger a hundred and forty trees, marked for the Navy in the year ’96, for which nobody ever came.
 
@@ -624,12 +632,12 @@ He goes back to Hythe a week before his leave is out, upon the mule, with Ortiz 
 
 The battalion, he writes, is under orders for America, and is to embark after Christmas.`; }},
     {t:'Leave it to him.', go:() => {
-      if (S.chars.edmund.r >= 1) { comeHome('army', 'peace'); add({family:5}); reg('edmund',1);
+      if (S.chars.edmund.r >= 1) { const sum = peacePounds(); comeHome('army', 'peace'); add({family:5}); reg('edmund',1);
         return `He is two days about it; and upon the third he rides into Wyvern, and puts a letter for Craig’s Court into the post with his own hand.
 
 “I have sold, sir. I found that I was counting the chimneys from the Down, as I used to count my company across a bridge; and a man who does that had better stop where the chimneys are.”
 
-The fifteen hundred pounds he lays out himself, in the Five per Cents; and he asks you at dinner, before ${steward()}, for the woods.`; }
+The ${sum} pounds he lays out himself, in the Five per Cents; and he asks you at dinner, before ${steward()}, for the woods.`; }
       add({family:-1});
       return `He is two days about it; and upon the third he has Ortiz cord the trunk.
 
@@ -1531,9 +1539,9 @@ after('clarke', () => F('yorkMan') && E() === 'army' && !F('edmundDead') ? `He l
 byId('armPeace').choices.splice(2, 0, {t:'Write to the Duke of York, to keep him upon full pay.', if:() => F('yorkMan'), go:() => { add({family:-1, standing:1}); reg('edmund',2,'The Duke of York kept him in the first battalion');
   return `You write to the Horse Guards; and the answer is from Colonel Torrens, upon a half sheet.
 
-He is directed by the Commander-in-Chief to acquaint you, that Captain ${eSur()} of the 52nd is not to be reduced, and will do duty with the first battalion until further orders; and His Royal Highness desires him to add, that ${F('yorkPug') ? 'the pug is dead' : 'he has not forgot the facings'}.
+He is directed by the Commander-in-Chief to acquaint you, that ${fieldRank() ? 'Major' : F('major') ? 'Brevet Major' : 'Captain'} ${eSur()} of the 52nd is not to be reduced, and will do duty with the first battalion until further orders; and His Royal Highness desires him to add, that ${F('yorkPug') ? 'the pug is dead' : 'he has not forgot the facings'}.
 
-Edmund goes back to Hythe with the mule, and Ortiz behind him. Mr Cox strikes one name out of his book, and the eleven gentlemen who wait to purchase are still eleven.`; }});
+Edmund goes back to Hythe with the mule, and Ortiz behind him. Mr Cox strikes one name out of his book, and the ${peaceWait()} gentlemen who wait to purchase are still ${peaceWait()}.`; }});
 
 /* What the King says he knows the squire by, when he hears him upon the Terrace (the same causes as KING_TERRACE in king.js, by kingMind). */
 const KING_PARSON = {
