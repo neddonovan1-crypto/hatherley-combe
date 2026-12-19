@@ -56,8 +56,9 @@ let LETUP = null;
 const letTerms = x => x.hand ? handTerms(x.id) : leaseTerms(x.id);
 function letUp(id){ const hand = !leaseTerms(id).length && handTerms(id).length > 0; if (!hand && !leaseTerms(id).length) return; LETUP = {id, hand}; LEASING = ''; WHO = ''; drawPlan(); }
 function letDown(){ LETUP = null; drawPlan(); }
-function letSign(i){ const x = LETUP; if (!x || x.said) return; LETUP = null; let said = null; try { said = x.hand ? letHand(x.id, i) : grantLease(x.id, i); } finally { LETUP = said ? {id:x.id, said} : null; drawPlan(); } }
-function letHTML(){ const f = farm(LETUP.id), title = 'The Letting of ' + f.name, src = LETUP.hand ? 'events/tenantGone-fled' : 'events/leaseFalls';
+function letSign(i){ const x = LETUP; if (!x || x.said) return; LETUP = null; let said = null; try { said = x.hand ? letHand(x.id, i) : grantLease(x.id, i); } finally { LETUP = said ? {id:x.id, said, cut:x.cut} : null; drawPlan(); } }
+SAY_AT['events/letting-widow'] = [38.2, 40.8]; SAY_AT['events/letting-yard'] = [61.7, 38]; SAY_AT['events/letting-sign'] = [50, 41.5];
+function letHTML(){ const f = farm(LETUP.id), title = 'The Letting of ' + f.name, src = LETUP.hand ? 'events/tenantGone-fled' : 'events/' + (LETUP.cut || (LETUP.cut = letCut(f)));
   if (LETUP.said) return `${printHTML(S.plates.length + 1, src, title, quarterDay(), '')}
     <div class="pside"><article class="sheet came"><p class="kicker">${esc(stamp())}</p><div class="prose lead">${paras(LETUP.said)}</div></article>
     <div class="answer"><div class="row"><button class="go" onclick="letDown()"><span>Carry on</span></button></div></div></div>`;
@@ -330,10 +331,24 @@ function cartHTML(){ const vig = (icon, label, v, words) => `<div class="vig${v 
     <div class="vigs">${vig('standing', 'Standing', S.standing, STANDING_W)}${vig('goodwill', 'Goodwill', S.goodwill, GOODWILL_W)}${vig('household', 'Household', S.family, FAMILY_W)}</div>
     ${favLeft() ? `<p class="favours kept"><span>Favours in hand</span><b aria-label="${favLeft()}">${'●'.repeat(favLeft())}</b></p>` : ''}
     ${typeof RESUMED !== 'undefined' && RESUMED ? `<p class="resumed"><b>Your estate, as you left it</b><span>${esc(QUARTER[S.season])} ${S.year}. Nothing is lost.</span></p>` : ''}
+    ${guideHTML()}
     ${cueHTML()}
     ${SAVE_FAILED ? '<p class="nosave">This browser will keep no copy of the book. Shut the page, and the estate is gone.</p>' : ''}
     <div class="foot"><button onclick="openBook()">The ledger</button></div>
     ${wipeHTML() ? `<div class="giveup">${wipeHTML()}</div>` : ''}`; }
+
+/* Mr Crabbe shows the new squire round (Ned, 19 Dec 2026): one errand a quarter for the first year, in his own voice, each with a way to it; and one word sends him back to his desk for good. */
+const GUIDE = [
+  () => { const f = S.farms.find(x => toLet(x.id) && !(x.lease || {}).corn), at = f && Object.keys(PLACES).find(k => PLACES[k].farm === f.id); return at && { at,
+    say:`${PLACES[at].n} is held from year to year, sir, upon nothing but the late Mr ${S.sur}’s word, which was buried with him; and if you would step over to the board that I have had put up there, a quarter of an hour would settle upon what terms it is to be let.` }; },
+  () => ({ at:'hall', say:`There is the footing upon which the Hall is to be kept, sir, which your late uncle settled in the year ’71, and did not afterwards look at. The book for it lies within; and Mrs Bunce, who has asked me twice, will not ask yourself.` }),
+  () => { const at = [...toDoAt().w].find(k => PLACES[k] && placeOn(k)); return at && { at, say:`Where you see a hammer upon the plan, sir, there is something that has wanted doing since before my time. It is not for me to say which of them presses the most; but the nearest to my own conscience is at ${PLACES[at].n.replace(/^The /, 'the ')}.` }; },
+  () => { const at = [...toDoAt().v].find(k => PLACES[k] && placeOn(k)); return at && { at, say:`The money bag, sir, marks a thing by which a gentleman may gain or lose; and I had rather be thought a poor steward than tell him which. There is one proposed at ${PLACES[at].n.replace(/^The /, 'the ')}, should you wish to hear it.` }; }
+];
+function guideNow(){ if (!S || S.dead || S.phase === 'end' || S.t > 3 || F('noGuide') || steward() !== 'Crabbe') return null; const g = GUIDE[S.t] && GUIDE[S.t](); return g || null; }
+function guideHTML(){ const g = guideNow(); if (!g) return '';
+  return `<div class="guide"><p><b>Mr Crabbe</b>“${esc(g.say)}”</p><div><button onclick="goPlace('${g.at}')">Show me</button><button class="no" onclick="guideOff()">I shall find my own way, Mr Crabbe</button></div></div>`; }
+function guideOff(){ S.flags.noGuide = true; save(); drawPlan(); }
 
 /* ---------- the paper of a place ---------- */
 function underHTML(at){ if (S.phase !== 'undertake') return ''; const o = undertakingOptions();

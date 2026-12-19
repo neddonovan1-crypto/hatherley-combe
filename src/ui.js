@@ -169,9 +169,29 @@ function endHTML(){ const r = reckoning();
       <h2>${esc(r.title)}</h2>
       <div class="prose">${r.P.map(p => '<p>' + esc(p) + '</p>').join('')}</div>
       ${r.score !== null ? `<p class="score">Esteem of the county <b>${r.score}</b><span> in the hundred</span></p>` : ''}
+      ${r.score !== null ? legsHTML(r) : ''}
     </article>
     <div class="row"><button class="go" onclick="wipe()"><span>Inherit again</span></button>${S.plates && S.plates.length ? `<button class="quiet" onclick="showProgress()">The Progress, in ${S.plates.length} plates</button>` : ''}</div>`; }
 
+/* The last opening of the book (Ned, 19 Dec 2026): what the estate came to, set out as a state of affairs, with the roll as it was left. Nothing here can be pressed. */
+function stateHTML(){ const land = typeof ownLandValue === 'function' ? ownLandValue() : 0, net = S.money - S.mortgage + land, was = typeof foundBook === 'function' ? foundBook() : null;
+  const funds = typeof live === 'function' && live('funds') ? Math.round(vent('funds').stock) : 0, roll = typeof farmsList === 'function' ? farmsList() : [];
+  const cells = a => `<td class="n l">${a < 0 ? '<span class="sr">owing </span>' : ''}${Math.abs(Math.round(a)).toLocaleString('en-GB')}</td>`;
+  const row = (l, a, small) => `<tr class="${a < 0 ? 'neg' : ''}"><td>${esc(l)}${small ? `<small>${esc(small)}</small>` : ''}</td>${cells(a)}</tr>`;
+  const rental = roll.reduce((a, f) => a + (f.farmed ? Math.max(0, f.makes) : f.rent), 0);
+  return `<h2 class="qtitle">A State of the Affairs of Hatherley</h2>
+    <div class="tablewrap"><table class="acct state"><thead><tr><th>${S.dead ? esc(stamp()) : 'January 1816'}</th><th class="n l">£</th></tr></thead><tbody>
+      ${row('In hand at the bank', S.money)}${land ? row('Land of your own buying', land, 'At twenty years’ purchase.') : ''}${S.mortgage > 0 ? row('Owing upon the mortgage', -S.mortgage) : row('The mortgage', 0, 'Paid off.')}
+      <tr class="total${net < 0 ? ' neg' : ''}"><td>${net < 0 ? 'Wanting' : 'Clear'}${was ? `<small>The same reckoning stood at ${was.net < 0 ? fmt(-was.net) + ' wanting' : fmt(was.net) + ' clear'} upon the day you came into it.</small>` : ''}</td>${cells(net)}</tr>
+      ${funds ? row('Besides, in the Three per Cents', funds, 'Stock, at par.') : ''}</tbody></table></div>
+    <h3 class="orn">The rent roll, as it was left</h3>
+    <div class="tablewrap"><table class="acct state roll"><thead><tr><th>Farm</th><th>Tenant</th><th>Order</th><th class="n l">£ a year</th></tr></thead><tbody>
+      ${roll.map(f => `<tr><td>${esc(f.name)}<small>${f.acres} acres</small></td><td>${esc(f.tenant)}</td><td>${esc(String(f.order || '').replace(/^In /, '').replace(/^./, c => c.toUpperCase()))}</td><td class="n l">${(f.farmed ? Math.max(0, f.makes) : f.rent).toLocaleString('en-GB')}</td></tr>`).join('')}
+      <tr class="total"><td colspan="3">${roll.length === 1 ? 'One farm' : cap1(['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][roll.length] || String(roll.length)) + ' farms'}${was ? `<small>Your uncle left ${was.farms.length === 1 ? 'one' : ['no', 'one', 'two', 'three', 'four', 'five', 'six'][was.farms.length] || was.farms.length}.</small>` : ''}</td><td class="n l">${rental.toLocaleString('en-GB')}</td></tr></tbody></table></div>
+    ${S.traits && S.traits.length ? `<p class="fine born">The squire: ${S.traits.map(id => esc(traitById(id).name)).join('. ')}.</p>` : ''}`; }
+/* The four things the county weighed, under the figure it came to. */
+function legsHTML(r){ if (!r.legs) return ''; const L = [['Standing in the county', r.legs.standing], ['Goodwill of the parish', r.legs.goodwill], ['Peace of the household', r.legs.family], ['The estate, against the one you were left', r.legs.estate]], low = Math.min(...L.map(x => x[1]));
+  return `<div class="legs">${L.map(([n, v]) => `<div class="meter${v === low ? ' low' : ''}"><span>${n}</span><i><u style="width:${Math.max(0, Math.min(100, Math.round(v)))}%"></u></i><b>${Math.round(v)}</b></div>`).join('')}</div>`; }
 function meter(label, v, words, key, flag, trouble){ const m = typeof marks === 'function' && key ? marks() : null, at = m ? Math.max(0, Math.min(100, m[key])) : null;
   const bar = `<i><u style="width:${v}%"></u>${at === null ? '' : `<s style="left:${at}%" title="Settles at ${at}"></s>`}</i>`, bad = flag && F(flag) ? `<em>${trouble}</em>` : '';
   if (!m) return `<div class="meter${v < 40 ? ' low' : ''}"><span>${label}</span>${bar}<b>${esc(band(v, words))}</b></div>`;
@@ -181,7 +201,7 @@ function meter(label, v, words, key, flag, trouble){ const m = typeof marks === 
 function versoHTML(){
   const head = runhead('Dr.', `fo. ${Math.min(S.t + 1, 84)}`, `Hatherley Combe, in Account with ${esc(styled().replace(/, Esquire$/, ', Esq.'))}`);
   if (TAB === 'paper' && S.phase === 'event') return paperHTML();
-  if (TAB === 'farms') return head + `<h2 class="qtitle">The Rent Roll${typeof farmsList === 'function' ? '' : '<sup>specimen</sup>'}</h2>` + farmsHTML();
+  if (TAB === 'farms') return head + `<h2 class="qtitle">The Rent Roll${S.phase === 'end' ? ', as It Was Left' : ''}${typeof farmsList === 'function' ? '' : '<sup>specimen</sup>'}</h2>` + farmsHTML();
   if (TAB === 'ventures') return head + `<h2 class="qtitle">Ventures${typeof venturesList === 'function' ? '' : '<sup>specimen</sup>'}</h2><p class="lede">Money put out at hazard. Some of it comes home every year and some is never seen again.</p>` + venturesHTML();
   if (TAB === 'society') return head + `<h2 class="qtitle">Figure and Consequence${typeof societyList === 'function' ? '' : '<sup>specimen</sup>'}</h2><p class="lede">What the county sees of you. Most of it costs something every year to keep.</p>` + societyHTML();
   if (TAB === 'household' && typeof householdList === 'function') return head + `<h2 class="qtitle">The Household</h2>` + householdHTML();
@@ -190,6 +210,7 @@ function versoHTML(){
   if (TAB === 'wheat') return head + `<h2 class="qtitle">Wheat at Wyvern Market</h2>` + chartHTML();
   if (TAB === 'daybook') return head + `<h2 class="qtitle">The Squire’s Day-Book</h2>` + journalHTML();
   const over = S.phase === 'end';
+  if (over) return head + stateHTML();
   return head + `<h2 class="qtitle">${esc(QUARTER[S.season])} Quarter, ${S.year}</h2>
     ${accountHTML()}
     <dl class="bal purse"><div><dt>In hand</dt><dd class="${S.money < 0 ? 'neg' : ''}">${fmt(S.money)}</dd></div><div><dt>Owing${typeof mortCap === 'function' ? `, limit ${fmt(mortCap())}` : ' on the mortgage'}</dt><dd class="owe">${fmt(S.mortgage)}</dd></div>
@@ -249,7 +270,9 @@ function leaseOn(id){ if (typeof letUp === 'function' && typeof VIEW !== 'undefi
 function signHand(id, i){ LEASING = ''; LOT = id; if (typeof letHand === 'function') letHand(id, i); }
 function leaseOff(){ LEASING = ''; redraw(); }
 function signLease(id, i){ LEASING = ''; LOT = id; if (typeof grantLease === 'function') grantLease(id, i); }
-function farmsHTML(only){ const live = typeof farmsList === 'function', list = live ? farmsList() : DRAFT_FARMS, sale = live && typeof farmsForSale === 'function' ? farmsForSale() : [];
+function farmsHTML(only){ const live = typeof farmsList === 'function', shut = !!S && (S.phase === 'end' || !!S.dead), list = live ? farmsList() : DRAFT_FARMS, sale = !shut && live && typeof farmsForSale === 'function' ? farmsForSale() : [];
+  /* The book is shut (Ned, 19 Dec 2026): the roll is shown as it was left, with nothing upon it to be bought, sold, let or turned out. */
+  if (shut) for (const f of list) { delete f.sellPrice; delete f.sellWhy; delete f.sellToYou; delete f.sellToMortgage; f.evict = null; f.canSell = f.canOffer = f.canLet = f.canLevel = false; }
   const lv = f => !f.canLevel ? '' : `<span class="lv" role="group" aria-label="Rent">${[['easy', 'Easy'], ['fair', 'Fair'], ['rack', 'Rack']].map(([v, n]) => `<button class="${f.level === v ? 'on' : ''}" aria-pressed="${f.level === v}" onclick="setLevel('${f.id}', '${v}')">${n}</button>`).join('')}</span>`;
   const raised = f => f.sellToYou === undefined ? f.sellPrice : f.sellToYou + (f.sellToMortgage || 0), sum = f => raised(f) ? amt(raised(f), 1) : fmt(0), tf = typeof trustFund === 'function' ? trustFund() : null;
   /* How the farm is held is set out first and plainly: the tenure, the rent, and whether the rent can move. A lease is granted here, on this paper, and the paper stays open until it is signed or put by. */
@@ -269,7 +292,7 @@ function farmsHTML(only){ const live = typeof farmsList === 'function', list = l
     ${f.evict && f.evict.can ? `<details class="evict"><summary>Notice to quit</summary>${fxList(f.evict.fx)}<button class="inkbtn" onclick="evictTenant('${f.id}')">Serve it</button></details>` : ''}`}</div></details>`; };
   const lot = f => `<details name="lot"><summary><b>${esc(f.name)}</b><span><i class="tag">Buy</i>${amt(f.price, -1)}</span></summary><div><p>${esc(f.land)}, ${f.acres} acres.${f.order ? ' ' + esc(f.order) + '.' : ''}</p>${f.value ? `<ul class="fx"><li class="neg">−${fmt(f.price)} to buy</li><li class="pos">+${fmt(f.value)} a year in rent</li>${f.borrowed ? `<li class="neg">−${fmt(f.interest)} a year in interest</li>` : ''}</ul>` : ''}<p class="terms">${f.down !== undefined ? (f.purse || !f.borrowed ? amt(f.purse, -1) + ' from the purse' : 'Nothing from the purse') + (f.borrowed ? ', ' + amt(f.borrowed, -1) + ' on mortgage' : '') + (f.trust ? ', ' + fmt(f.trust) + ' of the trustees’ money' : '') + '.' + (f.settles ? ' It will be settled land.' : '') : ''}${f.why ? ` <em>${esc(f.why)}</em>` : ''}</p><button class="inkbtn" onclick="buyFarm('${f.id}')" ${f.can ? '' : 'disabled'}>${f.more ? 'Buy on mortgage' : 'Buy it'}</button></div></details>`;
   /* The steward's rule for arrears (src/estate.js, ordersNow): what stands, and a button to send for him. */
-  const o = live && typeof ordersNow === 'function' ? ordersNow() : null;
+  const o = !shut && live && typeof ordersNow === 'function' ? ordersNow() : null;
   const rule = !o || !o.can ? '' : `<p class="terms rule">${o.line ? esc(o.who) + '’s rule for arrears. ' + esc(o.line) + '.' : esc(o.who) + ' has no rule for arrears. Every man who is behind comes up to you.'} ${o.sent ? '<em>He is sent for, and comes up next quarter.</em>' : `<button class="quiet" onclick="ordersAsk()">${o.line ? 'Change the rule' : 'Give him a rule'}</button>`}</p>`;
   /* Peeplee (src/east.js, peepleeRoll) has a page of its own once the Rajah's grant has been read. It is no farm, and is left out of the rental, the acres and the count. Crabbe
      ruled it between Kennet Bottom and Long Barrow when he first entered it; after the hawk it goes last. */

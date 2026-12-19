@@ -57,3 +57,5 @@
   .oopts [role=option]{width:100%;padding-top:8px;padding-bottom:7px;min-height:44px} .oopts [role=option]::before{top:5px}
   #opening .go{min-height:52px} #opening .go::before{width:50px;height:50px}
 }
+
+.reck .figs{margin-top:6px} .reck .figs summary{cursor:pointer;font-style:italic;font-size:.86em;opacity:.8} .reck .figs p{font-size:.86em;opacity:.85}

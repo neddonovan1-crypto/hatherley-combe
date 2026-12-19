@@ -414,7 +414,10 @@ const MEND = {
 };
 const mendOf = f => MEND[f.id] || {t:'to drain and fence', cov:'to lay stone drains in the wet grounds, and to plant quick along the lane', seen:p => `there are two loads of stone at ${p.his} gate`, done:'has drained and fenced'};
 
-ev({ id:'leaseFalls', follow:true, cond:() => !!letting(),
+/* The tenant in the paper is the tenant in the cut (Ned, 19 Dec 2026): a widow has her own, Mrs Thorne hers, and the men take three by turns. */
+const LET_CUTS = ['leaseFalls', 'letting-yard', 'letting-sign'];
+function letCut(f){ if (!f) return 'leaseFalls'; if (f.tenant === 'Mrs Thorne') return 'thorneLease'; if (f.she) return 'letting-widow'; let h = S.t; for (const c of f.id) h += c.charCodeAt(0); return LET_CUTS[h % LET_CUTS.length]; }
+ev({ id:'leaseFalls', follow:true, cond:() => !!letting(), cut:() => letCut((letting() || {}).f),
   get title(){ const x = letting(); return x ? 'The Letting of ' + x.f.name : 'A Letting'; },
   text:() => { const {f, why} = letting(), p = pro(f), st = steward(), val = asPaid(lettingValue(f, S.year)), bid = fmt(asPaid(five(lettingValue(f, S.year) * 1.13))), had = fmt(asPaid(f.rent));
     if (f.tenant === 'Mrs Thorne') meet('thorne');
