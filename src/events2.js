@@ -3285,7 +3285,7 @@ const edmAge = () => 19 + S.year - 1795;
 const peril = (kind, p, how) => { S.peril = {kind, p, how}; later('edmundFate', kind === 'duel' ? 1 : 2); };
 const fate = () => { const P = S.peril || {kind:'walcheren', p:0}; if (P.dead === undefined) P.dead = chance(P.p); return P; };
 const TOMB = {
-  walcheren:() => ['Died of the fever at Walcheren, 1809', `His son, Captain ${eSur()} of the 52nd, died of the fever at Walcheren in 1809, and is buried upon the island; and there is a tablet in Hatherley church.`],
+  walcheren:() => ['Died of the fever at Walcheren, 1809', `His son, ${F('major') ? 'Major' : 'Captain'} ${eSur()} of the 52nd, died of the fever at Walcheren in 1809, and is buried upon the island; and there is a tablet in Hatherley church.`],
   badajoz:() => ['Killed in the breach at Badajoz, 1812', `His son, ${F('major') ? 'Major' : 'Captain'} ${eSur()} of the 52nd, fell in the great breach at Badajoz. There is a tablet in Hatherley church${hh(', and his mother has had the pew moved to face it', '')}.`],
   fever:() => ['Died of the yellow fever at Port Royal, ' + S.year, `His son, a Lieutenant in the Navy, died of the yellow fever at Port Royal, and is buried at the Palisadoes; and his quadrant is upon the library table.`],
   duel:() => ['Shot on Hatherley Down, ' + S.year, `His son was shot upon Hatherley Down by a Cornet of Dragoons, at ${edmAge()}, and lies in the churchyard. The Cornet is believed to be in Ostend.`]
@@ -3406,7 +3406,7 @@ const FATES = {
   walcheren:{
     dead:() => `The letter is from the Surgeon of the 52nd, dated Middelburg.
 
-“Sir, It is my painful duty to acquaint you that Captain ${eSur()} was taken with the fever of this island on the ninth of September, and died on the fourteenth, at four in the afternoon, having been sensible until the last day. He asked that his watch might go to his sister, and his sword to you. We have buried four officers and fifty-one men this month; and I have not the bark to treat the rest.”
+“Sir, It is my painful duty to acquaint you that ${F('major') ? 'Major' : 'Captain'} ${eSur()} was taken with the fever of this island on the ninth of September, and died on the fourteenth, at four in the afternoon, having been sensible until the last day. He asked that his watch might go to his sister, and his sword to you. We have buried four officers and fifty-one men this month; and I have not the bark to treat the rest.”
 
 The sword comes in November, by the Harwich wagon, in a deal case. The watch is not with it.`,
     kept:() => `The transports come into Deal in September, and Edmund is sent over from Chatham to meet them.
