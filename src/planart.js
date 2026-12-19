@@ -92,6 +92,8 @@ const PLAN_BOX = {
   'hall-old-cons':[39.229, 42.75, 22.917, 19.844],
   'hall-front-wing':[39.229, 42.75, 22.917, 19.844],
   'hall-front-cons':[39.229, 42.75, 22.917, 19.844],
+  /* the model farm with the conservatory's ground left out of it, laid over the winged Hall (tools/hall/farm.py) */
+  'modelfarm-cons':[56.25, 40.125, 15.708, 18.625],
   'icehouse':[39.479, 49.531, 3.771, 4.875],
   'parterre':[45.208, 56.875, 4.188, 3.312],
   'carriage-old':[43.75, 53.594, 6.896, 5.969],
