@@ -28,11 +28,10 @@ const kitChild = () => S.flags.kitBoy || S.flags.kitGirl || '';
 const squireFirst = () => S.name.split(' ')[0];
 const letFarm = () => (S.farms || []).find(f => !f.void && f.tenant && !TENANT_IS(f) && !f.flush && f.id !== 'grange') || null;
 const voidFarm = () => (S.farms || []).find(f => !!f.void && handOpen(f)) || null;
-const M = o => Object.assign({follow:true, hen:false, rank:'family', at:'hall'}, o);
 
 /* ================= The Hon. Mrs Wray, at Stanmere ================= */
 
-ev(M({ id:'wrayGibbon', who:() => 'wray', cond:() => K() === 'wray' && !F('wrayPeer'), title:'The Fifth Volume',
+ev({ id:'wrayGibbon', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kitty-stanmere', say:'', who:() => 'wray', cond:() => K() === 'wray' && !F('wrayPeer'), title:'The Fifth Volume',
   text:() => `Mr Wray is come to Hatherley for a week of the partridges, with two guns, a servant, and the fifth volume of Mr Gibbon in the lid of his dressing-case; and as he has engaged to Kitty that he will read ten pages a day wherever he may be, he reads them at your table when the cloth is drawn, with his finger under the line.
 
 Upon the Wednesday the finger stops.
@@ -61,9 +60,9 @@ He speaks for fifty minutes by the clock upon the chimney-piece; in which time h
 He shoots as he reads, slowly, and with great attention to each bird; and you bring home nineteen brace in the four days. The fifth volume is found upon the hall table after his chaise is gone, and is sent after him by the carrier, for one shilling and twopence.
 
 “He is forty pages behind,” Kitty writes, “and says that it was by your orders. I have fined you both.”`; }}
-  ]}));
+  ]});
 
-ev(M({ id:'wrayTimber', who:() => 'wray', cond:() => K() === 'wray' && !F('wrayPeer'), title:'What Is Charged upon It',
+ev({ id:'wrayTimber', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'suitWray', say:'', who:() => 'wray', cond:() => K() === 'wray' && !F('wrayPeer'), title:'What Is Charged upon It',
   text:() => `Mr Pettiward gets down from the Bath coach a second time; is given the same sherry; and lays upon the library table a half-sheet, which you take to be own brother to the last.
 
 “His lordship’s roof, sir, of which you have heard, is come through into the long gallery; and the plumber will not go up without two hundred pounds in his hand. It is proposed that the family should be accommodated with eight hundred pounds, for three years, at five per cent., upon the security of the timber in Stanmere Park; where there are, by the woodward’s book, eleven hundred oaks fit to fell.”
@@ -92,9 +91,9 @@ Mr Pettiward, to whom you repeat this, finishes his sherry, and desires to know 
 He bows, and takes up the half-sheet.
 
 The plumber does not go up. The long gallery is locked, and the key hung in the steward’s room; and the Wray in armour is carried down by four men into the hall, where he stands at the foot of the great stair, a good deal in the way of the footmen.`; }}
-  ]}));
+  ]});
 
-ev(M({ id:'wrayFont', who:() => 'wray', cond:() => K() === 'wray' && !F('wrayPeer') && !kitChild(), title:'A Fourth Remark from Lord Stanmere',
+ev({ id:'wrayFont', follow:true, hen:false, rank:'family', at:'hall', who:() => 'wray', cond:() => K() === 'wray' && !F('wrayPeer') && !kitChild(), title:'A Fourth Remark from Lord Stanmere',
   text:() => `Kitty was brought to bed of a boy upon the ninth; and you are at Stanmere for the christening, where there are a hundred and four windows, and where, as the carriage comes up the avenue, you count one-and-thirty of them with the shutters up.
 
 Lord Stanmere, who is seventy-three, receives you in the library, standing, with his back to a grate in which there is no fire.
@@ -123,11 +122,11 @@ The Dean christens him Marmaduke ${squireFirst()}. ${hh(`Henrietta writes the tw
 You say at dinner that you have a fancy for the name of Edward; and nobody at that table being willing to ask a guest his reasons, the Dean christens him Edward Marmaduke.
 
 Lady Stanmere learns upon the following morning for whom he is called. She has it from Augustus, who supposed that she knew.`; }}
-  ]}));
+  ]});
 
 const wrayPaid = () => { if (!F('wrayLoan')) return ''; add({money:920}); delete S.flags.wrayLoan;
   return `\n\nThere comes with it a draft upon Hoare’s for nine hundred and twenty pounds, being the eight hundred lent upon the timber, with the interest that was behind; and the bond, cancelled, with a line through his late lordship’s name.`; };
-ev(M({ id:'wrayCoronet', who:() => 'kitty', cond:() => K() === 'wray' && !F('wrayPeer') && S.year >= 1811, title:'Black Wax under a Frank', say:noHead,
+ev({ id:'wrayCoronet', follow:true, hen:false, rank:'family', at:'hall', who:() => 'kitty', cond:() => K() === 'wray' && !F('wrayPeer') && S.year >= 1811, title:'Black Wax under a Frank', say:noHead,
   text:() => `There is a letter from Kitty, sealed with black, and franked in a hand which you have not seen upon the outside of a letter before. It is Augustus’s; and the one word of it is “Stanmere.”
 
 “My dear Papa, Lord Stanmere died upon Thursday, in his chair, at a quarter before five, having asked whether dinner was late. He had told the physician in the forenoon that it was the wettest season since the year ’83. I have had the books carried up from the steward’s office, which nobody had sent for since Lady Stanmere was a bride. There are the windows; there is the roof; there are two annuities to persons at Brighton, whom nobody will describe to me; and there is an estate in the county of Mayo, which has paid nothing since the Union. Augustus signs whatever is put before him, and asks me afterwards what it was. Might ${steward()} be spared to me for a month? I am, my dear Papa, your affectionate daughter, C. STANMERE.”
@@ -152,7 +151,7 @@ Augustus looks in at the door each afternoon, and is sent away. He is in the las
 The north wing is shut, and the windows of it bricked. The Dowager, whose rooms were there, removes to Bath with her maid and nine trunks, and writes from Laura Place that she has not been so warm since her marriage.
 
 Kitty keeps the books herself; and in the autumn she sends you a brace of pheasants, with a note of what they cost her to rear.${wrayPaid()}`; }}
-  ]}));
+  ]});
 
 /* What is said of her when she is a peeress. */
 { const role = KITTY_ROLE.wray, bio = KITTY_BIO.wray, end = KITTY_END.wray;
@@ -164,7 +163,7 @@ Kitty keeps the books herself; and in the autumn she sends you a brace of pheasa
 /* ================= Mrs Purefoy, at Shalbourne ================= */
 
 const purTenant = () => { const f = letFarm(); return f ? {who:f.tenant, at:f.name} : {who:'your bailiff', at:'the home farm'}; };
-ev(M({ id:'purWheat', who:() => 'purefoy', cond:() => K() === 'purefoy', title:'Ranunculus at Fault',
+ev({ id:'purWheat', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'hunt', say:'', who:() => 'purefoy', cond:() => K() === 'purefoy', title:'Ranunculus at Fault',
   text:() => { const p = purTenant(); return `The Shalbourne harriers, having found a hare at ten o’clock upon their own side of the county, are at two in the afternoon upon ${p.at}; where she runs the whole length of the young wheat, with three-and-twenty couple of hounds behind her, and nine gentlemen on horseback behind the hounds.
 
 ${cap1(p.who)} is in the book-room by four, with a paper.
@@ -178,28 +177,26 @@ The paper is still in your hand when Giles Purefoy rides in at the gate upon the
 He has now said seven words; and he waits, with the hat against his knee, to learn what they will cost him.`; },
   choices:[
     {t:'Pay the five pounds yourself, and say no more of it.', note:'£5', go:() => { const p = purTenant(); add({money:-5, goodwill:1}); reg('purefoy', 1, 'You paid for the wheat his hounds ran over');
-      return `You pay ${p.who} the five pounds across the table, and tell your son-in-law that wheat grows again.
-
-He puts on his hat, and rides home by the turnpike.
+      return `Having paid ${p.who} the five pounds across the table, you tell your son-in-law that wheat grows again; upon which he puts on his hat, and rides home by the turnpike.
 
 In the week following, a boy from Shalbourne leads over a hound puppy upon a string, to be walked at ${p.at} until it is of an age to enter; and with it a line in Kitty’s hand, to say that the puppy is called Rumex, that it is the best of the litter, and that Giles chose it himself.`; }},
     {t:'Send the paper on to Shalbourne.', go:() => { const p = purTenant(); add({goodwill:2});
       return `You put the paper under a cover, and direct it to old Mr Purefoy.
 
-He answers by the groom who carried it, in five guineas, and four lines.
+The groom who carried it brings back five guineas and four lines.
 
 “Shalbourne, Friday. Dear Sir, I have hunted this country forty years, and have paid for more wheat in it than ever I ate. Your man has made a fair bill. I have seen them at twice the money for half the ground. Yours &c., JNO. PUREFOY.”
 
-${cap1(p.who)} has the five guineas, and shows them at the George upon market day, one at a time.`; }},
+The five guineas are shown at the George upon market day, by ${p.who}, one at a time.`; }},
     {t:() => T('hunt') ? 'Have the hunter saddled, and go out with them on Thursday.' : 'Have the cob saddled, and go out with them on Thursday.', go:() => { add({goodwill:-2, family:2}); reg('purefoy', 2, 'You came out with the Shalbourne harriers'); reg('kitty', 1);
-      return `You tell the one that he shall be paid at the audit, and the other that you will see for yourself what his hounds can do.
+      return `The one is told that he shall be paid at the audit; the other, that you will see for yourself what his hounds can do.
 
 They find upon Thursday in the Shalbourne turnips; and ${T('hunt') ? 'you are up with them the whole of the fifty minutes' : 'the cob, who has not galloped since your uncle’s time, carries you for fifty minutes within sight of the last horse'}. It is Ranunculus that turns her; and Giles, across two fields, takes off his hat.
 
-Kitty is at the gate upon a pony, with the kennel book open upon the pommel; and she enters the run before the hounds have done breaking up the hare.`; }}
-  ]}));
+At the gate there is Kitty upon a pony, with the kennel book open upon the pommel; and before the hounds have done breaking up the hare she has entered the run.`; }}
+  ]});
 
-ev(M({ id:'purBook', who:() => 'kitty', cond:() => K() === 'purefoy' && !F('purPack'), title:'The Kennel Book',
+ev({ id:'purBook', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kitty-shalbourne', say:'', who:() => 'kitty', cond:() => K() === 'purefoy' && !F('purPack'), title:'The Kennel Book',
   text:() => `Kitty has driven herself over from Shalbourne in the gig, eleven miles, with the kennel book in a green baize bag; and she opens it upon the library table, at a page that is ruled in her own hand.
 
 “Oatmeal, a hundred and sixty pounds. Flesh, sixty-four. The huntsman, the whip and the feeder, seventy-eight, and their coats. Six horses, at five-and-twenty pounds a horse, which is under the truth. The farrier. The walks. I have cast it three times, Papa. It is four hundred and twelve pounds in the year.”
@@ -230,9 +227,9 @@ Within the month two hunters are gone to a dealer at Marlborough, the second of 
 She puts the book into its bag, and drinks a dish of tea, and drives home.
 
 The column is carried on from that day in red ink, upon the last leaves of the book, where nobody at Shalbourne has ever had occasion to look; and at each Christmas she rules it off, and writes the sum below.`; }}
-  ]}));
+  ]});
 
-ev(M({ id:'purPony', who:() => 'purefoy', cond:() => K() === 'purefoy' && !kitChild(), title:'Entered to Hare',
+ev({ id:'purPony', follow:true, hen:false, rank:'family', at:'hall', who:() => 'purefoy', cond:() => K() === 'purefoy' && !kitChild(), title:'Entered to Hare',
   text:() => `Kitty’s boy, who was christened John Giles at Shalbourne church, and was two years old upon Tuesday, is to be seen this morning in the stable-yard there, in a basket saddle, upon a Shetland pony of eleven hands.
 
 His father has the leading-rein. The old huntsman, who is past his work, and is kept, walks behind with both hands held out; and old Mr Purefoy is at the mounting-block with his watch.
@@ -269,9 +266,9 @@ Giles walks round him twice, and feels his legs.
 “He will do, sir,” he says at last. “He will not do anything else.”
 
 The Shetland is sold at Hungerford fair. The grey carries John Giles to the meet at four years old, and stands the whole morning at the covert side, eating the hedge.`; }}
-  ]}));
+  ]});
 
-ev(M({ id:'purPack', who:() => 'kitty', cond:() => K() === 'purefoy', title:'Dr James’s Powder', say:noHead,
+ev({ id:'purPack', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kitty-shalbourne', who:() => 'kitty', cond:() => K() === 'purefoy', title:'Dr James’s Powder', say:noHead,
   text:() => `There is a letter from Kitty, of two sheets, and a line upon the second in another hand.
 
 “My dear Papa, The distemper is in the kennel, and we have buried four couple. I have nineteen couple in the laundry, upon straw; and they have Dr James’s Powder in butter every four hours, by the kitchen clock, which I give myself, there being nobody else here who can be trusted to count. Giles sits up with them. I found him this morning asleep against the copper, with Reseda’s head upon his boot.
@@ -300,13 +297,13 @@ Ranunculus he keeps back. The old hound lies in the hall at Shalbourne, upon the
 Shalbourne is let, furnished, for seven years, to a gentleman come home from Bengal, who gives three hundred and fifty pounds a year for it, and is afraid of the hounds. Giles and Kitty remain at the Lodge, which has six rooms; the pack is brought down to fifteen couple; and the mortgage, by ${F('purBooks') ? 'her own reckoning in the estate desk' : 'Kitty’s reckoning'}, will be off in eleven years.
 
 “The Bengal gentleman has asked whether they bite,” she writes. “Giles has told him that they are harriers.”`; }}
-  ]}));
+  ]});
 { const end = KITTY_END.purefoy;
   KITTY_END.purefoy = () => (F('purPack') === 'land' ? `His daughter is Mrs Purefoy, of Shalbourne. The hounds are gone into Wiltshire. The cart-horses have Latin names.` : F('purPack') === 'both' ? `His daughter is Mrs Purefoy. Shalbourne is let to a gentleman from Bengal, and she lives at the Lodge. She keeps the kennel book, and the other books.` : end()) + (F('kitBoy') ? ' Her boy rides to the meet.' : ''); }
 
 /* ================= Mrs Peverell, at Gosport ================= */
 
-ev(M({ id:'pevPin', who:() => 'kitty', cond:() => K() === 'peverell' && S.year <= 1813, title:'The Pin Has Not Moved',
+ev({ id:'pevPin', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kitty-gosport', say:'', who:() => 'kitty', cond:() => K() === 'peverell' && S.year <= 1813, title:'The Pin Has Not Moved',
   text:() => `Kitty is come up from Gosport by the Southampton coach, with one trunk, and the chart rolled in an oilcloth; and the chart is now upon the wall of her old room, where the pin stands off Toulon, as it has stood since the last letter.
 
 That was five months ago. She says nothing of it at dinner, and talks of the price of coals at Gosport, and of a Captain’s lady there who keeps a monkey; but it is known from Mrs Bunce that her candle was burning at two.
@@ -341,9 +338,9 @@ Upon the twelfth day it is a store-ship from Malta, with a bag for Gosport. Ther
 She goes back by Thursday’s coach, with the chart. The letters are at Gosport before her: three of them, a month old, and all well.
 
 “You were quite right,” she writes. “I should be glad, another time, if you could be wrong for a day or two first.”`; }}
-  ]}));
+  ]});
 
-ev(M({ id:'pevPrize', who:() => 'kitty', cond:() => K() === 'peverell' && S.year <= 1814, title:'Half a Polacre', say:noHead,
+ev({ id:'pevPrize', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kitty-gosport', who:() => 'kitty', cond:() => K() === 'peverell' && S.year <= 1814, title:'Half a Polacre', say:noHead,
   text:() => `There is a letter from Kitty, from Gosport, with the copy of another inside it.
 
 “My dear Papa, You will remember a polacre laden with oil, which was to new-roof Hatherley church. She was carried into Malta; where a merchant of Trieste has since claimed her for a neutral, upon papers which the Captain’s agent thinks a great deal newer than the ship. The proctor will not appear in the Vice-Admiralty Court without two hundred pounds. The Captain is at sea, and cannot sign; ${F('peverellSettled') ? 'the trustees will not move without him' : 'the Three per Cents stand in his name'}; and if nobody appears, the oil goes back to Trieste, and the captors pay the costs. His share, if she is condemned, the agent sets at nineteen hundred pounds. I have forty-one pounds in the house.”
@@ -377,10 +374,10 @@ Whether the polacre is condemned you do not learn from her. But upon the same da
 Nobody appears. The polacre is restored, and sails for Trieste with her oil; and the captors’ costs come to sixty pounds, of which the Captain’s part is paid by his agent.
 
 His answer is four months in coming. “He says that he would have fought it,” Kitty writes; “and he says that he is glad I did not ask him.”`; }}
-  ]}));
+  ]});
 
 const pevSta = () => S.year <= 1805 ? 'off Cadiz' : S.year <= 1812 ? 'upon the Toulon station' : 'upon the coast of America';
-ev(M({ id:'pevProxy', who:() => 'kitty', cond:() => K() === 'peverell' && !kitChild() && S.year <= 1814, title:'By Proxy',
+ev({ id:'pevProxy', follow:true, hen:false, rank:'family', at:'hall', who:() => 'kitty', cond:() => K() === 'peverell' && !kitChild() && S.year <= 1814, title:'By Proxy',
   text:() => `Kitty was brought to bed of a girl at Gosport upon the second; and the child is to be christened in the Dockyard chapel, the Commissioner’s lady having offered to stand.
 
 The Captain is ${pevSta()}. He was written to in the spring, to know what a boy should be called, and what a girl; and as no answer is come, and the chaplain of the Dockyard goes to sea himself upon Friday, you are desired to stand at the font in the father’s place, and to give the name.
@@ -405,10 +402,10 @@ The Captain’s letter comes in the fourth month after. “If it is a girl,” h
 Kitty laughs aloud in the chapel, and is looked at by the chaplain.
 
 The Captain’s letter comes in the fourth month after. “If it is a girl,” he writes, “I should wish her to be Jane, after my mother.” But by the next packet there is a second; and it has nothing in it but a sketch of a frigate under all plain sail, in ink, with the name of his daughter lettered upon the stern.`; }}
-  ]}));
+  ]});
 
 const pevRent = f => five(lettingValue(f, S.year));
-ev(M({ id:'pevHalfPay', who:() => 'peverell', cond:() => K() === 'peverell' && (S.year === 1815 || (S.year === 1814 && S.season >= 2)), title:'Upon Half-Pay',
+ev({ id:'pevHalfPay', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'suitPeverell', say:'', who:() => 'peverell', cond:() => K() === 'peverell' && (S.year === 1815 || (S.year === 1814 && S.season >= 2)), title:'Upon Half-Pay',
   text:() => { const f = voidFarm(); return `The Captain is paid off; and he is at the Hall for a month, with Kitty${F('kitGirl') ? ' and the child' : ''}, upon half-pay of twelve shillings a day.
 
 He rises at four. In the first week he has set the stable clock by his chronometer, it having been eleven minutes slow since your uncle’s time; rove a new line to the kitchen jack; and taken the altitude of the sun from the leads, by which he makes the Hall to lie two miles to the northward of where the county map has put it. Mrs Bunce has asked whether he is to be long ashore.
@@ -437,15 +434,15 @@ Kitty’s chart is still upon the parlour wall. She has put the pin into Gosport
 A flagstaff goes up before the door within the month, with a yard and a gaff to it. The colours are hoisted at eight, by the Captain, and struck at sunset; and the carrier, who passes at both hours, has learnt to take off his hat.
 
 Kitty walks up to the Hall on most days${F('kitGirl') ? `, with ${F('kitGirl') === 'Sibyl' ? 'Sibyl' : 'Jenny'}` : ''}. The chart is in the parlour, with the pin in Hatherley.`; }}
-  ]}));
+  ]});
 { const end = KITTY_END.peverell;
   KITTY_END.peverell = () => F('pevFarm') ? `His daughter is Mrs Peverell. The Captain farms under him, by watches. She keeps the log.` : end(); }
 
 /* ================= Mrs Vane ================= */
 
 const barnAge = () => 3 + Math.floor((S.t - (S.seen.kittyDoor === undefined ? S.t : S.seen.kittyDoor)) / 4);
-const barnHere = () => !!F('kittyNorthampton') || !!F('barnabyHall');
-ev(M({ id:'vaneBoy', who:() => 'kitty', cond:() => K() === 'vane' && (F('kittyAllowance') || F('kittyNorthampton')) && barnAge() >= 7 && barnAge() <= 11, title:'The Boy’s Schooling',
+const barnHere = () => (!!F('kittyNorthampton') && !F('barnabyNorth')) || !!F('barnabyHall');
+ev({ id:'vaneBoy', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kitty-vane-child', say:'', who:() => 'kitty', cond:() => K() === 'vane' && (F('kittyAllowance') || F('kittyNorthampton')) && barnAge() >= 7 && barnAge() <= 11, title:'The Boy’s Schooling',
   text:() => F('kittyNorthampton') ? `Barnaby is ${inWords(barnAge())}. He has his letters from Mrs Bunce, and his figures from ${steward()}; and from Mudge, as it has lately come out, he has the setting of a wire, which he practised upon the stable cat.
 
 There is a letter from Northampton by this morning’s post.
@@ -473,7 +470,7 @@ ${F('kittyNorthampton') ? 'His first letter goes to Northampton, as was promised
 He learns it. He learns besides, in the afternoons, every earth and every gap upon the estate, the names of the tenants’ dogs, and what each farm lets for, which he has from ${steward()}’s book when ${steward()} is at dinner.
 
 ${F('edmundDead') && !S.flags.edmSon ? 'The tenants take off their hats to him in the lane. The settlement does not know him; but they do not read settlements.' : 'The tenants take off their hats to him in the lane, and he takes off his own.'}`; }},
-    {t:() => F('kittyNorthampton') ? 'Send him to his mother, with twenty pounds a year.' : 'Leave him to his mother. She has done well enough.', note:() => F('kittyNorthampton') ? '£20 a year' : '', go:() => { if (F('kittyNorthampton')) { add({money:-20, family:4}); reg('kitty', 4, 'You sent her boy to her at Northampton'); reg('henrietta', -1);
+    {t:() => F('kittyNorthampton') ? 'Send him to his mother, with twenty pounds a year.' : 'Leave him to his mother. She has done well enough.', note:() => F('kittyNorthampton') ? '£20 a year' : '', go:() => { if (F('kittyNorthampton')) { fl('barnabyNorth'); add({money:-20, family:4}); reg('kitty', 4, 'You sent her boy to her at Northampton'); reg('henrietta', -1);
         return `He goes to Northampton by the wagon, upon the seat by the driver, with twenty pounds sewn into his jacket, and the stable cat in a basket, which was not known until Towcester.
 
 “He is taller than the door-latch,” Kitty writes. “Mrs Vane has given up her bed to him, and sleeps in the chair, and will not be argued with. He is to go to the grammar school here in the town, at a guinea the quarter. I have nothing to ask of you, Papa, and I do not know how to end a letter that has nothing in it to ask.”`; }
@@ -485,9 +482,9 @@ She looks at you for some time.
 “He has no Latin, Papa, and he has never been hit.”
 
 She takes him home. He is put in the winter to the grammar school at Wyvern, at a guinea the quarter, of her own finding; and she pays it in the guineas that the young ladies bring her.`; }}
-  ]}));
+  ]});
 
-ev(M({ id:'vaneGeorge', who:() => 'vane', cond:() => K() === 'vane' && !!F('vaneGone') && S.seen.kittyDoor !== undefined && S.t - S.seen.kittyDoor >= 18, title:'A Gentleman at the George',
+ev({ id:'vaneGeorge', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'vaneDines', say:'', who:() => 'vane', cond:() => K() === 'vane' && !!F('vaneGone') && S.seen.kittyDoor !== undefined && S.t - S.seen.kittyDoor >= 18, title:'A Gentleman at the George',
   text:() => `The landlord of the George has sent his boy up to the Hall, with a pencil note, and his own account of the matter by word of mouth.
 
 A gentleman got down from the Bath coach at noon: a tall man, in a good coat that was made for somebody stouter. He has taken the blue parlour, and bespoken a fowl; and he has asked the way to ${F('kittyAllowance') ? 'the stationer’s' : 'Hatherley Hall'}.
@@ -499,13 +496,15 @@ ${F('kittyAllowance') ? 'Kitty has seen him from her window, across the Market P
     {t:'Go down yourself, and pay his fare to Holyhead.', note:'£25', go:() => { add({money:-25}); reg('vane', -1); reg('kitty', 1, 'You sent the Captain back to Ireland');
       return `You find him at his fowl; and you lay five-and-twenty pounds upon the cloth, by the salt.
 
-He counts it without putting down his fork.
+He counts it with the one hand, his fork being in the other.
 
 “Does the boy ride, sir?”
 
 “He does.”
 
-“I am glad of that.” He folds the notes into his waistcoat, and goes by the night mail, upon the inside.
+“I am glad of that.”
+
+The notes are folded into his waistcoat; and he goes by the night mail, upon the inside.
 
 ${F('kittyAllowance') ? 'Kitty has the sum from you upon the Sunday, having asked for it; and she pays it back at two guineas a quarter, which you have not found a way to refuse.' : 'You write to Northampton that he came, and is gone; and Kitty answers in a line, to ask what coat he had on.'}`; }},
     {t:() => F('kittyAllowance') ? 'Carry the note to Kitty, and let her answer it.' : 'Send the note on to Northampton, and keep him waiting.', go:() => { add({family:2}); reg('kitty', 3, 'You let her answer the Captain herself');
@@ -513,7 +512,7 @@ ${F('kittyAllowance') ? 'Kitty has the sum from you upon the Sunday, having aske
 
 “This is Captain Vane, Barnaby. Make your bow.”
 
-The boy bows. The Captain says that he is grown.
+The boy bows; and the Captain, having looked at him from his boots upward, says that he is grown.
 
 “He was three, sir,” says Kitty.
 
@@ -533,14 +532,14 @@ He sits there two days, from the opening of the house until the shutting of it, 
 Upon the third morning the Captain is gone, by the up coach, upon the roof.
 
 “He give me a look, sir,” says Mudge.`; }}
-  ]}));
+  ]});
 
 /* ================= Mrs Pinch, at Clifton ================= */
 
 const pinWife = () => K() === 'pinch' && !F('kittyWidow');
 const pinRich = () => K() === 'pinch' && !!F('kittyWidow') && !F('kittyManumit');
 const pinHome = () => !!F('kittySold');
-ev(M({ id:'pinTurtle', who:() => 'pinch', cond:pinWife, title:'Turtle',
+ev({ id:'pinTurtle', follow:true, hen:false, rank:'family', at:'hall', who:() => 'pinch', cond:pinWife, title:'Turtle',
   text:() => `You dine at Clifton, where fourteen sit down; and the turtle, which came alive from the West India Dock, is dressed by a man from the Bush tavern, who has come up the hill with it, and stands behind the screen.
 
 Mr Pinch’s crest is a hand holding a sugar-loaf. It is upon the spoons, and upon the buttons of nine footmen; it is cut in the glass of the decanters; and it is stamped, as you find upon helping yourself, in the butter.${T('trade') ? `
@@ -577,9 +576,9 @@ You write to Clifton that his lordship was pleased to hear of him; and Mr Pinch,
 He looks at you, and then at the spoon; and he carries his chair back to the head of the table.
 
 In the drawing-room you are given your tea by Kitty, who was not supposed to have heard. She has put in the cream, and the sugar, without asking; and she has remembered how many.`; }}
-  ]}));
+  ]});
 
-ev(M({ id:'pinSugar', who:() => 'pinch', cond:pinWife, title:'No Sugar in Hers', say:noHead,
+ev({ id:'pinSugar', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kitty-clifton', say:'', who:() => 'pinch', cond:pinWife, title:'No Sugar in Hers',
   text:() => `There is a letter from Clifton, sealed with the hand and the sugar-loaf; and it is not in Kitty’s writing.
 
 “Sir, I must beg that you will write to my wife. She has left off sugar. She takes her tea without it at my own table, before gentlemen in the trade; and when Mr Alderman Daubeny handed her the basin upon Tuesday, she said, ‘I thank you, sir, I know what it costs.’ The boy Scipio was behind her chair, and I believe that he grinned. I have three hundred and four persons to feed in Jamaica, sir, and it is sugar that feeds them. A word from her father would be attended to. I am, Sir, your most obedient, L. PINCH.”
@@ -597,16 +596,14 @@ He does not answer it.
 
 At Christmas there comes to the Hall, as there has come in every year since the wedding, a loaf of his best double-refined, of fourteen pounds, done up in blue paper with the crest. It stands a week upon the hall table before anybody will say whether it is to be opened.`; }},
     {t:'Leave off sugar at Hatherley.', go:() => { fl('pinSugar', 'hall'); add({family:-1}); reg('kitty', 3, 'You left off sugar when she did'); reg('pinch', -2);
-      return `You answer neither letter. You leave it off.
-
-For a month you take your tea as it comes from the pot, and do not find that you like it. ${hh('Henrietta, who has been told why, takes three lumps where she took two.', 'Henrietta, to whom you have written why, replies from Gay Street that the Bath water is quite bitter enough.')} Mrs Bunce sends up the basin every morning as before, and every morning carries it down.
+      return `You answer neither letter; and from that morning, for a month together, you take your tea as it comes out of the pot, without finding that you like it. ${hh('Henrietta, who has been told why, takes three lumps where she took two.', 'Henrietta, to whom you have written why, replies from Gay Street that the Bath water is quite bitter enough.')} Mrs Bunce sends up the basin every morning as before, and every morning carries it down.
 
 Nothing is said of it to Kitty. But she has it from somebody; and her next letter, which is upon the weather, is signed “your loving daughter.”`; }}
-  ]}));
+  ]});
 
 const soldHer = () => S.chars.kitty.notes.some(n => /three thousand pounds/.test(n));
 const oakFree = () => !F('gallDead') || !!F('oakesVicar') || !!F('edmundVicar');
-ev(M({ id:'pinCards', who:() => 'kitty', cond:() => pinRich() && S.seen.pinchDies !== undefined && S.t - S.seen.pinchDies >= 4, title:'Three Cards in One Morning',
+ev({ id:'pinCards', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kitty-clifton', say:'', who:() => 'kitty', cond:() => pinRich() && S.seen.pinchDies !== undefined && S.t - S.seen.pinchDies >= 4, title:'Three Cards in One Morning',
   text:() => `Kitty ${pinHome() ? 'walks up from the Dower House before breakfast, with three cards in her glove' : 'is come over from Bath for two nights, with her maid, the small dog, and three cards in her glove'}. She has been a twelvemonth in black, and has put on grey.
 
 The first is Colonel Maddox’s, of the Militia, who has six daughters, and asked upon his second call to see her stables. The second is that of a Mr Tuffnell, whom nobody knows, and who has written his income upon the back of it in pencil. The third is no card at all, but a volume of Cowper, which Mr Oakes ${oakFree() ? 'the curate' : 'the late curate'} borrowed of her in the year ’99, and has returned by the hand of a child, with a marker in it.
@@ -631,10 +628,10 @@ It is observed from the Hall, upon the Thursday, that she walks down the schoolh
 He speaks for twenty minutes of the Militia, and for ten of his late wife. Kitty then asks him for the names of his six daughters; and he gets as far as the fourth.
 
 “I told him, Papa, that he should come again when he had them all,” she says. “I do not think that he will have them before Christmas.”`; }}
-  ]}));
+  ]});
 
 const pinClears = () => Math.round(S.mortgage);
-ev(M({ id:'pinOffer', who:() => 'kitty', cond:() => pinRich() && S.flags.pinCards !== undefined && S.mortgage >= 1000, title:'Mrs Pinch’s Offer',
+ev({ id:'pinOffer', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kitty-widow', say:'', who:() => 'kitty', cond:() => pinRich() && S.flags.pinCards !== undefined && S.mortgage >= 1000, title:'Mrs Pinch’s Offer',
   text:() => `Kitty has seen Mr Tidmarsh’s half-yearly letter, which lay open upon your table while you were gone to the stable; and for a week she says nothing about it.
 
 Upon the Monday there waits on you a Mr Protheroe, of Bristol, who does her business, with a paper of nine lines. Mrs Pinch desires to pay off the mortgage upon the Hatherley estate, being ${pounds(pinClears())}; and she asks no security for it, and no interest.
@@ -665,13 +662,13 @@ Mr Protheroe draws the assignment. The interest goes to the Dower House upon qua
 She folds Mr Protheroe’s paper, and puts it in her reticule.
 
 “Then I shall buy the next farm that you are obliged to sell; and I shall give the full price for it, so that you may not say that it was a kindness.”`; }}
-  ]}));
+  ]});
 
 /* ================= Mrs Oakes, in the village ================= */
 
 const oakHouse = () => F('oakesVicar') ? 'the Vicarage' : 'the schoolhouse';
 const oakIncome = () => F('oakesVicar') ? 'the tithe' : F('livingPromised') ? 'forty pounds a year' : 'ninety pounds a year';
-ev(M({ id:'oakForty', who:() => 'kitty', cond:() => K() === 'oakes' && !F('oakesVicar'), title:'The Hamper',
+ev({ id:'oakForty', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kitty-oakes-mangle', say:'', who:() => 'kitty', cond:() => K() === 'oakes' && !F('oakesVicar'), title:'The Hamper',
   text:() => `It is the first winter of Kitty’s marriage; and ${hh('Henrietta sent down to the schoolhouse upon Monday', 'there went down to the schoolhouse upon Monday, by an order from Gay Street,')} a hamper, in which there were a ham, two fowls, a Stilton, six bottles of port, and four yards of flannel.
 
 By Thursday the ham is known to be at Jem Pryor’s; one of the fowls is with the sexton’s widow; the port is at the bedside of an old carter in Mill Lane, who has tasted none since the peace of ’83; and the flannel has been seen upon three children.
@@ -698,9 +695,9 @@ Mr Oakes has had his coat turned.`; }},
 In January Mr Oakes is seen to have had his coat turned, and to have got his own garden dug. In February there is a pearl brooch in the window of the silversmith at Newbury, which Mrs Tamworth knows; and a load of coals at the schoolhouse.
 
 ${hh('Henrietta buys the brooch, and keeps it in her dressing-case, and does not tell you what she gave for it.', 'Mrs Tamworth writes of the brooch to Gay Street. Henrietta buys it by post, and does not tell you what she gave.')}`; }}
-  ]}));
+  ]});
 
-ev(M({ id:'oakSermon', who:() => 'oakes', cond:() => K() === 'oakes', title:'A Sermon upon Hire',
+ev({ id:'oakSermon', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kitty-oakes-pew', say:'', who:() => 'oakes', cond:() => K() === 'oakes', title:'A Sermon upon Hire',
   text:() => `Mr Oakes, who stammers in a parlour, and has never been known to do so in a pulpit, gives out his text this morning from the fifth chapter of St James.
 
 “Behold, the hire of the labourers who have reaped down your fields, which is of you kept back by fraud, crieth.”
@@ -733,9 +730,9 @@ The farmers hear it out. The men at the back of the church are thought to have l
 The Hall pew stands empty at Hatherley; and Mr Hartopp, it is said, looked at it with a good deal of satisfaction.
 
 “He missed you, Papa,” says Kitty on the Monday, at the kitchen door, where she has come about a sitting of eggs. “He had made it short on purpose.”`; }}
-  ]}));
+  ]});
 
-ev(M({ id:'oakSlates', who:() => 'kitty', cond:() => K() === 'oakes', title:'Slates',
+ev({ id:'oakSlates', follow:true, hen:false, rank:'family', at:'hall', who:() => 'kitty', cond:() => K() === 'oakes', title:'Slates',
   text:() => `The old schoolroom, which has been shut since the last master was buried in the year ’88, has eleven children in it; and Kitty, having no slates, is teaching them their letters upon the wall, with a burnt stick.
 
 She wants twelve pounds: for two dozen of slates, a stove, and Mrs Trimmer’s spelling book. She has asked it of you in the lane, with her sleeves turned back, and a smear of charcoal upon her forehead.
@@ -766,10 +763,10 @@ Within two years Pryor’s girl is keeping the books of the mercer at Wyvern, at
 She rubs her forehead, and makes it worse.
 
 The burnt stick goes on. There being no more room upon the wall by Saturday, Mr Oakes whitewashes it himself in the evening, with his coat off; and upon the Monday they begin again at the letter A.`; }}
-  ]}));
+  ]});
 
 const oakN = () => Math.max(1, oakesKids());
-ev(M({ id:'oakFever', who:() => 'kitty', cond:() => K() === 'oakes' && oakesKids() >= 1, title:'Six Weeks at the Hall',
+ev({ id:'oakFever', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kitty-oakes-mangle', say:'', who:() => 'kitty', cond:() => K() === 'oakes' && oakesKids() >= 1, title:'Six Weeks at the Hall',
   text:() => `There is a low fever in the cottages by the brook, where eleven are down with it; and as Mr Oakes goes into every one of them twice in the day, he will not go near his own children. Kitty is sent up to the Hall with ${oakN() === 1 ? 'the child' : 'all ' + ONES[oakN()]}.
 
 ${oakN() === 1 ? 'The child is put into the old nursery' : 'They have the old nursery'}; and it is three days before the house is quiet again. ${apeKept() ? 'The ape has been found in the cradle, and the baby upon the settle. ' : ''}${parrotKept() ? `The parrot has learnt to cry, and does it at night. ` : ''}The eldest has been got down from the stable roof by Mudge; and there are bread and milk at seven, upon the best damask, by Mrs Bunce’s own order.
@@ -793,15 +790,15 @@ You are not let into the nursery for a week, and shift your clothes in the saddl
     {t:'Send for Mr Ferris from Newbury, at your own charge.', note:'£25', go:() => { fl('oakFever'); add({money:-25, goodwill:4, family:1}); reg('oakes', 1); reg('kitty', 2, 'You sent a surgeon to the fever cottages');
       return `Mr Ferris rides over upon eleven mornings, at two guineas a morning, and has the windows of every cottage taken out of their frames.
 
-He bleeds nobody, which is remarked upon. He orders bark, and wine, and that the brook be no longer drunk below the tanner’s; and of the eleven who were down, nine get up again.
+That he bleeds nobody is remarked upon in the parish. He orders bark, and wine, and that the brook be no longer drunk below the tanner’s; and of the eleven who were down, nine get up again.
 
 “Your son-in-law, sir, has nursed them as I could not have paid a woman to do it,” he says, when he comes for his fee. “I have forbidden him his own house for another week.”`; }}
-  ]}));
+  ]});
 
 /* ================= Mrs Lyde ================= */
 
 const lydHome = () => K() === 'lyde' && !atVerdun();
-ev(M({ id:'lydBox', who:() => 'lyde', cond:lydHome, title:'A Box by the Ludlow Wagon', say:noHead,
+ev({ id:'lydBox', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kitty-ludlow', say:'', who:() => 'lyde', cond:lydHome, title:'A Box by the Ludlow Wagon',
   text:() => `There has come by the Ludlow wagon to Wyvern, and from Wyvern by the carrier, a deal box of four feet, with holes bored in the lid; and a letter is nailed to it.
 
 “Sir, I send one-and-thirty living mosses, in pans, which are to be laid before the Linnean Society upon the third of next month. They will not bear the air of London above two days, and my own house is five days from it; whereas Hatherley is upon the road. They are to stand in the dark, and cool, and to be wetted twice a day with rain-water. Pump water will not do. Kitty tells me that your dairy answers the description. I am, Sir, your obliged son, A. LYDE.”
@@ -826,9 +823,9 @@ It is a good deal cooler than was asked for. When Mr Lyde comes for them, eleven
 The mosses are nine days in Gerrard Street before they are wanted; and they are yellow, every pan, by the evening of the meeting.
 
 Mr Lyde reads his paper notwithstanding, and hands round Kitty’s drawings in the place of the plants. “The drawings were preferred,” he writes. “Several gentlemen said that they had never before been able to see a moss.”`; }}
-  ]}));
+  ]});
 
-ev(M({ id:'lydNames', who:() => 'kitty', cond:lydHome, title:'Under Both Names', say:noHead,
+ev({ id:'lydNames', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kittyBotany', say:'', who:() => 'kitty', cond:lydHome, title:'Under Both Names',
   text:() => `There is a letter from Kitty, from Shropshire.
 
 “My dear Papa, The Secretary has written again. He finds, upon looking into it, that the Society cannot print the name of a lady to a paper, there being no ladies among the Fellows, nor any rule for making them. He offers ‘with Figures by a Lady.’ Mr Lyde has written out his resignation. It is upon the hall table, under a stone, and I have hidden the wafers.
@@ -859,9 +856,9 @@ Mr Lyde has not resigned. He takes his copy up to the meetings, and leaves it up
 Kitty gives him back the wafers. The letter goes; and the Secretary accepts it by return, in three lines, with the Society’s regret.
 
 Mr Lyde reads his papers now to Kitty, in the dining-room, upon the evenings when the Society would have met. She proposes the thanks, and seconds them.`; }}
-  ]}));
+  ]});
 
-ev(M({ id:'lydLinnaea', who:() => 'lyde', cond:() => lydHome() && !kitChild() && !F('lydeLate'), title:'Linnaea',
+ev({ id:'lydLinnaea', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kitty-ludlow', say:'', who:() => 'lyde', cond:() => lydHome() && !kitChild() && !F('lydeLate'), title:'Linnaea',
   text:() => `Kitty was brought to bed of a girl, near Ludlow, upon the fourteenth; and you are to be godfather.
 
 Mr Lyde proposes that she be called Linnaea; that being a small pink flower of the northern woods, and the only plant, as he writes, which the great Linnaeus would suffer to be named for himself. Kitty has no objection to it.
@@ -894,9 +891,9 @@ She is Anne Linnaea in the book. She is Anne to her grandmother, and to the nurs
 He finds one in June, upon a wet rock on the Long Mynd; and there goes up to the Linnean Society a moss, hitherto undescribed, as Bryum henriettae.
 
 ${hh('Henrietta has been told that it is a compliment. She has asked to see the moss; and it has been sent to her between two cards, and she has seen it.', 'Henrietta is told by post that it is a compliment. She has asked to see the moss; and it has gone to Gay Street between two cards.')}`; }}
-  ]}));
+  ]});
 
-ev(M({ id:'lydWall', who:() => 'lyde', cond:lydHome, title:'The North Wall',
+ev({ id:'lydWall', follow:true, hen:false, rank:'family', at:'hall', who:() => 'lyde', cond:lydHome, title:'The North Wall',
   text:() => `You are three nights in the house near Ludlow; and upon the first of them you sleep in your stockings.
 
 The wet stands upon the dining-room wall in drops, and has turned the paper green to the height of four feet. ${F('kitGirl') ? 'The child has a cough. ' : ''}Kitty’s drawings will not lie flat, and she goes over them each morning with a warm iron.
@@ -925,14 +922,14 @@ The drain is laid, for a hundred and twenty pounds of his own. The paper is take
 At breakfast Mr Lyde tells you that he is very sensible of your forbearance; that he is aware what the house is; and that the drain shall be laid upon the first of June twelvemonth, whether the moss has fruited or no.
 
 Kitty writes in that month that it is laid. “He stood over the men with his watch,” she says, “and it was begun upon the stroke of the day.”`; }}
-  ]}));
+  ]});
 
-ev(M({ id:'lydPerregaux', who:() => 'kitty', cond:() => K() === 'lyde' && atVerdun(), title:'By Way of Perregaux', say:noHead,
+ev({ id:'lydPerregaux', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kitty-verdun', who:() => 'kitty', cond:() => K() === 'lyde' && atVerdun(), title:'By Way of Perregaux', say:noHead,
   text:() => `There is a letter from Kitty, thirteen weeks upon the road, and opened upon it.
 
 “My dear Papa, Mr Lyde’s rents cannot be sent to him, his agent at Ludlow having been told that it is trading with the enemy. We have lived a twelvemonth upon what the banker Perregaux will advance at Paris, and he takes a fourth part for advancing it. We want a hundred pounds a year, and can do with eighty.
 
-Coutts will send it through Perregaux, at the exchange, which is the regular way. There is also, I am told, a Mr Solomons of Deal, who carries guineas over the water by night in a galley, at ten per cent.; and who has been twice in Dover gaol for it. I only tell you what is said here. I do not advise.”`,
+Coutts will send it through Perregaux, at the exchange, as everybody’s is sent. There is also, I am told, a Mr Solomons of Deal, who carries guineas over the water by night in a galley, at ten per cent.; and who has been twice in Dover gaol for it. I only tell you what is said here. I do not advise.”`,
   choices:[
     {t:'By Coutts and Perregaux.', note:'£100', go:() => { fl('lydPaid', 'bank'); add({money:-100, family:2}); reg('kitty', 2, 'You sent money to Verdun by the bankers'); reg('lyde', 1);
       return `Mr Tidmarsh writes to Coutts, and Coutts to Paris; and in the fifteenth week there is an acknowledgment from Verdun, upon the thinnest paper that you ever had in your hand.
@@ -950,14 +947,14 @@ In the next week’s Kentish paper there is a paragraph. “On Thursday night th
 
 It is his third time. You write to Coutts.`; }},
     {t:'Send a letter, and no money.', go:() => { fl('lydPaid', 'none'); reg('kitty', -2, 'You sent no money to Verdun');
-      return `You write that it is not lawful to send money into France, which is true; and you send three sheets upon the dogs and the harvest.
+      return `As it is against the law to send money into France, you send three sheets upon the dogs and the harvest.
 
 She answers in the spring. They have left the pastry-cook’s, and have one room over a cooper. Mr Lyde gives lessons in Latin to the sons of an English baronet, who is detained with them; and she teaches drawing, at two francs, to the daughters of the Commandant.
 
 “They draw very ill,” she writes, “and I tell their mother so, which she takes for the English manner.”`; }}
-  ]}));
+  ]});
 
-ev(M({ id:'lydWirion', who:() => 'kitty', cond:() => K() === 'lyde' && atVerdun() && S.year <= 1809, title:'General Wirion’s Fee', say:noHead,
+ev({ id:'lydWirion', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'lydeLetter', say:'', who:() => 'kitty', cond:() => K() === 'lyde' && atVerdun() && S.year <= 1809, title:'General Wirion’s Fee',
   text:() => `A surgeon of the Navy, who has been exchanged, leaves at the lodge a letter which he has carried out of France in his boot.
 
 “My dear Papa, This is the first that I have written which the General will not read. General Wirion commands here, and is paid for everything: six francs a month that a man may sleep in the town and not in the Citadel; so much to pass the gate; so much to miss his name of a morning. Mr Lyde went a quarter of a league beyond his two leagues, after a Hypnum upon a rock, and was brought in by a gendarme.
@@ -982,13 +979,13 @@ He pays it with his own hand, and takes no receipt.
 He is marched to Bitche in November, with eleven seamen and a midshipman, and is five months there in a casemate, forty feet under the rock. Kitty is let to follow him as far as the gate.
 
 “He is come back,” she writes in April, “a stone lighter, and with a cough. He found seven mosses in the place, which grow without any light at all; and he says that he would not have missed them. I have not told him that you were asked.”`; }}
-  ]}));
+  ]});
 { const end = KITTY_END.lyde;
   KITTY_END.lyde = () => end() + (F('kitGirl') && K() === 'lyde' ? ` Their daughter is ${F('kitGirl') === 'Anne' ? 'Anne Linnaea' : F('kitGirl')}.` : ''); }
 
 /* ================= Madame Dubreuil ================= */
 
-ev(M({ id:'dubHundred', who:() => 'kitty', cond:() => K() === 'dubreuil' && S.year === 1815 && S.season <= 1, title:'A Paper from the Ministry of Marine', say:noHead,
+ev({ id:'dubHundred', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kitty-stmalo', who:() => 'kitty', cond:() => K() === 'dubreuil' && S.year === 1815 && S.season <= 1, title:'A Paper from the Ministry of Marine', say:noHead,
   text:() => `There is a letter from Kitty, come by a Jersey boat, in four days.
 
 “My dear Papa, Bonaparte is at Paris. There came on Tuesday a paper from the Ministry of Marine, by which Achille is to report himself at Brest. His mother put it upon the fire, and he took it off again with the tongs.
@@ -1013,7 +1010,7 @@ He goes to Brest. There is not a ship in the road that is fit for sea; and he is
 He has the gout. The Mayor of Saint-Malo, who was at school with him, certifies it under the seal of the town; and when two gendarmes come to the house in May, they are met upon the step by the old lady, and get no further than the hives.
 
 In July there is a King again, and the Lieutenant is seen to walk without a stick.`; }}
-  ]}));
+  ]});
 
 /* ================= Mrs Edmund, under her own roof ================= */
 
@@ -1024,7 +1021,7 @@ const meLocal = () => meFarm() || meVicarage();
 const meRoof = () => meFarm() ? 'Kennet Bottom' : 'the Vicarage';
 const meLoved = () => /Loveday/.test(S.flags.edmWife || '');
 
-ev(M({ id:'meCall', who:() => 'mrsEdmund', cond:meLocal, title:'The Wedding Visit',
+ev({ id:'meCall', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'edmund-miss-home', say:'', who:() => 'mrsEdmund', cond:meLocal, title:'The Wedding Visit',
   text:() => `Mrs Edmund ${S.sur} pays her wedding visit to the Hall upon Tuesday, in the bride’s bonnet; and she is announced at the drawing-room door by John, in his best voice, ${meLoved() ? 'who has let her in by the garden passage any time these fifteen years, and has more than once been sent to fetch her down out of the mulberry tree' : 'who was told her name in the hall, and has got it right'}.
 
 She sits upon the edge of the yellow sofa, as a bride ought, with her gloves on. There is cake, and there is wine; ${hh(`and Henrietta, ${meLoved() ? 'who taught her to hem,' : 'who has dined with her four times,'} desires to know whether she found the road from ${meRoof()} tolerable. It is three-quarters of a mile.`, `and as Henrietta is at Bath, it falls to you to ask whether she found the road from ${meRoof()} tolerable. It is three-quarters of a mile.`)}
@@ -1063,9 +1060,9 @@ She goes over it field by field, in her gloves, and asks of each what it bore la
 “Then Mr Hartopp has paid upon forty acres of wheat, sir, and has sown sixty. I walked round it on Sunday.”
 
 Edmund has the difference at Michaelmas. He is thought in the parish to have grown sharp since his marriage; and Mr Hartopp, who knows better, takes off his hat to the Vicarage gig.`; }}
-  ]}));
+  ]});
 
-ev(M({ id:'mePew', who:() => 'mrsEdmund', cond:meLocal, title:'Whose Pew',
+ev({ id:'mePew', follow:true, hen:false, rank:'family', at:'hall', who:() => 'mrsEdmund', cond:meLocal, title:'Whose Pew',
   text:() => meFarm() ? `Three persons have applied to you this morning, before church, upon the subject of where Mrs Edmund is to sit in it.
 
 ${hh('Henrietta came first, to the dressing-room door. The Hall pew holds six; and her son’s wife is not to be looked for among the tenants.', 'The first was by post, from Gay Street. The Hall pew holds six; and her son’s wife is not to be looked for among the tenants.')}
@@ -1107,39 +1104,39 @@ It is the first thing that has been done to the Vicarage pew since Dr Gall’s i
 Upon the ${meFarm() && meLoved() ? 'fourth' : 'third'} Sunday she is in none. The psalm is given out; and there is heard from the gallery, above the bass viol and the two clarionets, a voice that has not been in that church before, and that keeps the tune.
 
 The singers, who are eleven men and a boy, have had no treble since the miller’s daughter married into Wiltshire. They have made her a place at the front, and ${hh('Henrietta has sent up a cushion', 'Mrs Bunce has sent up a cushion')}.`; }}
-  ]}));
+  ]});
 
-ev(M({ id:'meWalk', who:() => 'mrsEdmund', cond:() => meLocal() && !!S.flags.edmSon && boyAge() >= 3, title:'After Church',
+ev({ id:'meWalk', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'kitty-wyvern', say:'', who:() => 'mrsEdmund', cond:() => meLocal() && !!S.flags.edmSon && boyAge() >= 3, title:'After Church',
   text:() => `${S.flags.edmSon}, who is ${inWords(boyAge())}, is walked up to the Hall every Sunday after church, in a clean frock, and is yours until four o’clock.
 
-He was a year about learning the way to the stable. He has it now; and he has also, since Michaelmas, a question, which he puts each Sunday upon the front steps, before his mother has let go his hand.
+Having been a year about learning the way to the stable, he has it now; and he has besides, since Michaelmas, a question, which is put each Sunday upon the front steps, before his mother has let go his hand.
 
 “What shall we do, Grandpapa?”
 
 Mrs Edmund has said that she does not mind what it is, so that he comes home with both his shoes.`,
   choices:[
     {t:'Take down the map of the estate, and teach him the farms.', go:() => { add({family:2}); reg('mrsEdmund', 1); reg('edmund', 1, 'You taught his boy the farms from the map');
-      return `The map is laid upon the book-room floor, with a candlestick upon each corner; and he goes over it upon his hands and knees.
+      return `With the map laid upon the book-room floor, and a candlestick upon each corner of it, he goes over the estate upon his hands and knees.
 
-He has the farms in three Sundays, and the fields of the home farm in five. He cannot yet read their names; but he knows each by its shape, and calls the Nine Acres “the boot.”
+Three Sundays give him the farms, and five the fields of the home farm; of which, as he cannot yet read their names, he knows each by its shape, the Nine Acres being “the boot.”
 
 Upon the sixth Sunday he puts his finger upon the common, and asks who has that. You tell him that nobody has it; and he looks at you as at a person who has mislaid something.`; }},
     {t:'Put him up before you on the cob, and ride the bounds.', go:() => { add({family:3, goodwill:1}); reg('mrsEdmund', 1); reg('edmund', 1);
-      return `He rides before you upon the cob, with both hands in the mane, and is taken round by the lower road.
+      return `With both hands in the mane he rides before you upon the cob, round by the lower road.
 
 Every man you meet takes off his hat; and ${S.flags.edmSon}, having observed how it is answered, takes off his own to the next, and to a cow.
 
 He is asleep by the mill. He comes home across your arm, with one shoe; and the other is brought up to ${meRoof()} upon the Monday by Jem Pryor, who found it in the ford, and would take nothing for the finding.`; }},
     {t:'Give him to Mudge until four.', go:() => { add({family:1}); reg('mrsEdmund', -1, 'You gave her boy to the keeper of a Sunday');
-      return `Mudge takes him by the hand without a word, and they go off towards the kennels.
+      return `Mudge takes him by the hand without a word; and the two of them go off towards the kennels.
 
 He is brought back at four, with both his shoes, a ferret’s bite upon one thumb, and a feather of a jay in his frock. He has been shown the gibbet, where the stoats hang; he can tell a hen pheasant from a cock; and he has been told what a wire is, and that he is never to know.
 
 “He give me a look, sir,” says Mudge, “when I said never.”`; }}
-  ]}));
+  ]});
 
 const cradleFar = () => !meAtHall() && !meLocal();
-ev(M({ id:'meCradle', who:() => 'mrsEdmund', cond:() => meWife() && !!S.flags.edmSon && boyAge() >= 3 && !S.flags.edmGirl2 && !S.flags.edmGirl && !at('prisoner') && !(frenchWife() && S.year < 1814) && !/Tremain|Harbord/.test(S.flags.edmWife) , title:'A Second Cradle',
+ev({ id:'meCradle', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'edmHeir', say:'', who:() => 'mrsEdmund', cond:() => meWife() && !!S.flags.edmSon && boyAge() >= 3 && !S.flags.edmGirl2 && !S.flags.edmGirl && !at('prisoner') && !(frenchWife() && S.year < 1814) && !/Tremain|Harbord/.test(S.flags.edmWife) , title:'A Second Cradle',
   text:() => `${cradleFar() ? `An express is in from ${whereShe()}: Mrs Edmund was brought to bed of a girl upon the Sunday, and both are well.` : `${meAtHall() ? 'Mr Ferris is in the house from Saturday; and upon the Sunday, at noon,' : `Mr Ferris is at ${meRoof()} from Saturday; and upon the Sunday, at noon,`} Mrs Edmund is brought to bed of a girl.`}
 
 ${cradleFar() ? `${S.flags.edmSon}, as his mother writes, was shown her upon a pillow; and having looked at her for some time, he desired to know whether she might be sent back, and a dog had in her place.` : `${S.flags.edmSon}, who is ${inWords(boyAge())}, is carried in to see her upon a pillow; and having looked at her for some time, he desires to know whether she may be sent back, and a dog had in her place.`}
@@ -1166,9 +1163,9 @@ ${hh('Henrietta gives the porringer notwithstanding. It has an H engraved upon i
 It is then asked, for the first time in the thirty years that she has kept the keys of Hatherley, what Mrs Bunce’s own name may be. She is sent for; and she says, with her hands folded, that it is Elizabeth, and that nobody has made use of it since the year ’71.
 
 The child is christened Elizabeth. Mrs Bunce stands godmother, in a silk that was not known to be in the house; and she has been heard since, in the still-room, to say the name over.`; }}
-  ]}));
+  ]});
 
-ev(M({ id:'meLoveday', who:() => 'mrsEdmund', cond:() => meWife() && meLoved() && !!S.flags.edmSon, title:'Mr Loveday at the Font',
+ev({ id:'meLoveday', follow:true, hen:false, rank:'family', at:'hall', cut:() => 'edmund-christening', say:'', who:() => 'mrsEdmund', cond:() => meWife() && meLoved() && !!S.flags.edmSon, title:'Mr Loveday at the Font',
   text:() => `${S.flags.edmSon} had twenty guineas given to him at his christening, by four sponsors; and they have lain ever since in a drawer at Kennet Bottom, in a purse of his mother’s netting.
 
 Mr Loveday, who is one grandfather, has ridden over to see the other.
@@ -1209,4 +1206,145 @@ Mrs Edmund asks you upon the Sunday what you mean to do with your winnings. You 
 Catechism is fourth of five. Mr Loveday has it from the lad that the colt was got at; and he offers, very handsomely, to put you upon another at Reading, by which you would have it all back.
 
 “I am obliged to you, sir,” says Mrs Edmund to you at the gate, “for the five guineas. It is the cheapest that I have known him.”`; }}
-  ]}));
+  ]});
+
+/* ================= Christmas at the Hall ================= */
+
+const kitNearby = () => ['oakes', 'purefoy', 'wray', 'peverell'].includes(K()) || (K() === 'pinch') || (K() === 'vane' && !!F('kittyAllowance')) || (K() === 'lyde' && !atVerdun());
+const edmNearby = () => !F('edmundDead') && (meLocal() || (meAtHall() && !edmAway()) || at('home', 'farmer', 'vicar'));
+const xmasKitty = () => { const k = K(), child = kitChild();
+  if (k === 'wray') return F('wrayPeer') ? `Lord and Lady Stanmere, who have posted from Hertfordshire with four horses${child ? ', and ' + child + ' in a fur' : ''}` : `Augustus and Kitty from Stanmere${child ? ', with ' + child + ' in a fur' : ''}, and a footman too tall for the door of the servants’ hall`;
+  if (k === 'purefoy') return `Giles and Kitty, who have ridden over from Shalbourne${child ? ', with the boy before her upon the pommel' : ''}`;
+  if (k === 'peverell') return `Kitty from Gosport${peaceTime() ? ' and the Captain, who has carved since he came into the house' : ', with the chart in her trunk'}${F('kitGirl') ? ', and the child' : ''}`;
+  if (k === 'oakes') return `the Oakeses, on foot, in pattens${oakesKids() ? ', with ' + (oakesKids() === 1 ? 'the child' : ONES[oakesKids()] + ' children') + ' between them' : ''}`;
+  if (k === 'pinch') return F('kittyWidow') ? `Kitty, in grey${pinHome() || F('kittyManumit') ? ', from the Dower House' : ', from Bath, with the small dog'}` : `Mr and Mrs Pinch in the chariot, with two of the nine footmen`;
+  if (k === 'vane') return `Kitty and Barnaby, who have walked out from Wyvern`;
+  return `the Lydes out of Shropshire, with a tin case, which is put in the larder`; };
+const xmasEdmund = () => meAtHall() && !edmAway() ? `Edmund and his wife${S.flags.edmSon ? ', and ' + S.flags.edmSon : ''}, who have only to come downstairs`
+  : meLocal() ? `Edmund and Mrs Edmund from ${meRoof()}${S.flags.edmSon ? ', with ' + S.flags.edmSon + ' upon his father’s shoulders' : ''}` : meAtHall() ? `Mrs Edmund${S.flags.edmSon ? ' and ' + S.flags.edmSon : ''}, who have only to come downstairs` : `Edmund, who has walked up through the snow`;
+const xmasAway = () => { const a = [];
+  if (!F('edmundDead') && !edmNearby() && !(meAtHall())) a.push(at('prisoner') ? 'Edmund is at Verdun' : at('navy') ? 'Edmund is at sea' : at('army') ? 'Edmund is with the regiment' : 'Edmund is not come');
+  if (K() !== 'free' && !kitNearby()) a.push(K() === 'rajah' ? 'Kitty is in Bundelcund' : K() === 'dubreuil' ? 'Kitty is at Saint-Malo' : atVerdun() ? 'Kitty is at Verdun' : 'Kitty is with the regiment');
+  return a; };
+ev({ id:'famChristmas', from:1798, to:1815, weight:16, repeatGap:16, rank:'family', hen:false, at:'hall', who:() => null,
+  cond:() => S.season === 3 && !F('henriettaAway') && ((K() !== 'free' && kitNearby()) || (F('edmundMarried') && edmNearby()) || (meAtHall() && !F('edmundDead'))) && !(S.flags.famGrief > 0 && S.t - S.flags.famGrief < 4), title:'Christmas Day',
+  text:() => { const here = [], away = xmasAway(); if (K() !== 'free' && kitNearby()) here.push(xmasKitty()); if (!F('edmundDead') && (edmNearby() || meAtHall())) here.push(xmasEdmund());
+    return `It is Christmas Day, and there is a goose of fourteen pounds before you, and a round of beef before Henrietta; and between the two there are come to sit down ${here.join('; and ')}.
+
+${apeKept() ? 'The ape has a chair, there being no keeping him from it, and a napkin, which he wears upon his head. ' : ''}${parrotKept() ? 'The parrot has been carried out to the saddle-room, by desire of the ladies. ' : ''}Mrs Bunce has stood at the door to see the pudding in; and the two Johns, who lit it in the passage, are thought to have been liberal.${away.length ? `
+
+${away.join(', and ')}; and Henrietta has had ${away.length > 1 ? 'two places' : 'a place'} laid notwithstanding, as she does every year, with a glass.` : ''}
+
+The cloth is drawn. Everybody at the table looks to the head of it; for there has been one toast given at Hatherley upon this day since your uncle’s time, and it is the master who gives it.`; },
+  choices:[
+    {t:'Give “Absent friends.”', go:() => { const away = xmasAway(); add({family:3}); if (!F('edmundDead') && !edmNearby()) reg('edmund', 1); reg('henrietta', 1);
+      return `“Absent friends.”
+
+${away.length ? `It is drunk standing. Henrietta does not look at the ${away.length > 1 ? 'two glasses that have' : 'glass that has'} nobody behind ${away.length > 1 ? 'them' : 'it'}; and Mrs Bunce, who ought to have gone down, has not.` : F('edmundDead') ? 'It is drunk standing, and nobody says a name. Henrietta sets her glass down full.' : 'It is drunk standing; and as there is nobody absent this year whom anybody can think of, Henrietta proposes the carrier, who is at Reading in the snow.'}
+
+There is snapdragon afterwards in the hall, with the candles out. ${K() !== 'free' && kitNearby() ? 'Kitty has the most raisins, as she had at nine years old, and by the same means.' : 'Mrs Edmund has the most raisins, and has counted them.'}`; }},
+    {t:'Give “The King.”', go:() => { add({family:1, standing:1});
+      return `“The King.”
+
+It is drunk standing, and with three times three, which bring down a little of the ceiling; ${K() === 'peverell' && peaceTime() ? 'the Captain giving the time, as upon a quarter-deck' : K() === 'purefoy' ? 'Giles giving the last of them by himself, a good while after the others, as to hounds' : K() === 'oakes' ? 'Mr Oakes coming in a beat behind, and getting through it without a stop' : 'you giving the time with the carving-knife'}.
+
+Henrietta then gives the old toast herself, sitting, and in a low voice; and it is drunk in the same manner.`; }},
+    {t:'Bid the youngest at the table give it.', go:() => { add({family:4}); reg('kitty', K() !== 'free' && kitNearby() ? 1 : 0); reg('henrietta', 1);
+      const young = S.flags.edmSon && (meLocal() || meAtHall()) ? S.flags.edmSon : K() === 'vane' && kitNearby() ? 'Barnaby' : kitChild() && kitNearby() && K() !== 'peverell' ? (F('kitGirl') === 'Anne' ? 'Anne' : kitChild()) : '';
+      const she = /Anne|Linnaea|Henrietta|Catherine|Sibyl|Elizabeth/.test(young);
+      return young ? `${young} is stood upon a chair, with a glass of weak negus, and told that ${she ? 'she' : 'he'} is to give the company a toast.
+
+The table waits.
+
+“More pudding,” says ${young}.
+
+It is drunk with all the honours; and the pudding is sent for back from the servants’ hall, where it had got as far as the second John.`
+        : `The youngest is found, upon comparing of ages, to be ${K() !== 'free' && kitNearby() ? 'Kitty' : 'Mrs Edmund'}; who rises with her glass, and looks down the table, and up it.
+
+“To everybody who is here,” she says; “and that they may all be here next year, in the same chairs.”
+
+Henrietta is obliged to use her napkin. The two Johns, at the sideboard, are observed to drink it in the heel-taps.`; }}
+  ]});
+
+/* ================= What she writes after public news ================= */
+/* A letter dated by the news, which goes before her other letters when its season comes (drawPiece, below). */
+const kitIs = (...k) => k.includes(K());
+const win = (y0, s0, y1, s1) => (S.year > y0 || (S.year === y0 && S.season >= s0)) && (S.year < y1 || (S.year === y1 && S.season <= s1));
+KITTY.push(
+  {id:'kitty-news-trafalgar', kind:'news', dated:true, w:() => K() === 'peverell' && win(1805, 3, 1806, 1), x:() => `There is a letter from Kitty, from Gosport.
+
+“My dear Papa, The Victory came in to Spithead upon the fourth, under jury masts, with her colours half way up; and I knew her before the guns began. Every woman in Gosport was upon the beach. The Captain was not in it. He was three hundred leagues to the eastward, with a convoy, and has written me four sides upon the injustice of it. I have answered that I can bear it.”`},
+  {id:'kitty-news-jubilee-wray', kind:'news', dated:true, w:() => K() === 'wray' && win(1809, 3, 1810, 1), x:() => `There is a letter from Kitty, under a frank.
+
+“My dear Papa, We kept the King’s fiftieth year at Stanmere with an ox, and a candle in every window that has glass in it. ${F('wrayPeer') ? 'I had them counted, and it was sixty-three.' : 'Lord Stanmere stood upon the steps, and told the tenantry that the weather was not what it had been at the Coronation.'} Augustus read the Address. He had it by heart, having gone over it with his finger for a week; and when the wind blew out his paper he went on, and was cheered.”`},
+  {id:'kitty-news-jubilee-purefoy', kind:'news', dated:true, w:() => K() === 'purefoy' && win(1809, 3, 1810, 1), x:() => `There is a letter from Kitty, from Shalbourne.
+
+“My dear Papa, For the Jubilee we had the hounds out, there being no other way known here of keeping a holiday. Fifty couple of old women had tea in the kennel yard, by which I mean five-and-twenty, and beg that you will not tell Mamma I counted them so. Giles was asked to give the King. He stood up, and took off his hat, and said ‘The King’; and sat down again, and was thought to have spoken very well.”`},
+  {id:'kitty-news-jubilee-oakes', kind:'news', dated:true, w:() => K() === 'oakes' && win(1809, 3, 1810, 1), x:() => `Kitty walks up from ${oakHouse()} upon the morning after the Jubilee, to bring back four dozen of the Hall plates, washed, and counted.
+
+“There is one chipped, Papa, and it was I that did it. Mr Oakes preached twelve minutes, upon ‘Fear God, honour the King’; and he left out a page about the price of bread, because I asked him. He has kept the page. It is to do for a Sunday when nobody is roasting an ox.”`},
+  {id:'kitty-news-peace', kind:'news', dated:true, w:() => kitIs('wray', 'purefoy', 'peverell') && win(1814, 1, 1814, 3), x:() => K() === 'peverell' ? `There is a letter from Kitty, from Gosport.
+
+“My dear Papa, There are ninety sail at Spithead, and more coming in upon every tide; and they are grown so foul that I cannot name the half of them. The Captain’s is to be paid off at Michaelmas. He writes that he has not slept ashore for six years, and desires to know whether a bed keeps still. I have taken the pin out of the chart. There is a hole in the Gulf of Lyons that you could put a pea through.”`
+    : K() === 'wray' ? `There is a letter from Kitty, under a frank.
+
+“My dear Papa, We had the peace by the mail-coach, which came through the village with laurels upon it, and the guard blowing. ${F('wrayPeer') ? 'I have had the lamps lit upon the south front, and no further.' : 'Lord Stanmere has ordered an illumination, and has since asked what it is for.'} Augustus desires to see Paris. He has heard that Mr Gibbon wrote a part of it at Lausanne, and thinks that Paris is upon the way; and I mean to let him find out upon the road that it is not.”`
+    : `There is a letter from Kitty, from Shalbourne.
+
+“My dear Papa, The bells have rung here since Tuesday, and the ringers are to be paid in beer, which has not improved the changes. Giles has been asked by nine people whether oats will be cheaper now, and has said to every one of them that he could not say. He has since asked me. I have told him that they will, and that hunters will be cheaper too, there being forty thousand of them coming home from Spain.”`},
+  {id:'kitty-news-waterloo', kind:'news', dated:true, w:() => kitIs('wray', 'purefoy', 'oakes', 'pinch') && win(1815, 1, 1815, 3) && !(F('edmundDead') && S.t - (S.flags.famGrief || 0) < 4), x:() => K() === 'oakes' ? `Kitty walks up from ${oakHouse()} with the Gazette, which was lent to them after the Hall had done with it, and has since been round the parish.
+
+“It has been read at eleven doors, Papa, and is come back in two pieces. Mr Oakes is to read the list of the killed on Sunday, in the place of a sermon; and he has been all the week learning how the names are said, that he may not stammer upon any man’s son.”`
+    : `There is a letter from Kitty${K() === 'wray' ? ', under a frank' : ''}.
+
+“My dear Papa, We had the Gazette upon Thursday. ${K() === 'wray' ? 'Augustus shut Mr Gibbon, for the first time upon a weekday since we were married, and read it aloud to the whole household in the hall, down to the last name of the wounded. He was an hour and forty minutes, and would not sit.' : K() === 'purefoy' ? 'Giles read it through twice, in the kennel, and came in to tell me that there were nine thousand horses killed. He had not been able to find it stated; he had worked it for himself, from the regiments.' : 'I read it by myself. There is nobody in this house now to whom the price of sugar is the first news of the day; and I find that I read a Gazette a great deal slower.'} I hope that you are all well, and that nobody you know is in it.”`}
+);
+{ const draw0 = drawPiece;
+  drawPiece = function(pool, slot, fallback){
+    if (pool === KITTY && !(S[slot] && S[slot].t === S.t)) { S.did = S.did || {}; const d = KITTY.find(p => p.dated && p.w() && S.did[p.id] === undefined);
+      if (d) { S[slot] = {t:S.t, id:d.id}; S.did[d.id] = S.t; return d; } }
+    return draw0(pool, slot, fallback); }; }
+/* A dated letter has no cut of its own, and borrows the one that shows where she lives. */
+{ const k = byId('kitty'), cut0 = k.cut, HOUSE = {wray:'kitty-stanmere', purefoy:'kitty-shalbourne', peverell:'kitty-gosport', oakes:'kitty-oakes-mangle', pinch:'kitty-widow'};
+  k.cut = () => { const p = kitNow(); return p && p.dated ? HOUSE[K()] || cut0() : cut0(); }; }
+
+/* ================= The rails, and the watch ================= */
+
+const KIT_RAIL = {
+  wray:[['wrayGibbon', 4], ['wrayTimber', 11], ['wrayFont', 18], ['wrayCoronet', 26]],
+  purefoy:[['purWheat', 4], ['purBook', 11], ['purPony', 17], ['purPack', 25]],
+  peverell:[['pevPin', 4], ['pevProxy', 10], ['pevPrize', 16], ['pevHalfPay', 20]],
+  vane:[['vaneBoy', 0], ['vaneGeorge', 0]],
+  pinch:[['pinTurtle', 4], ['pinSugar', 11], ['pinCards', 0], ['pinOffer', 0]],
+  oakes:[['oakForty', 1], ['oakSermon', 7], ['oakSlates', 14], ['oakFever', 21]],
+  lyde:[['lydBox', 3], ['lydPerregaux', 5], ['lydNames', 9], ['lydWirion', 12], ['lydLinnaea', 15], ['lydWall', 21]],
+  dubreuil:[['dubHundred', 0]] };
+const ME_OWN = [['meCall', 1], ['mePew', 6], ['meLoveday', 9], ['meWalk', 12], ['meCradle', 14]];
+const KIT_GAP = 6, ME_OWN_GAP = 5;
+const railQueued = list => S.queue.some(x => list.some(a => a[0] === x.id));
+const railNext = (list, since) => { for (const [id, wait] of list) { if (S.seen[id] !== undefined || since < wait) continue; const e = byId(id); if (!e || (e.cond && !e.cond())) continue; return id; } return ''; };
+const marTick = ventureTick;
+ventureTick = function(line){ marTick(line); const f = S.flags, k = K();
+  if (k !== 'free' && f.kitWedT === undefined) f.kitWedT = S.t;
+  if (f.edmundMarried && f.edmWife && f.edmWedT === undefined) f.edmWedT = S.t;
+  const grief = f.famGrief > 0 && S.t - f.famGrief < 4, mine = x => Object.values(KIT_RAIL).some(l => l.some(a => a[0] === x.id)) || ME_OWN.some(a => a[0] === x.id);
+  if (grief || S.dead || S.queue.some(mine)) return;
+  /* her letter after public news goes for the quarter that it belongs to */
+  if (k !== 'free' && !S.queue.some(x => x.id === 'kitty') && KITTY.some(p => p.dated && p.w() && (S.did || {})[p.id] === undefined)) { later('kitty', 0); return; }
+  const kit = KIT_RAIL[k];
+  if (kit && S.t - (f.kitLast === undefined ? -99 : f.kitLast) >= KIT_GAP) { const id = railNext(kit, kitWed()); if (id) { f.kitLast = S.t; later(id, 0); return; } }
+  if (f.edmWedT !== undefined && S.t - (f.meOwnLast === undefined ? -99 : f.meOwnLast) >= ME_OWN_GAP && S.t - (f.meLast === undefined ? -99 : f.meLast) >= 3) {
+    const id = railNext(ME_OWN, S.t - f.edmWedT); if (id) { f.meOwnLast = S.t; later(id, 0); } } };
+
+/* ================= What the Mercury recollects of it ================= */
+function marriedNotes(){ const P = [], f = S.flags, k = K();
+  if (k === 'peverell' && f.kitGirl) P.push(`His granddaughter at Gosport is ${f.kitGirl === 'Sibyl' ? 'Sibyl, after a frigate' : 'in the register as ' + f.kitGirl + ', and is called Jenny'}.`);
+  if (f.barnabyHall) P.push(F('edmundDead') && !f.edmSon ? `His grandson Barnaby Vane is brought up at the Hall. The settlement does not know him. The tenants do.` : `His grandson Barnaby Vane is brought up at the Hall, and knows what each farm lets for.`);
+  if (f.pinCards === 'oakes') P.push(`His daughter is to marry Mr Oakes when she is out of grey. She has sixty thousand pounds, and he has asked whether it could be made less.`);
+  if (f.pinOffer === 'took') P.push(`The mortgage upon Hatherley was paid off by his daughter. He has not been heard to mention it.`);
+  if (k === 'oakes' && f.oakSchool) P.push(`His daughter keeps a school in the old schoolroom. Jem Pryor’s girl reads.`);
+  if (k === 'lyde' && f.lydNames === 'both') P.push(`The mosses of Shropshire are printed under his daughter’s name and her husband’s.`);
+  if (k === 'lyde' && f.lydWirion === 'bitche') P.push(`His son-in-law was five months under ground at Bitche, for twenty-five louis that were not sent.`);
+  if (f.edmGirl2 && !F('edmundDead')) P.push(f.edmGirl2 === 'Elizabeth' ? `His son has a daughter, Elizabeth, named for the housekeeper.` : `His son has a daughter, ${f.edmGirl2}.`);
+  if (f.dubHundred === 'came') P.push(`There is a hive of French bees under the south wall.`);
+  return P; }
