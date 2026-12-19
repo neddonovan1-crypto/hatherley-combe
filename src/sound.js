@@ -133,7 +133,7 @@ const Sound = (() => {
     ape:['apeComes', 'apeWig', 'apeSpy', 'apeWinter', 'apeAudit', 'apeMeet', 'apeSpoons', 'apeSage', 'apeBoney', 'apeOld', 'apeDeath'],
     parrot:['parrotComes', 'parrotCry', 'parrotBugle', 'parrotVoice', 'parrotOrder', 'parrotDacey', 'parrotEgg', 'parrotParole', 'parrotNews', 'parrotWill', 'parrotDeath'],
     navy:['navCommission', 'navPrize', 'navWound', 'navCommander', 'navPost', 'navPeace', 'navBoney', 'navClarence', 'navReview', 'navPress', 'navHamper', 'navStove', 'navBasque', 'navLeave', 'navYoungster', 'navAmerica', 'jamaica', 'tCaptainAccount'],
-    hunt:['hunt', 'royalStag', 'tEnemy'], race:['newmarket', 'ventRaces', 'ventGallops'], cricket:['cricket'], alarm:['rickFire', 'beacon'],
+    hunt:['hunt', 'royalStag', 'tEnemy'], race:['newmarket', 'ventRaces', 'ventGallops'], cricket:['cricket', 'ground'], alarm:['rickFire', 'beacon'],
     market:['ventFair', 'ventHops', 'tStrangerMop', 'tStranger', 'merino', 'ventMerino', 'imageBoy', 'apeShow'], hammer:['hammer', 'lastWrit', 'tClear', 'farmOffered'], peal:['edmBride', 'chInduction'],
     fife:['armLieutenancy', 'armCompany', 'armWound', 'armBrevet', 'armPeace', 'armYork', 'badajoz', 'walcheren', 'tSoldier', 'tSoldierStory', 'boulogne', 'defence', 'vaneBall', 'apeMilitia', 'ballot'],
     fiddle:['harvestHome', 'twelfthNight', 'hartoppShearing'], minuet:['henRichmond', 'henSongs', 'prBrighton'], gallery:['clergy', 'chPresentation', 'chStipend'],
