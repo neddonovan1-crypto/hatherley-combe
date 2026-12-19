@@ -273,7 +273,13 @@ function piecesOn(){ const on = [], y = S.year, est = footing();
   if (y < 1802 || (y >= 1803 && y <= 1813) || (y === 1815 && S.season < 2)) on.push('camp');
   if (F('volunteers') && !F('enclosed')) on.push('butts');
   /* The Hall is one drawing for each state of the house: brick or stone, and each of those plain, with the new wing, or with the wing and its conservatory. */
-  on.push((isBuilt('front') ? 'hall-front' : 'hall-old') + (!isBuilt('wing') ? '' : isBuilt('conservatory') ? '-cons' : '-wing')); const lay = Object.keys(PLAN_BOX); return on.sort((a, b) => lay.indexOf(a) - lay.indexOf(b)); }
+  on.push((isBuilt('front') ? 'hall-front' : 'hall-old') + (!isBuilt('wing') ? '' : isBuilt('conservatory') ? '-cons' : '-wing')); const lay = Object.keys(PLAN_BOX); on.sort((a, b) => lay.indexOf(a) - lay.indexOf(b));
+  /* The winged Hall is drawn with a breadth of bare ground at its end, where the old yard wall was taken down. Laid over the Home Farm it half rubbed out whatever had been built there;
+     so beside a wing the threshing barn, the model farm and its engine are laid after the Hall, and where there is a conservatory the model farm is the drawing that leaves room for it
+     (tools/hall/farm.py). The new yards stand on the conservatory's own ground: they are laid after the wing, and give way to the glass. */
+  if (isBuilt('wing')) { const cons = isBuilt('conservatory'), late = on.filter(id => id === 'thresher' || id === 'modelfarm' || id === 'steam' || (id === 'homeyards' && !cons));
+    if (late.length) { const rest = on.filter(id => !late.includes(id)); rest.splice(rest.findIndex(id => id.startsWith('hall-')) + 1, 0, ...late.map(id => id === 'modelfarm' && cons ? 'modelfarm-cons' : id)); return rest; } }
+  return on; }
 function pieceAt(id, q){ for (const p of ['plan/f/' + id + '-' + q, 'plan/f/' + id, 'plan/' + id + '-' + q, 'plan/' + id.replace('hall-', '') + '-' + q]) { const u = artURL(p); if (u) return u; } return ''; }
 const pieceURL = id => pieceAt(id, S.season);
 const armsOf = () => isKept('baronet') ? 'baronet' : isKept('knight') ? 'knight' : 'esquire';
@@ -289,8 +295,9 @@ const BEASTS = [
 ];
 const openCommon = () => !F('enclosed') && !farmAt('commonpiece');
 function landMotHTML(){ const calm = CALM();
-  /* Two small loops laid on in multiply: the rooks over the park, who leave when the new front goes up, and the smoke of the Hall chimneys. */
-  const moving = calm ? '' : ['smoke'].concat(isBuilt('front') ? [] : ['rooks']).map(id => { const b = PLAN_BOX[id]; return b && ART.has('plan/' + id + '.mp4') ? `<video class="mot" src="${artAt('plan/' + id + '.mp4')}" autoplay muted loop playsinline disablepictureinpicture style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%"></video>` : ''; }).join('');
+  /* Two small loops: the rooks over the park, who leave when the new front goes up, and the smoke of the Hall chimneys. Each is a sheet of inked frames the stylesheet steps through
+     (tools/plan/loops.py). They were films laid on in multiply, and a film that lost its blend for a moment showed its whole white box over the Hall. */
+  const moving = calm ? '' : ['smoke'].concat(isBuilt('front') ? [] : ['rooks']).map(id => { const b = PLAN_BOX[id]; return b && ART.has('plan/' + id + '-loop.webp') ? `<i class="mot" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%;background-image:url(${artAt('plan/' + id + '-loop.webp')})"></i>` : ''; }).join('');
   /* The mill wheel is a drawing turned by the page, laid over the wheel on the sheet. The new mill has its own wheel in another place, so it stops. */
   const wheel = ART.has('plan/wheel.webp') && !isBuilt('mill') ? `<i class="wheel${calm ? ' calm' : ''}"><img src="${artAt('plan/wheel.webp')}" alt=""></i>` : '';
   const beasts = BEASTS.map(b => (b.on && !b.on()) || !ART.has('plan/s/' + b.s + '.webp') ? '' : `<img class="beast${b.go && !calm ? ' ' + b.go : ''}" src="${artAt('plan/s/' + b.s + '.webp')}" alt="" style="left:${b.at[0]}%;top:${b.at[1]}%;width:${b.w}%">`).join('') + stockHTML(calm);
@@ -426,8 +433,7 @@ function drawPlan(){ const on = !!S && VIEW === 'plan'; document.body.classList.
     if (was && !SHEET && w._at && pane()) { const [x, y] = w._at; w.scrollLeft = x; w.scrollTop = y; } } sheet.className = p && p.at[0] > 56 ? 'left' : 'right';
   const sh = SHEET ? sheetHTML() : ''; if (sheet._h !== sh) { sheet._h = sh; sheet.innerHTML = sh; } sheet.dataset.key = now; sheet.scrollTop = was === now ? top : 0; }
 /* The smoke and the rooks run only while the plan is in view and nothing is held over it. */
-function motion(){ const go = !document.hidden && !!S && VIEW === 'plan' && !PLATEUP;
-  for (const v of document.querySelectorAll('video.mot')) { try { if (go) { if (v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } } else if (!v.paused) v.pause(); } catch (err) {} } }
+function motion(){ const go = !document.hidden && !!S && VIEW === 'plan' && !PLATEUP, land = $('land'); if (land) land.classList.toggle('still', !go); }
 { const drawPlanBare = drawPlan; drawPlan = function(){ drawPlanBare.apply(this, arguments); motion(); }; }
 document.addEventListener('visibilitychange', motion);
 addEventListener('keydown', e => { if (e.key !== 'Escape' || !S) return; if (LETUP) letDown(); else if (PROGRESS >= 0) shutProgress(); else if (SHEET && VIEW === 'plan' && !PLATEUP) shutSheet(); });
