@@ -309,10 +309,11 @@ function pickEvent(){
 }
 
 function snapshot(){ const c = {}; for (const id in S.chars) c[id] = S.chars[id].r; return {money:S.money, standing:S.standing, goodwill:S.goodwill, family:S.family, c}; }
-function deltas(b){ const out = [];
-  const dm = Math.round(S.money - b.money); if (dm) out.push(['Purse ' + (dm > 0 ? '+' : '') + fmt(dm).replace('−', '−'), dm > 0]);
-  for (const [k, label] of [['standing','Standing'],['goodwill','Goodwill'],['family','Household']]){ const d = S[k] - b[k]; if (d) out.push([label + (d > 0 ? ' rises' : ' falls') + (Math.abs(d) >= 8 ? ' sharply' : ''), d > 0]); }
-  for (const id in S.chars){ const d = S.chars[id].r - b.c[id]; if (d && !gone(id)) out.push([PEOPLE[id].name + (d > 0 ? (d > 2 ? ' is won over' : ' warms') : (d < -2 ? ' will not forget this' : ' cools')), d > 0]); }
+/* What moved between two reckonings, b before and a after (a left out: as things stand now). */
+function deltas(b, a){ const out = []; a = a || snapshot();
+  const dm = Math.round(a.money - b.money); if (dm) out.push(['Purse ' + (dm > 0 ? '+' : '') + fmt(dm).replace('−', '−'), dm > 0]);
+  for (const [k, label] of [['standing','Standing'],['goodwill','Goodwill'],['family','Household']]){ const d = a[k] - b[k]; if (d) out.push([label + (d > 0 ? ' rises' : ' falls') + (Math.abs(d) >= 8 ? ' sharply' : ''), d > 0]); }
+  for (const id in a.c){ const d = a.c[id] - (b.c[id] === undefined ? a.c[id] : b.c[id]); if (d && !gone(id)) out.push([PEOPLE[id].name + (d > 0 ? (d > 2 ? ' is won over' : ' warms') : (d < -2 ? ' will not forget this' : ' cools')), d > 0]); }
   return out; }
 
 function stamp(){ return SEASONS[S.season] + ' ' + S.year; }
@@ -897,11 +898,11 @@ function outcome(kind){ let all = OUTCOMES[kind].filter(o => !o.w || o.w()); S.d
 /* He holds the lease of a house in Upper Brook Street (estate.js), and has no occasion to hire another. */
 const inTown = () => typeof held === 'function' && typeof SOCIETY === 'object' && !!SOCIETY.townhouse && held('townhouse');
 const UNDERTAKINGS = [
-  { id:'ride', t:'Ride round the tenancies', hint:'Goodwill', go:() => { const seen = rideMends(); duty('ride'); add({goodwill: T('gout') && !F('goutEased') ? pick([1, 2]) : 2}); return outcome('ride') + seen; }},
-  { id:'dine', t:'Dine the county', note:'£35', hint:'Standing', go:() => { duty('county'); add({money:-35, standing:2}); return outcome('dine'); }},
-  { id:'sessions', t:'Sit on the bench at Quarter Sessions', hint:'Standing', go:() => { duty('county'); const g = pick([-1, 0, 0, 1]); add({standing: T('silver') ? 3 : 2, goodwill:g}); return outcome('sessions'); }},
-  { id:'home', t:'Keep at home with the family', hint:'Household', go:() => { duty('home'); add({family:3}); return outcome('home'); }},
-  { id:'town', t:'Go up to London for the Season', note:() => inTown() ? '£200' : '£350', hint:'Standing, Household', if:() => S.season === 0, go:() => { duty('county'); duty('home'); add({money:inTown() ? -200 : -350, standing:3, family:3}); reg('henrietta',1); return outcome('town'); }},
+  { id:'ride', t:'Ride round the tenancies', hint:'Goodwill', go:() => { const seen = rideMends(); duty('ride'); add({goodwill: T('gout') && !F('goutEased') ? 2 : 4}); return outcome('ride') + seen; }},
+  { id:'dine', t:'Dine the county', note:'£35', hint:'Standing', go:() => { duty('county'); add({money:-35, standing:4}); return outcome('dine'); }},
+  { id:'sessions', t:'Sit on the bench at Quarter Sessions', hint:'Standing', go:() => { duty('county'); const g = pick([-1, 0, 0, 1]); add({standing: T('silver') ? 6 : 4, goodwill:g}); return outcome('sessions'); }},
+  { id:'home', t:'Keep at home with the family', hint:'Household', go:() => { duty('home'); add({family:6}); return outcome('home'); }},
+  { id:'town', t:'Go up to London for the Season', note:() => inTown() ? '£200' : '£350', hint:'Standing, Household', if:() => S.season === 0, go:() => { duty('county'); duty('home'); add({money:inTown() ? -200 : -350, standing:5, family:5}); reg('henrietta',1); return outcome('town'); }},
   /* Four ways of raising a little money off the estate, one to each season, and each paid for in somebody's good opinion. */
   { id:'fishing', t:'Let the fishing in the Kennet', note:'+£60', hint:'Costs Standing and Goodwill', if:() => S.season === 0, go:() => { add({money:60, standing:-1, goodwill:-2}); return outcome('fishing'); }},
   { id:'grazing', t:'Let the grass of the park', note:'+£70', hint:'Costs Household', if:() => S.season === 1, go:() => { add({money:70, family:-3}); return outcome('grazing'); }},
@@ -909,11 +910,25 @@ const UNDERTAKINGS = [
   { id:'underwood', t:'Sell a fall of underwood', note:'+£80', hint:'Costs Goodwill', if:() => S.season === 3, go:() => { add({money:80, goodwill:-3}); return outcome('underwood'); }}
 ];
 
-/* Two undertakings to a quarter, no one of them twice. He may let the rest of a season go. */
-const RIDES = 2;
+/* One undertaking to a quarter (Ned, 19 Dec 2026; it was two), chosen out of a hand of three that is dealt fresh each quarter day; or he may let the season go.
+   Each is worth what two were, so that a year of attention raises the marks as it did. */
+const RIDES = 1, HAND_OF = 3;
+/* The hand. First whatever the quarter's business would bring with it (a paper named under the line, src/pacing.js), and the Rajah's deed if it lies ready; then the duty longest left undone;
+   then what else the season offers, by lot. It is laid out in no settled order, and it is kept with the book, so that shutting and opening the page does not deal another. */
+const DUTY_OF = {ride:'ride', dine:'county', sessions:'county', home:'home', town:'county'};
+function dealHand(all){ const has = id => all.some(u => u.id === id), hand = [], take = id => { if (id && has(id) && !hand.includes(id) && hand.length < HAND_OF) hand.push(id); };
+  if (typeof carried === 'function') { const own = all.filter(u => { const e = carried(u.id); return e && e.by; }), theme = all.filter(u => carried(u.id)); own.forEach(u => take(u.id)); take('deed'); shuffle(theme).forEach(u => take(u.id)); } else take('deed');
+  const last = k => (S.duty && S.duty[k]) || 0, plain = shuffle(all.filter(u => DUTY_OF[u.id] && u.id !== 'town')).sort((a, b) => last(DUTY_OF[a.id]) - last(DUTY_OF[b.id]));
+  if (plain.length) take(plain[0].id);
+  shuffle(all.slice()).forEach(u => take(u.id));
+  return shuffle(hand); }
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function ridesLeft(){ return !S || S.phase === 'end' ? 0 : Math.max(0, RIDES - (S.rides || 0)); }
 function undertakingOptions(){ const rode = S.rode || [];
-  const o = UNDERTAKINGS.filter(u => !rode.includes(u.id) && (!u.if || u.if())).map(u => ({id:u.id, t:u.t, note:u.note, hint:u.hint, run:() => { const r = u.go(); return r; }}));
+  let all = UNDERTAKINGS.filter(u => !rode.includes(u.id) && (!u.if || u.if()));
+  if (S.phase === 'undertake') { if (!S.hand || S.hand.t !== S.t) S.hand = {t:S.t, ids:dealHand(all)};
+    const held = S.hand.ids.map(id => all.find(u => u.id === id)).filter(Boolean); if (held.length) all = held; }
+  const o = all.map(u => ({id:u.id, t:u.t, note:u.note, hint:u.hint, run:() => { const r = u.go(); return r; }}));
   o.push({id:'rest', t:(S.rides || 0) ? 'Let the rest of the season go' : 'Let the season go', hint:'−Standing, −Goodwill, −Household', run:() => ''});
   return o;
 }

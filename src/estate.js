@@ -483,6 +483,11 @@ Two valuers walk ${f.name} upon the Wednesday, one for each side, with a third m
 
 ${st} has a bailiff out of Wiltshire by the month’s end, at forty pounds a year and his house.`; }}
   ]});
+/* A rent settled in the hall the same quarter makes Crabbe's memorandum of it upon Lady Day stale: the farm's name comes out of that note, and the note with it if no other farm is left in it. */
+{ const head = 'Rents from year to year, moved this Lady Day: ';
+  const unsay = f => { if (!f || !Array.isArray(S.notes)) return; S.notes = S.notes.map(n => { if (typeof n !== 'string' || !n.startsWith(head)) return n;
+    const rest = n.slice(head.length).replace(/\.$/, '').split('; ').filter(x => !x.startsWith(f.name + ' to ')); return rest.length ? head + rest.join('; ') + '.' : null; }).filter(n => n !== null); };
+  const e = byId('leaseFalls'); if (e) e.choices.forEach(c => { const g = c.go; c.go = function(){ const l = letting(), f = l && l.f, r = g.apply(this, arguments); unsay(f); return r; }; }); }
 
 /* The steward's rule for arrears. A player's report, 29 Nov 2026: the same asking, one farm at a time, through the last two years, crowded out the family's papers.
    Ned the same day: the steward is not to settle leases, which come up to the squire as they always did; he is to deal only with arrears, where each man asks what the last one asked.
@@ -1418,17 +1423,17 @@ function marks(){ const i = estIdx(), why = {standing:[], goodwill:[], family:[]
   let st = EST[i].standing; why.standing.push(EST[i].standing + ' ' + cap1(EST[i].name));
   st += put('standing', societyMark(), 'Society'); st += put('standing', -6 * (S.settledSold || 0), 'Settled land sold');
   st += put('standing', live('turnpike') ? 2 : 0, 'A trustee of the turnpike'); st += put('standing', live('racecourse') ? 3 : 0, 'Hatherley races'); st += put('standing', live('telegraph') ? 1 : 0, 'The Admiralty on the Down'); st += put('standing', F('hallPew') ? 1 : 0, 'The Hall pew'); st += put('standing', F('mp') ? 4 : 0, 'Member for Wyvern, and a point more each quarter you sit'); st += put('standing', F('churchRoof') ? 1 : 0, 'The church roof');
-  st += put('standing', F('wages') ? -2 : 0, 'The farmers dislike your wages'); st += put('standing', idle('county', 2) ? -4 : 0, 'Not seen in the county this half-year'); st += put('standing', S.money < 0 && S.red ? -4 : 0, 'Living on credit'); st += put('standing', F('henriettaAway') ? -5 : 0, 'Henrietta at Bath');
+  st += put('standing', F('wages') ? -2 : 0, 'The farmers dislike your wages'); st += put('standing', idle('county', 4) ? -4 : 0, 'Not seen in the county this twelvemonth'); st += put('standing', S.money < 0 && S.red ? -4 : 0, 'Living on credit'); st += put('standing', F('henriettaAway') ? -5 : 0, 'Henrietta at Bath');
   let g = 44; why.goodwill.push('44 The parish as you found it');
   /* The word upon the farm's page is not the rent: a rent racked in winter and called Easy in spring is a racked rent until Lady Day brings it down. So a farm is easy only when the rent paid is truly under the land's worth, and racked when it is truly over, whatever it is called. Ned, 30 Nov 2026. */
   const over = f => f.void || !f.rent ? 1 : f.rent / lettingValue(f, S.year), rack = S.farms.filter(f => f.level === 'rack' || (f.lease.type === 'will' && !f.lease.corn && over(f) > 1.1)).length, easy = S.farms.filter(f => f.level === 'easy' && over(f) <= 0.95).length;
-  g += put('goodwill', -4 * Math.min(4, rack), 'Rack rents'); g += put('goodwill', 2 * Math.min(4, easy), 'Easy rents'); g += put('goodwill', idle('ride', 2) ? -5 : 0, 'The tenants have not seen you this half-year');
+  g += put('goodwill', -4 * Math.min(4, rack), 'Rack rents'); g += put('goodwill', 2 * Math.min(4, easy), 'Easy rents'); g += put('goodwill', idle('ride', 4) ? -5 : 0, 'The tenants have not seen you this twelvemonth');
   g += put('goodwill', F('cottages') ? 4 : 0, 'The cottages'); g += put('goodwill', F('school') ? 3 : 0, 'The school'); g += put('goodwill', F('wages') ? 5 : 0, 'Wages by the loaf'); g += put('goodwill', F('soup') ? 2 : 0, 'The soup kitchen');
   g += put('goodwill', F('enclosed') ? (F('allotments') ? -3 : -9) : 0, 'The common inclosed'); g += put('goodwill', vent('thresher') && !vent('thresher').ended ? -5 : 0, 'The threshing machine');
   g += put('goodwill', live('turnpike') ? -2 : 0, 'The gate on the London road'); g += put('goodwill', live('racecourse') ? 1 : 0, 'Hatherley races'); g += put('goodwill', F('bells') ? 2 : 0, 'The bells'); g += put('goodwill', F('churchRoof') ? 1 : 0, 'The church roof'); g += put('goodwill', F('hallPew') ? -1 : 0, 'The Hall pew'); g += put('goodwill', live('tithes') ? -3 : 0, 'Your wagon takes the tenth'); g += put('goodwill', -4 * Math.min(2, S.evicted || 0), 'Tenants turned out');
   g += put('goodwill', held('harriers') ? -2 : 0, 'Harriers over the wheat'); g += put('goodwill', i === 3 ? -4 : i === 0 ? 2 : 0, i === 3 ? 'A splendid house in a hungry parish' : 'A plain table');
   g += put('goodwill', PRICES[S.year] >= 95 && !F('soup') && !F('wages') && house('labour') !== 'high' ? -8 : 0, 'Bread at famine price');
-  let fm = 45; why.family.push('45 The house as you found it'); fm += put('family', idle('home', 1) ? -6 : 0, 'You have not kept at home this quarter');
+  let fm = 45; why.family.push('45 The house as you found it'); fm += put('family', idle('home', 3) ? -6 : 0, 'You have not kept at home these three quarters');
   fm += put('family', 3 * S.chars.henrietta.r, 'Henrietta’s regard'); fm += put('family', F('edmundDead') ? 0 : S.chars.edmund.r, 'Edmund’s regard');
   fm += put('family', [-8, 0, 4, 7][i], cap1(EST[i].name)); fm += put('family', F('newFront') ? 3 : 0, 'The new front'); fm += put('family', F('icehouse') ? 2 : 0, 'The ice-house');
   fm += put('family', S.money < 0 && S.red ? -6 : 0, 'Duns at the door'); fm += put('family', T('gout') && !F('goutEased') ? -4 : 0, 'The gout');

@@ -565,7 +565,7 @@ The man at the milestone puts on his hat, and the chaise turns in the road; and 
   ]});
 
 ev({ id:'gallDies', from:1806, to:1813, weight:3, cond:() => !F('gallDead'), title:'The Living of Hatherley',
-  text:() => { meet('oakes'); return `Dr Gall died on Sunday, at his own table, aged seventy-eight, during the second remove; and it is the general opinion that the goose did it. The church is full for the funeral.
+  text:() => { meet('oakes'); return `Dr Gall died on Sunday, aged seventy-eight, in the vestry, between the morning service and the evening, with the tithe book open before him; and as the pen was found in his hand, the last entry in it is allowed by both churchwardens to be good. The church is full for the funeral.
 
 The living is four hundred a year, and it is yours to give; and by Wednesday you have three letters.
 
@@ -1228,7 +1228,7 @@ He has brought a piece of the clay in his handkerchief, and puts it upon your de
 By spring the five acres are dry enough to walk; and he walks you over them twice.`,
     b:() => `You ride to Hartopp’s with him the next morning, where Hartopp talks for two hours, and Edmund asks him the cost by the rod, and has to ask it three times before he is answered.
 
-“That boy of yours,” says Hartopp, “will be a nuisance to somebody.”`,
+“That son of yours,” says Hartopp, “will be a nuisance to somebody.”`,
     c:() => `“Not this year.”
 
 He takes the clay off your desk. It has left a mark upon the leather, which is there still.`},
@@ -1432,7 +1432,7 @@ const PREFACE = [
 const mates = () => at('army') ? 'the mess' : at('navy') ? 'the gunroom' : at('militia') ? 'the mess' : F('edmRector') ? 'his clerk' : 'his landlady';
 
 ev({ id:'edmundLetter', from:1797, to:1815, weight:7, repeatGap:5, cond:() => !F('edmundDead') && !!E() && E() !== 'prisoner' && E() !== 'tour' && (!at('army', 'navy') || S.year >= 1798),
-  get title(){ return S.pending === 'edmundLetter' && !edmAway() ? 'Edmund at the Book-room Door' : 'A Letter from Edmund'; },
+  get title(){ return S.pending === 'edmundLetter' && !edmAway() ? 'A Word with Edmund' : 'A Letter from Edmund'; },
   cut:() => edmNow().id,
   text:() => { const p = edmNow(); return edmAway() ? `${PREFACE[F('henriettaAway') ? [0, 3][S.t % 2] : S.t % PREFACE.length]}\n\n${p.x()}` : p.x(); },
   choices:[
@@ -2218,7 +2218,7 @@ const kitNow = () => drawPiece(KITTY, 'kit', 'kitty-library');
 
 const kitFar = () => S.flags.kitty === 'rajah', kitNear = () => K() === 'oakes';
 ev({ id:'kitty', from:1797, to:1815, weight:5, repeatGap:6, cond:() => KITTY.some(p => p.w()),
-  get title(){ return kittyAtHome() ? 'Kitty at the Library Door' : K() === 'oakes' ? 'Mrs Oakes at the Hall' : 'A Letter from Kitty'; },
+  get title(){ return kittyAtHome() ? 'A Word with Kitty' : K() === 'oakes' ? 'Mrs Oakes at the Hall' : 'A Letter from Kitty'; },
   cut:() => kitNow().id,
   text:() => kitNow().x(),
   choices:[

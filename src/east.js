@@ -1101,7 +1101,6 @@ reckoning = function(){ const tabled = typeof KITTY_END === 'object'; if (tabled
   const add1 = t => r.P.splice(r.P.length - 1, 0, t), net = S.money - S.mortgage + ownLandValue();
   if (ranee() && !tabled) { const line = raneeLine(), i = r.P.findIndex(x => x === undefined || x === null); if (i >= 0) r.P[i] = line; else add1(line); }
   if (S.raj && S.raj.st === 'gone') add1(rajEnd());
-  if (S.flags.lion === 'worn') add1(`He wears the Persian Order of the Lion and Sun, by the Royal licence. He had it for one night’s lodging.`);
   else if (S.flags.lion === 'hen' && !F('henriettaAway')) add1(`${titled() ? 'Lady' : 'Mrs'} ${S.sur} wears the Sun of Persia in her turban. It is the only one in the county that is not paste.`);
   if (aghaIn() && S.flags.aghaLand === 'denizen') add1(`His house is kept by a Persian, whom Hatherley calls Mr Furze, and the Crown a free denizen. Mr Furze has a cottage beyond the south wall, and two hundred rose trees. He is rated to the poor at three pounds.`);
   else if (aghaIn() && S.flags.aghaLand === 'rose') add1(`His house is kept by a Persian, whom Hatherley calls Mr Furze. Mr Furze holds a cottage of him for life, at the rent of one rose. The rose has been paid.`);

@@ -27,7 +27,7 @@ function willHTML(){ const has = !!load();
 function heirHTML(){
   return `<div class="pcard">
       <figure class="print"><div class="mark"><span class="pn">Plate the Second</span><div class="cutwrap">${pic('opening/heir', 'The heir')}</div>
-        <figcaption><form id="begin" class="signed" onsubmit="event.preventDefault(); start();"><span>Thomas Merridew</span><b>, Esq.</b></form>
+        <figcaption><form id="begin" class="signed" onsubmit="event.preventDefault(); start();"><span>Thomas Merridew,</span><b>Esq.</b></form>
           <small>${imprint('Lady Day 1795')}</small></figcaption></div></figure>
       <div class="pside"><article class="sheet"><p class="kicker">Lady Day 1795</p><div class="prose">
         <p>It is Lady Day before you come down to take possession. Henrietta is gone through the house with a pencil, counting bedrooms; Kitty, who is seventeen, disputes the library window with Edmund, who is nineteen; and Mr Crabbe the steward waits in the hall with the rent book. Upstairs your man has laid out everything you own upon one chair, and stands before the glass with a coat in each hand, waiting to be told what manner of man he is to dress.</p>

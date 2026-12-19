@@ -368,6 +368,8 @@ p.line{margin:0 0 6px;font-family:var(--display);font-style:italic;font-size:1.0
 .who.late .plate{outline:3px solid #14110f;outline-offset:-3px}
 .people li.late b, .who.late h3{color:#3a3431}
 .people .weeds{display:block;width:74px;height:0;border-top:3px solid #14110f;margin-top:7px}
+.hazard .oddsw{text-transform:none;letter-spacing:0;font-family:var(--body, inherit);font-style:italic;font-size:.82rem;white-space:nowrap}
+.deltas .of{flex-basis:100%;color:var(--muted);font-style:italic;font-family:var(--body);letter-spacing:0;font-size:.86rem;margin-top:2px}
 /* The plan: the survey sheet lies on the baize with the quarter's slips beside it. A place's paper is laid over one side. Plates are held up over everything. */
 body.planview{overflow:hidden} body.planview .desk{display:none} body.plateup{overflow:hidden}
 #plan[hidden], #plate[hidden], #sheet[hidden]{display:none}
@@ -591,7 +593,7 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
 #opening.heir .print img{aspect-ratio:3/4}
 .signed{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .32em;margin:0;max-width:100%}
 .signed span, .signed b{font-family:var(--hand);font-weight:400;font-size:clamp(1.7rem,3.2vw,2.7rem);line-height:1.05;color:var(--ink)}
-.signed b{margin-left:-.3em}
+
 /* the heir's paragraph, and the blanks in it */
 #opening #picks{display:block} #opening .favours{margin:0 0 2px}
 .squire{position:relative;margin:2px 0 0;font-family:var(--display);font-size:1.2rem;line-height:1.9;color:var(--ink)}
@@ -1364,10 +1366,11 @@ function pickEvent(){
 }
 
 function snapshot(){ const c = {}; for (const id in S.chars) c[id] = S.chars[id].r; return {money:S.money, standing:S.standing, goodwill:S.goodwill, family:S.family, c}; }
-function deltas(b){ const out = [];
-  const dm = Math.round(S.money - b.money); if (dm) out.push(['Purse ' + (dm > 0 ? '+' : '') + fmt(dm).replace('−', '−'), dm > 0]);
-  for (const [k, label] of [['standing','Standing'],['goodwill','Goodwill'],['family','Household']]){ const d = S[k] - b[k]; if (d) out.push([label + (d > 0 ? ' rises' : ' falls') + (Math.abs(d) >= 8 ? ' sharply' : ''), d > 0]); }
-  for (const id in S.chars){ const d = S.chars[id].r - b.c[id]; if (d && !gone(id)) out.push([PEOPLE[id].name + (d > 0 ? (d > 2 ? ' is won over' : ' warms') : (d < -2 ? ' will not forget this' : ' cools')), d > 0]); }
+/* What moved between two reckonings, b before and a after (a left out: as things stand now). */
+function deltas(b, a){ const out = []; a = a || snapshot();
+  const dm = Math.round(a.money - b.money); if (dm) out.push(['Purse ' + (dm > 0 ? '+' : '') + fmt(dm).replace('−', '−'), dm > 0]);
+  for (const [k, label] of [['standing','Standing'],['goodwill','Goodwill'],['family','Household']]){ const d = a[k] - b[k]; if (d) out.push([label + (d > 0 ? ' rises' : ' falls') + (Math.abs(d) >= 8 ? ' sharply' : ''), d > 0]); }
+  for (const id in a.c){ const d = a.c[id] - (b.c[id] === undefined ? a.c[id] : b.c[id]); if (d && !gone(id)) out.push([PEOPLE[id].name + (d > 0 ? (d > 2 ? ' is won over' : ' warms') : (d < -2 ? ' will not forget this' : ' cools')), d > 0]); }
   return out; }
 
 function stamp(){ return SEASONS[S.season] + ' ' + S.year; }
@@ -1952,11 +1955,11 @@ function outcome(kind){ let all = OUTCOMES[kind].filter(o => !o.w || o.w()); S.d
 /* He holds the lease of a house in Upper Brook Street (estate.js), and has no occasion to hire another. */
 const inTown = () => typeof held === 'function' && typeof SOCIETY === 'object' && !!SOCIETY.townhouse && held('townhouse');
 const UNDERTAKINGS = [
-  { id:'ride', t:'Ride round the tenancies', hint:'Goodwill', go:() => { const seen = rideMends(); duty('ride'); add({goodwill: T('gout') && !F('goutEased') ? pick([1, 2]) : 2}); return outcome('ride') + seen; }},
-  { id:'dine', t:'Dine the county', note:'£35', hint:'Standing', go:() => { duty('county'); add({money:-35, standing:2}); return outcome('dine'); }},
-  { id:'sessions', t:'Sit on the bench at Quarter Sessions', hint:'Standing', go:() => { duty('county'); const g = pick([-1, 0, 0, 1]); add({standing: T('silver') ? 3 : 2, goodwill:g}); return outcome('sessions'); }},
-  { id:'home', t:'Keep at home with the family', hint:'Household', go:() => { duty('home'); add({family:3}); return outcome('home'); }},
-  { id:'town', t:'Go up to London for the Season', note:() => inTown() ? '£200' : '£350', hint:'Standing, Household', if:() => S.season === 0, go:() => { duty('county'); duty('home'); add({money:inTown() ? -200 : -350, standing:3, family:3}); reg('henrietta',1); return outcome('town'); }},
+  { id:'ride', t:'Ride round the tenancies', hint:'Goodwill', go:() => { const seen = rideMends(); duty('ride'); add({goodwill: T('gout') && !F('goutEased') ? 2 : 4}); return outcome('ride') + seen; }},
+  { id:'dine', t:'Dine the county', note:'£35', hint:'Standing', go:() => { duty('county'); add({money:-35, standing:4}); return outcome('dine'); }},
+  { id:'sessions', t:'Sit on the bench at Quarter Sessions', hint:'Standing', go:() => { duty('county'); const g = pick([-1, 0, 0, 1]); add({standing: T('silver') ? 6 : 4, goodwill:g}); return outcome('sessions'); }},
+  { id:'home', t:'Keep at home with the family', hint:'Household', go:() => { duty('home'); add({family:6}); return outcome('home'); }},
+  { id:'town', t:'Go up to London for the Season', note:() => inTown() ? '£200' : '£350', hint:'Standing, Household', if:() => S.season === 0, go:() => { duty('county'); duty('home'); add({money:inTown() ? -200 : -350, standing:5, family:5}); reg('henrietta',1); return outcome('town'); }},
   /* Four ways of raising a little money off the estate, one to each season, and each paid for in somebody's good opinion. */
   { id:'fishing', t:'Let the fishing in the Kennet', note:'+£60', hint:'Costs Standing and Goodwill', if:() => S.season === 0, go:() => { add({money:60, standing:-1, goodwill:-2}); return outcome('fishing'); }},
   { id:'grazing', t:'Let the grass of the park', note:'+£70', hint:'Costs Household', if:() => S.season === 1, go:() => { add({money:70, family:-3}); return outcome('grazing'); }},
@@ -1964,11 +1967,25 @@ const UNDERTAKINGS = [
   { id:'underwood', t:'Sell a fall of underwood', note:'+£80', hint:'Costs Goodwill', if:() => S.season === 3, go:() => { add({money:80, goodwill:-3}); return outcome('underwood'); }}
 ];
 
-/* Two undertakings to a quarter, no one of them twice. He may let the rest of a season go. */
-const RIDES = 2;
+/* One undertaking to a quarter (Ned, 19 Dec 2026; it was two), chosen out of a hand of three that is dealt fresh each quarter day; or he may let the season go.
+   Each is worth what two were, so that a year of attention raises the marks as it did. */
+const RIDES = 1, HAND_OF = 3;
+/* The hand. First whatever the quarter's business would bring with it (a paper named under the line, src/pacing.js), and the Rajah's deed if it lies ready; then the duty longest left undone;
+   then what else the season offers, by lot. It is laid out in no settled order, and it is kept with the book, so that shutting and opening the page does not deal another. */
+const DUTY_OF = {ride:'ride', dine:'county', sessions:'county', home:'home', town:'county'};
+function dealHand(all){ const has = id => all.some(u => u.id === id), hand = [], take = id => { if (id && has(id) && !hand.includes(id) && hand.length < HAND_OF) hand.push(id); };
+  if (typeof carried === 'function') { const own = all.filter(u => { const e = carried(u.id); return e && e.by; }), theme = all.filter(u => carried(u.id)); own.forEach(u => take(u.id)); take('deed'); shuffle(theme).forEach(u => take(u.id)); } else take('deed');
+  const last = k => (S.duty && S.duty[k]) || 0, plain = shuffle(all.filter(u => DUTY_OF[u.id] && u.id !== 'town')).sort((a, b) => last(DUTY_OF[a.id]) - last(DUTY_OF[b.id]));
+  if (plain.length) take(plain[0].id);
+  shuffle(all.slice()).forEach(u => take(u.id));
+  return shuffle(hand); }
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function ridesLeft(){ return !S || S.phase === 'end' ? 0 : Math.max(0, RIDES - (S.rides || 0)); }
 function undertakingOptions(){ const rode = S.rode || [];
-  const o = UNDERTAKINGS.filter(u => !rode.includes(u.id) && (!u.if || u.if())).map(u => ({id:u.id, t:u.t, note:u.note, hint:u.hint, run:() => { const r = u.go(); return r; }}));
+  let all = UNDERTAKINGS.filter(u => !rode.includes(u.id) && (!u.if || u.if()));
+  if (S.phase === 'undertake') { if (!S.hand || S.hand.t !== S.t) S.hand = {t:S.t, ids:dealHand(all)};
+    const held = S.hand.ids.map(id => all.find(u => u.id === id)).filter(Boolean); if (held.length) all = held; }
+  const o = all.map(u => ({id:u.id, t:u.t, note:u.note, hint:u.hint, run:() => { const r = u.go(); return r; }}));
   o.push({id:'rest', t:(S.rides || 0) ? 'Let the rest of the season go' : 'Let the season go', hint:'−Standing, −Goodwill, −Household', run:() => ''});
   return o;
 }
@@ -3927,7 +3944,7 @@ The man at the milestone puts on his hat, and the chaise turns in the road; and 
   ]});
 
 ev({ id:'gallDies', from:1806, to:1813, weight:3, cond:() => !F('gallDead'), title:'The Living of Hatherley',
-  text:() => { meet('oakes'); return `Dr Gall died on Sunday, at his own table, aged seventy-eight, during the second remove; and it is the general opinion that the goose did it. The church is full for the funeral.
+  text:() => { meet('oakes'); return `Dr Gall died on Sunday, aged seventy-eight, in the vestry, between the morning service and the evening, with the tithe book open before him; and as the pen was found in his hand, the last entry in it is allowed by both churchwardens to be good. The church is full for the funeral.
 
 The living is four hundred a year, and it is yours to give; and by Wednesday you have three letters.
 
@@ -4590,7 +4607,7 @@ He has brought a piece of the clay in his handkerchief, and puts it upon your de
 By spring the five acres are dry enough to walk; and he walks you over them twice.`,
     b:() => `You ride to Hartopp’s with him the next morning, where Hartopp talks for two hours, and Edmund asks him the cost by the rod, and has to ask it three times before he is answered.
 
-“That boy of yours,” says Hartopp, “will be a nuisance to somebody.”`,
+“That son of yours,” says Hartopp, “will be a nuisance to somebody.”`,
     c:() => `“Not this year.”
 
 He takes the clay off your desk. It has left a mark upon the leather, which is there still.`},
@@ -4794,7 +4811,7 @@ const PREFACE = [
 const mates = () => at('army') ? 'the mess' : at('navy') ? 'the gunroom' : at('militia') ? 'the mess' : F('edmRector') ? 'his clerk' : 'his landlady';
 
 ev({ id:'edmundLetter', from:1797, to:1815, weight:7, repeatGap:5, cond:() => !F('edmundDead') && !!E() && E() !== 'prisoner' && E() !== 'tour' && (!at('army', 'navy') || S.year >= 1798),
-  get title(){ return S.pending === 'edmundLetter' && !edmAway() ? 'Edmund at the Book-room Door' : 'A Letter from Edmund'; },
+  get title(){ return S.pending === 'edmundLetter' && !edmAway() ? 'A Word with Edmund' : 'A Letter from Edmund'; },
   cut:() => edmNow().id,
   text:() => { const p = edmNow(); return edmAway() ? `${PREFACE[F('henriettaAway') ? [0, 3][S.t % 2] : S.t % PREFACE.length]}\n\n${p.x()}` : p.x(); },
   choices:[
@@ -5580,7 +5597,7 @@ const kitNow = () => drawPiece(KITTY, 'kit', 'kitty-library');
 
 const kitFar = () => S.flags.kitty === 'rajah', kitNear = () => K() === 'oakes';
 ev({ id:'kitty', from:1797, to:1815, weight:5, repeatGap:6, cond:() => KITTY.some(p => p.w()),
-  get title(){ return kittyAtHome() ? 'Kitty at the Library Door' : K() === 'oakes' ? 'Mrs Oakes at the Hall' : 'A Letter from Kitty'; },
+  get title(){ return kittyAtHome() ? 'A Word with Kitty' : K() === 'oakes' ? 'Mrs Oakes at the Hall' : 'A Letter from Kitty'; },
   cut:() => kitNow().id,
   text:() => kitNow().x(),
   choices:[
@@ -9076,6 +9093,11 @@ Two valuers walk ${f.name} upon the Wednesday, one for each side, with a third m
 
 ${st} has a bailiff out of Wiltshire by the month’s end, at forty pounds a year and his house.`; }}
   ]});
+/* A rent settled in the hall the same quarter makes Crabbe's memorandum of it upon Lady Day stale: the farm's name comes out of that note, and the note with it if no other farm is left in it. */
+{ const head = 'Rents from year to year, moved this Lady Day: ';
+  const unsay = f => { if (!f || !Array.isArray(S.notes)) return; S.notes = S.notes.map(n => { if (typeof n !== 'string' || !n.startsWith(head)) return n;
+    const rest = n.slice(head.length).replace(/\.$/, '').split('; ').filter(x => !x.startsWith(f.name + ' to ')); return rest.length ? head + rest.join('; ') + '.' : null; }).filter(n => n !== null); };
+  const e = byId('leaseFalls'); if (e) e.choices.forEach(c => { const g = c.go; c.go = function(){ const l = letting(), f = l && l.f, r = g.apply(this, arguments); unsay(f); return r; }; }); }
 
 /* The steward's rule for arrears. A player's report, 29 Nov 2026: the same asking, one farm at a time, through the last two years, crowded out the family's papers.
    Ned the same day: the steward is not to settle leases, which come up to the squire as they always did; he is to deal only with arrears, where each man asks what the last one asked.
@@ -10011,17 +10033,17 @@ function marks(){ const i = estIdx(), why = {standing:[], goodwill:[], family:[]
   let st = EST[i].standing; why.standing.push(EST[i].standing + ' ' + cap1(EST[i].name));
   st += put('standing', societyMark(), 'Society'); st += put('standing', -6 * (S.settledSold || 0), 'Settled land sold');
   st += put('standing', live('turnpike') ? 2 : 0, 'A trustee of the turnpike'); st += put('standing', live('racecourse') ? 3 : 0, 'Hatherley races'); st += put('standing', live('telegraph') ? 1 : 0, 'The Admiralty on the Down'); st += put('standing', F('hallPew') ? 1 : 0, 'The Hall pew'); st += put('standing', F('mp') ? 4 : 0, 'Member for Wyvern, and a point more each quarter you sit'); st += put('standing', F('churchRoof') ? 1 : 0, 'The church roof');
-  st += put('standing', F('wages') ? -2 : 0, 'The farmers dislike your wages'); st += put('standing', idle('county', 2) ? -4 : 0, 'Not seen in the county this half-year'); st += put('standing', S.money < 0 && S.red ? -4 : 0, 'Living on credit'); st += put('standing', F('henriettaAway') ? -5 : 0, 'Henrietta at Bath');
+  st += put('standing', F('wages') ? -2 : 0, 'The farmers dislike your wages'); st += put('standing', idle('county', 4) ? -4 : 0, 'Not seen in the county this twelvemonth'); st += put('standing', S.money < 0 && S.red ? -4 : 0, 'Living on credit'); st += put('standing', F('henriettaAway') ? -5 : 0, 'Henrietta at Bath');
   let g = 44; why.goodwill.push('44 The parish as you found it');
   /* The word upon the farm's page is not the rent: a rent racked in winter and called Easy in spring is a racked rent until Lady Day brings it down. So a farm is easy only when the rent paid is truly under the land's worth, and racked when it is truly over, whatever it is called. Ned, 30 Nov 2026. */
   const over = f => f.void || !f.rent ? 1 : f.rent / lettingValue(f, S.year), rack = S.farms.filter(f => f.level === 'rack' || (f.lease.type === 'will' && !f.lease.corn && over(f) > 1.1)).length, easy = S.farms.filter(f => f.level === 'easy' && over(f) <= 0.95).length;
-  g += put('goodwill', -4 * Math.min(4, rack), 'Rack rents'); g += put('goodwill', 2 * Math.min(4, easy), 'Easy rents'); g += put('goodwill', idle('ride', 2) ? -5 : 0, 'The tenants have not seen you this half-year');
+  g += put('goodwill', -4 * Math.min(4, rack), 'Rack rents'); g += put('goodwill', 2 * Math.min(4, easy), 'Easy rents'); g += put('goodwill', idle('ride', 4) ? -5 : 0, 'The tenants have not seen you this twelvemonth');
   g += put('goodwill', F('cottages') ? 4 : 0, 'The cottages'); g += put('goodwill', F('school') ? 3 : 0, 'The school'); g += put('goodwill', F('wages') ? 5 : 0, 'Wages by the loaf'); g += put('goodwill', F('soup') ? 2 : 0, 'The soup kitchen');
   g += put('goodwill', F('enclosed') ? (F('allotments') ? -3 : -9) : 0, 'The common inclosed'); g += put('goodwill', vent('thresher') && !vent('thresher').ended ? -5 : 0, 'The threshing machine');
   g += put('goodwill', live('turnpike') ? -2 : 0, 'The gate on the London road'); g += put('goodwill', live('racecourse') ? 1 : 0, 'Hatherley races'); g += put('goodwill', F('bells') ? 2 : 0, 'The bells'); g += put('goodwill', F('churchRoof') ? 1 : 0, 'The church roof'); g += put('goodwill', F('hallPew') ? -1 : 0, 'The Hall pew'); g += put('goodwill', live('tithes') ? -3 : 0, 'Your wagon takes the tenth'); g += put('goodwill', -4 * Math.min(2, S.evicted || 0), 'Tenants turned out');
   g += put('goodwill', held('harriers') ? -2 : 0, 'Harriers over the wheat'); g += put('goodwill', i === 3 ? -4 : i === 0 ? 2 : 0, i === 3 ? 'A splendid house in a hungry parish' : 'A plain table');
   g += put('goodwill', PRICES[S.year] >= 95 && !F('soup') && !F('wages') && house('labour') !== 'high' ? -8 : 0, 'Bread at famine price');
-  let fm = 45; why.family.push('45 The house as you found it'); fm += put('family', idle('home', 1) ? -6 : 0, 'You have not kept at home this quarter');
+  let fm = 45; why.family.push('45 The house as you found it'); fm += put('family', idle('home', 3) ? -6 : 0, 'You have not kept at home these three quarters');
   fm += put('family', 3 * S.chars.henrietta.r, 'Henrietta’s regard'); fm += put('family', F('edmundDead') ? 0 : S.chars.edmund.r, 'Edmund’s regard');
   fm += put('family', [-8, 0, 4, 7][i], cap1(EST[i].name)); fm += put('family', F('newFront') ? 3 : 0, 'The new front'); fm += put('family', F('icehouse') ? 2 : 0, 'The ice-house');
   fm += put('family', S.money < 0 && S.red ? -6 : 0, 'Duns at the door'); fm += put('family', T('gout') && !F('goutEased') ? -4 : 0, 'The gout');
@@ -19597,7 +19619,6 @@ reckoning = function(){ const tabled = typeof KITTY_END === 'object'; if (tabled
   const add1 = t => r.P.splice(r.P.length - 1, 0, t), net = S.money - S.mortgage + ownLandValue();
   if (ranee() && !tabled) { const line = raneeLine(), i = r.P.findIndex(x => x === undefined || x === null); if (i >= 0) r.P[i] = line; else add1(line); }
   if (S.raj && S.raj.st === 'gone') add1(rajEnd());
-  if (S.flags.lion === 'worn') add1(`He wears the Persian Order of the Lion and Sun, by the Royal licence. He had it for one night’s lodging.`);
   else if (S.flags.lion === 'hen' && !F('henriettaAway')) add1(`${titled() ? 'Lady' : 'Mrs'} ${S.sur} wears the Sun of Persia in her turban. It is the only one in the county that is not paste.`);
   if (aghaIn() && S.flags.aghaLand === 'denizen') add1(`His house is kept by a Persian, whom Hatherley calls Mr Furze, and the Crown a free denizen. Mr Furze has a cottage beyond the south wall, and two hundred rose trees. He is rated to the poor at three pounds.`);
   else if (aghaIn() && S.flags.aghaLand === 'rose') add1(`His house is kept by a Persian, whom Hatherley calls Mr Furze. Mr Furze holds a cottage of him for life, at the rent of one rose. The rose has been paid.`);
@@ -25776,8 +25797,13 @@ let HUSH = false, SNAP = null;
     S.pending = e.id; S.phase = 'event'; save(); render(); if (typeof callOn === 'function' && S.phase === 'event') callOn(); };
 
   // What the undertaking did is shown with what the answer did.
-  const answer = choose; choose = function(i){ const P = S && S.pace; if (S && S.phase === 'event' && P && P.t === S.t && P.from === 'biz' && P.snap && !P.bring) { SNAP = P.snap; delete P.snap; }
-    try { return answer(i); } finally { SNAP = null; } };
+  /* What the undertaking did and what the answer did are set down apart, each under its own name; they were once shown as one sum, so that a rude answer given at a dinner read as "Standing rises". */
+  const answer = choose; choose = function(i){ const P = S && S.pace; let was = null, mid = null;
+    if (S && S.phase === 'event' && P && P.t === S.t && P.from === 'biz' && P.snap && !P.bring) { was = P.snap; delete P.snap; mid = snap(); }
+    const r = answer(i);
+    if (was && S && S.outcome && Array.isArray(S.outcome.d)) { const first = deltas(was, mid), j = S.journal.find(x => x.title === 'The season’s undertaking');
+      if (first.length) { S.outcome.d = [[j ? j.did : 'The season’s business', null]].concat(first, S.outcome.d.length ? [[S.outcome.title, null]] : [], S.outcome.d); save(); render(); } }
+    return r; };
 
   const go = next; next = function(){ const P = S && S.pace && S.pace.t === S.t ? S.pace : null;
     if (PACE.on && P && !S.dead) {
@@ -26395,7 +26421,7 @@ function dealt(e, n){ const o = Array.from({length:n}, (_, i) => i); if (e.keep)
   const o = S.outcome, p = S.plates[S.plates.length - 1] || {src:placeCut('hall'), pub:quarterDay()};
   return `${printHTML(S.plates.length, p.src, o.title, p.pub, p.say)}
     <div class="pside"><article class="sheet came"><p class="kicker">${esc(stamp())}</p><div class="prose lead">${paras(o.text)}</div>
-      ${o.d.length ? `<ul class="deltas">${o.d.map(([t, up]) => `<li class="${up ? 'up' : 'down'}">${esc(t)}</li>`).join('')}</ul>` : ''}</article>
+      ${o.d.length ? `<ul class="deltas">${o.d.map(([t, up]) => `<li class="${up === null ? 'of' : up ? 'up' : 'down'}">${esc(t)}</li>`).join('')}</ul>` : ''}</article>
     <div class="answer"><div class="row"><button class="go" onclick="next()"><span>${S.dead ? 'And then' : S.phase === 'undone' && ridesLeft() <= 0 ? (S.t === 83 ? 'Close the books' : 'Turn the page') : 'Carry on'}</span></button></div></div></div>`; }
 /* The Progress: every plate struck so far, a dozen to the leaf, and any one of them taken up to look at. */
 function progressHTML(){ const P = S.plates, i = Math.max(0, Math.min(P.length - 1, PROGRESS)), per = 8, leaf = Math.floor(i / per), from = leaf * per, leaves = Math.ceil(P.length / per), p = P[i];
@@ -26483,7 +26509,7 @@ function landLblHTML(){
   const by = p => p.by ? ' by-' + p.by : '';
   const labels = Object.keys(PLACES).filter(placeOn).map(id => { const p = PLACES[id];
     if (caller !== id && !placeHas(id)) return `<span class="lbl mute${by(p)}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%"><span>${esc(p.n)}</span></span>`;
-    return `<button class="lbl tag${by(p)}${SHEET === id ? ' on' : ''}${caller === id ? ' called' : ''}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%" ${caller === id ? 'onclick="callOn()"' : `onclick="goPlace('${id}')"`}>${caller === id ? `<i class="fist${p.at[1] < 18 || p.by === 'b' || p.under ? ' under' : ''}"><img src="${artAt('plan/hand.webp')}" alt="You are wanted here"></i>` : free.has(id) ? `<i class="stir">${pic('icons/ride', '')}</i>` : ''}${p.farm && forSale(p.farm) ? '<em>For sale</em>' : p.farm && toLet(p.farm) && caller !== id ? '<em class="let">Negotiate lease</em>' : p.farm && (heldFarm(p.farm) || {}).canLet && caller !== id ? '<em class="let">To let</em>' : ''}<span>${esc(p.n)}</span>${todo.w.has(id) ? `<i class="todo" title="Works to be put in hand">${pic('icons/todo-works', 'Works to be put in hand')}</i>` : ''}${todo.v.has(id) ? `<i class="todo" title="Ventures untried">${pic('icons/todo-ventures', 'Ventures untried')}</i>` : ''}${todo.b.has(id) ? `<i class="todo" title="To be bought">${pic('icons/todo-buy', 'To be bought')}</i>` : ''}${todo.c.has(id) ? `<i class="todo" title="Figure and consequence">${pic('icons/todo-society', 'Figure and consequence')}</i>` : ''}${heldAs(p.farm)}</button>`; }).join('');
+    return `<button class="lbl tag${by(p)}${SHEET === id ? ' on' : ''}${caller === id ? ' called' : ''}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%" ${caller === id ? 'onclick="callOn()"' : `onclick="goPlace('${id}')"`}>${caller === id ? `<i class="fist${p.at[1] < 18 || p.by === 'b' || p.under ? ' under' : ''}"><img src="${artAt('plan/hand.webp')}" alt="You are wanted here"></i>` : free.has(id) ? `<i class="stir">${pic('icons/ride', '')}</i>` : ''}${p.farm && forSale(p.farm) ? '<em>For sale</em>' : p.farm && toLet(p.farm) && !((S.farms.find(f => f.id === p.farm) || {}).lease || {}).corn && caller !== id ? '<em class="let">Negotiate lease</em>' : p.farm && (heldFarm(p.farm) || {}).canLet && caller !== id ? '<em class="let">To let</em>' : ''}<span>${esc(p.n)}</span>${todo.w.has(id) ? `<i class="todo" title="Works to be put in hand">${pic('icons/todo-works', 'Works to be put in hand')}</i>` : ''}${todo.v.has(id) ? `<i class="todo" title="Ventures untried">${pic('icons/todo-ventures', 'Ventures untried')}</i>` : ''}${todo.b.has(id) ? `<i class="todo" title="To be bought">${pic('icons/todo-buy', 'To be bought')}</i>` : ''}${todo.c.has(id) ? `<i class="todo" title="Figure and consequence">${pic('icons/todo-society', 'Figure and consequence')}</i>` : ''}${heldAs(p.farm)}</button>`; }).join('');
   return `${arms ? `<img class="arms ${armsOf()}" src="${arms}" alt="The arms of ${esc(S.sur || 'the family')}">` : ''}${cartoucheHTML()}${labels}${keyHTML()}`; }
 /* The surveyor's explanation of his marks, in the corner of the sheet where there is nothing but meadow. */
 function keyHTML(){ const row = (mark, words) => `<p>${mark}<span>${words}</span></p>`;
@@ -26639,7 +26665,7 @@ function willHTML(){ const has = !!load();
 function heirHTML(){
   return `<div class="pcard">
       <figure class="print"><div class="mark"><span class="pn">Plate the Second</span><div class="cutwrap">${pic('opening/heir', 'The heir')}</div>
-        <figcaption><form id="begin" class="signed" onsubmit="event.preventDefault(); start();"><span>Thomas Merridew</span><b>, Esq.</b></form>
+        <figcaption><form id="begin" class="signed" onsubmit="event.preventDefault(); start();"><span>Thomas Merridew,</span><b>Esq.</b></form>
           <small>${imprint('Lady Day 1795')}</small></figcaption></div></figure>
       <div class="pside"><article class="sheet"><p class="kicker">Lady Day 1795</p><div class="prose">
         <p>It is Lady Day before you come down to take possession. Henrietta is gone through the house with a pencil, counting bedrooms; Kitty, who is seventeen, disputes the library window with Edmund, who is nineteen; and Mr Crabbe the steward waits in the hall with the rent book. Upstairs your man has laid out everything you own upon one chair, and stands before the glass with a coat in each hand, waiting to be told what manner of man he is to dress.</p>
@@ -26702,7 +26728,8 @@ function cartoucheHTML(){ const k = armsOf(), n = k === 'esquire' ? S.name + ', 
 /* The page: Mr Crabbe's book. The standing account on the left-hand page, the paper in hand on the right. */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const paras = t => t.split(/\n\n+/).map(p => (/^[A-Za-z]/.test(p) ? '<p>' : '<p class="nocap">') + esc(p) + '</p>').join('');
+/* A paper that opens upon a word of one letter keeps its space after the great capital: a plain space is lost at the head of the line beside a floated letter, and "A contractor" was set as one word. */
+const paras = t => t.split(/\n\n+/).map((p, i) => (/^[A-Za-z]/.test(p) ? '<p>' : '<p class="nocap">') + (i ? esc(p) : esc(p).replace(/^([AI]) /, '$1\u00A0')) + '</p>').join('');
 const band = (v, words) => words[Math.min(words.length - 1, Math.floor(v / (100 / words.length)))];
 let TAB = 'accounts', LEAF = -1, WHO = '';
 /* The book is opened on quarter day. Works, ventures, the household and society are found at their places on the plan (plan.js). */
@@ -26915,7 +26942,7 @@ function worthHTML(v){ const w = v.worth, known = w.paid != null, d = known ? w.
 function needsHTML(v){ if (!v.needs || !v.needs.length) return '';
   return `<span class="hazard"><span>Requisites</span></span><ul class="needs">${v.needs.map(n => `<li class="${n.ok ? 'ok' : 'no'}"><i>${n.ok ? 'Had' : 'Wanting'}</i>${esc(n.t)}</li>`).join('')}</ul>`; }
 function hazardHTML(v){
-  if (v.odds) { const o = v.odds, pc = x => Math.round((x || 0) * 100); return `<span class="hazard"><span>Hazard</span><span class="oddsbar" role="img" aria-label="${pc(o.well)} in 100 well, ${pc(o.dull)} middling, ${pc(o.ill)} ill"><i class="w" style="flex:${pc(o.well)}"></i><i class="d" style="flex:${pc(o.dull)}"></i><i class="l" style="flex:${pc(o.ill)}"></i></span></span>`; }
+  if (v.odds) { const o = v.odds, pc = x => Math.round((x || 0) * 100); return `<span class="hazard"><span>Hazard</span><span class="oddsbar" role="img" aria-label="${pc(o.well)} in 100 well, ${pc(o.dull)} middling, ${pc(o.ill)} ill"><i class="w" style="flex:${pc(o.well)}"></i><i class="d" style="flex:${pc(o.dull)}"></i><i class="l" style="flex:${pc(o.ill)}"></i></span><span class="oddsw">${pc(o.well)} in 100 well${pc(o.ill) ? ', ' + pc(o.ill) + ' ill' : ''}</span></span>`; }
   if (!Number.isFinite(v.risk)) return '';
   return `<span class="hazard" role="img" aria-label="Hazard ${v.risk} of 4"><span>Hazard</span>${[1, 2, 3, 4].map(i => `<i class="pip${i <= v.risk ? ' on' : ''}"></i>`).join('')}</span>`; }
 function creditHTML(){ const all = creditList(), by = id => all.find(c => c.id === id);
