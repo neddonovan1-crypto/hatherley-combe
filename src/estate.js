@@ -1436,7 +1436,7 @@ function marks(){ const i = estIdx(), why = {standing:[], goodwill:[], family:[]
   g += put('goodwill', live('turnpike') ? -2 : 0, 'The gate on the London road'); g += put('goodwill', live('racecourse') ? 1 : 0, 'Hatherley races'); g += put('goodwill', F('bells') ? 2 : 0, 'The bells'); g += put('goodwill', F('churchRoof') ? 1 : 0, 'The church roof'); g += put('goodwill', F('hallPew') ? -1 : 0, 'The Hall pew'); g += put('goodwill', live('tithes') ? -3 : 0, 'Your wagon takes the tenth'); g += put('goodwill', -4 * Math.min(2, S.evicted || 0), 'Tenants turned out');
   g += put('goodwill', held('harriers') ? -2 : 0, 'Harriers over the wheat'); g += put('goodwill', i === 3 ? -4 : i === 0 ? 2 : 0, i === 3 ? 'A splendid house in a hungry parish' : 'A plain table');
   g += put('goodwill', PRICES[S.year] >= 95 && !F('soup') && !F('wages') && house('labour') !== 'high' ? -8 : 0, 'Bread at famine price');
-  let fm = 45; why.family.push('45 The house as you found it'); fm += put('family', idle('home', 3) ? -6 : 0, 'You have not kept at home these three quarters');
+  let fm = 48; why.family.push('48 The house as you found it');   /* forty-five until 19 Dec 2026: regard is now slower won, Henrietta's with the rest, and the three points keep the careless squire's house where it was */ fm += put('family', idle('home', 3) ? -6 : 0, 'You have not kept at home these three quarters');
   fm += put('family', 3 * S.chars.henrietta.r, 'Henrietta’s regard'); fm += put('family', F('edmundDead') ? 0 : S.chars.edmund.r, 'Edmund’s regard');
   fm += put('family', [-8, 0, 4, 7][i], cap1(EST[i].name)); fm += put('family', F('newFront') ? 3 : 0, 'The new front'); fm += put('family', F('icehouse') ? 2 : 0, 'The ice-house');
   fm += put('family', S.money < 0 && S.red ? -6 : 0, 'Duns at the door'); fm += put('family', T('gout') && !F('goutEased') ? -4 : 0, 'The gout');
@@ -1451,14 +1451,15 @@ const TRAIT_MARK = {
   standing:{soldier:5, captain:4, court:12, connexions:15, enemy:-3, whig:-10, dean:6, hunt:7, trade:-12, oxford:-4, lawsuit:-4},
   goodwill:{beloved:15, stranger:-12, hunt:-3},
   family:{captain:-5, lovematch:12, portion:-12, mother:-10, bottle:-6} };
-const SINK = 7, HOLD = 3;   // regard well earned holds: nothing is lost within three of the mark, and beyond that a point a season for every seven; above eighty it is harder kept
+const SINK = 5, HOLD = 3;   // regard well earned holds: nothing is lost within three of the mark, and beyond that a point a season for every five (it was seven until 19 Dec 2026, when Ned found all three too easily kept at the top)
+const THIN = v => v > 90 ? 3 : v > 80 ? 2 : v > 70 ? 1 : 0;   // and the higher a figure stands above its mark the faster it comes down: a point more a season above seventy, two above eighty, three above ninety
 /* The three duties: the tenancies, the county, the family. Each goes stale if the squire lets it lie. */
 const idle = (k, seasons) => S.t - ((S.duty && S.duty[k]) || 0) >= seasons;
 function duty(k){ S.duty = S.duty || {}; S.duty[k] = S.t; }
 function regardQuarter(line){ const m = marks(), q = S.season, d = {};
-  for (const k of ['standing', 'goodwill', 'family']) { const over = S[k] - m[k]; d[k] = over > HOLD ? -Math.ceil((over - HOLD) / SINK) - (S[k] > 80 ? 1 : 0) : over <= -20 ? 2 : over <= -5 ? 1 : 0; }
+  for (const k of ['standing', 'goodwill', 'family']) { const over = S[k] - m[k]; d[k] = over > HOLD ? -Math.ceil((over - HOLD) / SINK) - THIN(S[k]) : over <= -20 ? 2 : over <= -5 ? 1 : 0; }
   if (F('mp') && !(typeof parlAway === 'function' && parlAway())) d.standing += 1;   // a Member is somebody in the county for as long as he sits
-  add(d);
+  add(d); regardCools();
   // the parish
   if (S.goodwill < 38 && !F('sullen')) { fl('sullen'); S.notes.push(`No hat is touched in Hatherley street this morning; and the eleven men who stand at the door of the Bell, as you ride by, look at the road.`); }
   else if (S.goodwill >= 46 && F('sullen')) fl('sullen', false);

@@ -12,8 +12,9 @@ function best(n, act){ const base = JSON.stringify(A.S); let bi = 0, bv = -Infin
 let ordSum = 0, ordN = 0; const folk = {n:0, sum:0, max:0, seen:{}}; const peep = {}; const pieces = {};
 const pace = require('../tools/pacing.js')(ctx, runs);
 const stuck = process.env.STUCK ? require('../tools/stuck.js')(ctx, runs) : null;
+const meters = process.env.METERS ? require('../tools/meters.js')(ctx, runs) : null;   // METERS=1 node test/sim.js 60 careful
 for (let i = 0; i < runs; i++){
-  pace.life(i ? A.S : null);
+  pace.life(i ? A.S : null); if (meters) meters.life(i);
   let tr=[]; for (let k=0;k<30;k++){ tr=[]; for (const [g] of A.TRAIT_GROUPS){ const o=A.TRAITS.filter(t=>t.group===g); if (Math.random()<.6) tr.push(o[Math.floor(Math.random()*o.length)].id); } if (A.pointsLeft(tr)>=0) break; tr=[]; } A.newGame('Thomas','Merridew',tr); if (STRAT === 'seller') { for (const id of ['longbarrow','church']) A.sellFarm(id); } let guard = 0;
   while (A.S.phase !== 'end' && guard++ < 2000){
     // Now and then the book is shut and opened again, as a reload would do it, and a lease is granted from a farm's own paper.
@@ -29,7 +30,7 @@ for (let i = 0; i < runs; i++){
     if (Math.random() < .01) { const f = A.farmsList().find(x => x.evict.can && x.evict.fx.some(l => /behind again/.test(l))); if (f) { const said = A.evictTenant(f.id, true); hand.out++; if (!said || /undefined|NaN|\[object/.test(said + JSON.stringify(f.evict))) throw new Error('bad notice ' + said); } }
     if (Math.random() < .004) { A.ordersAsk(); if (/undefined|NaN/.test(JSON.stringify(A.ordersNow()))) throw new Error('bad rule ' + JSON.stringify(A.ordersNow())); }
     const S = A.S;
-    if (stuck) stuck.step(S);
+    if (stuck) stuck.step(S); if (meters) meters.step(S);
     // The Persons leaf holds sixteen; every person upon it must have a role and a life that read.
     { const pe = A.peepleeRoll(); if (pe) { const k = pe.fx.length ? String(pe.rent || 'tank') : 'entered'; peep[k] = (peep[k] || 0) + 1; if (/undefined|NaN|\[object/.test(JSON.stringify(pe)) || A.farmsList().some(f => f.id === 'peeplee')) throw new Error('bad Peeplee ' + JSON.stringify(pe)); } }
     if (S.phase !== 'event') { const who = A.personsList(); folk.n++; folk.sum += who.length; folk.max = Math.max(folk.max, who.length); for (const id of who) { folk.seen[id] = (folk.seen[id] || 0) + 1; const p = A.PEOPLE[id], t = p.name + p.role() + (p.bio ? p.bio() : ''); if (who.length > 16 || /undefined|NaN|\[object/.test(t)) throw new Error('bad person ' + id + ': ' + t); } }
@@ -71,6 +72,7 @@ console.log('lives that met trouble: parish sullen', (trouble.sullen||new Set())
 console.log('farms let out of hand', hand.let, '| turned out after time given', hand.out, '| arrears papers', JSON.stringify(rounds));
 if (process.env.PACE) pace.report(A.EVENTS, A.S);
 if (stuck) stuck.report();
+if (meters) meters.report();
 console.log('rent papers a life: lettings', ((seen.leaseFalls||0)/runs).toFixed(2), '| arrears', ((seen.cannotPay||0)/runs).toFixed(2), '| tenant gone', ((seen.tenantGone||0)/runs).toFixed(2), '| the steward’s rule', ((seen.crabbeOrders||0)/runs).toFixed(2));
 console.log('quarters a life taken up with lettings', (sittings/runs).toFixed(2));
 console.log('Peeplee upon the roll, quarters by state', JSON.stringify(peep));
