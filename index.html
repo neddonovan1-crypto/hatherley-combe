@@ -16420,9 +16420,12 @@ const BEAST_AFTER = [
   {ev:'parrotVoice', on:() => parrotKept() && F('edmundDead'), t:'parrotT', wait:1},
   {ev:'parrotCry', on:parrotKept, t:'parrotT', wait:2}, {ev:'parrotBugle', on:() => parrotKept() && !F('edmundDead'), t:'parrotT', wait:5} ];
 const ventureTickBeasts = ventureTick;
+/* They were once sent for only in a quarter that had nothing else waiting; and as there is now no such quarter, the creature came and was three years unheard of.
+   They are queued when their day comes, one of each creature at a time, and not within two quarters of his last. */
 ventureTick = function(line){ ventureTickBeasts(line);
-  if ((FIXED[S.year + '-' + S.season] || []).some(e => !e.cond || e.cond()) || S.queue.some(x => x.at <= S.t)) return;
-  for (const a of BEAST_AFTER) { if (!a.on() || S.seen[a.ev] !== undefined || S.queue.some(x => x.id === a.ev)) continue;
+  for (const a of BEAST_AFTER) { if (!a.on() || S.seen[a.ev] !== undefined) continue;
+    const w = a.t === 'apeT' ? 'ape' : 'parrot', last = Math.max(0, ...Object.keys(S.seen).filter(k => k.startsWith(w)).map(k => S.seen[k]));
+    if (S.queue.some(x => x.id.startsWith(w)) || S.t - last < 2) continue;
     if (S.t - (F(a.t) || 0) < a.wait || (a.q !== undefined && S.season !== a.q)) continue;
     const e = byId(a.ev); if (e.cond && !e.cond()) continue;
     later(a.ev, 0); return; } };
