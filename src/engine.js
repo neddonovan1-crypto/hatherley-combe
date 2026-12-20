@@ -6,10 +6,7 @@ const F = k => S.flags[k];
 function fl(k, v = true){ S.flags[k] = v; }
 /* A figure that already stands high is the harder raised: at eighty a gain counts for half, and at ninety for a third (rounded up, so that something is always got). Losses fall whole. */
 const gain = (v, n) => n <= 0 ? n : v >= 90 ? Math.ceil(n / 3) : v >= 80 ? Math.ceil(n / 2) : n;
-/* A second errand in one season is done by halves (HASTE, set about its go() below): what it would have got, in opinion or in money, is halved; what it costs is paid whole. */
-let HASTE = false;
-const halved = n => HASTE && n > 0 ? Math.ceil(n / 2) : n;
-function add(d){ for (const k in d){ if (k === 'money') S.money += halved(d[k]); else S[k] = clamp(S[k] + gain(S[k], halved(d[k])), 0, 100); } }
+function add(d){ for (const k in d){ if (k === 'money') S.money += d[k]; else S[k] = clamp(S[k] + gain(S[k], d[k]), 0, 100); } }
 function meet(id){ const c = S.chars[id]; c.met = true; c.at = S.t; }
 /* The dead: Edmund, Dr Gall, Mr Pinch, the Rajah. Nothing is entered against them, they neither warm nor cool, and no lot promises their regard. */
 const gone = id => !!S && !!S.flags && (id === 'edmund' ? !!F('edmundDead') : id === 'gall' ? !!F('gallDead') : id === 'pinch' ? !!F('kittyWidow') : id === 'rajah' ? typeof rajDead === 'function' && rajDead() : false);
@@ -916,11 +913,11 @@ function outcome(kind){ let all = OUTCOMES[kind].filter(o => !o.w || o.w()); S.d
 /* He holds the lease of a house in Upper Brook Street (estate.js), and has no occasion to hire another. */
 const inTown = () => typeof held === 'function' && typeof SOCIETY === 'object' && !!SOCIETY.townhouse && held('townhouse');
 const UNDERTAKINGS = [
-  { id:'ride', t:'Ride round the tenancies', hint:'Goodwill', go:() => { const seen = rideMends(); duty('ride'); add({goodwill: T('gout') && !F('goutEased') ? 2 : 4}); return outcome('ride') + seen; }},
-  { id:'dine', t:'Dine the county', note:'£35', hint:'Standing', go:() => { duty('county'); add({money:-35, standing:4}); return outcome('dine'); }},
-  { id:'sessions', t:'Sit on the bench at Quarter Sessions', hint:'Standing', go:() => { duty('county'); const g = pick([-1, 0, 0, 1]); add({standing: T('silver') ? 6 : 4, goodwill:g}); return outcome('sessions'); }},
-  { id:'home', t:'Keep at home with the family', hint:'Household', go:() => { duty('home'); add({family:6}); return outcome('home'); }},
-  { id:'town', t:'Go up to London for the Season', note:() => inTown() ? '£200' : '£350', hint:'Standing, Household', if:() => S.season === 0, go:() => { duty('county'); duty('home'); add({money:inTown() ? -200 : -350, standing:5, family:5}); reg('henrietta',1); return outcome('town'); }},
+  { id:'ride', t:'Ride round the tenancies', hint:'Goodwill', go:() => { const seen = rideMends(); duty('ride'); add({goodwill: T('gout') && !F('goutEased') ? pick([1, 2]) : 2}); return outcome('ride') + seen; }},
+  { id:'dine', t:'Dine the county', note:'£35', hint:'Standing', go:() => { duty('county'); add({money:-35, standing:2}); return outcome('dine'); }},
+  { id:'sessions', t:'Sit on the bench at Quarter Sessions', hint:'Standing', go:() => { duty('county'); const g = pick([-1, 0, 0, 1]); add({standing: T('silver') ? 3 : 2, goodwill:g}); return outcome('sessions'); }},
+  { id:'home', t:'Keep at home with the family', hint:'Household', go:() => { duty('home'); add({family:3}); return outcome('home'); }},
+  { id:'town', t:'Go up to London for the Season', note:() => inTown() ? '£200' : '£350', hint:'Standing, Household', if:() => S.season === 0, go:() => { duty('county'); duty('home'); add({money:inTown() ? -200 : -350, standing:3, family:3}); reg('henrietta',1); return outcome('town'); }},
   /* Four ways of raising a little money off the estate, one to each season, and each paid for in somebody's good opinion. */
   { id:'fishing', t:'Let the fishing in the Kennet', note:'+£60', hint:'Costs Standing and Goodwill', if:() => S.season === 0, go:() => { add({money:60, standing:-1, goodwill:-2}); return outcome('fishing'); }},
   { id:'grazing', t:'Let the grass of the park', note:'+£70', hint:'Costs Household', if:() => S.season === 1, go:() => { add({money:70, family:-3}); return outcome('grazing'); }},
@@ -928,48 +925,19 @@ const UNDERTAKINGS = [
   { id:'underwood', t:'Sell a fall of underwood', note:'+£80', hint:'Costs Goodwill', if:() => S.season === 3, go:() => { add({money:80, goodwill:-3}); return outcome('underwood'); }}
 ];
 
-/* One undertaking to a quarter, chosen out of a hand of three that is dealt fresh each quarter day; or he may let the season go.
-   Each is worth what two were, so that a year of attention raises the marks as it did.
-   He may then take a second out of the two that are left (Ned, 20 Dec 2026: one alone was dull). It is done by halves (HASTE), and whichever of the three
-   figures neither errand serves is slighted for it (SLIGHT). The two may fall foul of one another, and a squire who makes a habit of it is told so (src/errands.js). */
-const RIDES = 2, HAND_OF = 3, SLIGHT = 3;
-const SERVES = {ride:['goodwill'], dine:['standing'], sessions:['standing'], home:['family'], town:['standing', 'family']};
-const FIGURE = {standing:'Standing', goodwill:'Goodwill', family:'Household'};
+/* Two undertakings to a quarter, one after the other, no one of them twice; he may let the rest of a season go.
+   (It was cut to one out of a hand of three on 19 Dec 2026, and a second "by halves" was tried on the 20th; Ned had both out again the same day.)
+   The second may fall foul of the first (src/errands.js). */
+const RIDES = 2;
 const firstRode = () => ((S && S.rode) || []).filter(id => id !== 'deed')[0];
-/* The figure that pays for a second errand: Household before Goodwill before Standing, passing over whatever the two errands are themselves about. */
-function slighted(id){ const got = (SERVES[firstRode()] || []).concat(SERVES[id] || []); return ['family', 'goodwill', 'standing'].find(k => !got.includes(k)) || 'family'; }
-const secondNow = () => !!S && (S.rides || 0) >= 1;
-/* The hint and the note of an errand taken second. */
-function hasteHint(u){ const k = FIGURE[slighted(u.id)], h = u.hint || ''; return /^Costs /.test(h) ? (h.includes(k) ? h : h + ' and ' + k) : (h ? h + ', ' : '') + '−' + k; }
-function hasteNote(u){ const n = typeof u.note === 'function' ? u.note() : u.note, m = /^\+£(\d+)$/.exec(n || ''); return m ? '+£' + Math.ceil(m[1] / 2) : n; }
-/* The hand. First whatever the quarter's business would bring with it (a paper named under the line, src/pacing.js), and the Rajah's deed if it lies ready; then the duty longest left undone;
-   then what else the season offers, by lot. It is laid out in no settled order, and it is kept with the book, so that shutting and opening the page does not deal another. */
-const DUTY_OF = {ride:'ride', dine:'county', sessions:'county', home:'home', town:'county'};
-function dealHand(all){ const has = id => all.some(u => u.id === id), hand = [], take = id => { if (id && has(id) && !hand.includes(id) && hand.length < HAND_OF) hand.push(id); };
-  if (typeof carried === 'function') { const own = all.filter(u => { const e = carried(u.id); return e && e.by; }), theme = all.filter(u => carried(u.id)); own.forEach(u => take(u.id)); take('deed'); shuffle(theme).forEach(u => take(u.id)); } else take('deed');
-  const last = k => (S.duty && S.duty[k]) || 0, plain = shuffle(all.filter(u => DUTY_OF[u.id] && u.id !== 'town')).sort((a, b) => last(DUTY_OF[a.id]) - last(DUTY_OF[b.id]));
-  if (plain.length) take(plain[0].id);
-  shuffle(all.slice()).forEach(u => take(u.id));
-  return shuffle(hand); }
-function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-/* S.tied names a quarter in which he has given his word to do one thing and no more (errands.js). */
-function ridesLeft(){ return !S || S.phase === 'end' ? 0 : Math.max(0, (S.tied === S.t ? 1 : RIDES) - (S.rides || 0)); }
-/* The first errand is done, and its plate lies upon the table: he may turn the page, or take one thing more. */
-function secondOpen(){ if (!S || S.dead || !secondNow() || ridesLeft() <= 0) return false; const P = S.pace && S.pace.t === S.t ? S.pace : {};
-  return (S.phase === 'undone' && !P.bring) || (S.phase === 'outcome' && P.from === 'biz'); }
-function turnPage(){ if (!S) return; S.rides = RIDES; next(); }
+function ridesLeft(){ return !S || S.phase === 'end' ? 0 : Math.max(0, RIDES - (S.rides || 0)); }
 function undertakingOptions(){ const rode = S.rode || [];
-  let all = UNDERTAKINGS.filter(u => !rode.includes(u.id) && (!u.if || u.if()));
-  if (S.phase === 'undertake') { if (!S.hand || S.hand.t !== S.t) S.hand = {t:S.t, ids:dealHand(all)};
-    const held = S.hand.ids.map(id => all.find(u => u.id === id)).filter(Boolean); if (held.length) all = held; }
-  const second = secondNow();
-  const o = all.map(u => second ? ({id:u.id, t:u.t, note:hasteNote(u), hint:hasteHint(u), run:() => { const k = slighted(u.id); let r; HASTE = true; try { r = u.go(); } finally { HASTE = false; } S[k] = clamp(S[k] - SLIGHT, 0, 100); return r; }})
-    : ({id:u.id, t:u.t, note:u.note, hint:u.hint, run:() => { const r = u.go(); return r; }}));
-  o.push(second ? {id:'rest', t:'Let the rest of the season go', run:() => ''} : {id:'rest', t:'Let the season go', hint:'−Standing, −Goodwill, −Household', run:() => ''});
+  const o = UNDERTAKINGS.filter(u => !rode.includes(u.id) && (!u.if || u.if())).map(u => ({id:u.id, t:u.t, note:u.note, hint:u.hint, run:() => { const r = u.go(); return r; }}));
+  o.push({id:'rest', t:(S.rides || 0) ? 'Let the rest of the season go' : 'Let the season go', hint:'−Standing, −Goodwill, −Household', run:() => ''});
   return o;
 }
 function undertake(i){ if (!S || S.phase !== 'undertake') return; if (ridesLeft() <= 0) return next(); const u = undertakingOptions()[i]; if (!u) return;
-  if (u.id === 'rest') { if (!secondNow()) add({standing:-1, goodwill:-1, family:-1}); S.rides = RIDES; S.phase = 'undone'; return next(); }
+  if (u.id === 'rest') { add({standing:-1, goodwill:-1, family:-1}); S.rides = RIDES; S.phase = 'undone'; return next(); }
   const b = snapshot(); LAST_CUT = null; const text = bankSay(u.run());
   S.rides = (S.rides || 0) + 1; S.rode = (S.rode || []).concat(u.id);
   S.journal.unshift({when:stamp(), title:'The season’s undertaking', did:u.t});
@@ -983,7 +951,7 @@ function next(){
   else if (S.phase === 'outcome') { if (S.dead) return finish(); S.phase = 'undertake'; }
   else if (S.phase === 'undertake' && ridesLeft() <= 0) { S.phase = 'undone'; return next(); }   // a paper withdrawn after the last ride leaves nothing to take: the season is over
   else if (S.phase === 'undone' && ridesLeft() > 0 && !S.dead) S.phase = 'undertake';
-  else if (S.phase === 'undone') { if (typeof seasonShut === 'function') seasonShut(); S.rides = 0; S.rode = []; S.t++; if (S.t >= (LAST_YEAR - FIRST_YEAR + 1) * 4) return finish(); S.year = FIRST_YEAR + Math.floor(S.t / 4); S.season = S.t % 4; beginSeason(); }
+  else if (S.phase === 'undone') { S.rides = 0; S.rode = []; S.t++; if (S.t >= (LAST_YEAR - FIRST_YEAR + 1) * 4) return finish(); S.year = FIRST_YEAR + Math.floor(S.t / 4); S.season = S.t % 4; beginSeason(); }
   save(); render(); window.scrollTo({top:0, behavior:'smooth'});
 }
 function finish(){ S.phase = 'end'; if (typeof strikeEnding === 'function') strikeEnding(); save(); render(); window.scrollTo({top:0}); }

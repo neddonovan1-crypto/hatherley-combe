@@ -1,23 +1,18 @@
-/* Two errands in one season (Ned, 20 Dec 2026: "only choosing one is maybe boring").
-   The rule itself is in engine.js: a second errand out of the hand, done by halves, with one figure slighted for it. Here is what comes of it.
-
-   CLASH   Two errands that fall foul of one another. When the second is taken, and the pair has a piece not yet read, there is CLASH_ODDS that
-           the piece is read in place of the second errand's own; which is done and paid for as ever (the same way that the season's business
-           carries a paper, pacing.js). It counts among the quarter's papers, and is not read above PACE.cap. Each piece once in a life.
-   NOTICES    A squire who takes two errands season after season is told of it. S.thin goes up one for a season of two errands and down one for
-           a season of fewer; at THIN_AT a notice is queued (a piece of NOTICES, each once), or, when all have been read, a line in the quarter's notes.
-           An answer may bind him to one errand for the quarter then running (S.tied, read by ridesLeft).
+/* Two errands in one season may fall foul of one another.
+   CLASH   When the second errand is taken, and the pair has a piece not yet read, there is CLASH_ODDS that the piece is read in place of the
+           second errand's own; which is done and paid for as ever (the same way that the season's business carries a paper, pacing.js).
+           It counts among the quarter's papers, and is not read above PACE.cap. Each piece once in a life.
+   The notices to a squire "spread thin" (20 Dec 2026) went out with the rule that made a second errand an extra: two is now the ordinary season.
 
    The cuts are borrowed from papers already drawn (art:), by Ned's leave to reuse plates where they fit.
    What is of record: appeals between parishes upon a pauper's settlement, heard at Quarter Sessions with counsel, and Sessions adjourned to an inn;
    ten shillings for a wagoner riding without reins or asleep upon the shafts (the General Turnpike Act); the deputation by which a man who
    rents a shooting is made a gamekeeper; the great wash at long intervals; letters charged to the receiver, and Members' franks. All persons are made up. */
-const CLASH_ODDS = 0.4, THIN_AT = 4;
+const CLASH_ODDS = 0.4;
 const clashHen = () => !F('henriettaAway');
 const clashEarl = () => !F('crimcon') && S.chars.cullerne.r >= 0;
 const clashMaster = () => let1(f => !f.she && f.tenant !== 'Edmund' && f.id !== 'grange');
 const pair = (x, y) => (a, b) => (a === x && b === y) || (a === y && b === x);
-const bindQuarter = () => { S.tied = S.t; };
 
 const CLASH = [
   {id:'clash-appeal', on:pair('sessions', 'dine'), art:'undertakings/sessions-clock', title:'The Appeal of Inkpen',
@@ -198,97 +193,19 @@ The second barrel of one of the friends brings down a bird upon the gravel, and 
 It is told him; and Mr Sheldrake kills a brace and a half upon the lawn before the cheese, ${earl ? 'his lordship' : 'the Colonel'} calling the shots.`; }}]}
 ];
 
-const NOTICES = [
-  {id:'thin-almanack', w:clashHen, who:() => 'henrietta', art:'events/henrietta', title:'Nineteen Crosses',
-    x:() => `Henrietta comes down to breakfast with your pocket almanack, which she has had out of your greatcoat; and lays it open beside the toast, at a quarter of the year in which she has put a small cross in pencil against every day that you dined at home.
-
-“I make it nineteen, in thirteen weeks. On the other days you were upon the bench, or upon a farm, or at somebody’s table, or on the road between two of them; and I do not say that any of it was ill done. I say only that ${kittyHome() ? 'Kitty asked on Sunday whether the gentleman in the hall was the new curate' : 'Mrs Bunce has left off sending up to ask how many are to dine'}.”
-
-She pours out your tea.
-
-“Give me one quarter. One thing in it for the county or the farms, whichever you please; and the rest for this house.”`,
-    o:[{t:'Give her your word for the quarter.', go:() => { bindQuarter(); add({family:4}); reg('henrietta', 1);
-      return `You give it; and she has it in writing, upon the almanack, under the crosses, with the date.
-
-It is to be kept to the letter. One thing may be undertaken this quarter; and upon every other morning you are to be found in your own book-room, where you are sent for to look at a damp wall, to hear a housemaid’s character read, and to give an opinion upon two patterns of chintz, between which you can discover no difference.
-
-Henrietta sharpens the pencil.`; }},
-    {t:'Tell her that an estate is not to be managed from the breakfast table.', go:() => { add({family:-4}); reg('henrietta', -1, 'You were not to be had at home');
-      return `“An estate, my dear, is not to be managed from a breakfast table.”
-
-“No,” says Henrietta. “Nor a family from the Wyvern road.”
-
-She shuts the almanack, and returns it to you across the cloth. When you next have occasion for it, upon the bench, to find the day of the month, there is a cross against that day also, with the words “from home” written small beside it, and against every day to the end of the year.`; }}]},
-
-  {id:'thin-letters', who:() => F('crabbeGone') ? null : 'crabbe', art:'events/crabbeSums', title:'Nineteen Letters',
-    x:() => `${steward()} asks whether he may have ten minutes; and being told that he may, lays upon your table a bundle tied in red tape, with a list upon the top of it in his own hand.
-
-“These, sir, being the letters which have come to the Hall since the last quarter day, and which, as they were directed to yourself, I did not conceive it my place to open, are nineteen. I can speak only to the outsides. There are two, I believe, from the bank at Wyvern; one bears the seal of the Tax Office; and a person at Reading, whose hand I do not know, has written three times, and upon the third has underlined the direction.”
-
-He turns the bundle about, so that the knot is towards you.
-
-“If I am to answer them, sir, I had rather be told so. And if I am not, I should be glad of a morning.”`,
-    o:[{t:'Give him the morning, and every morning until they are done.', go:() => { bindQuarter(); add({goodwill:2}); if (!F('crabbeGone')) reg('crabbe', 1);
-      return `You break the first seal at ten, and the nineteenth upon the Thursday; and ${steward()}, who will not be persuaded to sit, stands at your elbow throughout with a pen ready dipped.
-
-The person at Reading proves to be a wheelwright, to whom your late uncle owed four pounds eleven for a tumbril. The two from the bank are the same letter, the second being a copy of the first, sent in case the first had miscarried. The Tax Office desires the number of your windows.
-
-One thing may be undertaken this quarter beside, and no second; and at the end of the week the red tape goes back into ${steward()}’s pocket, round nothing.`; }},
-    {t:'Tell him to open what comes, and answer it in your name.', go:() => { add({goodwill:-3}); if (!F('crabbeGone')) reg('crabbe', 1);
-      return `${steward()} bows, and takes the bundle away under his arm.
-
-He answers the nineteen by Saturday, and every letter after them upon the day it comes. The person at Reading, who proves to be a wheelwright, is informed that an account of the year ’93 is barred by the statute. A tenant who writes for timber to mend a barn floor has it explained to him, in four paragraphs, under which clause of his agreement the floor is his own; and a cottager’s letter, asking a week’s grace, is returned to her with the spelling corrected.
-
-All of it goes out over the words, “By order of Mr ${S.sur}.”`; }},
-    {t:'Tell him that what has waited a quarter may wait a week.', go:() => { add({goodwill:-2, standing:-1}); if (!F('crabbeGone')) reg('crabbe', -1, 'You left nineteen letters tied up');
-      return `${steward()} says that it shall be as you please, and carries the bundle back to the office, where it is set upon the high shelf, beside the land-tax receipts.
-
-In the week it becomes twenty-three. The person at Reading, having underlined the direction to no purpose, comes over by the carrier, and sits a whole forenoon in the servants’ hall with his bill upon his knee; and the Tax Office, which is not accustomed to write twice, sends a man.
-
-${steward()} receives them both, and makes a memorandum of the hour.`; }}]},
-
-  {id:'thin-martha', who:() => F('gallDead') ? null : 'gall', art:'undertakings/home-fifthly', title:'Careful and Troubled',
-    x:() => { const v = F('gallDead') ? 'the Vicar' : 'Dr Gall'; return `You are in the Hall pew upon Sunday, for the third time in the quarter; and ${v}, who has looked at the pew before he gives out his text, takes it from the tenth chapter of St Luke: “Martha, Martha, thou art careful and troubled about many things.”
-
-He is forty minutes upon it. The parish learns that Martha was a woman of property; that she was seen in a single week at the market, the vestry, the Sessions and three dinners; that her own hearth, meanwhile, was swept by hirelings; and that there is one thing needful, which is not to be met with upon the turnpike road.
-
-At the word “turnpike” eleven heads in the free seats turn round to look at you. ${swCap(v)} waits for you afterwards in the porch, with his hand held out.`; },
-    o:[{t:'Tell him that he shall see you in it every Sunday of the quarter.', go:() => { const v = F('gallDead') ? 'the Vicar' : 'Dr Gall'; bindQuarter(); add({goodwill:3}); if (!F('gallDead')) reg('gall', 1);
-      return `“You shall see me in it every Sunday of this quarter, ${F('gallDead') ? 'sir' : 'Doctor'}; and upon most Mondays in the parish, if you will walk so far.”
-
-He presses your hand, and says that he never meant to be personal.
-
-You are held to it. One thing may be undertaken this quarter, and no second; and ${v}, who is not a man to waste a sermon, has already found his text for the last Sunday of it, which is to be upon Mary, who sat still.`; }},
-    {t:'Tell him that it was Martha who got the dinner.', go:() => { const v = F('gallDead') ? 'the Vicar' : 'Dr Gall'; add({standing:1, goodwill:-2}); if (!F('gallDead')) reg('gall', -1, 'You told him that Martha got the dinner');
-      return `“I have always understood, ${F('gallDead') ? 'sir' : 'Doctor'}, that it was Martha who got the dinner; and that the company sat down to it.”
-
-${swCap(v)}, who dines at the Hall upon the first Thursday of every month, lets go your hand.
-
-The answer is all over the parish by Monday, and is thought a good one at the George, and at Mr Hartopp’s. It is not repeated at the Bell; and upon the next Sunday the text is from the twenty-seventh of Proverbs: “As a bird that wandereth from her nest, so is a man that wandereth from his place.”`; }}]}
-];
-/* When every notice has been read, the quarter's notes say it instead, and the house is a little the worse. */
-const THIN_NOTES = [
-  () => `The cob has been shod three times since quarter day; and the smith, who never kept a book in his life, has opened one in your name.`,
-  () => `${steward()} has taken to leaving your letters upon the saddle.`,
-  () => `Dinner at the Hall was put back to five upon eleven days of the quarter; and upon two of the eleven you dined at Wyvern.`,
-  () => `A stranger in Mill Lane, asking of a cottager which was the way to the squire, is told that there are four ways, and that the squire is upon one of them.`
-];
-
-/* ---------- the two papers ---------- */
+/* ---------- the paper ---------- */
 const did = id => !!S.did && S.did[id] !== undefined;
 const pieceNow = (pool, slot) => { const s = S[slot]; return (s && pool.find(p => p.id === s.id)) || pool[0]; };
 function ownPaper(id, pool, slot, extra){ const now = () => pieceNow(pool, slot);
   ev(Object.assign({ id, follow:true, theme:'none', who:() => { const w = now().who; return (w && w()) || null; }, get title(){ return now().title; }, art:() => now().art, text:() => now().x(),
     choices:[0, 1, 2].map(i => ({ t:() => { const t = (now().o[i] || {}).t || ''; return typeof t === 'function' ? t() : t; }, note:() => (now().o[i] || {}).note || '', if:() => !!now().o[i], go:() => now().o[i].go() })) }, extra)); }
 ownPaper('clash', CLASH, 'clash', {rank:'colour', cond:() => !!S.clash && S.clash.t === S.t});
-ownPaper('spreadThin', NOTICES, 'thinAt', {rank:'family', cond:() => { const p = S.thinAt && !S.thinAt.read && NOTICES.find(x => x.id === S.thinAt.id); return !!p && (!p.w || p.w()); }});
 
 const clashFor = (a, b) => CLASH.filter(p => p.on(a, b) && !did(p.id) && (!p.w || p.w()));
-const thinFresh = () => NOTICES.filter(p => !did(p.id) && (!p.w || p.w()));
 
 /* The second errand is taken: it may fall foul of the first. */
 { const take = undertake; undertake = function(i){
-    if (!S || S.phase !== 'undertake' || !secondNow() || ridesLeft() <= 0 || typeof paceNow !== 'function') return take(i);
+    if (!S || S.phase !== 'undertake' || (S.rides || 0) < 1 || ridesLeft() <= 0 || typeof paceNow !== 'function') return take(i);
     const u = undertakingOptions()[i], a = firstRode(); if (!u || !a || u.id === 'rest' || u.id === 'deed' || carried(u.id)) return take(i);
     const P = paceNow(), pool = clashFor(a, u.id); if (!PACE.on || P.n >= PACE.cap || !pool.length || !chance(CLASH_ODDS)) return take(i);
     const p = pick(pool), whole = JSON.stringify(S), b = snapshot(); let said = ''; HUSH = true; try { said = bankSay(u.run()) || ''; } finally { HUSH = false; }
@@ -300,15 +217,3 @@ const thinFresh = () => NOTICES.filter(p => !did(p.id) && (!p.w || p.w()));
     const Q = paceNow(); Q.n++; Q.from = 'biz'; Q.snap = b;
     if (said) { Q.bring = 'clash'; S.outcome = {title:u.t, text:said, d:deltas(b), cut:null}; S.phase = 'undone'; save(); render(); return; }
     S.pending = 'clash'; S.phase = 'event'; save(); render(); if (typeof callOn === 'function' && S.phase === 'event') callOn(); }; }
-
-/* Called as the season shuts (engine.js, next): the count of seasons in which he did two things. */
-function seasonShut(){ const two = (S.rode || []).filter(id => id !== 'deed').length >= 2;
-  S.thin = clamp((S.thin || 0) + (two ? 1 : -1), 0, THIN_AT);
-  if (S.thin < THIN_AT) return; S.thin = 0;
-  const fresh = thinFresh();
-  if (fresh.length && !S.queue.some(x => x.id === 'spreadThin')) { S.thinAt = {id:pick(fresh).id}; later('spreadThin', 1); }
-  else if (!fresh.length) S.thinSay = true; }
-{ const answer = choose; choose = function(i){ const mine = S && S.phase === 'event' && S.pending === 'spreadThin' && S.thinAt, r = answer(i);
-    if (mine && S.thinAt && S.phase !== 'event') { S.did = S.did || {}; S.did[S.thinAt.id] = S.t; S.thinAt.read = true; } return r; };
-  const quarter = regardQuarter; regardQuarter = function(line){ quarter(line);
-    if (S.thinSay) { delete S.thinSay; S.thinN = (S.thinN || 0) + 1; S.notes.push(THIN_NOTES[S.thinN % THIN_NOTES.length]()); S.family = clamp(S.family - 2, 0, 100); } }; }
