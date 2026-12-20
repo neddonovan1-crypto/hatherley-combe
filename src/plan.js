@@ -125,7 +125,7 @@ function shutProgress(){ PROGRESS = -1; drawPlate(); }
 function showOnPlan(id){ if (!pane()) return; const w = $('landwrap'), l = $('land'), p = PLACES[id]; requestAnimationFrame(() => w.scrollTo({left:l.offsetWidth * p.at[0] / 100 - w.clientWidth / 2, top:l.offsetHeight * p.at[1] / 100 - w.clientHeight / 2, behavior:'smooth'})); }
 
 /* ---------- the plates ---------- */
-const eventCut = e => aged((e.cut && artURL('events/' + e.cut()) && 'events/' + e.cut()) || (artURL('events/' + e.id) && 'events/' + e.id) || '');
+const eventCut = e => aged((e.art && artURL(e.art()) && e.art()) || (e.cut && artURL('events/' + e.cut()) && 'events/' + e.cut()) || (artURL('events/' + e.id) && 'events/' + e.id) || '');
 const placeCut = at => { const p = PLACES[at]; return (p && p.pic && artURL(p.pic()) && p.pic()) || 'seasons/' + S.season; };
 /* An outcome is struck off once, with its number, and kept for the Progress. */
 function strike(){ const key = S.t + ':' + S.phase + (S.phase === 'undone' ? ':' + (S.rides || 0) : ':' + (S.pending || '')); /* a quarter can hold a second paper, so the paper's own id is part of the key */ if (S.plates.length && S.plates[S.plates.length - 1].key === key) return;
@@ -224,7 +224,7 @@ function dealt(e, n){ const o = Array.from({length:n}, (_, i) => i); if (e.keep)
   return `${printHTML(S.plates.length, p.src, o.title, p.pub, p.say)}
     <div class="pside"><article class="sheet came"><p class="kicker">${esc(stamp())}</p><div class="prose lead">${paras(o.text)}</div>
       ${o.d.length ? `<ul class="deltas">${o.d.map(([t, up]) => `<li class="${up === null ? 'of' : up ? 'up' : 'down'}">${esc(t)}</li>`).join('')}</ul>` : ''}</article>
-    <div class="answer"><div class="row"><button class="go" onclick="next()"><span>${S.dead ? 'And then' : S.phase === 'undone' && ridesLeft() <= 0 ? (S.t === 83 ? 'Close the books' : 'Turn the page') : 'Carry on'}</span></button></div></div></div>`; }
+    <div class="answer"><div class="row"><button class="go" onclick="${secondOpen() ? 'turnPage()' : 'next()'}"><span>${S.dead ? 'And then' : secondOpen() || (S.phase === 'undone' && ridesLeft() <= 0) ? (S.t === 83 ? 'Close the books' : 'Turn the page') : 'Carry on'}</span></button></div>${secondOpen() ? `<div class="choices"><button class="choice" onclick="next()"><span>Undertake one thing more</span></button></div>` : ''}</div></div>`; }
 /* The Progress: every plate struck so far, a dozen to the leaf, and any one of them taken up to look at. */
 function progressHTML(){ const P = S.plates, i = Math.max(0, Math.min(P.length - 1, PROGRESS)), per = 8, leaf = Math.floor(i / per), from = leaf * per, leaves = Math.ceil(P.length / per), p = P[i];
   if (!p) return `<div class="progress"><h2>The Progress</h2><p class="fine">No plate is struck yet.</p><button class="inkbtn" onclick="shutProgress()">Put them away</button></div>`;
@@ -355,7 +355,7 @@ function underHTML(at){ if (S.phase !== 'undertake') return ''; const o = undert
   const rows = o.map((c, i) => at && underAt(c.id) !== at ? '' : `<button class="choice" onclick="undertake(${i})"><span>${esc(c.t)}${hintHTML(c.hint)}${c.paper ? `<small class="brings">${esc(c.paper)}</small>` : ''}</span>${noteOf(c)}</button>`).join('');
   return rows ? `<div class="choices">${rows}</div>` : ''; }
 function sheetHTML(){ const id = SHEET, shut = `<button class="shut" onclick="shutSheet()" aria-label="Put the paper away">×</button>`;
-  if (id === 'season') return `${shut}<h2>The Season Is Yours</h2><div class="prose"><p>${ridesLine()} Works on the estate may be put in hand at any time.</p></div>${underHTML('')}`;
+  if (id === 'season') return `${shut}<h2>${secondNow() ? 'One Thing More' : 'The Season Is Yours'}</h2><div class="prose"><p>${ridesLine()}${secondNow() ? '' : ' Works on the estate may be put in hand at any time.'}</p></div>${underHTML('')}`;
   if (id === 'memo') return `${shut}<h2>${esc('Mr ' + steward())}’s Memoranda</h2><div class="memo">
       ${meter('Standing in the county', S.standing, STANDING_W, 'standing', 'cut', 'Cut by the county')}
       ${meter('Goodwill of the parish', S.goodwill, GOODWILL_W, 'goodwill', 'sullen', 'The parish is sullen')}
