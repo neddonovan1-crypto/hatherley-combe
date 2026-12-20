@@ -144,6 +144,7 @@ const rideSeen = (f, p, st, o) => `The pump in the yard at ${f.name} has drawn n
 A plumber comes out from Newbury with a new leather for the sucker; and ${st} enters ${f.name} as ${o}.`;
 /* Called by the ride (engine.js) before the ride is entered, so that unridden() still speaks of the ride before this one. Returns a paragraph to follow the ride's own, or nothing. */
 function rideMends(){
+  if (typeof HASTE !== 'undefined' && HASTE) return '';   // a ride taken second in the season is ridden against the clock, and nothing is looked at
   if (unridden() > 0 || S.rodeMend === S.year) return ''; S.rodeMend = S.year;   // the year's one look is spent, whether or not anything is found
   const can = S.farms.filter(f => !f.void && f.id !== 'grange' && f.level !== 'rack' && f.cond < 4); if (!can.length) return '';
   let n = Math.random() * can.reduce((a, f) => a + 4 - f.cond, 0); const f = can.find(x => (n -= 4 - x.cond) < 0) || can[0];
@@ -1455,7 +1456,8 @@ const SINK = 5, HOLD = 3;   // regard well earned holds: nothing is lost within 
 const THIN = v => v > 90 ? 3 : v > 80 ? 2 : v > 70 ? 1 : 0;   // and the higher a figure stands above its mark the faster it comes down: a point more a season above seventy, two above eighty, three above ninety
 /* The three duties: the tenancies, the county, the family. Each goes stale if the squire lets it lie. */
 const idle = (k, seasons) => S.t - ((S.duty && S.duty[k]) || 0) >= seasons;
-function duty(k){ S.duty = S.duty || {}; S.duty[k] = S.t; }
+/* A ride taken second in the season (HASTE, engine.js) is ridden against the clock: it is worth its goodwill, and does not count as the landlord's eye upon the farms. */
+function duty(k){ if (k === 'ride' && typeof HASTE !== 'undefined' && HASTE) return; S.duty = S.duty || {}; S.duty[k] = S.t; }
 function regardQuarter(line){ const m = marks(), q = S.season, d = {};
   for (const k of ['standing', 'goodwill', 'family']) { const over = S[k] - m[k]; d[k] = over > HOLD ? -Math.ceil((over - HOLD) / SINK) - THIN(S[k]) : over <= -20 ? 2 : over <= -5 ? 1 : 0; }
   if (F('mp') && !(typeof parlAway === 'function' && parlAway())) d.standing += 1;   // a Member is somebody in the county for as long as he sits
