@@ -164,6 +164,28 @@ function kingHail(){ const says = [];
   if (!says.length) return F('royalKnown') ? byName() + '! What? The turnips! Hoe ’em twice, I said.' : 'Who’s this? The landlord? What? Good land. Good land.';
   return byName() + '! ' + says.slice(0, 2).join(' '); }
 
+/* The county's address (honours.js, the knight's paper): a King who has had the squire for a landlord, or left a stag in his pond, does not ask him of what county he is.
+   He speaks of him to the Lord in Waiting, and of the farm before anything. Nothing here for the Regent, or for a squire he never saw; the paper then keeps its own words. */
+const kingLodged = () => !!S.king && (S.king.n > 1 || (S.seen && S.seen.kingComes !== undefined));
+const KING_LEVEE = {
+  ram:'I sent him a ram. Spanish. He will tell you that it is dead; they all tell me so.',
+  hall:'He gave me barley water in his own house, and a very good chair to drink it in.',
+  plain:'He knows the price of a loaf, which is more than you do.',
+  swans:'He held my horse forty minutes, and I gave him the swans for it. Ask him how many he has.',
+  turnips:'I have seen his turnips, and they wanted the hoe.' };
+function kingLevee(){ if (S.year >= 1811) return '';
+  const lodged = kingLodged(), m = kingMind(), hunted = S.seen && S.seen.royalStag !== undefined, f = kingF();
+  const more = KING_LEVEE[hunted ? m : ''] || (swans() ? KING_LEVEE.swans : '');
+  if (!lodged && !more) return '';
+  const says = lodged ? `My landlord, my lord. I had ${f ? f.name : 'a farm'} of him${S.king.n > 1 ? ', twice' : ''}; three times the rent, and never a lease. Too much. Too much for that land.${more ? ' And ' + more.replace(/^He /, 'he ') : ''}`
+    : (hunted ? 'The stag in his pond, my lord! ' : 'My swan-keeper, my lord! ') + more;
+  return `The King gives it to the Lord in Waiting unread; and as he has by this hour of a Levee day asked forty gentlemen of what county they are, and whether they hunt, he has the first of those questions half out before he looks at you.
+
+“${S.sur}! What? ${says}”
+
+${lodged ? `The Lord in Waiting, who has not yet opened the address, now opens it, and begins with great attention upon the four hundred and twelve names; a cushion is put down by somebody else; and the sword which touches your shoulder, when you have got upon one knee, is drawn from his lordship’s side without disturbing his reading.`
+    : `His lordship bows, having no answer about him; a cushion is put down; and the sword which touches your shoulder, when you have got upon one knee, is his lordship’s own.`}`; }
+
 ev({ id:'kingComes', follow:true, who:() => null, get at(){ return S.king ? S.king.id : ''; }, cond:() => kingIn() && S.king.st === 'here', title:'Mr Robinson',
   text:() => { const f = kingF(), w = kingWas(), hail = kingHail();
     return `By the Doctor’s agreement the landlord is to keep away from ${f.name}; and you have kept away, until a note comes about the pump, which draws foul, and which nobody but the landlord can be asked to mend.

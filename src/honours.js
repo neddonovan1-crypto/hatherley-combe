@@ -7,7 +7,7 @@ const HONOUR_PAPERS = {
   knight:{ title:'The Fees of Honour',
     text:() => { const L = leveeNow(); return `The loyal address of the county is engrossed upon a skin of vellum, with four hundred and twelve names beneath it; and as the High Sheriff, whose office it is to carry it, has the gout in both feet, it is you who go up with it to ${L.at}, in a bag-wig, and with a sword which a tailor in Bond Street lets out at half a guinea the day.
 
-${L.who} does not read it. He gives it to the Lord in Waiting, asks of what county you are, and whether you hunt; a cushion is put down; and you are no sooner upon one knee than a sword, which is the Lord in Waiting’s own, has touched your shoulder, and you are bid to rise.
+${(typeof kingLevee === 'function' && kingLevee()) || `${L.who} does not read it. He gives it to the Lord in Waiting, asks of what county you are, and whether you hunt; a cushion is put down; and you are no sooner upon one knee than a sword, which is the Lord in Waiting’s own, has touched your shoulder, and you are bid to rise.`}
 
 “The fees of honour, ${sirNow()}, are payable before you pass the door.”
 
