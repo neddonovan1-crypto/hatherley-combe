@@ -27,7 +27,9 @@ function regardCools(){ for (const id in S.chars) { const c = S.chars[id], keep 
 function later(id, delay){ S.queue.push({id, at: S.t + delay}); }
 
 /* How the prints style him: an esquire, until he is knighted or made a baronet. */
-const styled = () => { const h = id => typeof held === 'function' && typeof SOCIETY === 'object' && !!SOCIETY[id] && held(id); return h('baronet') ? 'Sir ' + S.name + ', Bart.' : h('knight') ? 'Sir ' + S.name + ', Knt.' : S.name + ', Esquire'; };
+/* A peer of Ireland (peerage.js) is Lord Viscount Hatherley in the prints, Lord Hatherley in a sentence, and my lord to his face. */
+const lordly = () => typeof peerNow === 'function' && peerNow();
+const styled = () => { const h = id => typeof held === 'function' && typeof SOCIETY === 'object' && !!SOCIETY[id] && held(id); return lordly() ? 'Lord Viscount ' + PEER.title : h('baronet') ? 'Sir ' + S.name + ', Bart.' : h('knight') ? 'Sir ' + S.name + ', Knt.' : S.name + ', Esquire'; };
 /* A Fellow of the Royal Society (flag frs) has the letters after his style upon the plan and in the closing Mercury: "Esq. F.R.S.", "Bart. F.R.S.";
    and with a comma where Esquire is written at length. Nobody says them aloud. */
 const fellow = () => !!(S && S.flags && S.flags.frs);
@@ -275,17 +277,34 @@ const styleAfter = () => titled() || 'Esquire';
 const viceName = () => titled() ? 'Sir ' + S.name + ', ' + titled() : S.sur;
 const titled = () => PLAIN || !S || typeof held !== 'function' || typeof SOCIETY !== 'object' ? '' : SOCIETY.baronet && held('baronet') ? 'Bart.' : SOCIETY.knight && held('knight') ? 'Knt.' : '';
 function titleSay(s){ const t = typeof s === 'string' && S && S.sur && titled(); if (!t) return s; const rx = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), sur = rx(S.sur), first = S.name.split(' ')[0];
-  return s.replace(new RegExp('(' + rx(S.name) + '), (?:Esquire|Esq\\.)', 'g'), 'Sir $1, ' + t)
+  return lordSay(s.replace(new RegExp('(' + rx(S.name) + '), (?:Esquire|Esq\\.)', 'g'), 'Sir $1, ' + t)
     .replace(new RegExp('\\bMr and Mrs ' + sur + '(?![A-Za-z])', 'g'), 'Sir ' + first + ' and Lady ' + S.sur)
     .replace(new RegExp('(old |late |young )?\\bMr ' + sur + '(?![A-Za-z])', 'g'), (m, kin) => kin ? m : 'Sir ' + first)
-    .replace(new RegExp('\\bMrs ' + sur + '(?![A-Za-z])', 'g'), 'Lady ' + S.sur); }
+    .replace(new RegExp('\\bMrs ' + sur + '(?![A-Za-z])', 'g'), 'Lady ' + S.sur)); }
+/* The last pass, for a peer: whatever the lines above, or a paper's own helpers, have made Sir Thomas and Lady Merridew is made Lord and Lady Hatherley;
+   and where he was spoken to by his name he is spoken to as my lord. A line written with a hard space keeps what it had. */
+function lordSay(s){ if (!lordly()) return s; const rx = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), sur = rx(S.sur), first = rx(S.name.split(' ')[0]), L = 'Lord ' + PEER.title;
+  return s.replace(new RegExp('Sir ' + first + ' ' + sur + ', Bart\\.', 'g'), 'Lord Viscount ' + PEER.title)
+    .replace(new RegExp('Sir ' + first + '(?: ' + sur + ')? and Lady ' + sur, 'g'), 'Lord and Lady ' + PEER.title)
+    .replace(new RegExp('“Sir ' + first + '(?=[,.;!?])', 'g'), '“My lord')
+    .replace(new RegExp('([,;] )Sir ' + first + '(?=[,.;!?”])', 'g'), '$1my lord')
+    .replace(new RegExp('Sir ' + first + '(?: ' + sur + ')?(?![A-Za-z])', 'g'), L)
+    .replace(new RegExp('Lady ' + sur + '(?![A-Za-z])', 'g'), 'Lady ' + PEER.title)
+    .replace(/([,;] )sir(?=[,.;!?”])/g, (m, a, at, all) => KEEP_SIR || SON.test(s) || HIS_OWN.test(all.slice(all.lastIndexOf('“', at), at)) ? m : a + 'my lord').replace(/“Sir(?=[,;!] )/g, m => KEEP_SIR || SON.test(s) ? m : '“My lord'); }
+/* A son says "sir" to his father, were the father a duke; so a page that has Edmund in it, or a letter home, keeps its "sir". Everybody else who said it says "my lord". */
+const SON = /Edmund|My dear Father|your (dutiful|affectionate) son/;
+/* Set while one of Edmund's own papers is written out (edm, nav, arm, ch: his letters, his ship, his regiment, his living), and while an answer is, since an answer in
+   inverted commas is the squire speaking, and whoever he says "sir" to is not himself. */
+let KEEP_SIR = false;
+/* Three speeches in which the squire says "sir" to another man, and which reach the page inside an outcome, where nothing marks them as his. */
+const HIS_OWN = /^“(I have had the honour to show His Majesty|His Majesty has hoed|I am the King’s man)/;
 function bankDeep(o){ if (!bankIsNew() && !titled()) return o; if (typeof o === 'string') return bankSay(o); if (Array.isArray(o)) return o.map(bankDeep);
   if (o && typeof o === 'object') { for (const k of Object.keys(o)) { const d = Object.getOwnPropertyDescriptor(o, k); if (d && 'value' in d && d.writable) o[k] = bankDeep(o[k]); } } return o; }
 /* The petition of 1807 is carried by the woman of Long Barrow, whoever holds it by then. */
 const RENAMED = {abolition:s => typeof s !== 'string' || thorneHolds() ? s : s.replace(/Mrs Thorne/g, wifeAt('longbarrow', 'Mrs Thorne'))};
-function bankWrap(e){ if (e.banked) return; e.banked = true; const plain = /^hon/.test(e.id), ren = RENAMED[e.id] || (s => s); const w = v => typeof v === 'function' ? function(){ const was = PLAIN; PLAIN = PLAIN || plain; try { return ren(bankSay(v.apply(this, arguments))); } finally { PLAIN = was; } } : typeof v === 'string' && /Tidmarsh/.test(v) ? () => bankSay(v) : v;
+function bankWrap(e){ if (e.banked) return; e.banked = true; const plain = /^hon/.test(e.id), ren = RENAMED[e.id] || (s => s); const son = /^(edm|nav|arm|ch[A-Z])/.test(e.id), w = (v, own) => typeof v === 'function' ? function(){ const was = PLAIN, kept = KEEP_SIR; PLAIN = PLAIN || plain; KEEP_SIR = KEEP_SIR || son || !!own; try { return ren(bankSay(v.apply(this, arguments))); } finally { PLAIN = was; KEEP_SIR = kept; } } : typeof v === 'string' && /Tidmarsh/.test(v) ? () => bankSay(v) : v;
   if (typeof e.text === 'function') e.text = w(e.text);
-  for (const c of e.choices || []) { c.t = w(c.t); if (c.note !== undefined) c.note = w(c.note); c.go = w(c.go); } }
+  for (const c of e.choices || []) { c.t = w(c.t, true); if (c.note !== undefined) c.note = w(c.note); c.go = w(c.go); } }
 function bankSeason(){ const broke = F('bankFailed') || (typeof vent === 'function' && vent('bank') && vent('bank').how === 'The bank broke');
   if (broke && S.bankNew === undefined) { S.bankNew = S.t - 1;
     S.notes.push(`The shutters are down again at the bank in Wyvern, with a new name in gilt above the door; Mr Slocock of Newbury having bought the lease, the counter, ${S.mortgage > 0 && !F('castleDebt') ? 'the iron chest, and your mortgage' : 'and the iron chest'}.`); } }
@@ -1019,6 +1038,7 @@ function reckoning(){
     else if (l === 'hen') P.push(`He has the Persian star of the Lion and Sun. It has been worn at the Wyvern assembly, in a turban, by ${titled() ? 'Lady' : 'Mrs'}\u00A0${S.sur}.`);
     else if (l === 'by') P.push(`He has the Persian star of the Lion and Sun. It lies in a drawer, in a shawl.`);
     if (F('squireMA')) P.push(`He is a Master of Arts of the University of Oxford, having been admitted to that degree in the year in which his College finished its new library.`);
+    if (lordly()) P.push(`He is a Viscount in the peerage of Ireland. He has not been in that kingdom. The coronet is painted upon the fire-buckets at the Hall.${F('mp') ? ' He sits for Wyvern as before.' : ''}`);
     if (edmSir() && !F('edmundDead') && S.flags.edmund !== 'army') P.push(`His son is Sir Edmund, having claimed at the Levee the knighthood which a baronet’s patent gives to the heir.`); }
   if (F('crimcon')) P.push(`The case of ${S.sur} against the Earl of Cullerne is in the law reports. Mrs ${S.sur} lives at ${F('henriettaAway') ? 'Bath.' : 'Hatherley. They dine together.'}`);
   if (S.flags.heir === 'kitty') P.push(`The land is settled on his daughter.`);

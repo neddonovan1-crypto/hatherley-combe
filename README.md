@@ -34,6 +34,7 @@ src/hallvents.js   four ventures at the Hall: the pigeon-house, white poppies fo
 src/churchvents.js three ventures about the church: the old Rectory let to a gentleman, pew rents, a proprietary chapel at Wyvern
 src/swindles.js    two swindles kept for a rich squire: Georgia land grants, and a silver mine in Peru
 src/honours.js     the knighthood and the baronetcy: a paper and a plate each, and two papers after
+src/peerage.js     the Irish viscountcy: its eight requisites (PEER), the room that opens three times, Mr Winch's paper, and two papers after
 src/endings.js     how the life ends, and its last plate (with endings.css)
 src/plan.js        the plan of the estate and the plates (with plan.css)
 src/planart.js     where each drawn piece sits on the plan
@@ -46,6 +47,7 @@ src/sound.js       the sounds of the house, silent until turned on
 build.sh           stitches src/ into index.html and lists art/ for the page
 test/sim.js        plays hundreds of random lives to catch errors and check balance
 test/oldsaves.js   loads saves from earlier builds and plays them out
+test/peerage.js    gives a random squire every requisite as the room opens and plays on: the paper comes, the style changes everywhere, the last plate
 test/personas.js   shuts and opens an idle squire's book every season, then plays every persona of the sim
 tools/play.js      walks the built page at desk and phone widths
 tools/voicecheck.js  the checker for docs/voice/VOICE.md
