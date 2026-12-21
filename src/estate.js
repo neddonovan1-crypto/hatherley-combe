@@ -144,7 +144,6 @@ const rideSeen = (f, p, st, o) => `The pump in the yard at ${f.name} has drawn n
 A plumber comes out from Newbury with a new leather for the sucker; and ${st} enters ${f.name} as ${o}.`;
 /* Called by the ride (engine.js) before the ride is entered, so that unridden() still speaks of the ride before this one. Returns a paragraph to follow the ride's own, or nothing. */
 function rideMends(){
-  if (typeof HASTE !== 'undefined' && HASTE) return '';   // a ride taken second in the season is ridden against the clock, and nothing is looked at
   if (unridden() > 0 || S.rodeMend === S.year) return ''; S.rodeMend = S.year;   // the year's one look is spent, whether or not anything is found
   const can = S.farms.filter(f => !f.void && f.id !== 'grange' && f.level !== 'rack' && f.cond < 4); if (!can.length) return '';
   let n = Math.random() * can.reduce((a, f) => a + 4 - f.cond, 0); const f = can.find(x => (n -= 4 - x.cond) < 0) || can[0];
@@ -1427,17 +1426,17 @@ function marks(){ const i = estIdx(), why = {standing:[], goodwill:[], family:[]
   let st = EST[i].standing; why.standing.push(EST[i].standing + ' ' + cap1(EST[i].name));
   st += put('standing', societyMark(), 'Society'); st += put('standing', -6 * (S.settledSold || 0), 'Settled land sold');
   st += put('standing', live('turnpike') ? 2 : 0, 'A trustee of the turnpike'); st += put('standing', live('racecourse') ? 3 : 0, 'Hatherley races'); st += put('standing', live('telegraph') ? 1 : 0, 'The Admiralty on the Down'); st += put('standing', F('hallPew') ? 1 : 0, 'The Hall pew'); st += put('standing', F('mp') ? 4 : 0, 'Member for Wyvern, and a point more each quarter you sit'); st += put('standing', F('churchRoof') ? 1 : 0, 'The church roof');
-  st += put('standing', F('wages') ? -2 : 0, 'The farmers dislike your wages'); st += put('standing', idle('county', 4) ? -4 : 0, 'Not seen in the county this twelvemonth'); st += put('standing', S.money < 0 && S.red ? -4 : 0, 'Living on credit'); st += put('standing', F('henriettaAway') ? -5 : 0, 'Henrietta at Bath');
+  st += put('standing', F('wages') ? -2 : 0, 'The farmers dislike your wages'); st += put('standing', idle('county', 2) ? -4 : 0, 'Not seen in the county this half-year'); st += put('standing', S.money < 0 && S.red ? -4 : 0, 'Living on credit'); st += put('standing', F('henriettaAway') ? -5 : 0, 'Henrietta at Bath');
   let g = 44; why.goodwill.push('44 The parish as you found it');
   /* The word upon the farm's page is not the rent: a rent racked in winter and called Easy in spring is a racked rent until Lady Day brings it down. So a farm is easy only when the rent paid is truly under the land's worth, and racked when it is truly over, whatever it is called. Ned, 30 Nov 2026. */
   const over = f => f.void || !f.rent ? 1 : f.rent / lettingValue(f, S.year), rack = S.farms.filter(f => f.level === 'rack' || (f.lease.type === 'will' && !f.lease.corn && over(f) > 1.1)).length, easy = S.farms.filter(f => f.level === 'easy' && over(f) <= 0.95).length;
-  g += put('goodwill', -4 * Math.min(4, rack), 'Rack rents'); g += put('goodwill', 2 * Math.min(4, easy), 'Easy rents'); g += put('goodwill', idle('ride', 4) ? -5 : 0, 'The tenants have not seen you this twelvemonth');
+  g += put('goodwill', -4 * Math.min(4, rack), 'Rack rents'); g += put('goodwill', 2 * Math.min(4, easy), 'Easy rents'); g += put('goodwill', idle('ride', 2) ? -5 : 0, 'The tenants have not seen you this half-year');
   g += put('goodwill', F('cottages') ? 4 : 0, 'The cottages'); g += put('goodwill', F('school') ? 3 : 0, 'The school'); g += put('goodwill', F('wages') ? 5 : 0, 'Wages by the loaf'); g += put('goodwill', F('soup') ? 2 : 0, 'The soup kitchen');
   g += put('goodwill', F('enclosed') ? (F('allotments') ? -3 : -9) : 0, 'The common inclosed'); g += put('goodwill', vent('thresher') && !vent('thresher').ended ? -5 : 0, 'The threshing machine');
   g += put('goodwill', live('turnpike') ? -2 : 0, 'The gate on the London road'); g += put('goodwill', live('racecourse') ? 1 : 0, 'Hatherley races'); g += put('goodwill', F('bells') ? 2 : 0, 'The bells'); g += put('goodwill', F('churchRoof') ? 1 : 0, 'The church roof'); g += put('goodwill', F('hallPew') ? -1 : 0, 'The Hall pew'); g += put('goodwill', live('tithes') ? -3 : 0, 'Your wagon takes the tenth'); g += put('goodwill', -4 * Math.min(2, S.evicted || 0), 'Tenants turned out');
   g += put('goodwill', held('harriers') ? -2 : 0, 'Harriers over the wheat'); g += put('goodwill', i === 3 ? -4 : i === 0 ? 2 : 0, i === 3 ? 'A splendid house in a hungry parish' : 'A plain table');
   g += put('goodwill', PRICES[S.year] >= 95 && !F('soup') && !F('wages') && house('labour') !== 'high' ? -8 : 0, 'Bread at famine price');
-  let fm = 48; why.family.push('48 The house as you found it');   /* forty-five until 19 Dec 2026: regard is now slower won, Henrietta's with the rest, and the three points keep the careless squire's house where it was */ fm += put('family', idle('home', 3) ? -6 : 0, 'You have not kept at home these three quarters');
+  let fm = 48; why.family.push('48 The house as you found it');   /* forty-five until 19 Dec 2026: regard is now slower won, Henrietta's with the rest, and the three points keep the careless squire's house where it was */ fm += put('family', idle('home', 1) ? -6 : 0, 'You have not kept at home this quarter');
   fm += put('family', 3 * S.chars.henrietta.r, 'Henrietta’s regard'); fm += put('family', F('edmundDead') ? 0 : S.chars.edmund.r, 'Edmund’s regard');
   fm += put('family', [-8, 0, 4, 7][i], cap1(EST[i].name)); fm += put('family', F('newFront') ? 3 : 0, 'The new front'); fm += put('family', F('icehouse') ? 2 : 0, 'The ice-house');
   fm += put('family', S.money < 0 && S.red ? -6 : 0, 'Duns at the door'); fm += put('family', T('gout') && !F('goutEased') ? -4 : 0, 'The gout');
@@ -1456,8 +1455,7 @@ const SINK = 5, HOLD = 3;   // regard well earned holds: nothing is lost within 
 const THIN = v => v > 90 ? 3 : v > 80 ? 2 : v > 70 ? 1 : 0;   // and the higher a figure stands above its mark the faster it comes down: a point more a season above seventy, two above eighty, three above ninety
 /* The three duties: the tenancies, the county, the family. Each goes stale if the squire lets it lie. */
 const idle = (k, seasons) => S.t - ((S.duty && S.duty[k]) || 0) >= seasons;
-/* A ride taken second in the season (HASTE, engine.js) is ridden against the clock: it is worth its goodwill, and does not count as the landlord's eye upon the farms. */
-function duty(k){ if (k === 'ride' && typeof HASTE !== 'undefined' && HASTE) return; S.duty = S.duty || {}; S.duty[k] = S.t; }
+function duty(k){ S.duty = S.duty || {}; S.duty[k] = S.t; }
 function regardQuarter(line){ const m = marks(), q = S.season, d = {};
   for (const k of ['standing', 'goodwill', 'family']) { const over = S[k] - m[k]; d[k] = over > HOLD ? -Math.ceil((over - HOLD) / SINK) - THIN(S[k]) : over <= -20 ? 2 : over <= -5 ? 1 : 0; }
   if (F('mp') && !(typeof parlAway === 'function' && parlAway())) d.standing += 1;   // a Member is somebody in the county for as long as he sits

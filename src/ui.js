@@ -160,8 +160,7 @@ function paperHTML(){ const e = byId(S.pending), bill = BILLS.has(e.id), text = 
       ${who ? `<div class="from">${medal(who, true)}<div><p class="kicker">${esc(stamp())}. ${esc(PEOPLE[who].name)}</p><h2>${esc(e.title)}</h2></div></div>` : `<p class="kicker">${esc(stamp())}</p><h2>${esc(e.title)}</h2>`}
       <div class="prose">${(e.art && pic(aged(e.art()), '')) || (e.cut && pic(aged('events/' + e.cut()), '')) || pic(aged('events/' + e.id), '')}${paras(text)}</div>
     </article>`; }
-const ridesLine = () => { const n = typeof ridesLeft === 'function' ? ridesLeft() : 1, first = !(S.rides || 0);
-  return !n ? 'Nothing more may be undertaken this quarter.' : !first ? 'A second errand in one season is done by halves; and whatever it leaves out is the worse for it.' : n > 1 ? 'One thing may be undertaken this quarter, and a second after it, by halves.' : 'One thing may be undertaken this quarter.'; };
+const ridesLine = () => { const n = typeof ridesLeft === 'function' ? ridesLeft() : 2, first = !(S.rides || 0); return `${['Nothing more', first ? 'One thing' : 'One thing more', 'Two things', 'Three things'][Math.max(0, Math.min(3, n))]} may be undertaken this quarter.`; };
 function endHTML(){ const r = reckoning();
   return `${runhead('Pasted inside the back board', 'Finis')}
     ${typeof endPlateHTML === 'function' ? endPlateHTML() : ''}

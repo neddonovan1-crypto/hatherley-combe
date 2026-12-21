@@ -1074,10 +1074,7 @@ const F = k => S.flags[k];
 function fl(k, v = true){ S.flags[k] = v; }
 /* A figure that already stands high is the harder raised: at eighty a gain counts for half, and at ninety for a third (rounded up, so that something is always got). Losses fall whole. */
 const gain = (v, n) => n <= 0 ? n : v >= 90 ? Math.ceil(n / 3) : v >= 80 ? Math.ceil(n / 2) : n;
-/* A second errand in one season is done by halves (HASTE, set about its go() below): what it would have got, in opinion or in money, is halved; what it costs is paid whole. */
-let HASTE = false;
-const halved = n => HASTE && n > 0 ? Math.ceil(n / 2) : n;
-function add(d){ for (const k in d){ if (k === 'money') S.money += halved(d[k]); else S[k] = clamp(S[k] + gain(S[k], halved(d[k])), 0, 100); } }
+function add(d){ for (const k in d){ if (k === 'money') S.money += d[k]; else S[k] = clamp(S[k] + gain(S[k], d[k]), 0, 100); } }
 function meet(id){ const c = S.chars[id]; c.met = true; c.at = S.t; }
 /* The dead: Edmund, Dr Gall, Mr Pinch, the Rajah. Nothing is entered against them, they neither warm nor cool, and no lot promises their regard. */
 const gone = id => !!S && !!S.flags && (id === 'edmund' ? !!F('edmundDead') : id === 'gall' ? !!F('gallDead') : id === 'pinch' ? !!F('kittyWidow') : id === 'rajah' ? typeof rajDead === 'function' && rajDead() : false);
@@ -1984,11 +1981,11 @@ function outcome(kind){ let all = OUTCOMES[kind].filter(o => !o.w || o.w()); S.d
 /* He holds the lease of a house in Upper Brook Street (estate.js), and has no occasion to hire another. */
 const inTown = () => typeof held === 'function' && typeof SOCIETY === 'object' && !!SOCIETY.townhouse && held('townhouse');
 const UNDERTAKINGS = [
-  { id:'ride', t:'Ride round the tenancies', hint:'Goodwill', go:() => { const seen = rideMends(); duty('ride'); add({goodwill: T('gout') && !F('goutEased') ? 2 : 4}); return outcome('ride') + seen; }},
-  { id:'dine', t:'Dine the county', note:'£35', hint:'Standing', go:() => { duty('county'); add({money:-35, standing:4}); return outcome('dine'); }},
-  { id:'sessions', t:'Sit on the bench at Quarter Sessions', hint:'Standing', go:() => { duty('county'); const g = pick([-1, 0, 0, 1]); add({standing: T('silver') ? 6 : 4, goodwill:g}); return outcome('sessions'); }},
-  { id:'home', t:'Keep at home with the family', hint:'Household', go:() => { duty('home'); add({family:6}); return outcome('home'); }},
-  { id:'town', t:'Go up to London for the Season', note:() => inTown() ? '£200' : '£350', hint:'Standing, Household', if:() => S.season === 0, go:() => { duty('county'); duty('home'); add({money:inTown() ? -200 : -350, standing:5, family:5}); reg('henrietta',1); return outcome('town'); }},
+  { id:'ride', t:'Ride round the tenancies', hint:'Goodwill', go:() => { const seen = rideMends(); duty('ride'); add({goodwill: T('gout') && !F('goutEased') ? pick([1, 2]) : 2}); return outcome('ride') + seen; }},
+  { id:'dine', t:'Dine the county', note:'£35', hint:'Standing', go:() => { duty('county'); add({money:-35, standing:2}); return outcome('dine'); }},
+  { id:'sessions', t:'Sit on the bench at Quarter Sessions', hint:'Standing', go:() => { duty('county'); const g = pick([-1, 0, 0, 1]); add({standing: T('silver') ? 3 : 2, goodwill:g}); return outcome('sessions'); }},
+  { id:'home', t:'Keep at home with the family', hint:'Household', go:() => { duty('home'); add({family:3}); return outcome('home'); }},
+  { id:'town', t:'Go up to London for the Season', note:() => inTown() ? '£200' : '£350', hint:'Standing, Household', if:() => S.season === 0, go:() => { duty('county'); duty('home'); add({money:inTown() ? -200 : -350, standing:3, family:3}); reg('henrietta',1); return outcome('town'); }},
   /* Four ways of raising a little money off the estate, one to each season, and each paid for in somebody's good opinion. */
   { id:'fishing', t:'Let the fishing in the Kennet', note:'+£60', hint:'Costs Standing and Goodwill', if:() => S.season === 0, go:() => { add({money:60, standing:-1, goodwill:-2}); return outcome('fishing'); }},
   { id:'grazing', t:'Let the grass of the park', note:'+£70', hint:'Costs Household', if:() => S.season === 1, go:() => { add({money:70, family:-3}); return outcome('grazing'); }},
@@ -1996,48 +1993,19 @@ const UNDERTAKINGS = [
   { id:'underwood', t:'Sell a fall of underwood', note:'+£80', hint:'Costs Goodwill', if:() => S.season === 3, go:() => { add({money:80, goodwill:-3}); return outcome('underwood'); }}
 ];
 
-/* One undertaking to a quarter, chosen out of a hand of three that is dealt fresh each quarter day; or he may let the season go.
-   Each is worth what two were, so that a year of attention raises the marks as it did.
-   He may then take a second out of the two that are left (Ned, 20 Dec 2026: one alone was dull). It is done by halves (HASTE), and whichever of the three
-   figures neither errand serves is slighted for it (SLIGHT). The two may fall foul of one another, and a squire who makes a habit of it is told so (src/errands.js). */
-const RIDES = 2, HAND_OF = 3, SLIGHT = 3;
-const SERVES = {ride:['goodwill'], dine:['standing'], sessions:['standing'], home:['family'], town:['standing', 'family']};
-const FIGURE = {standing:'Standing', goodwill:'Goodwill', family:'Household'};
+/* Two undertakings to a quarter, one after the other, no one of them twice; he may let the rest of a season go.
+   (It was cut to one out of a hand of three on 19 Dec 2026, and a second "by halves" was tried on the 20th; Ned had both out again the same day.)
+   The second may fall foul of the first (src/errands.js). */
+const RIDES = 2;
 const firstRode = () => ((S && S.rode) || []).filter(id => id !== 'deed')[0];
-/* The figure that pays for a second errand: Household before Goodwill before Standing, passing over whatever the two errands are themselves about. */
-function slighted(id){ const got = (SERVES[firstRode()] || []).concat(SERVES[id] || []); return ['family', 'goodwill', 'standing'].find(k => !got.includes(k)) || 'family'; }
-const secondNow = () => !!S && (S.rides || 0) >= 1;
-/* The hint and the note of an errand taken second. */
-function hasteHint(u){ const k = FIGURE[slighted(u.id)], h = u.hint || ''; return /^Costs /.test(h) ? (h.includes(k) ? h : h + ' and ' + k) : (h ? h + ', ' : '') + '−' + k; }
-function hasteNote(u){ const n = typeof u.note === 'function' ? u.note() : u.note, m = /^\+£(\d+)$/.exec(n || ''); return m ? '+£' + Math.ceil(m[1] / 2) : n; }
-/* The hand. First whatever the quarter's business would bring with it (a paper named under the line, src/pacing.js), and the Rajah's deed if it lies ready; then the duty longest left undone;
-   then what else the season offers, by lot. It is laid out in no settled order, and it is kept with the book, so that shutting and opening the page does not deal another. */
-const DUTY_OF = {ride:'ride', dine:'county', sessions:'county', home:'home', town:'county'};
-function dealHand(all){ const has = id => all.some(u => u.id === id), hand = [], take = id => { if (id && has(id) && !hand.includes(id) && hand.length < HAND_OF) hand.push(id); };
-  if (typeof carried === 'function') { const own = all.filter(u => { const e = carried(u.id); return e && e.by; }), theme = all.filter(u => carried(u.id)); own.forEach(u => take(u.id)); take('deed'); shuffle(theme).forEach(u => take(u.id)); } else take('deed');
-  const last = k => (S.duty && S.duty[k]) || 0, plain = shuffle(all.filter(u => DUTY_OF[u.id] && u.id !== 'town')).sort((a, b) => last(DUTY_OF[a.id]) - last(DUTY_OF[b.id]));
-  if (plain.length) take(plain[0].id);
-  shuffle(all.slice()).forEach(u => take(u.id));
-  return shuffle(hand); }
-function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-/* S.tied names a quarter in which he has given his word to do one thing and no more (errands.js). */
-function ridesLeft(){ return !S || S.phase === 'end' ? 0 : Math.max(0, (S.tied === S.t ? 1 : RIDES) - (S.rides || 0)); }
-/* The first errand is done, and its plate lies upon the table: he may turn the page, or take one thing more. */
-function secondOpen(){ if (!S || S.dead || !secondNow() || ridesLeft() <= 0) return false; const P = S.pace && S.pace.t === S.t ? S.pace : {};
-  return (S.phase === 'undone' && !P.bring) || (S.phase === 'outcome' && P.from === 'biz'); }
-function turnPage(){ if (!S) return; S.rides = RIDES; next(); }
+function ridesLeft(){ return !S || S.phase === 'end' ? 0 : Math.max(0, RIDES - (S.rides || 0)); }
 function undertakingOptions(){ const rode = S.rode || [];
-  let all = UNDERTAKINGS.filter(u => !rode.includes(u.id) && (!u.if || u.if()));
-  if (S.phase === 'undertake') { if (!S.hand || S.hand.t !== S.t) S.hand = {t:S.t, ids:dealHand(all)};
-    const held = S.hand.ids.map(id => all.find(u => u.id === id)).filter(Boolean); if (held.length) all = held; }
-  const second = secondNow();
-  const o = all.map(u => second ? ({id:u.id, t:u.t, note:hasteNote(u), hint:hasteHint(u), run:() => { const k = slighted(u.id); let r; HASTE = true; try { r = u.go(); } finally { HASTE = false; } S[k] = clamp(S[k] - SLIGHT, 0, 100); return r; }})
-    : ({id:u.id, t:u.t, note:u.note, hint:u.hint, run:() => { const r = u.go(); return r; }}));
-  o.push(second ? {id:'rest', t:'Let the rest of the season go', run:() => ''} : {id:'rest', t:'Let the season go', hint:'−Standing, −Goodwill, −Household', run:() => ''});
+  const o = UNDERTAKINGS.filter(u => !rode.includes(u.id) && (!u.if || u.if())).map(u => ({id:u.id, t:u.t, note:u.note, hint:u.hint, run:() => { const r = u.go(); return r; }}));
+  o.push({id:'rest', t:(S.rides || 0) ? 'Let the rest of the season go' : 'Let the season go', hint:'−Standing, −Goodwill, −Household', run:() => ''});
   return o;
 }
 function undertake(i){ if (!S || S.phase !== 'undertake') return; if (ridesLeft() <= 0) return next(); const u = undertakingOptions()[i]; if (!u) return;
-  if (u.id === 'rest') { if (!secondNow()) add({standing:-1, goodwill:-1, family:-1}); S.rides = RIDES; S.phase = 'undone'; return next(); }
+  if (u.id === 'rest') { add({standing:-1, goodwill:-1, family:-1}); S.rides = RIDES; S.phase = 'undone'; return next(); }
   const b = snapshot(); LAST_CUT = null; const text = bankSay(u.run());
   S.rides = (S.rides || 0) + 1; S.rode = (S.rode || []).concat(u.id);
   S.journal.unshift({when:stamp(), title:'The season’s undertaking', did:u.t});
@@ -2051,7 +2019,7 @@ function next(){
   else if (S.phase === 'outcome') { if (S.dead) return finish(); S.phase = 'undertake'; }
   else if (S.phase === 'undertake' && ridesLeft() <= 0) { S.phase = 'undone'; return next(); }   // a paper withdrawn after the last ride leaves nothing to take: the season is over
   else if (S.phase === 'undone' && ridesLeft() > 0 && !S.dead) S.phase = 'undertake';
-  else if (S.phase === 'undone') { if (typeof seasonShut === 'function') seasonShut(); S.rides = 0; S.rode = []; S.t++; if (S.t >= (LAST_YEAR - FIRST_YEAR + 1) * 4) return finish(); S.year = FIRST_YEAR + Math.floor(S.t / 4); S.season = S.t % 4; beginSeason(); }
+  else if (S.phase === 'undone') { S.rides = 0; S.rode = []; S.t++; if (S.t >= (LAST_YEAR - FIRST_YEAR + 1) * 4) return finish(); S.year = FIRST_YEAR + Math.floor(S.t / 4); S.season = S.t % 4; beginSeason(); }
   save(); render(); window.scrollTo({top:0, behavior:'smooth'});
 }
 function finish(){ S.phase = 'end'; if (typeof strikeEnding === 'function') strikeEnding(); save(); render(); window.scrollTo({top:0}); }
@@ -8801,7 +8769,6 @@ const rideSeen = (f, p, st, o) => `The pump in the yard at ${f.name} has drawn n
 A plumber comes out from Newbury with a new leather for the sucker; and ${st} enters ${f.name} as ${o}.`;
 /* Called by the ride (engine.js) before the ride is entered, so that unridden() still speaks of the ride before this one. Returns a paragraph to follow the ride's own, or nothing. */
 function rideMends(){
-  if (typeof HASTE !== 'undefined' && HASTE) return '';   // a ride taken second in the season is ridden against the clock, and nothing is looked at
   if (unridden() > 0 || S.rodeMend === S.year) return ''; S.rodeMend = S.year;   // the year's one look is spent, whether or not anything is found
   const can = S.farms.filter(f => !f.void && f.id !== 'grange' && f.level !== 'rack' && f.cond < 4); if (!can.length) return '';
   let n = Math.random() * can.reduce((a, f) => a + 4 - f.cond, 0); const f = can.find(x => (n -= 4 - x.cond) < 0) || can[0];
@@ -10084,17 +10051,17 @@ function marks(){ const i = estIdx(), why = {standing:[], goodwill:[], family:[]
   let st = EST[i].standing; why.standing.push(EST[i].standing + ' ' + cap1(EST[i].name));
   st += put('standing', societyMark(), 'Society'); st += put('standing', -6 * (S.settledSold || 0), 'Settled land sold');
   st += put('standing', live('turnpike') ? 2 : 0, 'A trustee of the turnpike'); st += put('standing', live('racecourse') ? 3 : 0, 'Hatherley races'); st += put('standing', live('telegraph') ? 1 : 0, 'The Admiralty on the Down'); st += put('standing', F('hallPew') ? 1 : 0, 'The Hall pew'); st += put('standing', F('mp') ? 4 : 0, 'Member for Wyvern, and a point more each quarter you sit'); st += put('standing', F('churchRoof') ? 1 : 0, 'The church roof');
-  st += put('standing', F('wages') ? -2 : 0, 'The farmers dislike your wages'); st += put('standing', idle('county', 4) ? -4 : 0, 'Not seen in the county this twelvemonth'); st += put('standing', S.money < 0 && S.red ? -4 : 0, 'Living on credit'); st += put('standing', F('henriettaAway') ? -5 : 0, 'Henrietta at Bath');
+  st += put('standing', F('wages') ? -2 : 0, 'The farmers dislike your wages'); st += put('standing', idle('county', 2) ? -4 : 0, 'Not seen in the county this half-year'); st += put('standing', S.money < 0 && S.red ? -4 : 0, 'Living on credit'); st += put('standing', F('henriettaAway') ? -5 : 0, 'Henrietta at Bath');
   let g = 44; why.goodwill.push('44 The parish as you found it');
   /* The word upon the farm's page is not the rent: a rent racked in winter and called Easy in spring is a racked rent until Lady Day brings it down. So a farm is easy only when the rent paid is truly under the land's worth, and racked when it is truly over, whatever it is called. Ned, 30 Nov 2026. */
   const over = f => f.void || !f.rent ? 1 : f.rent / lettingValue(f, S.year), rack = S.farms.filter(f => f.level === 'rack' || (f.lease.type === 'will' && !f.lease.corn && over(f) > 1.1)).length, easy = S.farms.filter(f => f.level === 'easy' && over(f) <= 0.95).length;
-  g += put('goodwill', -4 * Math.min(4, rack), 'Rack rents'); g += put('goodwill', 2 * Math.min(4, easy), 'Easy rents'); g += put('goodwill', idle('ride', 4) ? -5 : 0, 'The tenants have not seen you this twelvemonth');
+  g += put('goodwill', -4 * Math.min(4, rack), 'Rack rents'); g += put('goodwill', 2 * Math.min(4, easy), 'Easy rents'); g += put('goodwill', idle('ride', 2) ? -5 : 0, 'The tenants have not seen you this half-year');
   g += put('goodwill', F('cottages') ? 4 : 0, 'The cottages'); g += put('goodwill', F('school') ? 3 : 0, 'The school'); g += put('goodwill', F('wages') ? 5 : 0, 'Wages by the loaf'); g += put('goodwill', F('soup') ? 2 : 0, 'The soup kitchen');
   g += put('goodwill', F('enclosed') ? (F('allotments') ? -3 : -9) : 0, 'The common inclosed'); g += put('goodwill', vent('thresher') && !vent('thresher').ended ? -5 : 0, 'The threshing machine');
   g += put('goodwill', live('turnpike') ? -2 : 0, 'The gate on the London road'); g += put('goodwill', live('racecourse') ? 1 : 0, 'Hatherley races'); g += put('goodwill', F('bells') ? 2 : 0, 'The bells'); g += put('goodwill', F('churchRoof') ? 1 : 0, 'The church roof'); g += put('goodwill', F('hallPew') ? -1 : 0, 'The Hall pew'); g += put('goodwill', live('tithes') ? -3 : 0, 'Your wagon takes the tenth'); g += put('goodwill', -4 * Math.min(2, S.evicted || 0), 'Tenants turned out');
   g += put('goodwill', held('harriers') ? -2 : 0, 'Harriers over the wheat'); g += put('goodwill', i === 3 ? -4 : i === 0 ? 2 : 0, i === 3 ? 'A splendid house in a hungry parish' : 'A plain table');
   g += put('goodwill', PRICES[S.year] >= 95 && !F('soup') && !F('wages') && house('labour') !== 'high' ? -8 : 0, 'Bread at famine price');
-  let fm = 48; why.family.push('48 The house as you found it');   /* forty-five until 19 Dec 2026: regard is now slower won, Henrietta's with the rest, and the three points keep the careless squire's house where it was */ fm += put('family', idle('home', 3) ? -6 : 0, 'You have not kept at home these three quarters');
+  let fm = 48; why.family.push('48 The house as you found it');   /* forty-five until 19 Dec 2026: regard is now slower won, Henrietta's with the rest, and the three points keep the careless squire's house where it was */ fm += put('family', idle('home', 1) ? -6 : 0, 'You have not kept at home this quarter');
   fm += put('family', 3 * S.chars.henrietta.r, 'Henrietta’s regard'); fm += put('family', F('edmundDead') ? 0 : S.chars.edmund.r, 'Edmund’s regard');
   fm += put('family', [-8, 0, 4, 7][i], cap1(EST[i].name)); fm += put('family', F('newFront') ? 3 : 0, 'The new front'); fm += put('family', F('icehouse') ? 2 : 0, 'The ice-house');
   fm += put('family', S.money < 0 && S.red ? -6 : 0, 'Duns at the door'); fm += put('family', T('gout') && !F('goutEased') ? -4 : 0, 'The gout');
@@ -10113,8 +10080,7 @@ const SINK = 5, HOLD = 3;   // regard well earned holds: nothing is lost within 
 const THIN = v => v > 90 ? 3 : v > 80 ? 2 : v > 70 ? 1 : 0;   // and the higher a figure stands above its mark the faster it comes down: a point more a season above seventy, two above eighty, three above ninety
 /* The three duties: the tenancies, the county, the family. Each goes stale if the squire lets it lie. */
 const idle = (k, seasons) => S.t - ((S.duty && S.duty[k]) || 0) >= seasons;
-/* A ride taken second in the season (HASTE, engine.js) is ridden against the clock: it is worth its goodwill, and does not count as the landlord's eye upon the farms. */
-function duty(k){ if (k === 'ride' && typeof HASTE !== 'undefined' && HASTE) return; S.duty = S.duty || {}; S.duty[k] = S.t; }
+function duty(k){ S.duty = S.duty || {}; S.duty[k] = S.t; }
 function regardQuarter(line){ const m = marks(), q = S.season, d = {};
   for (const k of ['standing', 'goodwill', 'family']) { const over = S[k] - m[k]; d[k] = over > HOLD ? -Math.ceil((over - HOLD) / SINK) - THIN(S[k]) : over <= -20 ? 2 : over <= -5 ? 1 : 0; }
   if (F('mp') && !(typeof parlAway === 'function' && parlAway())) d.standing += 1;   // a Member is somebody in the county for as long as he sits
@@ -26070,26 +26036,21 @@ function second(){ const P = S.pace, owed = toEnd() <= PACE.last ? 1 : PACE.owed
   if (!chance(PACE.second)) return null;
   const biz = S.biz && S.biz.t === S.t ? Object.values(S.biz.of) : [], e = drawLoose(EVENTS.filter(e => rankOf(e) === 'colour' && e.id !== P.first && !biz.includes(e.id) && looseNow(e)));
   return e ? e.id : null; }
-/* Two errands in one season (Ned, 20 Dec 2026: "only choosing one is maybe boring").
-   The rule itself is in engine.js: a second errand out of the hand, done by halves, with one figure slighted for it. Here is what comes of it.
-
-   CLASH   Two errands that fall foul of one another. When the second is taken, and the pair has a piece not yet read, there is CLASH_ODDS that
-           the piece is read in place of the second errand's own; which is done and paid for as ever (the same way that the season's business
-           carries a paper, pacing.js). It counts among the quarter's papers, and is not read above PACE.cap. Each piece once in a life.
-   NOTICES    A squire who takes two errands season after season is told of it. S.thin goes up one for a season of two errands and down one for
-           a season of fewer; at THIN_AT a notice is queued (a piece of NOTICES, each once), or, when all have been read, a line in the quarter's notes.
-           An answer may bind him to one errand for the quarter then running (S.tied, read by ridesLeft).
+/* Two errands in one season may fall foul of one another.
+   CLASH   When the second errand is taken, and the pair has a piece not yet read, there is CLASH_ODDS that the piece is read in place of the
+           second errand's own; which is done and paid for as ever (the same way that the season's business carries a paper, pacing.js).
+           It counts among the quarter's papers, and is not read above PACE.cap. Each piece once in a life.
+   The notices to a squire "spread thin" (20 Dec 2026) went out with the rule that made a second errand an extra: two is now the ordinary season.
 
    The cuts are borrowed from papers already drawn (art:), by Ned's leave to reuse plates where they fit.
    What is of record: appeals between parishes upon a pauper's settlement, heard at Quarter Sessions with counsel, and Sessions adjourned to an inn;
    ten shillings for a wagoner riding without reins or asleep upon the shafts (the General Turnpike Act); the deputation by which a man who
    rents a shooting is made a gamekeeper; the great wash at long intervals; letters charged to the receiver, and Members' franks. All persons are made up. */
-const CLASH_ODDS = 0.4, THIN_AT = 4;
+const CLASH_ODDS = 0.4;
 const clashHen = () => !F('henriettaAway');
 const clashEarl = () => !F('crimcon') && S.chars.cullerne.r >= 0;
 const clashMaster = () => let1(f => !f.she && f.tenant !== 'Edmund' && f.id !== 'grange');
 const pair = (x, y) => (a, b) => (a === x && b === y) || (a === y && b === x);
-const bindQuarter = () => { S.tied = S.t; };
 
 const CLASH = [
   {id:'clash-appeal', on:pair('sessions', 'dine'), art:'undertakings/sessions-clock', title:'The Appeal of Inkpen',
@@ -26270,97 +26231,19 @@ The second barrel of one of the friends brings down a bird upon the gravel, and 
 It is told him; and Mr Sheldrake kills a brace and a half upon the lawn before the cheese, ${earl ? 'his lordship' : 'the Colonel'} calling the shots.`; }}]}
 ];
 
-const NOTICES = [
-  {id:'thin-almanack', w:clashHen, who:() => 'henrietta', art:'events/henrietta', title:'Nineteen Crosses',
-    x:() => `Henrietta comes down to breakfast with your pocket almanack, which she has had out of your greatcoat; and lays it open beside the toast, at a quarter of the year in which she has put a small cross in pencil against every day that you dined at home.
-
-“I make it nineteen, in thirteen weeks. On the other days you were upon the bench, or upon a farm, or at somebody’s table, or on the road between two of them; and I do not say that any of it was ill done. I say only that ${kittyHome() ? 'Kitty asked on Sunday whether the gentleman in the hall was the new curate' : 'Mrs Bunce has left off sending up to ask how many are to dine'}.”
-
-She pours out your tea.
-
-“Give me one quarter. One thing in it for the county or the farms, whichever you please; and the rest for this house.”`,
-    o:[{t:'Give her your word for the quarter.', go:() => { bindQuarter(); add({family:4}); reg('henrietta', 1);
-      return `You give it; and she has it in writing, upon the almanack, under the crosses, with the date.
-
-It is to be kept to the letter. One thing may be undertaken this quarter; and upon every other morning you are to be found in your own book-room, where you are sent for to look at a damp wall, to hear a housemaid’s character read, and to give an opinion upon two patterns of chintz, between which you can discover no difference.
-
-Henrietta sharpens the pencil.`; }},
-    {t:'Tell her that an estate is not to be managed from the breakfast table.', go:() => { add({family:-4}); reg('henrietta', -1, 'You were not to be had at home');
-      return `“An estate, my dear, is not to be managed from a breakfast table.”
-
-“No,” says Henrietta. “Nor a family from the Wyvern road.”
-
-She shuts the almanack, and returns it to you across the cloth. When you next have occasion for it, upon the bench, to find the day of the month, there is a cross against that day also, with the words “from home” written small beside it, and against every day to the end of the year.`; }}]},
-
-  {id:'thin-letters', who:() => F('crabbeGone') ? null : 'crabbe', art:'events/crabbeSums', title:'Nineteen Letters',
-    x:() => `${steward()} asks whether he may have ten minutes; and being told that he may, lays upon your table a bundle tied in red tape, with a list upon the top of it in his own hand.
-
-“These, sir, being the letters which have come to the Hall since the last quarter day, and which, as they were directed to yourself, I did not conceive it my place to open, are nineteen. I can speak only to the outsides. There are two, I believe, from the bank at Wyvern; one bears the seal of the Tax Office; and a person at Reading, whose hand I do not know, has written three times, and upon the third has underlined the direction.”
-
-He turns the bundle about, so that the knot is towards you.
-
-“If I am to answer them, sir, I had rather be told so. And if I am not, I should be glad of a morning.”`,
-    o:[{t:'Give him the morning, and every morning until they are done.', go:() => { bindQuarter(); add({goodwill:2}); if (!F('crabbeGone')) reg('crabbe', 1);
-      return `You break the first seal at ten, and the nineteenth upon the Thursday; and ${steward()}, who will not be persuaded to sit, stands at your elbow throughout with a pen ready dipped.
-
-The person at Reading proves to be a wheelwright, to whom your late uncle owed four pounds eleven for a tumbril. The two from the bank are the same letter, the second being a copy of the first, sent in case the first had miscarried. The Tax Office desires the number of your windows.
-
-One thing may be undertaken this quarter beside, and no second; and at the end of the week the red tape goes back into ${steward()}’s pocket, round nothing.`; }},
-    {t:'Tell him to open what comes, and answer it in your name.', go:() => { add({goodwill:-3}); if (!F('crabbeGone')) reg('crabbe', 1);
-      return `${steward()} bows, and takes the bundle away under his arm.
-
-He answers the nineteen by Saturday, and every letter after them upon the day it comes. The person at Reading, who proves to be a wheelwright, is informed that an account of the year ’93 is barred by the statute. A tenant who writes for timber to mend a barn floor has it explained to him, in four paragraphs, under which clause of his agreement the floor is his own; and a cottager’s letter, asking a week’s grace, is returned to her with the spelling corrected.
-
-All of it goes out over the words, “By order of Mr ${S.sur}.”`; }},
-    {t:'Tell him that what has waited a quarter may wait a week.', go:() => { add({goodwill:-2, standing:-1}); if (!F('crabbeGone')) reg('crabbe', -1, 'You left nineteen letters tied up');
-      return `${steward()} says that it shall be as you please, and carries the bundle back to the office, where it is set upon the high shelf, beside the land-tax receipts.
-
-In the week it becomes twenty-three. The person at Reading, having underlined the direction to no purpose, comes over by the carrier, and sits a whole forenoon in the servants’ hall with his bill upon his knee; and the Tax Office, which is not accustomed to write twice, sends a man.
-
-${steward()} receives them both, and makes a memorandum of the hour.`; }}]},
-
-  {id:'thin-martha', who:() => F('gallDead') ? null : 'gall', art:'undertakings/home-fifthly', title:'Careful and Troubled',
-    x:() => { const v = F('gallDead') ? 'the Vicar' : 'Dr Gall'; return `You are in the Hall pew upon Sunday, for the third time in the quarter; and ${v}, who has looked at the pew before he gives out his text, takes it from the tenth chapter of St Luke: “Martha, Martha, thou art careful and troubled about many things.”
-
-He is forty minutes upon it. The parish learns that Martha was a woman of property; that she was seen in a single week at the market, the vestry, the Sessions and three dinners; that her own hearth, meanwhile, was swept by hirelings; and that there is one thing needful, which is not to be met with upon the turnpike road.
-
-At the word “turnpike” eleven heads in the free seats turn round to look at you. ${swCap(v)} waits for you afterwards in the porch, with his hand held out.`; },
-    o:[{t:'Tell him that he shall see you in it every Sunday of the quarter.', go:() => { const v = F('gallDead') ? 'the Vicar' : 'Dr Gall'; bindQuarter(); add({goodwill:3}); if (!F('gallDead')) reg('gall', 1);
-      return `“You shall see me in it every Sunday of this quarter, ${F('gallDead') ? 'sir' : 'Doctor'}; and upon most Mondays in the parish, if you will walk so far.”
-
-He presses your hand, and says that he never meant to be personal.
-
-You are held to it. One thing may be undertaken this quarter, and no second; and ${v}, who is not a man to waste a sermon, has already found his text for the last Sunday of it, which is to be upon Mary, who sat still.`; }},
-    {t:'Tell him that it was Martha who got the dinner.', go:() => { const v = F('gallDead') ? 'the Vicar' : 'Dr Gall'; add({standing:1, goodwill:-2}); if (!F('gallDead')) reg('gall', -1, 'You told him that Martha got the dinner');
-      return `“I have always understood, ${F('gallDead') ? 'sir' : 'Doctor'}, that it was Martha who got the dinner; and that the company sat down to it.”
-
-${swCap(v)}, who dines at the Hall upon the first Thursday of every month, lets go your hand.
-
-The answer is all over the parish by Monday, and is thought a good one at the George, and at Mr Hartopp’s. It is not repeated at the Bell; and upon the next Sunday the text is from the twenty-seventh of Proverbs: “As a bird that wandereth from her nest, so is a man that wandereth from his place.”`; }}]}
-];
-/* When every notice has been read, the quarter's notes say it instead, and the house is a little the worse. */
-const THIN_NOTES = [
-  () => `The cob has been shod three times since quarter day; and the smith, who never kept a book in his life, has opened one in your name.`,
-  () => `${steward()} has taken to leaving your letters upon the saddle.`,
-  () => `Dinner at the Hall was put back to five upon eleven days of the quarter; and upon two of the eleven you dined at Wyvern.`,
-  () => `A stranger in Mill Lane, asking of a cottager which was the way to the squire, is told that there are four ways, and that the squire is upon one of them.`
-];
-
-/* ---------- the two papers ---------- */
+/* ---------- the paper ---------- */
 const did = id => !!S.did && S.did[id] !== undefined;
 const pieceNow = (pool, slot) => { const s = S[slot]; return (s && pool.find(p => p.id === s.id)) || pool[0]; };
 function ownPaper(id, pool, slot, extra){ const now = () => pieceNow(pool, slot);
   ev(Object.assign({ id, follow:true, theme:'none', who:() => { const w = now().who; return (w && w()) || null; }, get title(){ return now().title; }, art:() => now().art, text:() => now().x(),
     choices:[0, 1, 2].map(i => ({ t:() => { const t = (now().o[i] || {}).t || ''; return typeof t === 'function' ? t() : t; }, note:() => (now().o[i] || {}).note || '', if:() => !!now().o[i], go:() => now().o[i].go() })) }, extra)); }
 ownPaper('clash', CLASH, 'clash', {rank:'colour', cond:() => !!S.clash && S.clash.t === S.t});
-ownPaper('spreadThin', NOTICES, 'thinAt', {rank:'family', cond:() => { const p = S.thinAt && !S.thinAt.read && NOTICES.find(x => x.id === S.thinAt.id); return !!p && (!p.w || p.w()); }});
 
 const clashFor = (a, b) => CLASH.filter(p => p.on(a, b) && !did(p.id) && (!p.w || p.w()));
-const thinFresh = () => NOTICES.filter(p => !did(p.id) && (!p.w || p.w()));
 
 /* The second errand is taken: it may fall foul of the first. */
 { const take = undertake; undertake = function(i){
-    if (!S || S.phase !== 'undertake' || !secondNow() || ridesLeft() <= 0 || typeof paceNow !== 'function') return take(i);
+    if (!S || S.phase !== 'undertake' || (S.rides || 0) < 1 || ridesLeft() <= 0 || typeof paceNow !== 'function') return take(i);
     const u = undertakingOptions()[i], a = firstRode(); if (!u || !a || u.id === 'rest' || u.id === 'deed' || carried(u.id)) return take(i);
     const P = paceNow(), pool = clashFor(a, u.id); if (!PACE.on || P.n >= PACE.cap || !pool.length || !chance(CLASH_ODDS)) return take(i);
     const p = pick(pool), whole = JSON.stringify(S), b = snapshot(); let said = ''; HUSH = true; try { said = bankSay(u.run()) || ''; } finally { HUSH = false; }
@@ -26372,18 +26255,6 @@ const thinFresh = () => NOTICES.filter(p => !did(p.id) && (!p.w || p.w()));
     const Q = paceNow(); Q.n++; Q.from = 'biz'; Q.snap = b;
     if (said) { Q.bring = 'clash'; S.outcome = {title:u.t, text:said, d:deltas(b), cut:null}; S.phase = 'undone'; save(); render(); return; }
     S.pending = 'clash'; S.phase = 'event'; save(); render(); if (typeof callOn === 'function' && S.phase === 'event') callOn(); }; }
-
-/* Called as the season shuts (engine.js, next): the count of seasons in which he did two things. */
-function seasonShut(){ const two = (S.rode || []).filter(id => id !== 'deed').length >= 2;
-  S.thin = clamp((S.thin || 0) + (two ? 1 : -1), 0, THIN_AT);
-  if (S.thin < THIN_AT) return; S.thin = 0;
-  const fresh = thinFresh();
-  if (fresh.length && !S.queue.some(x => x.id === 'spreadThin')) { S.thinAt = {id:pick(fresh).id}; later('spreadThin', 1); }
-  else if (!fresh.length) S.thinSay = true; }
-{ const answer = choose; choose = function(i){ const mine = S && S.phase === 'event' && S.pending === 'spreadThin' && S.thinAt, r = answer(i);
-    if (mine && S.thinAt && S.phase !== 'event') { S.did = S.did || {}; S.did[S.thinAt.id] = S.t; S.thinAt.read = true; } return r; };
-  const quarter = regardQuarter; regardQuarter = function(line){ quarter(line);
-    if (S.thinSay) { delete S.thinSay; S.thinN = (S.thinN || 0) + 1; S.notes.push(THIN_NOTES[S.thinN % THIN_NOTES.length]()); S.family = clamp(S.family - 2, 0, 100); } }; }
 /* Persons of Consequence: who is entered upon the leaf, in what order, and who is struck out of it.
    A player's second life (29 Nov 2026) found two suitors refused in 1798 still entered in 1815, and no entry at all for Edmund's wife, who had lived four years at the Hall,
    for the Rajah, who had lodged there three, or for Aga Firooz, who kept the keys. The leaf holds sixteen medals without a scroll; so it is now ranked, and a person whose
@@ -27077,7 +26948,7 @@ function dealt(e, n){ const o = Array.from({length:n}, (_, i) => i); if (e.keep)
   return `${printHTML(S.plates.length, p.src, o.title, p.pub, p.say)}
     <div class="pside"><article class="sheet came"><p class="kicker">${esc(stamp())}</p><div class="prose lead">${paras(o.text)}</div>
       ${o.d.length ? `<ul class="deltas">${o.d.map(([t, up]) => `<li class="${up === null ? 'of' : up ? 'up' : 'down'}">${esc(t)}</li>`).join('')}</ul>` : ''}</article>
-    <div class="answer"><div class="row"><button class="go" onclick="${secondOpen() ? 'turnPage()' : 'next()'}"><span>${S.dead ? 'And then' : secondOpen() || (S.phase === 'undone' && ridesLeft() <= 0) ? (S.t === 83 ? 'Close the books' : 'Turn the page') : 'Carry on'}</span></button></div>${secondOpen() ? `<div class="choices"><button class="choice" onclick="next()"><span>Undertake one thing more</span></button></div>` : ''}</div></div>`; }
+    <div class="answer"><div class="row"><button class="go" onclick="next()"><span>${S.dead ? 'And then' : S.phase === 'undone' && ridesLeft() <= 0 ? (S.t === 83 ? 'Close the books' : 'Turn the page') : 'Carry on'}</span></button></div></div></div>`; }
 /* The Progress: every plate struck so far, a dozen to the leaf, and any one of them taken up to look at. */
 function progressHTML(){ const P = S.plates, i = Math.max(0, Math.min(P.length - 1, PROGRESS)), per = 8, leaf = Math.floor(i / per), from = leaf * per, leaves = Math.ceil(P.length / per), p = P[i];
   if (!p) return `<div class="progress"><h2>The Progress</h2><p class="fine">No plate is struck yet.</p><button class="inkbtn" onclick="shutProgress()">Put them away</button></div>`;
@@ -27208,7 +27079,7 @@ function underHTML(at){ if (S.phase !== 'undertake') return ''; const o = undert
   const rows = o.map((c, i) => at && underAt(c.id) !== at ? '' : `<button class="choice" onclick="undertake(${i})"><span>${esc(c.t)}${hintHTML(c.hint)}${c.paper ? `<small class="brings">${esc(c.paper)}</small>` : ''}</span>${noteOf(c)}</button>`).join('');
   return rows ? `<div class="choices">${rows}</div>` : ''; }
 function sheetHTML(){ const id = SHEET, shut = `<button class="shut" onclick="shutSheet()" aria-label="Put the paper away">×</button>`;
-  if (id === 'season') return `${shut}<h2>${secondNow() ? 'One Thing More' : 'The Season Is Yours'}</h2><div class="prose"><p>${ridesLine()}${secondNow() ? '' : ' Works on the estate may be put in hand at any time.'}</p></div>${underHTML('')}`;
+  if (id === 'season') return `${shut}<h2>The Season Is Yours</h2><div class="prose"><p>${ridesLine()} Works on the estate may be put in hand at any time.</p></div>${underHTML('')}`;
   if (id === 'memo') return `${shut}<h2>${esc('Mr ' + steward())}’s Memoranda</h2><div class="memo">
       ${meter('Standing in the county', S.standing, STANDING_W, 'standing', 'cut', 'Cut by the county')}
       ${meter('Goodwill of the parish', S.goodwill, GOODWILL_W, 'goodwill', 'sullen', 'The parish is sullen')}
@@ -27590,8 +27461,7 @@ function paperHTML(){ const e = byId(S.pending), bill = BILLS.has(e.id), text = 
       ${who ? `<div class="from">${medal(who, true)}<div><p class="kicker">${esc(stamp())}. ${esc(PEOPLE[who].name)}</p><h2>${esc(e.title)}</h2></div></div>` : `<p class="kicker">${esc(stamp())}</p><h2>${esc(e.title)}</h2>`}
       <div class="prose">${(e.art && pic(aged(e.art()), '')) || (e.cut && pic(aged('events/' + e.cut()), '')) || pic(aged('events/' + e.id), '')}${paras(text)}</div>
     </article>`; }
-const ridesLine = () => { const n = typeof ridesLeft === 'function' ? ridesLeft() : 1, first = !(S.rides || 0);
-  return !n ? 'Nothing more may be undertaken this quarter.' : !first ? 'A second errand in one season is done by halves; and whatever it leaves out is the worse for it.' : n > 1 ? 'One thing may be undertaken this quarter, and a second after it, by halves.' : 'One thing may be undertaken this quarter.'; };
+const ridesLine = () => { const n = typeof ridesLeft === 'function' ? ridesLeft() : 2, first = !(S.rides || 0); return `${['Nothing more', first ? 'One thing' : 'One thing more', 'Two things', 'Three things'][Math.max(0, Math.min(3, n))]} may be undertaken this quarter.`; };
 function endHTML(){ const r = reckoning();
   return `${runhead('Pasted inside the back board', 'Finis')}
     ${typeof endPlateHTML === 'function' ? endPlateHTML() : ''}
