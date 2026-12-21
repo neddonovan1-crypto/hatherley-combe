@@ -575,6 +575,13 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
 #cart .guide{grid-column:1/-1;margin:6px 0;padding:8px 10px;border:1px solid var(--rule, currentColor);border-left:4px solid var(--madder);text-align:left} #cart .guide p{margin:0 0 6px;font-size:.86rem;line-height:1.3} #cart .guide b{display:block;font-family:var(--caps);font-weight:400;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--madder);margin-bottom:2px}
 #cart .guide div{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline} #cart .guide button{font:inherit;font-size:.86rem;background:none;border:0;border-bottom:1px solid currentColor;padding:0;cursor:pointer;color:inherit} #cart .guide button.no{font-style:italic;opacity:.75;border-bottom-style:dotted}
 @media (max-width:1080px){ #plan.sheeton #cart .guide{display:none} }
+
+/* what is lately come into the book: a madder mark before its name, the number of them upon the fold that holds them, and a board at the place */
+.lots .newtag, #sheet .sec > summary .newn{font-family:var(--caps);font-style:normal;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#f6edd4;background:var(--madder);padding:.22em .5em .12em;white-space:nowrap}
+.lots .newtag{display:inline-block;margin-right:.6em;vertical-align:.18em} .lots details[data-new] > summary{border-bottom-color:rgba(140,40,30,.45)}
+#sheet .sec > summary .newn{margin-left:auto;margin-right:.8em;align-self:center} #sheet .sec[open] > summary .newn{display:none}
+/* the board for a new thing is a tab upon the ticket's corner, and takes no room, that no ticket may grow over its neighbour */
+.lbl.tag em.new{position:absolute;left:-.55em;top:-.85em;margin:0;font-size:.6em;padding:.22em .5em .12em;box-shadow:1px 1px 0 rgba(43,29,16,.35);transform:rotate(-4deg)}
 /* The last plate, held up over the book when the life ends. It borrows the card, print and side sheet of the other plates (plan.css). */
 #lastplate{--leaf:url(art/ui/book-leaf.jpg);position:fixed;inset:0;z-index:21;display:grid;place-items:center;padding:18px max(18px, env(safe-area-inset-right, 0px)) 18px max(18px, env(safe-area-inset-left, 0px));background:rgba(12,18,13,.86);overflow:auto;animation:heldup .25s ease-out}
 #lastplate[hidden]{display:none}
@@ -17076,6 +17083,11 @@ const LATE = {
       : `The clock in Hatherley tower has shown ten minutes past four since your uncle’s time; and Thwaites of Clerkenwell will make a new one for a hundred and fifty pounds.` }
 };
 const lotOpen = id => !LATE[id] || !!(S.newLots && S.newLots[id] !== undefined);
+/* A lot that came into the book after the first quarter is new until its own line has been opened once (S.seenLots); the lists set it first and mark it, and the plan puts up a board where one waits.
+   A book begun before this was kept has everything a year old or more taken as seen. */
+const lotsSeen = () => { if (!S.seenLots) { S.seenLots = {}; for (const id in S.newLots || {}) if (S.t - S.newLots[id] > 3) S.seenLots[id] = 1; } return S.seenLots; };
+const lotNew = id => !!LATE[id] && !!S.newLots && S.newLots[id] > 0 && !lotsSeen()[id] && S.phase !== 'end' && !S.dead;
+function lotSeen(id){ if (!lotNew(id)) return; lotsSeen()[id] = 1; if (typeof save === 'function') save(); }
 function lateTick(){ if (S.dead || S.phase === 'end') return; S.newLots = S.newLots || {};
   for (const id in LATE) if (S.newLots[id] === undefined && LATE[id].when()) { S.newLots[id] = S.t; if (S.t > 0) S.notes.push(LATE[id].news()); } }
 
@@ -26768,13 +26780,15 @@ const heldFarm = id => id && typeof farmsList === 'function' ? farmsList().find(
 const toLet = id => { const f = heldFarm(id); return !!f && f.canOffer; };
 const heldAs = id => { const f = heldFarm(id); return !f || f.state === 'will' ? '' : `<small>${f.board ? esc(f.board) : f.farmed ? 'Farmed in hand' : f.state === 'hand' ? 'In hand' : (f.state === 'corn' ? 'Corn rent to ' : 'Lease to ') + f.ends}</small>`; };
 /* Where a work is not yet built, or a venture not yet tried, a small roundel of each stands beside the name. */
-function toDoAt(){ const w = new Set(), v = new Set(), b = new Set(), c = new Set(), shut = S.phase === 'end' || S.dead; if (shut) return {w, v, b, c};
-  if (typeof worksList === 'function') for (const x of worksList()) if (x.state === 'open' && !x.off) w.add(workAt(x.id));
-  if (typeof venturesList === 'function') for (const x of venturesList()) if (x.state === 'open' && !x.off && !x.notYet) v.add(ventAt(x.id));
+function toDoAt(){ const w = new Set(), v = new Set(), b = new Set(), c = new Set(), n = new Set(), shut = S.phase === 'end' || S.dead; if (shut) return {w, v, b, c, n};
+  const fresh = (x, at) => { if (typeof isNew === 'function' && isNew(x)) n.add(at); };   /* and where a thing lately come into the book has not been looked at, a board */
+  if (typeof worksList === 'function') for (const x of worksList()) { fresh(x, workAt(x.id)); if (x.state === 'open' && !x.off) w.add(workAt(x.id)); }
+  if (typeof venturesList === 'function') for (const x of venturesList()) { fresh(x, ventAt(x.id)); if (x.state === 'open' && !x.off && !x.notYet) v.add(ventAt(x.id)); }
+  if (typeof societyList === 'function') for (const r of societyList()) if (!r.house) fresh(r, COUNTY_LOTS.has(r.id) ? 'wyvern' : 'london');
   /* and the mark of company where London, the county town or the Castle has a piece of consequence not yet paid for */
   if (typeof societyList === 'function') for (const r of societyList()) if (!r.house && r.state === 'open' && !r.off) c.add(COUNTY_LOTS.has(r.id) ? 'wyvern' : 'london');
   if (typeof castleList === 'function' && castleList().lots.some(l => l.state === 'open' && l.cost > 0 && (l.can || S.money < l.cost))) c.add('castle');
-  return {w, v, b, c}; }
+  return {w, v, b, c, n}; }
 /* The letting paper, held up over the plan when a lease is asked for: the tenant's paper and its woodcut, the terms as its answers, and what was said when one is signed. */
 let LETUP = null;
 const letTerms = x => x.hand ? handTerms(x.id) : leaseTerms(x.id);
@@ -27035,11 +27049,11 @@ function landLblHTML(){
   const by = p => p.by ? ' by-' + p.by : '';
   const labels = Object.keys(PLACES).filter(placeOn).map(id => { const p = PLACES[id];
     if (caller !== id && !placeHas(id)) return `<span class="lbl mute${by(p)}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%"><span>${esc(p.n)}</span></span>`;
-    return `<button class="lbl tag${by(p)}${SHEET === id ? ' on' : ''}${caller === id ? ' called' : ''}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%" ${caller === id ? 'onclick="callOn()"' : `onclick="goPlace('${id}')"`}>${caller === id ? `<i class="fist${p.at[1] < 18 || p.by === 'b' || p.under ? ' under' : ''}"><img src="${artAt('plan/hand.webp')}" alt="You are wanted here"></i>` : free.has(id) ? `<i class="stir">${pic('icons/ride', '')}</i>` : ''}${p.farm && forSale(p.farm) ? '<em>For sale</em>' : p.farm && toLet(p.farm) && !((S.farms.find(f => f.id === p.farm) || {}).lease || {}).corn && caller !== id ? '<em class="let">Negotiate lease</em>' : p.farm && (heldFarm(p.farm) || {}).canLet && caller !== id ? '<em class="let">To let</em>' : ''}<span>${esc(p.n)}</span>${todo.w.has(id) ? `<i class="todo" title="Works to be put in hand">${pic('icons/todo-works', 'Works to be put in hand')}</i>` : ''}${todo.v.has(id) ? `<i class="todo" title="Ventures untried">${pic('icons/todo-ventures', 'Ventures untried')}</i>` : ''}${todo.b.has(id) ? `<i class="todo" title="To be bought">${pic('icons/todo-buy', 'To be bought')}</i>` : ''}${todo.c.has(id) ? `<i class="todo" title="Figure and consequence">${pic('icons/todo-society', 'Figure and consequence')}</i>` : ''}${heldAs(p.farm)}</button>`; }).join('');
+    return `<button class="lbl tag${by(p)}${SHEET === id ? ' on' : ''}${caller === id ? ' called' : ''}" data-k="${id}" style="left:${p.at[0]}%;top:${p.at[1]}%" ${caller === id ? 'onclick="callOn()"' : `onclick="goPlace('${id}')"`}>${caller === id ? `<i class="fist${p.at[1] < 18 || p.by === 'b' || p.under ? ' under' : ''}"><img src="${artAt('plan/hand.webp')}" alt="You are wanted here"></i>` : free.has(id) ? `<i class="stir">${pic('icons/ride', '')}</i>` : ''}${p.farm && forSale(p.farm) ? '<em>For sale</em>' : p.farm && toLet(p.farm) && !((S.farms.find(f => f.id === p.farm) || {}).lease || {}).corn && caller !== id ? '<em class="let">Negotiate lease</em>' : p.farm && (heldFarm(p.farm) || {}).canLet && caller !== id ? '<em class="let">To let</em>' : todo.n.has(id) && caller !== id ? '<em class="new">New</em>' : ''}<span>${esc(p.n)}</span>${todo.w.has(id) ? `<i class="todo" title="Works to be put in hand">${pic('icons/todo-works', 'Works to be put in hand')}</i>` : ''}${todo.v.has(id) ? `<i class="todo" title="Ventures untried">${pic('icons/todo-ventures', 'Ventures untried')}</i>` : ''}${todo.b.has(id) ? `<i class="todo" title="To be bought">${pic('icons/todo-buy', 'To be bought')}</i>` : ''}${todo.c.has(id) ? `<i class="todo" title="Figure and consequence">${pic('icons/todo-society', 'Figure and consequence')}</i>` : ''}${heldAs(p.farm)}</button>`; }).join('');
   return `${arms ? `<img class="arms ${armsOf()}" src="${arms}" alt="The arms of ${esc(S.sur || 'the family')}">` : ''}${cartoucheHTML()}${labels}${keyHTML()}`; }
 /* The surveyor's explanation of his marks, in the corner of the sheet where there is nothing but meadow. */
 function keyHTML(){ const row = (mark, words) => `<p>${mark}<span>${words}</span></p>`;
-  return `<div class="key" data-k="key"><b>Explanation</b>${row(`<i>${pic('icons/todo-works', '')}</i>`, 'Works not yet in hand')}${row(`<i>${pic('icons/todo-ventures', '')}</i>`, 'Ventures not yet tried')}${row(`<i>${pic('icons/todo-society', '')}</i>`, 'Figure and consequence')}${row(`<i>${pic('icons/ride', '')}</i>`, 'Business for the season')}${row('<em>For sale</em>', 'Land to be bought')}${row('<em class="let">Negotiate lease</em>', 'A farm without a lease')}</div>`; }
+  return `<div class="key" data-k="key"><b>Explanation</b>${row(`<i>${pic('icons/todo-works', '')}</i>`, 'Works not yet in hand')}${row(`<i>${pic('icons/todo-ventures', '')}</i>`, 'Ventures not yet tried')}${row(`<i>${pic('icons/todo-society', '')}</i>`, 'Figure and consequence')}${row(`<i>${pic('icons/ride', '')}</i>`, 'Business for the season')}${row('<em>For sale</em>', 'Land to be bought')}${row('<em class="let">Negotiate lease</em>', 'A farm without a lease')}${row('<em class="new">New</em>', 'Lately offered')}</div>`; }
 
 const SEASON_ICON = ['lady-day', 'midsummer', 'michaelmas', 'christmas'];
 function cueHTML(){ const cue = (line, label, act) => `<div class="next"><p>${line}</p><button class="act" onclick="${act}"><span>${label}</span></button></div>`;
@@ -27103,10 +27117,11 @@ function sheetHTML(){ const id = SHEET, shut = `<button class="shut" onclick="sh
   if ((id === 'london' || id === 'wyvern') && typeof societyList === 'function') sec('soc', 'Figure and Consequence', lotsHTML(societyList().filter(r => !r.house && COUNTY_LOTS.has(r.id) === (id === 'wyvern')), true, 'beginSociety', 'endSociety', 'Pay for it'));
   if (id === 'wyvern') { sec('wheat', 'Wheat at Wyvern Market', chartHTML()); if (typeof creditList === 'function' && S.phase !== 'end') sec('bank', bankSay('Tidmarsh’s Bank'), `<dl class="bal"><div><dt>Owing, limit ${fmt(mortCap())}</dt><dd class="owe">${fmt(S.mortgage)}</dd></div>${creditHTML()}</dl>`); }
   if (folk.length) sec('folk', 'Persons', `<ul class="people">${folk.map(k => { const c = S.chars[k], q = PEOPLE[k]; return `<li><button onclick="showWho('${k}')">${medal(k)}<span class="pp"><b>${esc(q.name)}</b><small>${esc(q.role())}</small>${q.child ? '' : `<span class="r r${c.r + 5}">${REGARD[c.r + 5]}</span>`}</span></button></li>`; }).join('')}</ul>`);
-  const open = secs.some(s => s[0] === SEC) ? SEC : SEC === '-' ? '' : COMPACT.has(id) ? (secs.some(s => s[0] === 'under') ? 'under' : '') : secs.length ? secs[0][0] : '';
+  const news = h => (h.match(/ data-new /g) || []).length, lately = secs.find(s => news(s[2]));
+  const open = secs.some(s => s[0] === SEC) ? SEC : SEC === '-' ? '' : COMPACT.has(id) ? (secs.some(s => s[0] === 'under') ? 'under' : lately ? lately[0] : '') : secs.length ? secs[0][0] : '';
   const view = `<figure class="plate has">${platePic(p.pic && artURL(p.pic()) ? p.pic() : 'seasons/' + S.season, p.n)}</figure>`;
   return `${shut}<h2>${esc(p.n)}</h2>${view}
-    ${secs.map(([k, t, h]) => `<details class="sec" name="sec" ${k === open ? 'open' : ''} ontoggle="secTog('${k}', this.open)"><summary>${t}</summary><div>${h}</div></details>`).join('')}`; }
+    ${secs.map(([k, t, h]) => `<details class="sec" name="sec" ${k === open ? 'open' : ''} ontoggle="secTog('${k}', this.open)"><summary><span>${t}</span>${news(h) ? `<i class="newn">${news(h)} new</i>` : ''}</summary><div>${h}</div></details>`).join('')}`; }
 /* What is owed at the Castle, and what may be had there: three standing matters set one of three ways, and the deeds his lordship will or will not sign. */
 function castleHTML(part){ const k = castleList(), fig = n => n ? amt(n, -1) : fmt(0), yr = n => n ? `<span class="yr">${amt(n, -1)} <small>a year</small></span>` : '';
   const whyOf = list => { const y = list.find(l => !l.now && l.why); return y ? `<p class="terms"><em>${tinted(y.why)}</em></p>` : ''; };
@@ -27550,7 +27565,7 @@ function worksHTML(at){ const list = worksList().filter(w => !at || at(w.id)), h
   const whys = [...new Set(open.map(w => w.why))], common = whys.length === 1 && whys[0];
   return `${common ? `<p class="note bad">${esc(common)}</p>` : ''}<div class="lots">
     ${hand.map(w => `<div class="lot hand"><b>${esc(w.name)}</b><span>${w.left} season${w.left > 1 ? 's' : ''} more</span></div>`).join('')}
-    ${open.map(w => `<details name="lot"${w.off ? ' class="off"' : ''}><summary><b>${esc(w.name)}</b><span>${amt(w.cost, -1)}</span></summary><div>${w.line ? `<p class="line">${esc(w.line)}</p>` : ''}${fxHTML(w) || `<p>${tinted(w.gain)}.</p>`}<p class="terms">${tint(w.note, -1)}.${w.why && !common ? ` <em>${tinted(w.why)}</em>` : ''}</p><button class="inkbtn" onclick="beginWork('${w.id}')" ${w.can ? '' : 'disabled'}>Put in hand</button></div></details>`).join('')}
+    ${newFirst(open).map(w => `<details name="lot"${w.off ? ' class="off"' : ''}${isNew(w) ? newAttr(w.id) : ''}><summary><b>${isNew(w) ? NEWTAG : ''}${esc(w.name)}</b><span>${amt(w.cost, -1)}</span></summary><div>${w.line ? `<p class="line">${esc(w.line)}</p>` : ''}${fxHTML(w) || `<p>${tinted(w.gain)}.</p>`}<p class="terms">${tint(w.note, -1)}.${w.why && !common ? ` <em>${tinted(w.why)}</em>` : ''}</p><button class="inkbtn" onclick="beginWork('${w.id}')" ${w.can ? '' : 'disabled'}>Put in hand</button></div></details>`).join('')}
     ${done.map(w => `<div class="lot done"><b>${esc(w.name)}</b><span>Finished</span></div>`).join('')}</div>${at && !at('timber') ? '' : raiseHTML(['timber'])}`; }
 
 /* Farms and Ventures. The engine will supply farmsList() and venturesList(); until it does these leaves show the economy design's opening figures and move nothing. */
@@ -27605,11 +27620,14 @@ function farmsHTML(only){ const live = typeof farmsList === 'function', shut = !
   return `<dl class="bal slim"><div><dt>The rental</dt><dd>${amt(list.reduce((a, f) => a + f.rent, 0), 1)}</dd></div><div><dt>Acres let</dt><dd>${list.reduce((a, f) => a + f.acres, 0).toLocaleString('en-GB')}</dd></div><div><dt>Farms</dt><dd>${list.length}${shut ? '' : ' of 8'}</dd></div></dl>
     ${rule}<div class="lots flat">${rows.join('')}</div>${sale.length ? `<h3 class="orn">To be had</h3><div class="lots">${sale.map(lot).join('')}</div>` : ''}`; }
 /* One list serves Ventures and Society: a name and a price, opened one at a time. */
+/* What is lately come into the book stands at the head of its list with a mark, and what is ended goes to the foot. */
+const isNew = v => v.state === 'open' && typeof lotNew === 'function' && lotNew(v.id), NEWTAG = '<i class="newtag">New</i>', newAttr = id => ` data-new ontoggle="if (this.open) lotSeen('${id}')"`;
+const newFirst = list => { const rank = v => isNew(v) ? 0 : v.state === 'ended' ? 2 : 1; return list.map((v, i) => [v, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]); };
 function lotsHTML(list, live, begin, end, verb){
   const row = v => v.state === 'ended' ? `<div class="lot done"><b>${esc(v.name)}</b><span>${esc(v.note || 'Ended')}</span></div>`
-    : `<details name="lot"${v.off ? ' class="off"' : ''}><summary><b>${esc(v.name)}</b><span>${v.state === 'inHand' ? esc(v.held || 'In hand') : v.tag ? esc(v.tag) : v.cost ? amt(v.cost, -1) : fmt(0)}</span></summary><div>${v.line ? `<p class="line">${tinted(v.line)}</p>` : ''}${fxHTML(v) || `<p>${esc(v.well || '')}${v.ill ? ' ' + esc(v.ill) : ''}</p>`}${hazardHTML(v)}${needsHTML(v)}${v.worth ? worthHTML(v) : ''}<p class="terms">${v.worth ? '' : tint(String(v.note || '').replace(/\.$/, ''), -1) + (v.note ? '.' : '')}${v.why && !(v.needs && v.needs.some(n => !n.ok)) ? ` <em>${esc(v.why)}</em>` : ''}${v.endWhy ? ` <em>${esc(v.endWhy)}</em>` : ''}</p>
+    : `<details name="lot"${v.off ? ' class="off"' : ''}${isNew(v) ? newAttr(v.id) : ''}><summary><b>${isNew(v) ? NEWTAG : ''}${esc(v.name)}</b><span>${v.state === 'inHand' ? esc(v.held || 'In hand') : v.tag ? esc(v.tag) : v.cost ? amt(v.cost, -1) : fmt(0)}</span></summary><div>${v.line ? `<p class="line">${tinted(v.line)}</p>` : ''}${fxHTML(v) || `<p>${esc(v.well || '')}${v.ill ? ' ' + esc(v.ill) : ''}</p>`}${hazardHTML(v)}${needsHTML(v)}${v.worth ? worthHTML(v) : ''}<p class="terms">${v.worth ? '' : tint(String(v.note || '').replace(/\.$/, ''), -1) + (v.note ? '.' : '')}${v.why && !(v.needs && v.needs.some(n => !n.ok)) ? ` <em>${esc(v.why)}</em>` : ''}${v.endWhy ? ` <em>${esc(v.endWhy)}</em>` : ''}</p>
       ${!live ? '' : v.btns ? `<div class="acts">` + v.btns.map(b => `<button class="inkbtn" onclick="${b.call}" ${b.can ? '' : 'disabled'}>${tint(b.t, b.sign || -1)}</button>`).join('') + (v.state === 'inHand' && v.endLabel ? `<button class="inkbtn" onclick="${end}('${v.id}')" ${v.canEnd ? '' : 'disabled'}>${tint(v.endLabel, 1)}</button>` : '') + `</div>` : v.state === 'inHand' ? (v.endLabel ? `<button class="inkbtn" onclick="${end}('${v.id}')" ${v.canEnd ? '' : 'disabled'}>${tint(v.endLabel, end === 'endSociety' ? 1 : -1)}</button>` : '') : `<button class="inkbtn" onclick="${begin}('${v.id}')" ${v.can ? '' : 'disabled'}>${esc(v.verb || verb)}</button>${v.favour ? `<button class="inkbtn byfav" onclick="favourSociety('${v.id}')">Call in a favour <span class="fav pos" aria-label="A favour">●</span></button>` : ''}`}</div></details>`;
-  return `<div class="lots">${list.map(row).join('')}</div>`; }
+  return `<div class="lots">${newFirst(list).map(row).join('')}</div>`; }
 function venturesHTML(){ const live = typeof venturesList === 'function'; return lotsHTML(live ? venturesList() : DRAFT_VENTURES, live, 'beginVenture', 'endVenture', 'Venture it'); }
 const DRAFT_SOCIETY = [
   {name: 'A knighthood', cost: 1500, well: 'Sir Thomas, and Lady Merridew.'},

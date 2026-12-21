@@ -199,3 +199,10 @@ body.planview #hush, body.plateup #hush{top:auto;bottom:2px;right:6px}
 #cart .guide{grid-column:1/-1;margin:6px 0;padding:8px 10px;border:1px solid var(--rule, currentColor);border-left:4px solid var(--madder);text-align:left} #cart .guide p{margin:0 0 6px;font-size:.86rem;line-height:1.3} #cart .guide b{display:block;font-family:var(--caps);font-weight:400;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--madder);margin-bottom:2px}
 #cart .guide div{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline} #cart .guide button{font:inherit;font-size:.86rem;background:none;border:0;border-bottom:1px solid currentColor;padding:0;cursor:pointer;color:inherit} #cart .guide button.no{font-style:italic;opacity:.75;border-bottom-style:dotted}
 @media (max-width:1080px){ #plan.sheeton #cart .guide{display:none} }
+
+/* what is lately come into the book: a madder mark before its name, the number of them upon the fold that holds them, and a board at the place */
+.lots .newtag, #sheet .sec > summary .newn{font-family:var(--caps);font-style:normal;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#f6edd4;background:var(--madder);padding:.22em .5em .12em;white-space:nowrap}
+.lots .newtag{display:inline-block;margin-right:.6em;vertical-align:.18em} .lots details[data-new] > summary{border-bottom-color:rgba(140,40,30,.45)}
+#sheet .sec > summary .newn{margin-left:auto;margin-right:.8em;align-self:center} #sheet .sec[open] > summary .newn{display:none}
+/* the board for a new thing is a tab upon the ticket's corner, and takes no room, that no ticket may grow over its neighbour */
+.lbl.tag em.new{position:absolute;left:-.55em;top:-.85em;margin:0;font-size:.6em;padding:.22em .5em .12em;box-shadow:1px 1px 0 rgba(43,29,16,.35);transform:rotate(-4deg)}

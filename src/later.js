@@ -37,6 +37,11 @@ const LATE = {
       : `The clock in Hatherley tower has shown ten minutes past four since your uncle’s time; and Thwaites of Clerkenwell will make a new one for a hundred and fifty pounds.` }
 };
 const lotOpen = id => !LATE[id] || !!(S.newLots && S.newLots[id] !== undefined);
+/* A lot that came into the book after the first quarter is new until its own line has been opened once (S.seenLots); the lists set it first and mark it, and the plan puts up a board where one waits.
+   A book begun before this was kept has everything a year old or more taken as seen. */
+const lotsSeen = () => { if (!S.seenLots) { S.seenLots = {}; for (const id in S.newLots || {}) if (S.t - S.newLots[id] > 3) S.seenLots[id] = 1; } return S.seenLots; };
+const lotNew = id => !!LATE[id] && !!S.newLots && S.newLots[id] > 0 && !lotsSeen()[id] && S.phase !== 'end' && !S.dead;
+function lotSeen(id){ if (!lotNew(id)) return; lotsSeen()[id] = 1; if (typeof save === 'function') save(); }
 function lateTick(){ if (S.dead || S.phase === 'end') return; S.newLots = S.newLots || {};
   for (const id in LATE) if (S.newLots[id] === undefined && LATE[id].when()) { S.newLots[id] = S.t; if (S.t > 0) S.notes.push(LATE[id].news()); } }
 
