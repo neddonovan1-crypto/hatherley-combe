@@ -3,7 +3,7 @@ const fs = require('fs'), vm = require('vm'), path = require('path');
 const files = fs.readFileSync(path.join(__dirname, 'sim.js'), 'utf8').match(/const src = (\[[^\]]+\])/)[1];
 const src = eval(files).map(f => fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8')).join('\n');
 const ctx = {console, Math, JSON, localStorage:{setItem(){}, getItem(){ return null; }, removeItem(){}}, window:{scrollTo(){}}}; ctx.render = () => {}; vm.createContext(ctx);
-vm.runInContext(src + '\nindexEvents(); this.api={newGame,societyList,byId,reckoning,setParl,PEOPLE,BAR,fl,eSur,edmMr,get S(){return S}};', ctx);
+vm.runInContext(src + '\nindexEvents(); this.api={newGame,societyList,beginSociety,bankSay,styled,ending,PEER,peerNeeds,next,byId,reckoning,setParl,PEOPLE,BAR,fl,eSur,edmMr,get S(){return S}};', ctx);
 const A = ctx.api; let bad = 0; const ok = (what, v) => { if (!v) { bad++; console.log('FAIL ' + what); } };
 const fresh = () => { A.newGame('Thomas', 'Merridew', []); A.S.money = 5000; return A.S; };
 const lot = id => A.societyList().find(r => r.id === id);
@@ -22,4 +22,28 @@ ok('Sir Edmund', S.flags.edmKnight && A.PEOPLE.edmund.name === 'Sir Edmund' && A
 S.flags.guelph = 'worn'; S.flags.lion = 'hen'; S.flags.squireMA = true; S.year = 1815; S.season = 3;
 const R = JSON.stringify(A.reckoning()); for (const w of ['Guelphic Order', 'Lion and Sun', 'Master of Arts', 'His son is Sir Edmund']) ok('the Mercury names: ' + w, R.includes(w));
 ok('no stray words', !/undefined|NaN|\[object/.test(R));
+// The peerage: every requisite at once, and room; then the style.
+{ const peer = () => { const S = fresh(); S.year = 1810; S.season = 1; S.t = 61; S.money = 9000; S.mortgage = 0; S.standing = 80; S.flags.mp = true; S.flags.prHost = true; S.chars.cullerne.r = 2;
+    S.newLots = Object.assign(S.newLots || {}, {viscount:50}); S.soc = {baronet:{year:1805, t:40}}; S.parl = {votes:'min', seat:'great', borough:'none', at:{}, minSince:45}; return S; };
+  const rows = () => A.peerNeeds().filter(r => !r.ok).map(r => r.k).join(',');
+  S = peer();
+  ok('nothing wanting but land, in a book just begun', lot('viscount').can || rows() === 'land');
+  const lacks = (what, f, k) => { S = peer(); f(S); ok('no peerage ' + what, !lot('viscount').can && rows().split(',').includes(k)); };
+  lacks('without room', S => { S.t = 58; S.year = 1809; S.season = 2; }, 'room');
+  lacks('for a new baronet', S => { S.soc.baronet.t = 55; }, 'patent');
+  lacks('for a plain squire', S => { delete S.soc.baronet; }, 'patent');
+  lacks('out of the House', S => { S.flags.mp = false; }, 'vote');
+  lacks('for a short vote', S => { S.parl.minSince = 55; }, 'vote');
+  lacks('for a paired Member', S => { S.parl.seat = 'pair'; }, 'vote');
+  lacks('at a standing of 79', S => { S.standing = 79; }, 'standing');
+  lacks('with the Earl only Cordial', S => { S.chars.cullerne.r = 1; }, 'earl');
+  lacks('unknown at Court', S => { S.flags.prHost = false; S.flags.royalKnown = true; }, 'court');
+  lacks('upon mortgaged land', S => { S.mortgage = 500; }, 'land');
+  S = peer(); S.money = A.PEER.cost - 1; ok('no peerage for a short purse', !lot('viscount').can);
+  S = peer(); for (const f of S.farms) f.rent = Math.max(f.rent, 1100); ok('room, and all had', lot('viscount').can); ok('taken', A.beginSociety('viscount') && S.flags.viscount && S.money === 9000 - A.PEER.cost);
+  ok('the prints', A.styled() === 'Lord Viscount Hatherley');
+  const say = A.bankSay('Mr and Mrs Merridew dine. “Good morning, Mr Merridew.” Mrs Merridew is out. Thomas Merridew, Esquire, signs; and old Mr Merridew is dead.');
+  ok('the style: ' + say, say === 'Lord and Lady Hatherley dine. “Good morning, my lord.” Lady Hatherley is out. Lord Viscount Hatherley, signs; and old Mr Merridew is dead.');
+  S.year = 1815; S.season = 3; const R = A.reckoning(); ok('the Mercury names the peerage', /Viscount in the peerage of Ireland/.test(R.P.join(' ')) && /^Lord Viscount Hatherley, has/.test(R.P[0]));
+  S.goodwill = S.family = S.standing = 60; ok('the last plate', A.ending().id === 'viscount' && !/undefined|NaN/.test(A.ending().text)); }
 console.log(bad ? bad + ' failed' : 'honours: all well'); process.exit(bad ? 1 : 0);

@@ -4,7 +4,7 @@
    The book reads ending(); the page shows endPlateHTML() above the cutting from the Mercury. */
 const endNet = () => S.money - S.mortgage + (typeof ownLandValue === 'function' ? ownLandValue() : 0) - endLeftOwn();   // the farm his uncle bought is no fortune of his making, and picks him no ending (Ned, 30 Nov 2026)
 const endHas = id => typeof held === 'function' && typeof SOCIETY !== 'undefined' && SOCIETY[id] && !SOCIETY[id].heir && held(id);
-const endTitled = () => endHas('baronet') || endHas('knight');
+const endTitled = () => endHas('viscount') || endHas('baronet') || endHas('knight');
 const endFront = () => !!(F('newFront') || (S.projectsDone && S.projectsDone.front === 'done'));
 const endWorks = () => Object.keys(S.projectsDone || {}).filter(id => S.projectsDone[id] === 'done').length;
 /* A great figure wants the house to match it: a title or a name in the county upon a handsome establishment at the least, or a splendid one. */
@@ -76,6 +76,16 @@ The lodging is fourteen shillings a week with fish, and has a window from which 
 ${endEarlOut() ? 'Colonel Tamworth' : 'Lord Cullerne'} has the chair upon your right, and the footmen are in new liveries; but the tailor who made them is in the servants’ hall with his bill, and the wine merchant beside him, and Mrs Bunce has given them both cold beef.
 
 Mr Tidmarsh, being among the company, counts the candles.` },
+  { id:'viscount', title:'My Lord Viscount', did:'A Viscount of Ireland, who never crossed the water.', if:() => endHas('viscount'),
+    text:() => `Mr Arrowsmith’s map of Ireland, in four sheets, is come down by the wagon at two guineas; and it is unrolled upon the library table, with the inkstand, the snuffers, and both candlesticks to keep down the corners.
+
+There are two-and-thirty counties upon it, and some thousands of names. ${endAway() ? 'You go over them with the reading-glass' : 'Henrietta goes over them with the reading-glass'}, beginning at Cork; and by the hour the candles are wanted ${endAway() ? 'you are' : 'she is'} as far north as Sligo, and ${endAway() ? 'have' : 'has'} not found a Hatherley.${endEarlOut() ? '' : `
+
+Lord Cullerne, who has ridden over to dine, is asked where it should be.
+
+“Ain’t one. Never was. Nobody to write and tell you the roof’s off.”`}
+
+The map is hung next morning in the justice room. Mudge, who is sent for to hold the ladder, desires to know which part of it is his lordship’s; and is shown the margin.` },
   { id:'baronet', title:'The Bloody Hand over the Door', did:'A baronet, behind six columns.', if:() => endHas('baronet') && endFront() && S.standing >= 80,
     text:() => `A mason is upon a ladder over the great door with a mallet, having the red hand of Ulster to cut into the shield upon the pediment; and finding he has chalked it in backwards, he rubs it out with his sleeve.
 
@@ -217,9 +227,10 @@ function endPick(){ const by = id => ENDINGS.find(x => x.id === id), last = ENDI
   if (S.dead || typeof estateLeg !== 'function') return ENDINGS.find(x => x.if()) || last;
   const leg = {estate:estateLeg(), goodwill:S.goodwill, family:S.family, standing:S.standing}, up = END_LEGS.slice().sort((a, b) => leg[a] - leg[b]), down = END_LEGS.slice().sort((a, b) => leg[b] - leg[a]);
   for (const k of up) if (leg[k] < 40) for (const id of END_ILL[k]) if (by(id).if()) return by(id);
+  if (by('viscount').if()) return by('viscount');   // the rarest thing in the book: where no leg has failed him, a peer's last plate is his peerage (peerage.js)
   for (const k of down) if (leg[k] >= 40 && (k !== 'standing' || leg.standing >= 70)) for (const id of END_GOOD[k]) if (by(id).if()) return by(id);
   const low = END_LEGS.filter(k => leg[k] < 40).reduce((a, k) => a.concat(END_GOOD[k]), []);
-  return ENDINGS.find(x => !x.id.match(/^(duel|tenant|bath|bench|soldup|baronet|knight|member)$/) && !low.includes(x.id) && x.if()) || last; }
+  return ENDINGS.find(x => !x.id.match(/^(duel|tenant|bath|bench|soldup|viscount|baronet|knight|member)$/) && !low.includes(x.id) && x.if()) || last; }
 function ending(){ const e = endPick();
   return {id:e.id, title:e.title, did:e.did, text:e.text(), news:e.news ? e.news() : '', plate:'endings/' + e.id}; }
 
